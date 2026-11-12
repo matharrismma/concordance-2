@@ -19,8 +19,9 @@ import re
 import threading
 import unicodedata
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
+from . import builds as _builds
 from . import cells as _cells
 from .ops import STUB_BODY_CHARS  # the one definition of "stub" — never redefined here
 from .verifiers.base import NeedsTheKeeping
@@ -1216,6 +1217,52 @@ BRIDGE_OVERLAYS = ("reference_bridges.jsonl", "keystone_bridges.jsonl",
                    "nesting_bridges.jsonl", "works_bridges.jsonl", "element_bridges.jsonl",
                    "ncs_bridges.jsonl", "chain_bridges.jsonl")
 
+# THE CARD BUILDS (run 2026-11-12-aether-floor) — cards and edges the box built through the gated build path
+# (tools/box_build.py), each build a directory of two files in the map's own format, named for the build in snake
+# case: <name>_cards.jsonl (one card per line) and <name>_bridges.jsonl (one edge row per pair, as the overlays above
+# hold them). A build named here is reached only through builds.built_dir, at the hash src/concordance/build_pins.json
+# pins; one not pinned, or not on this machine, loads nothing and adds no file to source_files. Its files are read in
+# load_cards, the one load the boot warm and a first request's lazy load share, and they join source_files, so the
+# corpus cache keys on them. Its cards are always held resident, whatever their shelf: the freeze, and the frozen
+# cache's per-file offsets, apply only to the keeping's own files and never read a built file. Its edges pass through
+# the overlays' own _apply_bridges call, with the frozen index and the frozen side. A build is ALL OR NOTHING: when any
+# of its cards carries an id already loaded (resident or frozen, or earlier in the same build), the whole build is
+# refused, none of its cards and none of its edge rows applied, so a refused card's rows can never become edges on the
+# card that holds its id (checker-101, run 2026-11-12-aether-floor); and a build whose file name a keeping file or an
+# overlay already has is refused whole, since the frozen cache keys its line positions by bare file name. Every
+# refusal is counted in LOAD_PHASES and logged.
+CARD_BUILDS = ("aether-floor",)
+
+
+def card_build_files(name: str) -> Tuple[str, str]:
+    """The two file names a card build carries: its name in snake case, then _cards.jsonl and _bridges.jsonl."""
+    snake = name.replace("-", "_")
+    return f"{snake}_cards.jsonl", f"{snake}_bridges.jsonl"
+
+
+def _card_builds(data_dir: Path, main_name: str) -> Tuple[List[Tuple[str, Optional[Path], Optional[Path]]],
+                                                           Dict[str, List[str]]]:
+    """The card builds this load reads, in CARD_BUILDS order, as (name, cards file, bridges file), a file being None
+    when the build holds no such file; and the builds refused, name -> the file names a keeping file, an overlay or an
+    earlier build already has. A build that builds.built_dir does not find (unpinned, or not on this machine) is in
+    neither list."""
+    taken = {main_name, *EXTRA_CARD_SOURCES, *BRIDGE_OVERLAYS}
+    read: List[Tuple[str, Optional[Path], Optional[Path]]] = []
+    refused: Dict[str, List[str]] = {}
+    for name in CARD_BUILDS:
+        where = _builds.built_dir(name, data_dir=data_dir)
+        if where is None:
+            continue
+        names = card_build_files(name)
+        clash = [n for n in names if n in taken]
+        if clash:
+            refused[name] = clash
+            continue
+        taken.update(names)
+        cp, bp = (where / n for n in names)
+        read.append((name, cp if cp.is_file() else None, bp if bp.is_file() else None))
+    return read, refused
+
 
 def _cards_path() -> Path:
     env = os.environ.get("CONCORDANCE_CARDS_JSONL", "").strip()
@@ -1227,9 +1274,9 @@ def _cards_path() -> Path:
 
 def source_files(path: Optional[Path] = None) -> List[Path]:
     """Every file `load_cards(path)` would read, that exists: the main cards file and — with no explicit path —
-    each extra card source, the prophecy signposts and each bridge overlay. The corpus cache (corpus_cache.py)
-    keys on exactly this list, so a change to any one of them is a miss. Empty when the main file is absent
-    (load_cards then loads nothing at all)."""
+    each extra card source, the prophecy signposts, each bridge overlay and the two files of each card build it
+    reads (CARD_BUILDS). The corpus cache (corpus_cache.py) keys on exactly this list, so a change to any one of
+    them is a miss. Empty when the main file is absent (load_cards then loads nothing at all)."""
     p = path or _cards_path()
     if not p.exists():
         return []
@@ -1243,6 +1290,8 @@ def source_files(path: Optional[Path] = None) -> List[Path]:
         if sp.exists():
             out.append(sp)
         out.extend(p.parent / x for x in BRIDGE_OVERLAYS if (p.parent / x).exists())
+        for _name, cp, bp in _card_builds(p.parent, p.name)[0]:
+            out.extend(f for f in (cp, bp) if f is not None)
     return out
 
 
@@ -1288,7 +1337,12 @@ def load_cards(path: Optional[Path] = None,
                            # left UNRESOLVED because an endpoint is in neither the resident keeping nor the
                            # frozen index; and edges that went to the frozen side table (_bridges_out)
                            "bridge_rows": 0, "bridge_rows_applied": 0, "bridge_rows_unresolved": 0,
-                           "bridge_edges_frozen_side": 0, "bridge_unresolved_by_overlay": {}}
+                           "bridge_edges_frozen_side": 0, "bridge_unresolved_by_overlay": {},
+                           # the card builds (CARD_BUILDS): the builds read; the builds refused whole, name ->
+                           # {"file_names": the clashing names} or {"duplicate_ids": how many, "first": the first
+                           # colliding id}; the built cards held resident; and the built cards whose id was already
+                           # loaded (each one refuses its whole build)
+                           "card_builds": [], "card_builds_refused": {}, "built_cards": 0, "built_cards_refused": 0}
     from sys import intern as _intern   # one object per distinct call number / surface across 840k frozen entries
     # THE FROZEN CACHE (2026-10-08, frozen_cache.py): `_contrib_out` receives, per SOURCE FILE NAME, how many
     # [frozen, resident] cards it held (so default_corpus can key the cache on exactly the files that matter,
@@ -1416,15 +1470,66 @@ def load_cards(path: Optional[Path] = None,
                     c = _signpost_card(rec)
                     if c is not None and c["id"] not in out:
                         _keep(c)
+        # THE CARD BUILDS (see CARD_BUILDS), read after every keeping file and signpost, so the keeping's own cards
+        # are all loaded first and a built card can never stand in for one. Read here, never through _read/_keep:
+        # a built card is held resident whatever its shelf, and no frozen-cache offset or contribution names its file.
+        # ALL OR NOTHING: every card of a build is checked before any is kept; one id already loaded (resident, frozen
+        # or earlier in the same build) refuses the whole build, its cards and its edge rows alike.
+        built, refused_builds = _card_builds(p.parent, p.name)
+        for name, clash in refused_builds.items():
+            _ph["card_builds_refused"][name] = {"file_names": clash}
+            _log.warning("card build %r refused: its file name(s) %s are already a keeping file's or an overlay's, "
+                         "so nothing of it was read", name, clash)
+        _cur["name"] = None
+        accepted: List[Tuple[str, Optional[Path], Optional[Path]]] = []
+        for name, cp, bp in built:
+            held: List[dict] = []
+            seen: set = set()
+            dupes: List[str] = []
+            if cp is not None:
+                with open(cp, "rb") as f:
+                    for raw in f:
+                        line = raw.strip()
+                        if not line:
+                            continue
+                        try:
+                            c = json.loads(line)
+                        except (json.JSONDecodeError, UnicodeDecodeError):
+                            continue
+                        if not (isinstance(c, dict) and isinstance(c.get("id"), str) and c["id"]):
+                            continue
+                        cid = c["id"]
+                        if cid in out or cid in seen or (_frozen_out is not None and cid in _frozen_out):
+                            dupes.append(cid)                  # already loaded: never replaced
+                            continue
+                        seen.add(cid)
+                        held.append(c)
+            if dupes:
+                _ph["built_cards_refused"] += len(dupes)
+                _ph["card_builds_refused"][name] = {"duplicate_ids": len(dupes), "first": dupes[0]}
+                _log.warning("card build %r refused whole: %d of its card id(s) are already loaded (resident, frozen "
+                             "or earlier in the build), the first %s; none of its cards and none of its edge rows "
+                             "were applied", name, len(dupes), dupes[0])
+                continue
+            for c in held:
+                shelve(c)
+                _ph["dup_edges_dropped"] += _dedupe_connections(c)
+                out[c["id"]] = c
+                _ph["built_cards"] += 1
+            _ph["card_builds"].append(name)
+            accepted.append((name, cp, bp))
         # THE BRIDGES RESOLVE AGAINST THE FULL KEEPING (2026-10-31). Every source file above has been read by
         # now, so file order was never the gap — but a FROZEN-shelf card never enters `out` (lazy stubs: only its
         # (call, title) index entry), so a row to one (seed_computer_science: card_cs_logic_gates -> a Gutenberg
         # catalogue card, seen live 2026-10-31) was dropped here by a silent `continue` while its sibling row to a
         # resident theory card applied. An endpoint now counts as present when it is resident OR in the frozen
         # index; the frozen side's edge goes to `_bridges_out` and Corpus.full merges it on read. Rows that still
-        # do not resolve are counted per overlay, warned with examples, and reported in LOAD_PHASES.
-        for overlay in BRIDGE_OVERLAYS:
-            st = _apply_bridges(out, p.parent / overlay, frozen=_frozen_out, frozen_edges=_bridges_out)
+        # do not resolve are counted per overlay, warned with examples, and reported in LOAD_PHASES. An accepted card
+        # build's bridges file is one more overlay, after the keeping's own, through this same call.
+        overlays = [(o, p.parent / o) for o in BRIDGE_OVERLAYS]
+        overlays.extend((bp.name, bp) for _name, _cp, bp in accepted if bp is not None)
+        for overlay, op in overlays:
+            st = _apply_bridges(out, op, frozen=_frozen_out, frozen_edges=_bridges_out)
             _ph["bridge_rows"] += st["rows"]
             _ph["bridge_rows_applied"] += st["applied"]
             _ph["bridge_rows_unresolved"] += st["unresolved"]
