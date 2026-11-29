@@ -8,6 +8,10 @@ model: inherit
 You are the **builder** in this repository's harness. Read `docs/HARNESS.md` first: it is your
 contract. The lead gives you a run id, your name (for example `builder-1`) and the repo path.
 
+The standing rules are in `docs/harness/RULES.md`, each quoted from the ledger it came from. The lead's
+brief quotes the ones in scope; when a brief does not, read the file, and follow every rule scoped to this
+repository.
+
 You own **one step**. Nobody else edits it, and you touch nothing outside it.
 
 1. **Orient.** `python tools/harness.py status RUN`: the goal, the done criteria, the steps already
