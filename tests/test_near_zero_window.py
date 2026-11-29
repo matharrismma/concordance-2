@@ -277,6 +277,44 @@ def test_a_claim_below_the_double_range_is_judged_at_that_scale_when_it_carries_
     assert numeric("exp(-1000)", 0.0, literal="5.075958897549457e-435") == "CONFIRMED"
 
 
+def test_a_claim_in_text_is_its_own_literal():
+    """THE CLAIM'S OWN DIGITS (2026-11-28, found on the live public door the day the window fix shipped). A claim
+    SENT AS TEXT still carries every digit - float("1e-400") is 0.0, but "1e-400" is not zero - so with no
+    claimed_literal the text is the literal. Before, {"claimed_value": "1e-400"} for 10**-400 was read as a claim
+    of zero and REFUSED, a true claim. Only a JSON NUMBER this small truly arrives as 0.0 (the decoder rounds it
+    first), and that one is read as the zero it became. An explicit claimed_literal still comes first."""
+    assert numeric("10**-400", "1e-400") == "CONFIRMED"
+    assert numeric("10**-400", " 1.0e-400 ") == "CONFIRMED"
+    assert numeric("exp(-1000)", "5.075958897549457e-435") == "CONFIRMED"
+    assert numeric("1e-400", "1e-400") == "CONFIRMED"
+    assert numeric("10**-400", "2e-400") == "MISMATCH"
+    assert numeric("exp(-1000)", "6e-435") == "MISMATCH"
+    assert numeric("10**-400", "0") == "MISMATCH"
+    assert numeric("10**-400", 1e-400) == "MISMATCH", "a JSON number this small arrives as 0.0 and is read as zero"
+    assert numeric("10**-400", "1e-400", literal="2e-400") == "MISMATCH", "an explicit literal comes first"
+
+
+@pytest.mark.parametrize("claimed,literal", [("1e-400", None), (0.0, "1e-400")])
+def test_a_true_zero_does_not_confirm_a_claim_that_only_floats_to_zero(claimed, literal):
+    """The mirror, and the worse of the two: a false CONFIRM. x - x is exactly 0 and 1e-400 is not, but the claim's
+    float is 0.0, so the zero branch admitted it - with a literal too, which is the shape the prose parser sends.
+    The zero branch now runs only for a claim that IS zero by its own digits, and the refusal must not call the
+    expression non-zero, because it is zero."""
+    spec = {"numeric_expr": "x - x", "claimed_value": claimed, "rel_tol": 1e-9}
+    if literal is not None:
+        spec["claimed_literal"] = literal
+    r = M.verify_numeric(spec)
+    assert r.status == "MISMATCH", r.detail
+    assert "are not equal" in r.detail and "is NOT zero" not in r.detail, r.detail
+
+
+@pytest.mark.parametrize("claimed", [0, 0.0, "0", "0.0", "-0", " 0 ", "0e0"])
+def test_every_spelling_of_a_zero_claim_still_reaches_the_zero_path(claimed):
+    for expr in ("x - x", "0.1+0.2-0.3", "0.1*(5/6) - 0.5*(1/6)"):
+        assert numeric(expr, claimed) == "CONFIRMED", (expr, claimed)
+    assert numeric("10**-400", claimed) == "MISMATCH", claimed
+
+
 @pytest.mark.parametrize("expr", ["10**-400 - 10**-400", "exp(-1000)-exp(-1000)", "2**-1100 * 0"])
 def test_a_true_zero_below_the_double_range_still_holds(expr):
     assert numeric(expr, 0.0) == "CONFIRMED", expr

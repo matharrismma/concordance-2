@@ -1182,14 +1182,27 @@ def _exactly_zero(expr: str, var_names: List[str]) -> bool:
         return False
 
 
+def _literal_is_nonzero(literal: Any) -> bool:
+    """Is the claim's own literal a number that is provably NOT zero? Only a clean parse that sympy settles as
+    non-zero says yes: "1e-400" does, though its float is 0.0. Anything else - no literal, "0", a unit, a percent,
+    a parse failure - says no, and the claim is read by its float exactly as before."""
+    if literal in (None, ""):
+        return False
+    try:
+        return _parse(str(literal), [], rational=True).is_zero is False
+    except Exception:       # noqa: BLE001 - not a proof of non-zero; the float decides, as it always has
+        return False
+
+
 def _exact_decision(expr: str, var_names: List[str], literal: Any, rel_tol: float):
     """Decide a comparison the floats cannot: the quantity is below the smallest double, so it evaluated to 0.0
     and the window around it is 0.0 too. Returns True (the claim holds), False (it does not), or None - the
     engine cannot settle it and will not guess.
 
     The claim is read from its own LITERAL, because a number below the double range arrives as 0.0 and carries
-    nothing: float("1e-400") and float("2e-400") are both 0.0. With no literal the claim really is zero, and an
-    expression sympy proves non-zero is then refused, whatever its float says."""
+    nothing: float("1e-400") and float("2e-400") are both 0.0. A claim sent as text is its own literal (the
+    caller passes it). With no literal - a JSON number, which the decoder has already rounded to 0.0 - the claim
+    really is zero, and an expression sympy proves non-zero is then refused, whatever its float says."""
     try:
         ex = _parse(expr, var_names, rational=True)
         cl = _parse(str(literal), [], rational=True) if literal not in (None, "") else _parse("0", [], rational=True)
@@ -1255,7 +1268,18 @@ def verify_numeric(spec: Dict[str, Any]) -> VerifierResult:
     # 5.55e-17, and the minted seal change_of_domain.markov_detailed_balance_lambda_1_eigenvector
     # (0.1*(5/6) - 0.5*(1/6), float 1.39e-17) is exactly that case. hbar is not zero, so the window stands as
     # computed and refuses it.
-    if cv == 0.0 and _exactly_zero(str(expr), spec.get("variables") or []):
+    # THE CLAIM'S OWN DIGITS (2026-11-28). A number below the double range arrives as 0.0 and carries nothing,
+    # but a claim in TEXT still carries every digit: float("1e-400") is 0.0, while "1e-400" is not zero. So the
+    # claim's literal is claimed_literal when one is given, else the claim's own text; only a JSON NUMBER this
+    # small (rounded by the decoder before anything here sees it) is read as the zero it became. The digits are
+    # read only where that 0.0 would otherwise decide: the claim of zero just below, which they keep from
+    # confirming "x - x is 1e-400", and the underflow branch after it, which they let confirm "10**-400 is
+    # 1e-400" (it was refused). Both had held or failed only by the accident 0.0 == 0.0.
+    literal = spec.get("claimed_literal")
+    if literal in (None, "") and isinstance(claimed, str):
+        literal = claimed.strip()
+    claim_not_zero = cv == 0.0 and _literal_is_nonzero(literal)
+    if cv == 0.0 and not claim_not_zero and _exactly_zero(str(expr), spec.get("variables") or []):
         # The exact answer IS zero, so admit the claim and let the ORDINARY path below report it, exactly as it
         # always has. Nothing is added to `data` and no sentence of its own is written here, because a seal's
         # content hash is computed over this result: ten minted seals are provably-zero expressions
@@ -1275,13 +1299,16 @@ def verify_numeric(spec: Dict[str, Any]) -> VerifierResult:
     # change - refuses a claim of zero on it. Before this change it was confirmed, like everything else.)
     elif fv == 0.0 and cv == 0.0:
         data["below_double_range"] = True
-        held = _exact_decision(str(expr), spec.get("variables") or [], spec.get("claimed_literal"), rel_tol)
+        held = _exact_decision(str(expr), spec.get("variables") or [], literal, rel_tol)
         if held is None:
             return error(name, f"{expr} is below the smallest double and the engine cannot settle it exactly; "
                                f"it will not guess a verdict")
         if held:
             data["exact"] = True
             return confirm(name, f"{expr} and the claim agree exactly, below the double range.", data)
+        if claim_not_zero:
+            return mismatch(name, f"{expr} and the claim {literal} are not equal: below the smallest double both read "
+                                  f"as 0.0, and settled exactly they differ.", data)
         return mismatch(name, f"{expr} is NOT zero - it is smaller than the smallest double, so it reads as 0.0, "
                               f"and a float that underflowed is no evidence of a zero. State a claim this small "
                               f"as a literal to have it judged at that scale.", data)
