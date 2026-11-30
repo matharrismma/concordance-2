@@ -468,3 +468,4 @@ test_natural_links.py
 test_stick_forms_and_chains.py
 test_orch_or_entry.py
 test_near_zero_window.py
+test_semantic_supplement.py

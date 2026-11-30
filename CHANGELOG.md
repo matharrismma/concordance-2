@@ -7,6 +7,18 @@
   checked it, whether a seal was minted and, when nothing could be checked, why. Every value is a
   registered name, a fixed word or a number: never the claim, the query, the arguments or who called.
   The log stays operator-only (the Helm) and is never replicated.
+- A question about a word the keeping lacks is a miss again. Search's meaning supplement expanded
+  every word of the query as typed, so "what is X" brought back cards holding a neighbour of "what"
+  (`know`, `mind`, `good`) as though they answered X; a query made only of stopwords returned a full
+  page. The supplement now expands only the words the matcher counts as the subject, from the
+  matcher's own stop list. Lexical results are unchanged; a hit the supplement adds is still labelled
+  `via: "meaning"` and still sits below them.
+- The watchman walks every door in one run. Its timer unit ran one command per door, and systemd
+  does not start a oneshot's next command after one fails, so a red narrowhighway.com hid
+  narrowhighway.org in exactly those hours. `tools/watch.py` now takes each door with its record,
+  walks them all whatever the one before said, and exits with the worst result; run bare, it walks
+  both doors. The unit (`deploy/nh-watch.service`) has one `ExecStart` and has to be installed again
+  for the timer to use it.
 
 ## 2026-11-06
 

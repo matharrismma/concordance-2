@@ -12,6 +12,7 @@ until it has been seen red.
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -122,6 +123,109 @@ def test_every_check_names_the_defect_it_exists_for():
     """A watchman that says 'check 7 failed' teaches nothing at 3am."""
     for fn in watch.CHECKS:
         assert (fn.__doc__ or "").strip(), f"{fn.__name__} must say what it is guarding"
+
+
+# ── one door's red never hides another's ────────────────────────────────────────────────────────
+#
+# 2026-11-30: the watchman had not walked narrowhighway.org since 2026-10-06, and nobody had asked
+# it to stop. The timer's unit ran one command per door; systemd does not start a oneshot's next
+# command after one fails; .com was red. In every month of the history file .org is short of .com
+# by exactly .com's count of red hours (5, 184, 610, 718). The doors are now walked in ONE run.
+
+DOOR_A, DOOR_B = "https://a.example.invalid", "https://b.example.invalid"
+
+
+def _a_broken_and_a_sound_door(monkeypatch):
+    """DOOR_A serves junk for the nonsense question; DOOR_B is sound. One check, so the count is plain."""
+    def _g(host, path, timeout=60):
+        if host == DOOR_A:
+            return 200, {"count": 3, "results": [{"title": "Meditations 8.51"}]}, 9
+        return 200, {"count": 0, "results": []}, 9
+    monkeypatch.setattr(watch, "_get", _g)
+    monkeypatch.setattr(watch, "CHECKS", [watch.check_a_miss_stays_a_miss])
+
+
+def _record(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_a_broken_door_does_not_stop_the_next_doors_checks(monkeypatch, tmp_path):
+    _a_broken_and_a_sound_door(monkeypatch)
+    a, b = tmp_path / "watch.json", tmp_path / "watch_org.json"
+    rc = watch.main(["--host", DOOR_A, "--json", str(a), "--host", DOOR_B, "--json", str(b)])
+    assert rc == 1, "a broken door must still fail the run"
+    assert _record(a)["counts"][watch.BROKEN] == 1
+    rb = _record(b)                       # the door AFTER the broken one was walked, and recorded
+    assert rb["host"] == DOOR_B and rb["ran"] == 1 and rb["counts"][watch.HOLDS] == 1
+    history = [json.loads(x) for x in
+               (tmp_path / "watch_history.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert [h["host"] for h in history] == [DOOR_A, DOOR_B]
+    assert history[0]["broken"] == ["a miss stays a miss"] and history[1]["broken"] == []
+
+
+def test_the_broken_door_is_reported_whichever_place_it_holds(monkeypatch, tmp_path):
+    """The worst result is the exit code: a sound door walked last must not report green over a
+    broken one walked first, nor the other way about."""
+    _a_broken_and_a_sound_door(monkeypatch)
+    assert watch.main(["--host", DOOR_B, "--host", DOOR_A]) == 1
+    assert watch.main(["--host", DOOR_A, "--host", DOOR_B]) == 1
+    assert watch.main(["--host", DOOR_B, "--host", DOOR_B]) == 0
+
+
+def test_a_door_whose_walk_falls_over_does_not_stop_the_next(monkeypatch, tmp_path):
+    """Not a check raising (watch() already holds that) but the walk itself — a record that cannot
+    be written, say. The next door is still walked, and the run still refuses to call itself clean."""
+    _a_broken_and_a_sound_door(monkeypatch)
+    real = watch.walk
+
+    def _walk(host, record=""):
+        if host == DOOR_A:
+            raise OSError("the record could not be written")
+        return real(host, record)
+    monkeypatch.setattr(watch, "walk", _walk)
+    b = tmp_path / "watch_org.json"
+    rc = watch.main(["--host", DOOR_A, "--json", str(tmp_path / "watch.json"),
+                     "--host", DOOR_B, "--json", str(b)])
+    assert rc == 2, "a door that could not be reported is not a pass"
+    assert _record(b)["host"] == DOOR_B
+
+
+def test_with_no_door_named_every_door_is_walked(monkeypatch):
+    """The hive calls the watchman bare (tools/hive_cycle.py); bare used to mean .com alone."""
+    walked = []
+    monkeypatch.setattr(watch, "walk", lambda host, record="": walked.append((host, record)) or 0)
+    assert watch.main([]) == 0
+    assert walked == [(d, "") for d in watch.DOORS]
+    assert {"https://narrowhighway.com", "https://narrowhighway.org"} <= set(watch.DOORS)
+
+
+def test_a_record_is_named_for_every_door_or_for_none(monkeypatch, tmp_path):
+    """One --json for two doors would leave one door unrecorded, silently."""
+    monkeypatch.setattr(watch, "walk", lambda host, record="": 0)
+    with pytest.raises(SystemExit) as e:
+        watch.main(["--host", DOOR_A, "--host", DOOR_B, "--json", str(tmp_path / "one.json")])
+    assert e.value.code == 2
+
+
+def _unit_commands() -> list:
+    """The unit's ExecStart commands, each with its continuation lines joined."""
+    text = (ROOT / "deploy" / "nh-watch.service").read_text(encoding="utf-8").replace("\r\n", "\n")
+    lines = [ln for ln in text.replace("\\\n", " ").split("\n") if not ln.lstrip().startswith("#")]
+    return [ln.split("=", 1)[1] for ln in lines if ln.startswith("ExecStart=")]
+
+
+def test_the_timers_unit_walks_every_door_in_one_command():
+    """THE DEFECT ITSELF. Two ExecStart lines in a oneshot unit are a chain: the second runs only
+    if the first exits 0. A second one here would bring the blindness straight back."""
+    commands = _unit_commands()
+    assert len(commands) == 1, f"{len(commands)} ExecStart lines: a failed one skips the rest"
+    words = commands[0].split()
+    assert "tools/watch.py" in words
+    doors = [words[i + 1] for i, w in enumerate(words) if w == "--host"]
+    assert doors == list(watch.DOORS), "the timer must walk every door the watchman knows"
+    records = [words[i + 1] for i, w in enumerate(words) if w == "--json"]
+    assert len(records) == len(doors) and len(set(records)) == len(records), "one record per door"
+    assert [r.rsplit("/", 1)[-1] for r in records] == ["watch.json", "watch_org.json"]
 
 
 if __name__ == "__main__":

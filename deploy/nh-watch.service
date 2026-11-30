@@ -16,6 +16,12 @@
 # A non-zero exit is a BROKEN invariant, so `systemctl is-failed nh-watch.service` is the one-word
 # answer to "is anything wrong". CANNOT_CHECK never fails the unit: a check that could not run is
 # not a check that failed, and crying wolf is how a watchman gets ignored.
+#
+# ONE ExecStart, AND IT NAMES EVERY DOOR. This unit once had one ExecStart per door. systemd runs a
+# oneshot's commands in order and, when one fails, does not start the rest — so whenever the first
+# door was red the second was never walked, and its record went stale in exactly the hours something
+# was wrong. tools/watch.py walks every door it is given in one run and exits with the worst result;
+# tests/test_watch.py refuses a second ExecStart here.
 [Unit]
 Description=Narrow Highway — the watchman (live invariants over the wire)
 After=network-online.target
@@ -28,7 +34,6 @@ WorkingDirectory=/home/nh/concordance-2
 Environment=PYTHONPATH=/home/nh/concordance-2/src
 Environment=CONCORDANCE_DATA_DIR=/home/nh/concordance-2/data
 ExecStart=/home/nh/concordance-2/.venv/bin/python tools/watch.py \
-    --host https://narrowhighway.com --json /home/nh/concordance-2/data/watch.json
-ExecStart=/home/nh/concordance-2/.venv/bin/python tools/watch.py \
+    --host https://narrowhighway.com --json /home/nh/concordance-2/data/watch.json \
     --host https://narrowhighway.org --json /home/nh/concordance-2/data/watch_org.json
 TimeoutStartSec=600

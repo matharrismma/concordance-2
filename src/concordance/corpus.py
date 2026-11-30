@@ -2279,6 +2279,33 @@ def subject_of(query: str) -> Optional[str]:
     return c._subject_of(toks, c._idf(toks))
 
 
+def _meaning_words(query: str) -> List[str]:
+    """The words of a query the semantic supplement may expand: the ones the question is ABOUT.
+
+    STOPWORDS ARE NOT A SUBJECT, on this path too, and from the same list as both matchers
+    (corpus_db._STOP). The sealed index was built with its own, shorter list — "what", "how", "why",
+    "where", "about", "can", "any" and two dozen more are words in its table, each with neighbours — and
+    the supplement handed it every word of the query as typed. So the matcher dropped "what" and the
+    supplement put it back as `how know mind good any can`: the 2026-08-01 defect ("what is Mahavira"
+    answered with Marcus Aurelius) through a third door, after the first two were closed.
+
+    A word is refused when the matcher would drop it, or when the STEM the index looks it up by is a
+    stopword ("what's" stems to "what"; "does" is dropped as itself, and its stem "doe" is never read).
+    Everything else passes through exactly as typed, so a content word expands as it always did.
+    """
+    from .corpus_db import _STOP
+    from . import semantic
+    words = []
+    for w in str(query or "").split():
+        toks = _tokens(w)
+        if not toks or all(t in _STOP for t in toks):
+            continue                  # the matcher drops it: it names no subject
+        if semantic.stem(w) in _STOP:
+            continue                  # its neighbour list was counted from the stopword's own uses
+        words.append(w)
+    return words
+
+
 _SEARCH_TOPK = 60     # cache the top-K scored list; any limit <= K is served by slicing it
 
 
@@ -2360,13 +2387,18 @@ def _search_impl(corpus: "Corpus", query: str, limit: int = 25, include_witness:
     # THE SEMANTIC SUPPLEMENT — the answer-path, live (docs/THE_WATCH.md step 5). Only when there is ROOM
     # below the lexical hits (a thin result is the paraphrase case), reach matches that share MEANING but
     # not words: expand the query with sealed meaning-neighbours and run the SAME ranker on the expanded
-    # query. Appended BELOW, never reordering the trusted lexical hits; the ranker's own subject partition
-    # (now seeing the expansion terms) keeps it honest. Labeled via="meaning". It can only ADD, never hurt.
+    # query. Appended BELOW, never reordering the trusted lexical hits. Labeled via="meaning".
+    #
+    # ONLY THE WORDS THE QUESTION IS ABOUT ARE EXPANDED (_meaning_words). The subject partition does NOT
+    # keep an expansion honest when the subject is absent: it excludes only when some card holds the seat,
+    # and a word no card holds seats nobody. So "what is <a word we lack>" expanded "what" into `know`,
+    # `mind`, `good`, and every card holding one of those came back as an answer to a question about
+    # nothing — the watchman's "a miss stays a miss", broken on every hourly run from 2026-10-06.
     if len(out) < limit:
         try:
             from . import semantic
             if semantic.available():
-                extra = semantic.expand(query.split())
+                extra = semantic.expand(_meaning_words(query))
                 if extra:
                     have = {c.get("id") for c in out}
                     exp_q = query + " " + " ".join(extra)

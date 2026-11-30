@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """THE WATCHMAN — walk the live doors the way a person does, and say plainly what is wrong.
 
-    python tools/watch.py                          # the live surfaces
-    python tools/watch.py --host https://narrowhighway.org
-    python tools/watch.py --json data/watch.json   # write the record (the timer does this)
+    python tools/watch.py                          # every live door (DOORS), one after the other
+    python tools/watch.py --host https://narrowhighway.org        # one door
+    python tools/watch.py --host A --json a.json --host B --json b.json
+                                                   # each door with its record (the timer does this)
+
+ONE DOOR'S RED NEVER HIDES ANOTHER'S. Every door named is walked in the one run, and the exit code
+is the worst any of them gave.
 
 WHY THIS EXISTS, and why it is not more tests. On 2026-08-01 six real defects were found in one
 day. The gate was green through every one of them. The suite had 1,000+ passing tests, the moat
@@ -46,7 +50,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from typing import Any, Callable, Dict, List
+from typing import Any, Callable, Dict, List, Optional
 
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -55,6 +59,10 @@ except Exception:  # noqa: BLE001
 
 HOLDS, BROKEN, CANNOT = "HOLDS", "BROKEN", "CANNOT_CHECK"
 TIMEOUT = 60
+
+# THE DOORS. One engine serves both faces, yet a face can break alone (a route, a surface gate, the
+# proxy in front of it), so each is walked on its own. With no --host, every one of these is walked.
+DOORS = ("https://narrowhighway.com", "https://narrowhighway.org")
 
 # A term no archive holds and no card mentions — so a miss stays a miss. Deliberately nonsense:
 # a real word would eventually be acquired and the check would rot into a false alarm.
@@ -308,15 +316,11 @@ def watch(host: str) -> Dict[str, Any]:
             "crashed": crashed, "counts": counts, "checks": results}
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--host", default="https://narrowhighway.com")
-    ap.add_argument("--json", default="", help="write the record here (and append to history)")
-    args = ap.parse_args()
-
-    print(f"THE WATCHMAN — {args.host}")
+def walk(host: str, record: str = "") -> int:
+    """Walk ONE door, print what was found, write its record. 0 holds · 1 broken · 2 refused to report."""
+    print(f"THE WATCHMAN — {host}")
     print(f"  {len(CHECKS)} live checks, each one a defect that actually happened\n")
-    rep = watch(args.host)
+    rep = watch(host)
 
     # THE COVERAGE GATE, on the watchman itself. A tidy table over a subset is worse than nothing.
     if rep["crashed"]:
@@ -335,8 +339,8 @@ def main() -> int:
     print(f"\n  {c[HOLDS]} hold · {c[BROKEN]} broken · {c[CANNOT]} could not be checked "
           f"({rep['ran']}/{rep['planned']} ran)")
 
-    if args.json:
-        p = args.json
+    if record:
+        p = record
         os.makedirs(os.path.dirname(p) or ".", exist_ok=True)
         with open(p, "w", encoding="utf-8") as fh:
             json.dump(rep, fh, ensure_ascii=False, indent=1)
@@ -350,6 +354,41 @@ def main() -> int:
 
     # CANNOT_CHECK is not a failure. Only a broken invariant is.
     return 1 if c[BROKEN] else 0
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--host", action="append", default=None,
+                    help="a door to walk; repeat it for more. Default: every door in DOORS")
+    ap.add_argument("--json", action="append", default=None,
+                    help="write that door's record here (and append to history); one per door, "
+                         "in the same order")
+    args = ap.parse_args(argv)
+    hosts = args.host or list(DOORS)
+    records = args.json or []
+    if records and len(records) != len(hosts):
+        ap.error(f"{len(records)} --json for {len(hosts)} door(s): give one record per door, or none")
+
+    # EVERY DOOR IS WALKED, WHATEVER THE DOOR BEFORE IT SAID. The timer ran one command per door,
+    # and systemd does not start a oneshot's next command after one fails — so in every hour .com
+    # was red, .org was not walked at all. The history file counts it: .org is short of .com by 5
+    # walks in August 2026, 184 in September, 610 in October and 718 in November, and each of
+    # those is that month's count of red .com hours, exactly. The watchman went blind to one door
+    # in just the hours it had found something wrong with the other. So the doors are walked HERE,
+    # in one process, each in its own guard; the exit code is the worst any door gave.
+    codes = []
+    for i, host in enumerate(hosts):
+        if i:
+            print()
+        try:
+            codes.append(walk(host, records[i] if records else ""))
+        except Exception as e:  # noqa: BLE001 — one door's walk falling over must not hide the next
+            print(f"REFUSING TO REPORT — the walk of {host} fell over: {type(e).__name__}: {e}")
+            codes.append(2)
+    if len(hosts) > 1:
+        said = {0: "holds", 1: "BROKEN", 2: "NOT REPORTED"}
+        print("\n  " + " · ".join(f"{h} {said[c]}" for h, c in zip(hosts, codes)))
+    return max(codes)
 
 
 if __name__ == "__main__":
