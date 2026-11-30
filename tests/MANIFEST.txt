@@ -231,6 +231,7 @@ test_materials_science.py
 test_math_expansion.py
 test_mathematics.py
 test_mcp.py
+test_mcp_call_record.py
 test_mcp_contracts.py
 test_mcp_gate.py
 test_mcp_http.py

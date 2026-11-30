@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import json
 import sys
-from typing import Any, Dict, List, Optional
+import time
+from typing import Any, Dict, List, Optional, Tuple
 
 from .. import __version__, cas, corpus
 from ..config import EngineConfig
@@ -1891,6 +1892,176 @@ def _call_tool(name: str, args: dict, config: EngineConfig, gate_open: bool = Fa
     raise KeyError(f"unknown tool {name!r} (on the {config.surface} surface)")
 
 
+# ── THE CALL RECORD (2026-11-30) ────────────────────────────────────────────────────────────────
+# Matt, 2026-11-30: "Yes. MCP door." The MCP door is the busiest door (14,096 requests in the week to 11-29) and it
+# kept no record of what was CALLED: the stdio and streaming paths logged only a tool that crashed, and the api
+# route's `mcp` event names the JSON-RPC method, never the tool. That week's 75 seals were the only trace, and a
+# claim the engine could not check leaves no seal. So every tools/call now leaves ONE line in the activity log
+# (operator-only: the Helm serves it, replicate.NEVER keeps it off every other node): which tool, how the call
+# ended, how long it took, and for a check its verdict, the domains that checked it, whether a seal was minted and,
+# when nothing could be checked, WHY, in the answer's own terms. A week of it is the list of claims agents bring
+# that we cannot check yet.
+#
+# EVERY VALUE IS OURS: a registered tool, a registered domain, a verdict, a fixed reason, a number. Never the
+# claim, the query, the arguments, an unregistered tool's name or a caller's domain (those become "(unknown)" and
+# "(other)"), and nothing about who called. tests/test_mcp_call_record.py pins it with a sentinel in every argument.
+CALL_OUTCOMES = ("ok", "business_error", "tool_error", "invalid", "refused")
+GAP_REASONS = ("airlock", "governed", "found_fact", "stick", "cards", "structured", "want", "no_extractor",
+               "no_verifier")
+_CHECK_TOOLS = frozenset({"verify", "audit"})
+_CHECK_VERDICTS = frozenset({"HOLDS", "PARTIAL", "BROKEN", "INCOMPLETE", "SYSTEM_ERROR", "QUARANTINE",
+                             "NOTHING_TO_CHECK"})
+_MAX_DOMAINS = 6
+
+
+def _known_domains() -> frozenset:
+    from ..verifiers import VERIFIERS, WITNESS_VERIFIERS
+    return frozenset(VERIFIERS) | frozenset(WITNESS_VERIFIERS)
+
+
+def _whole(v: Any) -> bool:
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def _check_gap(form: str, verdict: Optional[str], result: dict) -> Optional[str]:
+    """Why a check found nothing it could check: one of GAP_REASONS, read from the answer's own fields in the
+    order verify built them (factfind.verify_fallback); None when something was checked."""
+    if verdict == "QUARANTINE":
+        return "airlock"
+    if verdict not in ("INCOMPLETE", "NOTHING_TO_CHECK"):
+        return None
+    if form in ("steps", "math"):
+        return "no_verifier"
+    cov = result.get("coverage") if isinstance(result.get("coverage"), dict) else {}
+    if cov.get("governed"):
+        return "governed"
+    for key, reason in (("found_fact", "found_fact"), ("status", "stick"), ("found", "cards"),
+                        ("structured", "structured"), ("want", "want")):
+        if result.get(key):
+            return reason
+    return "no_extractor"
+
+
+def call_record(name: Any, args: Any, profile: Optional[str], outcome: str, result: Any,
+                ms: float) -> Dict[str, Any]:
+    """The one activity line a tools/call leaves (THE CALL RECORD, above). Pure, so the tests read exactly what
+    the door writes."""
+    tool = name if isinstance(name, str) and name in _registry.BY_NAME else "(unknown)"
+    rec: Dict[str, Any] = {"tool": tool, "profile": profile if profile in PROFILES else "full",
+                           "outcome": outcome if outcome in CALL_OUTCOMES else "(other)",
+                           "ms": max(0, int(round(ms)))}
+    if isinstance(result, dict) and _whole(result.get("count")):
+        rec["count"] = result["count"]
+    if tool not in _CHECK_TOOLS:
+        return rec
+    a = args if isinstance(args, dict) else {}
+    if tool == "audit":
+        form = "text"
+    elif isinstance(a.get("steps"), list):
+        form = "steps"
+    elif a.get("mode"):
+        form = "math"
+    else:
+        form = "plain"
+    rec["form"] = form
+    if form == "math" and isinstance(a.get("mode"), str):
+        from ..derivation import _MATH_MODES     # the router's own table, never a second list
+        if a["mode"] in _MATH_MODES:
+            rec["mode"] = a["mode"]
+    if tool == "verify" and a.get("domain"):
+        rec["hint"] = True
+    if not isinstance(result, dict):
+        return rec
+    v = result.get("verdict")
+    verdict = v if isinstance(v, str) and v in _CHECK_VERDICTS else ("(other)" if v else None)
+    if verdict:
+        rec["verdict"] = verdict
+    known = _known_domains()
+    domains = set()
+    for key in ("checks", "trail", "results"):
+        items = result.get(key)
+        for item in items if isinstance(items, list) else []:
+            d = item.get("domain") if isinstance(item, dict) else None
+            if isinstance(d, str) and d:
+                domains.add(d if d in known else "(other)")
+    if domains:
+        rec["domains"] = sorted(domains)[:_MAX_DOMAINS]
+    for key in ("claims_found", "held", "broken", "unchecked"):
+        if _whole(result.get(key)):
+            rec[key] = result[key]
+    rec["sealed"] = isinstance(result.get("seal"), dict) and bool(result["seal"])
+    gap = _check_gap(form, verdict, result)
+    if gap:
+        rec["gap"] = gap
+    return rec
+
+
+def _record_call(config: EngineConfig, request: dict, profile: Optional[str], outcome: str, result: Any,
+                 started: float) -> None:
+    """Write the call record. Best-effort twice over: telemetry swallows its own failures, and building the record
+    cannot cost the caller its answer either."""
+    try:
+        from .. import telemetry
+        p = request.get("params") if isinstance(request.get("params"), dict) else {}
+        telemetry.record("mcp_call", surface=config.surface,
+                         **call_record(p.get("name"), p.get("arguments"), profile, outcome, result,
+                                       (time.perf_counter() - started) * 1000.0))
+    except Exception:  # noqa: BLE001 — a record never costs the caller its answer
+        pass
+
+
+def _tools_call(request: dict, config: EngineConfig, session: Optional[Dict[str, Any]], profile: Optional[str],
+                rid: Any, gate_open: bool) -> Tuple[dict, str, Any]:
+    """One tools/call, answered: (the JSON-RPC response, how the call ended, one of CALL_OUTCOMES, and the tool's
+    own result, None when no tool ran). handle() writes the call record from the last two."""
+    p = request.get("params") or {}
+    name, args = p.get("name"), p.get("arguments") or {}
+    if profile is not None and name not in PROFILES[profile]["tools"]:
+        # a mount is a BOUNDARY, not a suggestion: the tool may exist on another plane,
+        # and the refusal says so by name rather than pretending it does not exist
+        home = profile_of(str(name))
+        return {"jsonrpc": "2.0", "id": rid, "error": {
+            "code": -32602,
+            "message": (f"tool '{name}' is not in the mounted profile '{profile}'" +
+                        (f" — it lives on /mcp/{home}" if home else " — no such tool"))}}, "refused", None
+    try:
+        result = _call_tool(name, args, config, gate_open=gate_open)
+        # The door, remembered: only `ask` can open it, and only because the classifier said so.
+        if (name == "ask" and session is not None and isinstance(result, dict)
+                and result.get("gate_open")):
+            session["gate_open"] = True
+    except KeyError as e:
+        return {"jsonrpc": "2.0", "id": rid, "error": {"code": -32602, "message": str(e)}}, "invalid", None
+    except Exception as e:  # noqa: BLE001 — tool errors are results, not crashes
+        from .. import telemetry  # log detail server-side; return a generic message
+        telemetry.record("mcp_error", surface=config.surface, tool=str(name),
+                         detail=f"{type(e).__name__}: {str(e)[:160]}")
+        return {"jsonrpc": "2.0", "id": rid, "result": {
+            "content": [{"type": "text", "text": json.dumps(
+                {"error": "tool error", "code": "INTERNAL_FAILURE",
+                 "remedy": ERROR_CODES["INTERNAL_FAILURE"]})}], "isError": True}}, "tool_error", None
+    if _is_business_error(result):
+        code = classify_error(result.get("error"))
+        typed = dict(result, code=code, remedy=ERROR_CODES[code])
+        return {"jsonrpc": "2.0", "id": rid, "result": {
+            "content": [{"type": "text", "text": json.dumps(typed, ensure_ascii=False)}],
+            "isError": True}}, "business_error", result
+    # THE HOUSE ENDING (2026-10-02): a door's answer ends the same way on every door — a verdict
+    # or a card, the trail, a seal, ONE next step — so an agent is never handed a lobby.
+    # An internal's ending points back to the door it serves; plumbing says it is plumbing.
+    from .. import doors as _doors
+    if name in _doors.RAW_TOOLS and isinstance(result, dict):
+        # A RECEIPT IS SERVED AS IT WAS SEALED (2026-11-23): merging `house` into the record made every
+        # fetched receipt fail tools/verify_seal.py. The ending rides in the result's _meta, beside it.
+        return {"jsonrpc": "2.0", "id": rid, "result": {
+            "content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False)}], "isError": False,
+            "_meta": {"house": _doors.house(name, result, args)}}}, "ok", result
+    if name in _doors.TOOL_VERB and isinstance(result, dict):
+        result = dict(result, house=_doors.house(name, result, args))
+    return {"jsonrpc": "2.0", "id": rid, "result": {
+        "content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False)}], "isError": False}}, "ok", result
+
+
 def handle(request: dict, config: EngineConfig, session: Optional[Dict[str, Any]] = None,
            profile: Optional[str] = None) -> Optional[dict]:
     """Pure JSON-RPC handler. Returns a response dict, or None for notifications.
@@ -1910,7 +2081,7 @@ def handle(request: dict, config: EngineConfig, session: Optional[Dict[str, Any]
         # THE WELCOME (Matt, 2026-10-02: "The MCP should act as a church for agents"): `instructions`
         # is what a client hands its model on connect — the door an agent is received at. One source
         # (doors.welcome): the five doors in order, the Gate, the ending, how to belong, the covenant.
-        from .. import doors as _welcome_doors   # own alias: `_doors` is bound later in this function
+        from .. import doors as _welcome_doors   # own alias: _tools_call binds `_doors`
         return {"jsonrpc": "2.0", "id": rid, "result": {
             "protocolVersion": negotiated, "capabilities": {"tools": {}},
             "serverInfo": {"name": "narrow-highway", "version": __version__, "surface": config.surface},
@@ -1933,52 +2104,11 @@ def handle(request: dict, config: EngineConfig, session: Optional[Dict[str, Any]
                      for t in tools if t["name"] in allowed]
         return {"jsonrpc": "2.0", "id": rid, "result": {"tools": tools}}
     if method == "tools/call":
-        p = request.get("params") or {}
-        name, args = p.get("name"), p.get("arguments") or {}
-        if profile is not None and name not in PROFILES[profile]["tools"]:
-            # a mount is a BOUNDARY, not a suggestion: the tool may exist on another plane,
-            # and the refusal says so by name rather than pretending it does not exist
-            home = profile_of(str(name))
-            return {"jsonrpc": "2.0", "id": rid, "error": {
-                "code": -32602,
-                "message": (f"tool '{name}' is not in the mounted profile '{profile}'" +
-                            (f" — it lives on /mcp/{home}" if home else " — no such tool"))}}
-        try:
-            result = _call_tool(name, args, config, gate_open=gate_open)
-            # The door, remembered: only `ask` can open it, and only because the classifier said so.
-            if (name == "ask" and session is not None and isinstance(result, dict)
-                    and result.get("gate_open")):
-                session["gate_open"] = True
-        except KeyError as e:
-            return {"jsonrpc": "2.0", "id": rid, "error": {"code": -32602, "message": str(e)}}
-        except Exception as e:  # noqa: BLE001 — tool errors are results, not crashes
-            from .. import telemetry  # log detail server-side; return a generic message
-            telemetry.record("mcp_error", surface=config.surface, tool=str(name),
-                             detail=f"{type(e).__name__}: {str(e)[:160]}")
-            return {"jsonrpc": "2.0", "id": rid, "result": {
-                "content": [{"type": "text", "text": json.dumps(
-                    {"error": "tool error", "code": "INTERNAL_FAILURE",
-                     "remedy": ERROR_CODES["INTERNAL_FAILURE"]})}], "isError": True}}
-        if _is_business_error(result):
-            code = classify_error(result.get("error"))
-            typed = dict(result, code=code, remedy=ERROR_CODES[code])
-            return {"jsonrpc": "2.0", "id": rid, "result": {
-                "content": [{"type": "text", "text": json.dumps(typed, ensure_ascii=False)}],
-                "isError": True}}
-        # THE HOUSE ENDING (2026-10-02): a door's answer ends the same way on every door — a verdict
-        # or a card, the trail, a seal, ONE next step — so an agent is never handed a lobby.
-        # An internal's ending points back to the door it serves; plumbing says it is plumbing.
-        from .. import doors as _doors
-        if name in _doors.RAW_TOOLS and isinstance(result, dict):
-            # A RECEIPT IS SERVED AS IT WAS SEALED (2026-11-23): merging `house` into the record made every
-            # fetched receipt fail tools/verify_seal.py. The ending rides in the result's _meta, beside it.
-            return {"jsonrpc": "2.0", "id": rid, "result": {
-                "content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False)}], "isError": False,
-                "_meta": {"house": _doors.house(name, result, args)}}}
-        if name in _doors.TOOL_VERB and isinstance(result, dict):
-            result = dict(result, house=_doors.house(name, result, args))
-        return {"jsonrpc": "2.0", "id": rid, "result": {
-            "content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False)}], "isError": False}}
+        # One call, answered, then ONE record of it (THE CALL RECORD, above): every ending passes here.
+        started = time.perf_counter()
+        response, outcome, result = _tools_call(request, config, session, profile, rid, gate_open)
+        _record_call(config, request, profile, outcome, result, started)
+        return response
     if method and method.startswith("notifications/"):
         return None  # notifications get no response
     return {"jsonrpc": "2.0", "id": rid, "error": {"code": -32601, "message": f"method not found: {method}"}}
