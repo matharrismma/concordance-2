@@ -2,6 +2,14 @@
 
 ## 2026-12-01
 
+- The hive walks the village. A new step, `village` (`tools/village_round.py`), puts the village's
+  own given questions to the faces each day and writes one ledger line per face: how many cards its
+  shelves hold, which of its shelf names hold none, and whether its own shelves returned anything,
+  only the whole keeping did, or nothing did. It is a map and it is read-only: it opens no want, seals
+  nothing, lays no trail, and its one write is its own report (`data/village.json`, with a line in
+  `data/village_history.jsonl`). It does not grade an answer — a card coming back is not the question
+  being answered — and it says so beside its table.
+
 - The watchman's handle check tells an app in front of the engine from an engine that stopped
   counting. narrowhighway.org is the witness app; it holds no shards and its `/health` reports none,
   so the first hour that door was walked again the check read BROKEN there. Through such a door the

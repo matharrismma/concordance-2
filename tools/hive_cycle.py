@@ -25,9 +25,17 @@ deliberately does NOT port V1's `suggest_connections.py` or `skill_capacity.py`,
 `propose_edges.py` and `shepherd_rounds.py` already do those jobs here. Consolidate; never stack a
 second tool beside a working one.
 
+ONE STEP HAS BEEN ADDED SINCE, and it is not a worker (2026-12-01, on the owner's word). `village`
+runs `tools/village_round.py`, which did not exist: until then no step named a face and no face named
+the want list, so the hive dug without knowing where the village was hungry. It fills nothing and
+proposes nothing — it walks the village's own questions and writes down which face's shelves came up
+short. It stacks beside no working tool: the dead-shelf rule it uses is `check_deck_coverage.coverage`,
+and the gathering it reads is the faces' own, called. The rule above stands for everything that WORKS.
+
 THE THREE PARTS OF THE HIVE, which is Matt's own division:
 
-  DEMAND   what people actually asked for -- the want list, dug by shepherd_rounds
+  DEMAND   what people actually asked for -- the want list, dug by shepherd_rounds; and where the
+           village's own shelves are thin, walked by village_round
   SUPPLY   worker bees filling the corpus
   REFINE   improving what is held and FINDING THE CONNECTIONS -- propose_edges, theory_map
 
@@ -66,7 +74,8 @@ PYTHON = sys.executable
 # key       the --only selector and the ledger source name
 # part      DEMAND / SUPPLY / REFINE -- Matt's own division of the hive
 # estimate  CONSERVATIVE MAXIMUM dollars. 0.0 means deterministic: no API, always runs.
-# argv      a tool THAT ALREADY EXISTS in this repo. Adding a new worker here is a mistake.
+# argv      a tool THAT ALREADY EXISTS in this repo. Adding a new worker here is a mistake (the one step
+#           added since, `village`, measures and is accounted for in the docstring above).
 STEPS = [
     {
         "key": "watch",
@@ -84,6 +93,17 @@ STEPS = [
         # --apply never reached the worker. In apply mode the worker files what it dug.
         "apply_argv": [PYTHON, "tools/shepherd_rounds.py", "--apply"],
         "note": "dig the want list -- what people actually asked for and we did not have",
+    },
+    {
+        # THE VILLAGE'S HALF OF DEMAND (2026-12-01, the owner's word: "Yes, build it"). The want list says what
+        # a person asked for and we lacked; this says which FACE's own shelves are thin, from the village's own
+        # given questions. A measurer: it opens no want, lays no trail and decides nothing -- see its docstring.
+        "key": "village",
+        "part": "DEMAND",
+        "estimate": 0.0,
+        "argv": [PYTHON, "tools/village_round.py"],
+        "apply_argv": [PYTHON, "tools/village_round.py", "--record"],   # apply = keep the report it walked
+        "note": "walk the village with its own questions -- which face's shelves are thin",
     },
     {
         "key": "connections",

@@ -57,7 +57,7 @@ files in `deploy/`. The merge itself did not touch the box; the next deploy re-v
 | `nh-assay` | 05:10 nightly | `tools/live_assay.py` — every probe that ever passed must still pass; recall may only rise |
 | `nh-benchmarks` | 05:20 nightly | `tools/benchmarks.py` — every domain golden, the derivation moat, every admitted spec, ratcheted |
 | `nh-restore-drill` | 1st of the month 05:30 | `tools/ark/restore_drill.sh` — restore the newest nightly tar to scratch and check it |
-| `nh-hive` | 10:00 daily | the hive (dig, fill, refine, connect) — writes the box-owned `site/theories.html` |
+| `nh-hive` | 10:00 daily | the hive (dig, fill, refine, connect) — writes the box-owned `site/theories.html`, and its `village` step writes `data/village.json` (which face's shelves are thin; read-only) |
 
 `systemctl list-timers 'nh-*'` shows the next and last runs. Install a new or changed timer with the
 same `cp` + `daemon-reload` + `enable --now` as a service (§8).
