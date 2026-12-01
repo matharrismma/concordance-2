@@ -43,6 +43,12 @@ IT IS READ-ONLY, by construction and by test (tests/test_village_round.py):
   * its only write is its own report, and only with --record.
 Like every hive worker it loads the keeping, and so may refresh the keeping's load cache.
 
+CARD PATHS, AND THEIR DRIFT. A face may also draw on a card path — a call number naming a box
+(`codex.creeds`). The round walks each path with the keeping's own walk and writes how many cards it holds. A
+path that holds none is a DEAD PATH and is reported beside the dead shelf names, because a path can rot exactly
+as those eight shelf names did. `by path` counts the questions on which a walked card was among what the face
+gathered — again a count of cards that came back, never a grade.
+
 THREE STATES, NEVER TWO. A face with no question to its name, or whose every question went to the crisis
 gate, is UNMEASURED — not fed and not hungry. And a round that cannot run REFUSES rather than print a tidy
 table: no questions, an empty keeping, a question labelled for a face that does not exist, a search that
@@ -95,37 +101,66 @@ def questions(path: Path = BATTERY) -> List[Dict[str, Any]]:
             for r in rows if isinstance(r, dict) and str(r.get("text") or "").strip()]
 
 
-def gather(face_id: str, text: str, search_fn: SearchFn,
-           crisis_fn: Optional[Callable[[str], bool]] = None) -> str:
-    """How one face's gathering went for one question — by CALLING the face, never by restating it.
+WalkFn = Callable[[str], List[str]]
 
-    faces.compose scopes the search to the face's shelves and falls back to the whole keeping when they
-    return nothing. That rule lives there; if it changes, this follows. Only the search is wrapped, to
-    count; discern and the faculties are stood down because nothing here reads them."""
+
+def gathering(face_id: str, text: str, search_fn: SearchFn,
+              crisis_fn: Optional[Callable[[str], bool]] = None,
+              walk_fn: Optional[WalkFn] = None) -> Tuple[str, int]:
+    """How one face's gathering went for one question, and how many of the cards it gathered came by a card
+    path — by CALLING the face, never by restating it.
+
+    faces.compose strips the ask, walks the face's card paths, scopes the search to its shelves with the
+    walked cards beside them, and falls back to the whole keeping when that returns nothing. Those rules live
+    there; if one changes, this follows. Only the search is wrapped, to count; the walk is handed straight
+    through; discern and the faculties are stood down because nothing here reads them."""
     from concordance import faces
     calls: List[Tuple[bool, int, int]] = []        # (scoped to the face's shelves?, hits, of which by meaning)
 
-    def counting(q: str, shelves: Any = None, limit: int = 6) -> List[dict]:
-        hits = search_fn(q, shelves=shelves, limit=limit) or []
+    def counting(q: str, shelves: Any = None, limit: int = 6, also: Any = None) -> List[dict]:
+        # the walked cards ride the face's own search; a search with no walk is called exactly as it was
+        hits = (search_fn(q, shelves=shelves, limit=limit, also=also) if also
+                else search_fn(q, shelves=shelves, limit=limit)) or []
         calls.append((shelves is not None, len(hits),
                       sum(1 for h in hits if isinstance(h, dict) and h.get("via") == "meaning")))
         return hits
 
     served = faces.compose(face_id, text, search_fn=counting, crisis_fn=crisis_fn,
-                           discern_fn=lambda _t: None, faculty_fn=lambda _f, _t: None)
+                           discern_fn=lambda _t: None, faculty_fn=lambda _f, _t: None,
+                           **({"walk_fn": walk_fn} if walk_fn is not None else {}))
     if served.get("kind") == "crisis":
-        return CRISIS
+        return CRISIS, 0
     if served.get("error") or not calls or not calls[0][0]:
         raise Refusal(f"{face_id} did not gather the way this round reads it: "
                       f"{served.get('error') or 'no scoped search was made'}")
+    by_path = sum(int(w.get("gathered") or 0) for w in (served.get("walked") or []) if isinstance(w, dict))
     _scoped, n, by_meaning = calls[0]
     if n:
-        return MEANING if by_meaning == n else OWN
-    return FELL_BACK if (len(calls) > 1 and calls[1][1]) else NOTHING
+        return (MEANING if by_meaning == n else OWN), by_path
+    return (FELL_BACK if (len(calls) > 1 and calls[1][1]) else NOTHING), by_path
+
+
+def gather(face_id: str, text: str, search_fn: SearchFn,
+           crisis_fn: Optional[Callable[[str], bool]] = None,
+           walk_fn: Optional[WalkFn] = None) -> str:
+    """How one face's gathering went for one question (see `gathering`)."""
+    return gathering(face_id, text, search_fn, crisis_fn, walk_fn)[0]
+
+
+def _on_path(walk_fn: Optional[WalkFn], path: str) -> Optional[int]:
+    """How many cards a path holds, by the walk handed in. None when there is no walk, or it could not be
+    made — which is NOT the same as zero: a path nobody walked is unread, not dead."""
+    if walk_fn is None:
+        return None
+    try:
+        return len(walk_fn(path) or [])
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def walk(rows: List[Dict[str, Any]], registry: Dict[str, Dict[str, Any]], by_shelf: Dict[str, int],
-         search_fn: SearchFn, crisis_fn: Optional[Callable[[str], bool]] = None) -> Dict[str, Any]:
+         search_fn: SearchFn, crisis_fn: Optional[Callable[[str], bool]] = None,
+         walk_fn: Optional[WalkFn] = None) -> Dict[str, Any]:
     """The round itself, pure but for the searches it is handed. Raises Refusal when it cannot be true."""
     from concordance import faces
     from check_deck_coverage import coverage      # the one dead-shelf-name rule, already kept for the decks
@@ -143,8 +178,10 @@ def walk(rows: List[Dict[str, Any]], registry: Dict[str, Dict[str, Any]], by_she
     for fid, f in registry.items():
         shelves = sorted(f.get("shelves") or [])
         counts = {s: int(by_shelf.get(s, 0) or 0) for s in shelves}
+        paths = {p: _on_path(walk_fn, p) for p in (f.get("paths") or [])}
         ledger[fid] = {"id": fid, "name": f.get("name") or fid, "cards": sum(counts.values()),
                        "shelves": counts, "dead_shelf_names": [s for s in shelves if not counts[s]],
+                       "paths": paths, "dead_paths": [p for p, n in paths.items() if n == 0], "by_path": 0,
                        "asked": 0, "seated": 0, "led": 0, **{o: 0 for o in OUTCOMES}}
 
     walked: List[Dict[str, Any]] = []
@@ -158,8 +195,9 @@ def walk(rows: List[Dict[str, Any]], registry: Dict[str, Dict[str, Any]], by_she
             line["asked"] += 1
             line["seated"] += 1 if scores.get(fid, 0) > 0 else 0     # the Conductor could seat it at all
             line["led"] += 1 if fid in tier else 0                    # ... and it would lead
-            outcomes[fid] = gather(fid, r["text"], search_fn, crisis_fn)
+            outcomes[fid], came_by_path = gathering(fid, r["text"], search_fn, crisis_fn, walk_fn)
             line[outcomes[fid]] += 1
+            line["by_path"] += 1 if came_by_path else 0
         walked.append({"text": r["text"], "labelled": list(r["faces"]), "top_tier": tier, "gathered": outcomes})
 
     for line in ledger.values():
@@ -187,6 +225,7 @@ def walk(rows: List[Dict[str, Any]], registry: Dict[str, Dict[str, Any]], by_she
         "hungriest": hungry[0]["id"] if hungry else None,
         "unmeasured": [ln["id"] for ln in order if not ln["measured"]],
         "dead_shelf_names": cover["dead_deck_shelves"],
+        "dead_paths": sorted({p for ln in order for p in ln["dead_paths"]}),
         "shelves_no_face_names": {"shelves": len(unseen), "cards": sum(int(by_shelf.get(s, 0) or 0) for s in unseen)},
         "faces": order,
         "walked": walked,
@@ -220,6 +259,14 @@ def show(rep: Dict[str, Any]) -> None:
     if rep["dead_shelf_names"]:
         print(f"\n  {len(rep['dead_shelf_names'])} shelf name(s) the faces use hold no card: "
               f"{', '.join(rep['dead_shelf_names'])}")
+    if rep.get("dead_paths"):
+        print(f"\n  {len(rep['dead_paths'])} card path(s) the faces use hold no card: "
+              f"{', '.join(rep['dead_paths'])}")
+    for ln in rep["faces"]:
+        for p, n in (ln.get("paths") or {}).items():
+            held = "not walked" if n is None else f"{n:,} cards"
+            print(f"  {ln['name']} · path {p}: {held}; a walked card was gathered on "
+                  f"{ln['by_path']} of {ln['asked']} questions")
     u = rep["shelves_no_face_names"]
     print(f"  {u['shelves']} content shelves ({u['cards']:,} cards) are named by no face; a face reaches "
           f"them only by falling back")
@@ -242,18 +289,20 @@ def record(rep: Dict[str, Any], data_dir: Path) -> Path:
     with open(data_dir / "village_history.jsonl", "a", encoding="utf-8") as fh:
         fh.write(json.dumps({"at": rep["at"], "cards": rep["keeping"]["cards"], "asked": rep["asked"],
                              **rep["totals"], "hungriest": rep["hungriest"],
-                             "dead_shelf_names": rep["dead_shelf_names"]}, ensure_ascii=False) + "\n")
+                             "dead_shelf_names": rep["dead_shelf_names"],
+                             "dead_paths": rep.get("dead_paths") or []}, ensure_ascii=False) + "\n")
     return path
 
 
-def _live() -> Tuple[SearchFn, Dict[str, int]]:
-    """The keeping as this process finds it: the same search a face makes, and the shelf counts."""
-    from concordance import corpus
+def _live() -> Tuple[SearchFn, Dict[str, int], WalkFn]:
+    """The keeping as this process finds it: the same search a face makes, the shelf counts, and the same
+    walk a face makes down a card path."""
+    from concordance import corpus, faces
 
-    def search(q: str, shelves: Any = None, limit: int = 6) -> List[dict]:
-        return corpus.search(q, limit=limit, shelves=shelves)
+    def search(q: str, shelves: Any = None, limit: int = 6, also: Any = None) -> List[dict]:
+        return corpus.search(q, limit=limit, shelves=shelves, **({"also": also} if also else {}))
 
-    return search, dict(corpus.stats().get("by_shelf", {}))
+    return search, dict(corpus.stats().get("by_shelf", {})), faces._walk
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -267,8 +316,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     try:
         from concordance import faces
         rows = questions(Path(args.battery))
-        search_fn, by_shelf = _live()
-        rep = walk(rows, faces.faces(), by_shelf, search_fn)
+        search_fn, by_shelf, walk_fn = _live()
+        rep = walk(rows, faces.faces(), by_shelf, search_fn, walk_fn=walk_fn)
     except Refusal as e:
         print(f"REFUSING TO REPORT — {e}")
         return 2

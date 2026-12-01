@@ -116,6 +116,80 @@ def test_a_face_that_stops_gathering_the_way_the_round_reads_it_is_refused(monke
         vr.gather(COUNSEL, "a lease", _search(), NEVER_A_CRY)
 
 
+# ── card paths: walked by the face, counted here, and a dead one said out loud ──────────────────────────
+
+CREEDS = "codex.creeds"
+assert REG[SHEPHERD].get("paths") == [CREEDS], "the fixture below reads the Shepherd's one path"
+
+
+def _path_search(seen=None):
+    """A search that returns a creed only when the walked cards ride it — as the keeping's own does."""
+    def search(q, shelves=None, limit=6, also=None):
+        if seen is not None:
+            seen.append(also)
+        hits = [_card("comm", "commentary")]
+        return ([_card("creed_nicene", "codex")] + hits) if also and "creed_nicene" in also else hits
+    return search
+
+
+def test_the_walk_is_handed_to_the_face_and_its_cards_ride_the_faces_own_search():
+    seen = []
+    how, by_path = vr.gathering(SHEPHERD, "what does the nicene creed say", _path_search(seen), NEVER_A_CRY,
+                                walk_fn=lambda p: ["creed_nicene", "creed_apostles"])
+    assert (how, by_path) == (vr.OWN, 1)
+    assert seen == [frozenset({"creed_nicene", "creed_apostles"})]
+
+
+def test_without_a_walk_the_face_is_searched_as_it_always_was():
+    """A search written before paths existed takes no `also`; with no walk handed in it is never given one."""
+    assert vr.gathering(SHEPHERD, "what does the nicene creed say", _search(own={SHEPHERD: [_card("a")]}),
+                        NEVER_A_CRY) == (vr.OWN, 0)
+
+
+def _shepherd_round(walk_fn):
+    rows = [{"text": "what does the nicene creed say", "faces": [SHEPHERD]},
+            {"text": "how do i forgive", "faces": [SHEPHERD]}]
+    return vr.walk(rows, REG, BY_SHELF, _path_search(), NEVER_A_CRY, walk_fn=walk_fn)
+
+
+def test_the_ledger_says_what_each_path_holds_and_how_often_it_gave():
+    rep = _shepherd_round(lambda p: ["creed_nicene", "creed_apostles"])
+    line = _line(rep, SHEPHERD)
+    assert line["paths"] == {CREEDS: 2} and line["dead_paths"] == []
+    assert line["by_path"] == 2 and line["asked"] == 2          # this fixture's search returns the creed whenever it rides
+    assert rep["dead_paths"] == []
+
+
+def test_a_path_that_holds_no_card_is_a_dead_path_and_is_said(capsys):
+    """The eight shelf names rotted in silence for a month. A path can rot the same way; this is what says so."""
+    rep = _shepherd_round(lambda p: [])
+    assert _line(rep, SHEPHERD)["dead_paths"] == [CREEDS] and CREEDS in rep["dead_paths"]
+    assert rep["dead_paths"] == sorted(p for f in REG.values() for p in (f.get("paths") or [])), (
+        "this walk finds nothing on any path, so every path a face names is dead — and every one is listed")
+    assert _line(rep, SHEPHERD)["by_path"] == 0
+    vr.show(rep)
+    out = capsys.readouterr().out
+    assert "card path(s) the faces use hold no card: " + ", ".join(rep["dead_paths"]) in out
+
+
+def test_a_path_nobody_walked_is_unread_not_dead():
+    """Three states: a path with no walk handed in is NOT reported as empty."""
+    rep = _shepherd_round(None)
+    assert _line(rep, SHEPHERD)["paths"] == {CREEDS: None} and rep["dead_paths"] == []
+
+    def broken(p):
+        raise RuntimeError("no tree")
+    rep = _shepherd_round(broken)
+    assert _line(rep, SHEPHERD)["paths"] == {CREEDS: None} and rep["dead_paths"] == []
+
+
+def test_the_history_line_carries_the_dead_paths(tmp_path):
+    rep = _shepherd_round(lambda p: [])
+    vr.record(rep, tmp_path)
+    last = json.loads((tmp_path / "village_history.jsonl").read_text(encoding="utf-8").splitlines()[-1])
+    assert CREEDS in last["dead_paths"] and last["dead_paths"] == rep["dead_paths"]
+
+
 # ── the ledger ───────────────────────────────────────────────────────────────────────────────────
 
 ROWS = [
@@ -260,7 +334,7 @@ def _fixture_live(monkeypatch, check=None):
             if check:
                 check()
             return [_card("a")] if shelves is not None else []
-        return search, dict(BY_SHELF)
+        return search, dict(BY_SHELF), (lambda path: [])
     monkeypatch.setattr(vr, "_live", live)
 
 
@@ -321,7 +395,7 @@ def test_a_recorded_walk_adds_its_report_and_touches_nothing_else(monkeypatch, t
     rep = json.loads(after["village.json"].decode("utf-8"))
     assert rep["asked"] == sum(rep["totals"].values()) and len(rep["faces"]) == len(REG)
     line = json.loads(after["village_history.jsonl"].decode("utf-8"))
-    assert set(line) == {"at", "cards", "asked", "hungriest", "dead_shelf_names", *vr.OUTCOMES}
+    assert set(line) == {"at", "cards", "asked", "hungriest", "dead_shelf_names", "dead_paths", *vr.OUTCOMES}
     assert vr.main(["--record"]) == 0
     assert len((tmp_path / "village_history.jsonl").read_text(encoding="utf-8").splitlines()) == 2, (
         "one line a walk: the history is how drift is seen")
@@ -353,7 +427,7 @@ def test_a_round_that_falls_over_refuses_and_never_prints_a_table(monkeypatch, t
     def live():
         def search(q, shelves=None, limit=6):
             raise RuntimeError("the shard would not open")
-        return search, dict(BY_SHELF)
+        return search, dict(BY_SHELF), (lambda path: [])
     monkeypatch.setattr(vr, "_live", live)
     assert vr.main(["--record"]) == 2
     out = capsys.readouterr().out

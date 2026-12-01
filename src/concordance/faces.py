@@ -20,6 +20,8 @@ from . import physiology, ticket
 # A face is DATA (see docs/EXPERT_FACES.md): a servant role over existing components.
 #   scope       — words that route a request to this face
 #   shelves      — the keeping it draws on first (search is scoped here, then falls back)
+#   paths        — card paths: call numbers naming a BOX it also draws on (`codex.creeds`), walked and
+#                  joined to the shelves in the one search. A path reaches a box without the shelf around it
 #   verifiers    — domains whose deterministic checkers it runs on checkable claims
 #   discernment  — whether the discern calibration applies (worldview/spiritual weight)
 #   manner       — the FIXED frame for how the servant speaks (never generated)
@@ -102,7 +104,10 @@ _FACES: Dict[str, Dict[str, Any]] = {
                   "temptation", "worship", "disciple", "discipleship", "grace", "believe", "holy",
                   "soul", "walk with god", "is it a sin", "how do i forgive",
                   "calling", "vocation", "purpose", "lost", "which way", "what am i for"],
-        "shelves": {"scripture", "topical", "sermons", "commentary", "theology", "creeds"},
+        # (`theology` and `creeds` stood here until 2026-12-01: neither is a shelf — see NOT_SHELVES below.
+        # The creeds are a box, so they are reached by PATH: the six creed cards, and nothing else on `codex`.)
+        "shelves": {"scripture", "topical", "sermons", "commentary"},
+        "paths": ["codex.creeds"],
         "verifiers": ["scripture", "theology"],
         "discernment": True,
         "faculty": "parable",
@@ -143,7 +148,11 @@ _FACES: Dict[str, Dict[str, Any]] = {
         "scope": ["parable", "story", "tell me a story", "fable", "figure", "a tale", "analogy",
                   "in a parable", "which parable", "put it in a story", "teach by parable", "proverb",
                   "a saying", "retell", "the story of", "prodigal", "good samaritan", "sower"],
-        "shelves": {"scripture", "narratives", "archetypes", "topical", "voices"},
+        # (`narratives`, `archetypes` and `voices` stood here until 2026-12-01: none is a shelf — see NOT_SHELVES.
+        # The fitting parable still comes by the `parable` faculty below, which never went through a shelf. The
+        # archetypes are a box, so they are reached by PATH: the figures, and none of the textbooks beside them.)
+        "shelves": {"scripture", "topical"},
+        "paths": ["reference.archetypes"],
         "verifiers": [],
         "discernment": True,
         "faculty": "parable",
@@ -167,7 +176,9 @@ _FACES: Dict[str, Dict[str, Any]] = {
                   "in the original", "word study", "cross reference", "cross references",
                   "harmony of the gospels", "the original tongue", "church fathers", "patristic",
                   "dead sea scrolls", "two readings"],
-        "shelves": {"commentary", "lexicon", "hebrew_ot", "greek_nt", "canon", "harmony", "scripture", "study"},
+        # (`canon`, `harmony` and `study` stood here until 2026-12-01: none is a shelf — see NOT_SHELVES. The
+        # Harmony and the timeline are reached as before, through `scripture`, where their cards are shelved.)
+        "shelves": {"commentary", "lexicon", "hebrew_ot", "greek_nt", "scripture"},
         "verifiers": ["scripture", "theology"],
         "discernment": True,
         "manner": "the scholar — the Word and the witnesses at depth: the passage in its place, its "
@@ -331,7 +342,8 @@ _FACES: Dict[str, Dict[str, Any]] = {
         "scope": ["relationship", "marriage", "conflict", "argument", "grief", "grieving", "loss",
                   "lonely", "anxious", "anxiety", "stress", "overwhelmed", "angry", "resentment",
                   "my spouse", "my kids", "my family", "how do i cope"],
-        "shelves": {"narratives", "voices", "topical", "philosophy"},
+        # (`narratives` and `voices` stood here until 2026-12-01: neither is a shelf — see NOT_SHELVES.)
+        "shelves": {"topical", "philosophy"},
         "verifiers": [],
         "discernment": True,
         # DEEPENED (2026-10-30, from The Way "belonging"/narrow_highway "meets you where you are"): a
@@ -345,6 +357,39 @@ _FACES: Dict[str, Dict[str, Any]] = {
 }
 
 _WORD = re.compile(r"[a-z0-9]+")
+
+# ── NOT SHELVES (2026-12-01, the owner's word: "fix the eight shelf names") ──────────────────────────────────
+# A face's `shelves` are handed to the search as a SHELF filter and as nothing else (compose, step 2). A name no
+# card carries as its shelf therefore adds nothing to what the face gathers — it only reads as though it did.
+# Eight such names stood in this registry from the day the village was deepened (2026-10-30); the village round's
+# first walk found them (tools/village_round.py). Each names something real, and none is a shelf — see the map.
+#
+# THEY WERE REMOVED, NOT RE-POINTED, and that was measured rather than assumed. The search filters by shelf and
+# not by box, so the only way to reach a box from here is to name the whole shelf around it. On a local keeping
+# of every card on the shelves these four faces touch (119,461 cards on 15 shelves; not the box's keeping):
+#   * `reference`, to reach its 108 archetype cards, also brings 7,760 textbook sections. All five of the
+#     Counselor's questions then returned textbook sections in every place, and "how do i cope with grief" lost
+#     the topical index's card on grief.
+#   * `codex`, to reach its 6 creeds, also brings the catechisms and confessions of particular traditions, the
+#     house's own parables and devotionals, and the chart cards. 6 of 36 Shepherd questions changed, and on one a
+#     house parable took first place. What the Shepherd leads with is the owner's call, not a rename's.
+# Removing the eight changed no gather (25 of 25 identical on that keeping): none of them was ever reached.
+#
+# THE TWO BOXES THAT HOLD CARDS UNDER THEIR OLD NAME ARE NOW REACHED BY PATH (the owner, the same day: "We want to
+# build those paths. We have tools."). A path is the box's call number — `codex.creeds`, `reference.archetypes` —
+# and the walk is the keeping's own (see CARD PATHS below). The rest stay unreached, on purpose: `harmony` and
+# `study` are inside a shelf the Scholar already holds; `canon`, `narratives` and `theology` have no cards; and
+# what `voices` meant is the owner's to say (the traditions' voices, or the house voice) before it is wired.
+NOT_SHELVES: Dict[str, str] = {
+    "harmony":    "a box — the Harmony is shelved on `scripture` (box `harmony`), which the Scholar holds",
+    "study":      "a file — the study tables (study_cards.jsonl) are shelved on `scripture` (boxes `harmony`, `timeline`)",
+    "canon":      "a module — canon.py holds the canon's layers as literals; nothing is carded, the `canon` door reads it",
+    "creeds":     "a box — the creeds are shelved on `codex` (box `creeds`); reached by the path `codex.creeds`",
+    "theology":   "a verifier domain — it is in the Shepherd's and the Scholar's `verifiers`, where it is one",
+    "narratives": "a module — narratives.py holds the storyboards; nothing is carded",
+    "archetypes": "a box and a module — reached by the path `reference.archetypes`; archetypes.py is not cards",
+    "voices":     "a box and a module — the traditions' voices on `churches` (box `voice`), and voice.py",
+}
 
 
 def faces() -> Dict[str, Dict[str, Any]]:
@@ -465,9 +510,86 @@ def route(text: str) -> Optional[str]:
     return best if best_score > 0 else None
 
 
+# ── CARD PATHS — strip → apply card paths → reattach (2026-12-01) ────────────────────────────────────────────
+# Matt: "We want to build those paths. We have tools. ... We should be able to strip context. Apply card paths and
+# then reapply context. All of the different subsystems should fire and we should be within the truth and able to
+# calibrate for drift."
+#
+# The tools were already here, and this adds no ranker and no store:
+#   STRIP / REATTACH   context.py — his loop, "strip → hold locally → reattach", exact by lookup. What goes to the
+#                      keeping is what is necessary to find the cards; a leading attribution frame and anything
+#                      private are held home. The person's own words come back in the voice, untouched.
+#   A CARD PATH        a call number (corpus.call_number: shelf.class.item) that names a BOX.
+#   THE WALK           Corpus.cids_for_call — the keeping's own tree, resident for every card, frozen or not.
+#   THE GATHER         corpus.search(..., also=<the walked cards>) — they join the face's shelves in ONE search,
+#                      on one scale. A path admits; it never favours.
+# DRIFT: every answer says which paths it walked, how many cards each held, and how many it gathered from them
+# (`walked`), and the village round reports a path that holds no card (tools/village_round.py).
+PATH_MAX = 400      # a path is a BOX. A walk wider than this is a shelf, and is refused — that flood is the fault
+                    # a path exists to prevent (see NOT_SHELVES: `reference` is 7,760 textbook sections)
+_WALKS: Dict[Any, Any] = {}     # (keeping, path) -> (count under the path when walked, ids)
+
+
+def _walk(path: str) -> List[str]:
+    """THE LIVE WALK — the card ids at or under a call number, from the keeping's own call tree. The walk is
+    kept per path and re-made when the count under the path changes, so a path costs one tree lookup an answer."""
+    from . import corpus as _corpus
+    cp = _corpus.default_corpus()
+    p = (path or "").strip().lower().rstrip(".")
+    if not p:
+        return []
+    total = cp.call_total(p)
+    key = (id(cp), p)
+    kept = _WALKS.get(key)
+    if kept is not None and kept[0] == total:
+        return list(kept[1])
+    ids = cp.cids_for_call(p) if total else []
+    if len(_WALKS) >= 64:
+        _WALKS.clear()
+    _WALKS[key] = (total, tuple(ids))
+    return list(ids)
+
+
+def _apply_paths(paths: List[str], walk_fn: Callable[[str], List[str]]) -> Any:
+    """Walk each of a face's card paths. Returns (the record of each walk, {path: its card ids}). A walk that
+    raises is a GAP on that path (cards: None), one wider than a box is REFUSED, and neither stops the servant."""
+    records: List[Dict[str, Any]] = []
+    found: Dict[str, frozenset] = {}
+    for p in paths:
+        rec: Dict[str, Any] = {"path": p, "cards": None, "gathered": 0}
+        try:
+            ids = [str(i) for i in (walk_fn(p) or [])]
+        except Exception:  # noqa: BLE001 — a path we cannot walk is a gap, never the caller's crash
+            records.append(rec)
+            continue
+        rec["cards"] = len(ids)
+        if len(ids) > PATH_MAX:
+            rec["refused"] = "wider than a box"
+        elif ids:
+            found[p] = frozenset(ids)
+        records.append(rec)
+    return records, found
+
+
+def _strip(text: str) -> Dict[str, Any]:
+    """STRIP — context.decontextualize, CALLED: what travels to the keeping is the necessary spans only. A
+    leading attribution frame and every private span are held home; `asked` is what is left. Should the context
+    machinery itself fail, the words are searched as they always were and `stripped` says False — never a crash."""
+    said = text if isinstance(text, str) else str(text or "")
+    try:
+        from . import context as _context
+        s = _context.decontextualize(said, minimal=True)
+        kept = "".join(s.holds[h] for h, role in zip(s.handles, s.roles) if role == "keep")
+        return {"stripped": True, "asked": " ".join(kept.split()),
+                "held": {"framing": bool(s.framing().strip()), "pii": len(s.pii_map)}}
+    except Exception:  # noqa: BLE001
+        return {"stripped": False, "asked": " ".join(said.split()), "held": {"framing": False, "pii": 0}}
+
+
 def compose(face_id: str, text: str, config: Any = None, *,
             crisis_fn: Optional[Callable[[str], bool]] = None,
             search_fn: Optional[Callable[..., List[dict]]] = None,
+            walk_fn: Optional[Callable[[str], List[str]]] = None,
             discern_fn: Optional[Callable[..., Dict[str, Any]]] = None,
             verify_fn: Optional[Callable[[List[Dict[str, Any]]], Dict[str, Any]]] = None,
             faculty_fn: Optional[Callable[[Dict[str, Any], str], Any]] = None,
@@ -476,7 +598,8 @@ def compose(face_id: str, text: str, config: Any = None, *,
     """Assemble a face's answer, deterministically. NEVER generates: returns a structured result the
     caller renders. The dependencies are injectable for tests; they default to the live specialists.
 
-    Order (docs/EXPERT_FACES.md): crisis gate → gather (scoped) → discern → verify → render-frame.
+    Order (docs/EXPERT_FACES.md): crisis gate → strip → card paths → gather (scoped) → discern → verify →
+    render-frame, where the person's own words are reattached. `fired` names the subsystems that ran.
     """
     face = _FACES.get(face_id)
     if face is None:
@@ -495,14 +618,37 @@ def compose(face_id: str, text: str, config: Any = None, *,
     if physiology.enabled():
         physiology.note(face_id)
 
-    # 2. GATHER — scoped to the face's shelves first (the servant's own substance), then the keeping.
-    if search_fn is None:
+    # 2. GATHER — strip → card paths → the face's shelves (its own substance) → then the keeping.
+    #
+    # STRIP. The crisis gate above read the person's own words, and discern below reads them too; only the
+    # SEARCH is handed the stripped ask. When nothing is left to ask — the words were all private — nothing is
+    # asked: the raw words are never the fallback.
+    ctx = _strip(text)
+    asked = ctx["asked"]
+    fired = ["crisis", "strip"]
+    if search_fn is None:                         # the live servant: the keeping's search and the keeping's walk
         from . import corpus as _corpus
-        def search_fn(q, shelves=None, limit=6):  # noqa: E306
-            return _corpus.search(q, limit=limit, shelves=shelves)
-    hits = search_fn(text, shelves=set(face["shelves"]), limit=6) or []
-    if not hits:
-        hits = search_fn(text, shelves=None, limit=6) or []   # fall back to the whole keeping
+        def search_fn(q, shelves=None, limit=6, also=None):  # noqa: E306
+            return _corpus.search(q, limit=limit, shelves=shelves, **({"also": also} if also else {}))
+        if walk_fn is None:
+            walk_fn = _walk
+    # CARD PATHS. A search that was handed in WITHOUT a walk gets none: a stood-in search must never have the
+    # live keeping walked behind it. A face with no path is searched exactly as it always was.
+    walked: List[Dict[str, Any]] = []
+    found: Dict[str, frozenset] = {}
+    if asked and walk_fn is not None and face.get("paths"):
+        walked, found = _apply_paths(list(face["paths"]), walk_fn)
+        fired.append("paths")
+    hits: List[dict] = []
+    if asked:
+        also = frozenset().union(*found.values()) if found else None
+        hits = search_fn(asked, shelves=set(face["shelves"]), limit=6, **({"also": also} if also else {})) or []
+        if not hits:
+            hits = search_fn(asked, shelves=None, limit=6) or []   # fall back to the whole keeping
+        fired.append("gather")
+    got = [str((h or {}).get("id")) for h in hits[:6]]
+    for rec in walked:
+        rec["gathered"] = sum(1 for cid in got if cid in found.get(rec["path"], ()))
     gathered = [_brief(h) for h in hits[:6]]
 
     # 3. DISCERN — the front-door proposal. It does two jobs: it names the checkable CLAIM (which the
@@ -516,6 +662,7 @@ def compose(face_id: str, text: str, config: Any = None, *,
         proposal = discern_fn(text)
     except Exception:  # noqa: BLE001 — discern must never crash the servant
         proposal = None
+    fired.append("discern")
     discern = proposal if face["discernment"] else None
 
     # 4. VERIFY — run the face's verifiers on a checkable claim IF the proposal named structured steps.
@@ -528,6 +675,7 @@ def compose(face_id: str, text: str, config: Any = None, *,
             verify = verify_fn(steps)
         except Exception:  # noqa: BLE001 — our failure is not their falsehood; report GAP, never crash
             verify = {"verdict": "SYSTEM_ERROR", "detail": "verifier raised", "trail": []}
+        fired.append("verify")
 
     # 4b. FACULTY — if this face is bound to a specialist, call it for an extra OFFERING (deterministic,
     # FOUND, never generated): the Bard's fitting parable, the Coach's next rep. Fails closed to None — an
@@ -539,6 +687,7 @@ def compose(face_id: str, text: str, config: Any = None, *,
             faculty = _fac(face, text)
         except Exception:  # noqa: BLE001 — a specialist's failure is a GAP, never the caller's crash
             faculty = None
+        fired.append("faculty")
 
     # 4c. CLOUD OF WITNESSES (Heb 12:1) — beside a worldview-weighted face, surface named REAL figures from
     # the keeping whose CITED entry bears on the situation (never generated, never spoken for). Opt-in via
@@ -549,11 +698,15 @@ def compose(face_id: str, text: str, config: Any = None, *,
             witnesses = witness_fn(text) or []
         except Exception:  # noqa: BLE001 — a witness we cannot reach is silence, never a crash
             witnesses = []
+        fired.append("witness")
 
     # 5a. THE VOICE — the frames this answer speaks in (data/face_frames.json), each slot filled with what the
     # steps above FOUND, chosen deterministically. Nothing here is content: the card, the verdict, the witness
     # ride in the slots; an empty slot is an honest silence, never a leaked brace.
+    # THE REATTACH is here: the voice names the ask in the person's OWN words — `text`, which the strip held
+    # whole and never rewrote — while what it found was found by the stripped ask.
     voice = _voice(face_id, text, hits, verify, faculty, witnesses)
+    fired.append("voice")
 
     # 5. RENDER FRAME — DATA the caller renders; the manner is fixed, the content is the keeping's.
     return {
@@ -566,6 +719,10 @@ def compose(face_id: str, text: str, config: Any = None, *,
         "offering": faculty,                # the bound specialist's found offering (or None = no faculty/GAP)
         "witnesses": witnesses,             # the cloud of witnesses: named figures' cited entries (or [])
         "shelves": sorted(face["shelves"]),
+        "paths": list(face.get("paths") or []),   # the card paths this face draws on (call numbers of boxes)
+        "walked": walked,                   # each path walked: how many cards it held, how many were gathered
+        "context": ctx,                     # what was asked of the keeping, and that a frame / PII stayed home
+        "fired": fired,                     # the subsystems that ran, in order
         "means": ("this servant ARRANGES what the keeping holds and the gates passed — it does not "
                   "author; where it cannot check, it says so. The eye is turned upward, not to itself."),
     }
