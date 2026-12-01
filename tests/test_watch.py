@@ -49,6 +49,76 @@ def test_a_quiet_handle_count_holds(monkeypatch):
     assert watch.check_handles_are_not_accumulating(HOST)["state"] == watch.HOLDS
 
 
+# 2026-12-01, the first hour narrowhighway.org was walked again: "handles are not accumulating"
+# read BROKEN there. The door is the witness app, in front of the engine since the V3 split; it
+# holds no shards and its /health reports none. These are the two bodies as the doors serve them.
+ENGINE_HEALTH = {"ok": True, "version": "2.0.0a0", "surface": "secular",
+                 "shards": {"open": 6, "peak": 18, "opened_total": 810}}
+APP_HEALTH = {"ok": True, "surface": "witness", "commit": "0" * 40,
+              "doors": ["/verify", "/ask", "/search"]}
+APP_DOOR, ENGINE_DOOR = "https://app.example.invalid", "https://engine.example.invalid"
+
+
+def _two_doors(monkeypatch, engine_body):
+    seen = []
+
+    def _g(host, path, timeout=60):
+        seen.append((host, path))
+        return 200, (APP_HEALTH if host == APP_DOOR else engine_body), 9
+    monkeypatch.setattr(watch, "_get", _g)
+    monkeypatch.setattr(watch, "DOORS", (ENGINE_DOOR, APP_DOOR))
+    return seen
+
+
+def test_an_app_in_front_of_the_engine_cannot_be_read_for_handles_and_is_not_a_pass(monkeypatch):
+    seen = _two_doors(monkeypatch, ENGINE_HEALTH)
+    r = watch.check_handles_are_not_accumulating(APP_DOOR)
+    assert r["state"] == watch.CANNOT, "no shards to count is neither the defect nor a pass"
+    assert ENGINE_DOOR in r["detail"] and "open 6" in r["detail"], "it must say where the count is"
+    assert (ENGINE_DOOR, "/health") in seen, "it read the engine's door, it did not assume it"
+
+
+def test_an_app_in_front_is_broken_when_no_door_counts_the_handles(monkeypatch):
+    """What keeps the third state from becoming a hiding place. If the engine's own door stops
+    reporting, the app's door may not shrug: nothing is counting the handles any more."""
+    _two_doors(monkeypatch, {"ok": True, "version": "2.0.0a0", "surface": "secular"})
+    r = watch.check_handles_are_not_accumulating(APP_DOOR)
+    assert r["state"] == watch.BROKEN and "invisible" in r["detail"]
+    # and the engine's own door says so for itself, as it always did
+    assert watch.check_handles_are_not_accumulating(ENGINE_DOOR)["state"] == watch.BROKEN
+
+
+def test_an_app_alone_with_no_engine_door_known_is_broken(monkeypatch):
+    monkeypatch.setattr(watch, "_get", _answers(APP_HEALTH))
+    monkeypatch.setattr(watch, "DOORS", (APP_DOOR,))
+    assert watch.check_handles_are_not_accumulating(APP_DOOR)["state"] == watch.BROKEN
+
+
+def test_an_engine_that_lists_doors_but_drops_its_count_is_still_broken(monkeypatch):
+    """The app is told by BOTH marks — it lists `doors` and carries no engine `version`. An engine
+    whose /health grew a `doors` list and lost its shards is the 2026-08-01 defect, not an app."""
+    body = dict(ENGINE_HEALTH, doors=["/verify"])
+    del body["shards"]
+    _two_doors(monkeypatch, ENGINE_HEALTH)
+    monkeypatch.setattr(watch, "_get", _answers(body))
+    r = watch.check_handles_are_not_accumulating(ENGINE_DOOR)
+    assert r["state"] == watch.BROKEN and "no longer reports" in r["detail"]
+
+
+def test_a_run_over_the_engine_and_the_app_in_front_of_it_does_not_fail(monkeypatch, tmp_path):
+    """The whole run, as the timer makes it: the engine's door holds, the app's door could not be
+    read for handles, and a check that could not run never fails the unit."""
+    _two_doors(monkeypatch, ENGINE_HEALTH)
+    monkeypatch.setattr(watch, "CHECKS", [watch.check_handles_are_not_accumulating])
+    a, b = tmp_path / "watch.json", tmp_path / "watch_org.json"
+    rc = watch.main(["--host", ENGINE_DOOR, "--json", str(a), "--host", APP_DOOR, "--json", str(b)])
+    assert rc == 0
+    assert json.loads(a.read_text(encoding="utf-8"))["counts"] == {
+        watch.HOLDS: 1, watch.BROKEN: 0, watch.CANNOT: 0}
+    assert json.loads(b.read_text(encoding="utf-8"))["counts"] == {
+        watch.HOLDS: 0, watch.BROKEN: 0, watch.CANNOT: 1}
+
+
 def test_junk_returned_for_a_nonsense_question_is_broken(monkeypatch):
     monkeypatch.setattr(watch, "_get",
                         _answers({"count": 3, "results": [{"title": "Meditations 8.51"}]}))

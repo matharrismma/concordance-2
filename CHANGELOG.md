@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-01
+
+- The watchman's handle check tells an app in front of the engine from an engine that stopped
+  counting. narrowhighway.org is the witness app; it holds no shards and its `/health` reports none,
+  so the first hour that door was walked again the check read BROKEN there. Through such a door the
+  count now reads CANNOT_CHECK, with the engine door where it was read; it reads BROKEN, on that door
+  too, when no door the watchman knows reports the engine's handles.
+
 ## 2026-11-30
 
 - Every MCP tools/call now leaves one line in the activity log (`mcp_call`): the tool, how the call

@@ -135,14 +135,49 @@ def check_proving_still_works(host: str) -> dict:
     return {"state": HOLDS, "detail": "1+1=2 HOLDS"}
 
 
+def _shard_count(body) -> Optional[dict]:
+    """The engine's shard-handle counters from a /health body, or None when it reports none."""
+    sh = body.get("shards") if isinstance(body, dict) else None
+    return sh if isinstance(sh, dict) and "open" in sh else None
+
+
+def _is_an_app_in_front(body) -> bool:
+    """A door that is not the engine. narrowhighway.org has been one since the V3 split
+    (2026-10-20): the witness app answers there and calls the engine over the wire. Its /health
+    names the engine `doors` it composes and carries no engine `version` — and no handle count,
+    because it holds no shards: its own boundary test forbids it to import the engine at all."""
+    return isinstance(body, dict) and isinstance(body.get("doors"), list) and "version" not in body
+
+
 def check_handles_are_not_accumulating(host: str) -> dict:
     """THE LEAK ITSELF, not its symptom. Thread-per-connection x connection-per-thread-per-shard
-    with nothing closing one: ~1020 handles per 81 minutes of ordinary traffic, then EMFILE."""
+    with nothing closing one: ~1020 handles per 81 minutes of ordinary traffic, then EMFILE.
+
+    2026-12-01, the first hour .org was walked again: this read BROKEN there, and had on the one
+    stray walk of 2026-11-01, unseen. The door is not broken and the engine had not stopped
+    counting — the door is an app in front of the engine and has no shards to count. Through it
+    the engine's handles CANNOT be read, and that is the third state, not a pass: it stands only
+    while some door the watchman knows still reports the count. If none does, nothing is counting
+    the handles any more, and that is the defect this check exists for, whichever door found it.
+    """
     code, body, _ = _get(host, "/health")
     if code != 200 or not isinstance(body, dict):
         return {"state": CANNOT, "detail": "/health did not answer"}
-    sh = body.get("shards")
-    if not isinstance(sh, dict) or "open" not in sh:
+    sh = _shard_count(body)
+    if sh is None and _is_an_app_in_front(body):
+        for other in DOORS:
+            if other.rstrip("/") == host.rstrip("/"):
+                continue
+            there = _shard_count(_get(other, "/health")[1])
+            if there is not None:
+                return {"state": CANNOT, "detail": (
+                    f"this door is an app in front of the engine and holds no shards; the engine "
+                    f"counts its handles at {other} (open {there.get('open')}, peak "
+                    f"{there.get('peak')}) — read there, not a pass here")}
+        return {"state": BROKEN, "detail": "this door holds no shards and no door the watchman "
+                                           "knows reports the engine's — the leak would be "
+                                           "invisible again"}
+    if sh is None:
         return {"state": BROKEN, "detail": "/health no longer reports shard handles — the leak "
                                            "would be invisible again"}
     open_now, peak = int(sh.get("open", 0)), int(sh.get("peak", 0))
