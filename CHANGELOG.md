@@ -8,7 +8,9 @@
   only the whole keeping did, or nothing did. It is a map and it is read-only: it opens no want, seals
   nothing, lays no trail, and its one write is its own report (`data/village.json`, with a line in
   `data/village_history.jsonl`). It does not grade an answer — a card coming back is not the question
-  being answered — and it says so beside its table.
+  being answered — and it says so beside its table. It runs last in the cycle: meeting a stale load
+  cache it rebuilds the keeping and peaked at 2.8 G under the hive's 3 G ceiling, so nothing is placed
+  behind it to be lost if that ceiling is ever reached.
 
 - The watchman's handle check tells an app in front of the engine from an engine that stopped
   counting. narrowhighway.org is the witness app; it holds no shards and its `/health` reports none,

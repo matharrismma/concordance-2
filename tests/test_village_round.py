@@ -376,12 +376,24 @@ def _hive():
 
 def test_the_hive_walks_the_village_as_a_step_of_demand():
     hc = _hive()
-    keys = [s["key"] for s in hc.STEPS]
     step = next(s for s in hc.STEPS if s["key"] == "village")
-    assert keys.index("village") == keys.index("shepherd") + 1, "beside the want list: the other half of demand"
     assert step["part"] == "DEMAND" and step["estimate"] == 0.0, "deterministic: it costs nothing and always runs"
     assert step["argv"][1:] == ["tools/village_round.py"]
     assert step["apply_argv"][1:] == ["tools/village_round.py", "--record"]
+
+
+def test_the_village_is_walked_last_so_nothing_is_behind_it_to_lose():
+    """The hive's steps run cheapest-and-safest first, so a cycle that dies has done the rest. This step
+    was placed second, beside the want list, and walked on the box the same day (2026-12-01): warm, about
+    1 G; meeting a stale load cache, 2.8 G under a 3 G ceiling whose breach stops the whole run. Second,
+    that would have cost the day's connections, theory map and growth. Last, it can cost only itself."""
+    hc = _hive()
+    keys = [s["key"] for s in hc.STEPS]
+    assert keys[-1] == "village", f"a step after the village would be lost with it: {keys}"
+    assert keys.count("village") == 1 and keys.index("shepherd") < keys.index("village")
+    assert set(keys[:-1]) == {"watch", "shepherd", "connections", "theorymap", "grow"}, (
+        "the five that were there keep their places ahead of it")
+    assert keys[:-1] == ["watch", "shepherd", "connections", "theorymap", "grow"]
 
 
 def test_every_hive_step_runs_a_tool_that_is_in_the_repo():

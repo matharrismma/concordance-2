@@ -95,17 +95,6 @@ STEPS = [
         "note": "dig the want list -- what people actually asked for and we did not have",
     },
     {
-        # THE VILLAGE'S HALF OF DEMAND (2026-12-01, the owner's word: "Yes, build it"). The want list says what
-        # a person asked for and we lacked; this says which FACE's own shelves are thin, from the village's own
-        # given questions. A measurer: it opens no want, lays no trail and decides nothing -- see its docstring.
-        "key": "village",
-        "part": "DEMAND",
-        "estimate": 0.0,
-        "argv": [PYTHON, "tools/village_round.py"],
-        "apply_argv": [PYTHON, "tools/village_round.py", "--record"],   # apply = keep the report it walked
-        "note": "walk the village with its own questions -- which face's shelves are thin",
-    },
-    {
         "key": "connections",
         "part": "REFINE",
         "estimate": 0.0,
@@ -126,6 +115,24 @@ STEPS = [
         "argv": [PYTHON, "tools/grow.py"],
         "apply_argv": [PYTHON, "tools/grow.py", "--apply"],   # same lesson: --check draws nothing
         "note": "one turn of the standing growth cycle: measure, safe edges, record",
+    },
+    {
+        # THE VILLAGE'S HALF OF DEMAND (2026-12-01, the owner's word: "Yes, build it"). The want list says what
+        # a person asked for and we lacked; this says which FACE's own shelves are thin, from the village's own
+        # given questions. A measurer: it opens no want, lays no trail and decides nothing -- see its docstring.
+        #
+        # IT RUNS LAST, and that is the ordering rule above applied, not a preference. It was placed second, beside
+        # the want list, and walked on the box the same day: with the keeping's load cache warm it peaked near
+        # 1 G; meeting a stale cache it rebuilt the keeping and peaked at 2.8 G, under this unit's 3 G ceiling,
+        # where a process the kernel ends for memory stops the whole run. Second, that would have cost the day's
+        # connections, theory map and growth. Last, every step before it has already finished -- and each one that
+        # loads the keeping has warmed the cache for it.
+        "key": "village",
+        "part": "DEMAND",
+        "estimate": 0.0,
+        "argv": [PYTHON, "tools/village_round.py"],
+        "apply_argv": [PYTHON, "tools/village_round.py", "--record"],   # apply = keep the report it walked
+        "note": "walk the village with its own questions -- which face's shelves are thin",
     },
 ]
 
