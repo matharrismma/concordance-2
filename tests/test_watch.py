@@ -119,6 +119,19 @@ def test_a_run_over_the_engine_and_the_app_in_front_of_it_does_not_fail(monkeypa
         watch.HOLDS: 0, watch.BROKEN: 0, watch.CANNOT: 1}
 
 
+def test_the_closing_line_never_calls_an_unread_check_a_hold(monkeypatch, capsys):
+    """Three states, never two — in the closing line as well. On 2026-12-01 the first run with a
+    check that could not be read ended "...org holds", over a door where one of ten had not been
+    read. That line is the last a reader sees and the one the hive copies into its own log."""
+    _two_doors(monkeypatch, ENGINE_HEALTH)
+    monkeypatch.setattr(watch, "CHECKS", [watch.check_handles_are_not_accumulating])
+    assert watch.main(["--host", ENGINE_DOOR, "--host", APP_DOOR]) == 0
+    closing = [ln for ln in capsys.readouterr().out.splitlines() if ln.strip()][-1]
+    assert APP_DOOR in closing and ENGINE_DOOR in closing
+    assert "holds" not in closing, closing
+    assert closing.count("nothing broken") == 2
+
+
 def test_junk_returned_for_a_nonsense_question_is_broken(monkeypatch):
     monkeypatch.setattr(watch, "_get",
                         _answers({"count": 3, "results": [{"title": "Meditations 8.51"}]}))

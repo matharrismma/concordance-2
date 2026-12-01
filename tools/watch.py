@@ -352,7 +352,8 @@ def watch(host: str) -> Dict[str, Any]:
 
 
 def walk(host: str, record: str = "") -> int:
-    """Walk ONE door, print what was found, write its record. 0 holds · 1 broken · 2 refused to report."""
+    """Walk ONE door, print what was found, write its record.
+    0 nothing broken · 1 broken · 2 refused to report."""
     print(f"THE WATCHMAN — {host}")
     print(f"  {len(CHECKS)} live checks, each one a defect that actually happened\n")
     rep = watch(host)
@@ -421,7 +422,11 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"REFUSING TO REPORT — the walk of {host} fell over: {type(e).__name__}: {e}")
             codes.append(2)
     if len(hosts) > 1:
-        said = {0: "holds", 1: "BROKEN", 2: "NOT REPORTED"}
+        # Exit 0 means NOTHING BROKEN, which is not the same as everything holding: a check that
+        # could not run leaves the code at 0. The line said "holds" for a door with one such check
+        # on the day it first had one (2026-12-01) — three states told as two, in the last line a
+        # reader sees and the one the hive copies into its log.
+        said = {0: "nothing broken", 1: "BROKEN", 2: "NOT REPORTED"}
         print("\n  " + " · ".join(f"{h} {said[c]}" for h, c in zip(hosts, codes)))
     return max(codes)
 
