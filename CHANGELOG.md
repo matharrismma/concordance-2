@@ -66,6 +66,18 @@
 
 ## 2026-12-01
 
+- What the faces gather can be read at the box's shape before a change ships. `tools/face_gathers.py` asks
+  every face its questions on one source tree and writes down the cards each one gathered;
+  `sh tools/compare_ship.sh src/concordance/<file> ...` runs it on the box for two trees, the engine's own
+  files and the same files with the candidates laid over, at fixed hash seeds, and prints which questions
+  changed for which face. It deploys nothing: both trees live in a temporary directory that is removed when
+  the run ends, the engine that is serving never sees a candidate file, no trail is laid and no cache is
+  written. `eval/face_gather_asks.json` holds 96 questions of ours to ask. It records and compares and does
+  not grade: which page serves a person better is still a person's reading. It exists because a change to
+  the faces' gathering was measured on a laptop keeping, where no shelf is frozen, shipped, and withdrawn
+  the same night when the box showed three times the change and a wrong card leading a question about
+  doubt.
+
 - The hive walks the village. A new step, `village` (`tools/village_round.py`), puts the village's
   own given questions to the faces each day and writes one ledger line per face: how many cards its
   shelves hold, which of its shelf names hold none, and whether its own shelves returned anything,

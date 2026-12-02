@@ -143,6 +143,7 @@ test_expand.py
 test_expand_on_call.py
 test_explicit_formula.py
 test_face_frames.py
+test_face_gathers.py
 test_face_lora.py
 test_faces.py
 test_voice_anchor.py

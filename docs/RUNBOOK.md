@@ -72,6 +72,20 @@ PYTHONPATH=src python tools/check.py            # the local gate first: must pri
 sh tools/deploy.sh src/concordance/web/api.py site/index.html   # repo-relative paths, exactly the files you mean
 ```
 
+**A change to the search or the faces is read at the box's shape first.** A laptop keeping holds every
+shelf in memory; the box freezes the large ones, and the same change can gather differently there. Before
+such a change is put up for a deploy:
+
+```bash
+sh tools/compare_ship.sh --asks eval/face_gather_asks.json src/concordance/faces.py src/concordance/corpus.py
+```
+
+It sends the named files into a temporary directory on the box, builds two source trees there (the engine's
+own, and the same with the candidates laid over), asks every face its questions on each at fixed hash
+seeds, and prints which questions changed for which face. It deploys nothing, restarts nothing, lays no
+trail, and removes the directory when it ends. It refuses to run beside the hive. It does not grade: read
+the changed pages. (`tools/face_gathers.py` is the reading; `tools/compare_box.sh` is the box's half.)
+
 What `deploy.sh` does, in order (read the script; it is the authority):
 
 1. **Snapshot** the files it is about to replace into `/home/nh/deploy-rollback/<timestamp>/` (`prev.tar` +

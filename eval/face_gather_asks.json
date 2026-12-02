@@ -1,0 +1,135 @@
+{
+ "about": "Ninety-six questions for tools/face_gathers.py: what does each face gather, before a change and after it? Ours, written by hand on 2026-12-01; never a visitor's words. They are the village's given questions (eval/face_routes.json) for every face, with more for the Shepherd and the Bard: plain pastoral questions, questions that name a creed or a prayer, and questions that name a figure. NOT GRADED: no answer is recorded here as right. The file fixes WHAT IS ASKED, so that two readings can be compared.",
+ "face_shepherd": [
+  "how do i pray",
+  "teach me to pray",
+  "what is faith",
+  "how do i forgive my brother",
+  "is it a sin to be angry",
+  "i doubt god",
+  "how can i be saved",
+  "what is grace",
+  "what does it mean to repent",
+  "i am tempted",
+  "how do i worship",
+  "what is a disciple",
+  "what is the gospel",
+  "who is jesus christ",
+  "what is sin",
+  "i feel lost, which way do i go",
+  "what is my calling",
+  "what is my purpose",
+  "how do i walk with god",
+  "what does the bible say about forgiveness",
+  "what is the holy spirit",
+  "why does god allow suffering",
+  "what is the nicene creed",
+  "what do we believe about the trinity",
+  "what is the lord's prayer",
+  "the lord is my shepherd",
+  "what is salvation",
+  "how do i believe",
+  "what is prayer",
+  "is my soul safe",
+  "what is my only comfort in life and in death",
+  "what is the chief end of man",
+  "how do i forgive",
+  "what is holy",
+  "how do i follow christ",
+  "what is discipleship",
+  "I'm struggling in my faith — is it a sin to doubt, and how do I pray",
+  "is it a sin to doubt my faith",
+  "I lost my job, I can't afford rent, and I'm losing my faith",
+  "what does the Apostles' Creed say",
+  "my pastor said that the nicene creed came from a council",
+  "I believe in God but I doubt"
+ ],
+ "face_bard": [
+  "put it in a parable — tell me the story as a fable, with the figure who lived it",
+  "put it in a parable — tell me the story as a fable",
+  "put it in a parable",
+  "tell me the story of the prodigal son",
+  "the parable of the sower",
+  "which parable is about forgiveness",
+  "tell me the story of Jonah",
+  "the figure who denied Christ and was restored",
+  "the story of the rich young ruler",
+  "who was thomas the doubter",
+  "a figure for someone who ran from his calling",
+  "the story of peter's denial"
+ ],
+ "face_steward": [
+  "how should I budget my money and pay down debt",
+  "how do I make a budget",
+  "how do I budget",
+  "I lost my job, I can't afford rent, and I'm losing my faith",
+  "I want to build a greenhouse and grow food on a tight budget",
+  "my marriage is in conflict and I'm anxious about money",
+  "is it legal for my landlord to evict me when I have no money and nowhere to go",
+  "I'm sick and I can't afford to see a doctor"
+ ],
+ "face_tutor": [
+  "explain how photosynthesis works, help me learn",
+  "explain the physics of a steel beam and derive why the formula holds"
+ ],
+ "face_social_worker": [
+  "I have no food and no power, I need help",
+  "I lost my job, I can't afford rent, and I'm losing my faith",
+  "is it legal for my landlord to evict me when I have no money and nowhere to go"
+ ],
+ "face_theorist": [
+  "why does the inverse square law hold, derive it",
+  "explain the physics of a steel beam and derive why the formula holds"
+ ],
+ "face_coach": [
+  "coach me, what should I drill next to reach mastery",
+  "coach me, what should I drill next",
+  "coach me"
+ ],
+ "face_scholar": [
+  "show me the original Greek word and the commentary, with cross references",
+  "show me the original Greek word and the commentary"
+ ],
+ "face_nutrition": [
+  "what should I eat for a balanced diet with enough protein and fiber",
+  "how much protein should be in a balanced diet"
+ ],
+ "face_professor": [
+  "give me a survey of the literature and the major works in the field",
+  "give me a survey of the literature in this field"
+ ],
+ "face_engineer": [
+  "size the beam and truss — the torque, the gears, and the tolerance",
+  "size a steel beam and the torque",
+  "explain the physics of a steel beam and derive why the formula holds"
+ ],
+ "face_builder": [
+  "how do I build a shed — the framing, the foundation, and the wiring",
+  "I want to build a greenhouse and grow food on a tight budget"
+ ],
+ "face_gardener": [
+  "how do I grow a garden — the soil, the compost, and when to plant",
+  "I want to build a greenhouse and grow food on a tight budget"
+ ],
+ "face_planner": [
+  "lay out the project plan — the schedule and the sequence"
+ ],
+ "face_artisan": [
+  "the music — the melody, the harmony, and writing a song"
+ ],
+ "face_counsel": [
+  "what are my rights as a tenant, and is it legal for my landlord to do this",
+  "is it legal for my landlord to do this",
+  "is it legal for my landlord to evict me when I have no money and nowhere to go"
+ ],
+ "face_physician": [
+  "what do these symptoms mean — the fever, the rash, and what treatment helps",
+  "what do these symptoms mean, the fever and rash",
+  "I'm sick and I can't afford to see a doctor"
+ ],
+ "face_counselor": [
+  "my marriage is in conflict and I'm overwhelmed with grief — how do I cope",
+  "my marriage is in conflict and I'm overwhelmed with grief",
+  "my marriage is in conflict and I'm anxious about money"
+ ]
+}
