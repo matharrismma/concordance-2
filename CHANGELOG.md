@@ -2,30 +2,6 @@
 
 ## 2026-12-01
 
-- A face reaches a box by its card path. A path is a call number that names a box (`codex.creeds`,
-  `reference.archetypes`); the keeping's own call-number walk finds the cards on it, and they join the
-  face's shelves in the one search, scored by the same ranker on one scale. A path lets a card in and
-  never puts it first, and it brings nothing else from the shelf around the box. The Shepherd now
-  reaches the six creeds and the Bard the archetype figures. `corpus.search` takes the walked cards as
-  `also`; without it the search is unchanged.
-- A face strips the context before it searches, and gives it back. The ask goes through `context.py`
-  (strip, hold locally, reattach): a leading "my pastor said that" and anything private stay home, the
-  keeping is asked what is left, and the person's own words come back in the voice untouched. Words
-  that are all private are not searched at all. Each answer now says what it asked the keeping
-  (`context`), which paths it walked and what each held and gave (`walked`), and which subsystems ran
-  (`fired`). The crisis gate still reads the person's own words, first.
-- The village round walks every card path and reports one that holds no card (`dead_paths`), beside the
-  dead shelf names, in its report and its history line.
-
-- Every shelf a face lists is a shelf. Eight names in the faces' registry held no card: `harmony`,
-  `creeds`, `archetypes` and `voices` are boxes inside other shelves, `study` is the name of a file
-  whose cards are shelved on `scripture`, `canon` and `narratives` are modules that were never carded,
-  and `theology` is a verifier domain. The search filters by shelf, so none of them was ever reached;
-  they are removed from the Shepherd, the Bard, the Scholar and the Counselor, and what those faces
-  gather is unchanged. The map of where each really lives is `faces.NOT_SHELVES`. Pointing a face at
-  the whole shelf around a box was measured and refused; the two boxes that hold cards are reached by
-  card path instead (above).
-
 - The hive walks the village. A new step, `village` (`tools/village_round.py`), puts the village's
   own given questions to the faces each day and writes one ledger line per face: how many cards its
   shelves hold, which of its shelf names hold none, and whether its own shelves returned anything,

@@ -1093,7 +1093,7 @@ class Corpus:
         return float(score)
 
     def search(self, query: str, limit: int = 25, include_witness: bool = True,
-               shelves: Optional[set] = None, also: Optional[frozenset] = None) -> List[dict]:
+               shelves: Optional[set] = None) -> List[dict]:
         """Ranked search over the keeping.
 
         The keeping is ONE SHARED library: by default BOTH surfaces draw the whole thing
@@ -1103,14 +1103,7 @@ class Corpus:
 
         `shelves` (a set) restricts the search to those shelves — the DECK fast-path (the Hare):
         scoring only the deck's cards instead of the whole keeping. None = the whole library
-        (the Tortoise). A deck search that comes up short can always fall back to the full one.
-
-        `also` (card ids) is a CARD PATH already walked — the cards at a call number such as
-        `codex.creeds` (cids_for_call). They JOIN the shelves: each is admitted to this one search and
-        scored by the same `_score` and `_finalize` on the same scale, so a walked card leads only when
-        the ranking itself puts it first. It admits and never favours; with shelves=None the whole
-        keeping is already searched and it does nothing. None, the default, is the search as it was."""
-        also = frozenset(also) if (also and shelves is not None) else None
+        (the Tortoise). A deck search that comes up short can always fall back to the full one."""
         # A truthy non-string query (e.g. an int from an uncoerced MCP tool call — args.get("query")
         # with no str() at the call site) would otherwise crash here: "query or ''" only substitutes
         # the fallback for a FALSY query, so a non-empty int/list survives and .lower() raises
@@ -1204,7 +1197,7 @@ class Corpus:
                 continue
             if not include_witness and c.get("surface") == "witness":
                 continue
-            if shelves is not None and c.get("shelf") not in shelves and not (also and cid in also):
+            if shelves is not None and c.get("shelf") not in shelves:
                 continue
             s = self._score(c, query_tokens, idf, subject=seat)
             if s > 0:
@@ -1244,27 +1237,6 @@ class Corpus:
                     continue
                 scored.append((_finalize(hit, s) * damp, hit))
                 have.add(hit.get("id"))
-        # EVERY WALKED CARD IS SCORED ON ITS OWN TEXT (2026-12-01). A card path is a box — a few hundred
-        # cards at most (faces.PATH_MAX). The candidate walk above offers a resident one only inside its cap,
-        # and a frozen one only when the shard's own top hits happen to hold it; a path honoured only when
-        # luck allows is not a path. So each walked card not yet scored is scored here, by the same `_score`
-        # and `_finalize`, and takes whatever place that earns.
-        if also:
-            have = {c.get("id") for _s, c in scored}
-            for cid in sorted(also):
-                if cid in have:
-                    continue
-                c = self.full(cid)                    # resident, or rehydrated from the shard
-                if not c or not is_public(c):
-                    continue
-                if not include_witness and c.get("surface") == "witness":
-                    continue
-                s = self._score(c, query_tokens, idf, subject=seat)
-                if s <= 0:
-                    continue
-                keep, damp = _align.verdict(c, align_ctx)   # gate by agreement (no-op when off)
-                if keep:
-                    scored.append((_finalize(c, s) * damp, c))
         # a TOTAL order: equal scores tie-break on id, so the ranking is a function of the
         # cards and the query alone — never of construction order (invariant I)
         scored.sort(key=lambda x: (-x[0], str(x[1].get("id") or "")))
@@ -2338,7 +2310,7 @@ _SEARCH_TOPK = 60     # cache the top-K scored list; any limit <= K is served by
 
 
 def search(query: str, limit: int = 25, include_witness: bool = True,
-           shelves: Optional[set] = None, also: Optional[frozenset] = None) -> List[dict]:
+           shelves: Optional[set] = None) -> List[dict]:
     """Ranked search with a RADIX CACHE (2026-10-13): the whole-keeping scoring is the expensive
     COMPARISON rung, and one answer searches the SAME text at several limits (main + scripture weave +
     also-in-keeping). Cache the top-K scored list per (query, shelves, witness) and slice it per limit —
@@ -2355,17 +2327,13 @@ def search(query: str, limit: int = 25, include_witness: bool = True,
     with no per-read side effect, and the query is already in the cache key.)"""
     corpus = default_corpus()
     from . import stigmergy as _stig
-    also = frozenset(also) if (also and shelves is not None) else None   # a walked card path (Corpus.search)
-    path = {"also": also} if also else {}     # with no path, every call below is made exactly as it always was
     if limit > _SEARCH_TOPK or _stig.enabled():
-        return _search_impl(corpus, query, limit, include_witness, shelves, **path)
+        return _search_impl(corpus, query, limit, include_witness, shelves)
     key = (str(query) if query else "", tuple(sorted(shelves)) if shelves else None, bool(include_witness))
-    if also:
-        key += (also,)                # the walk is part of what was asked: another path is another search
     cache = corpus._search_cache
     cached = cache.get(key)
     if cached is None:
-        cached = tuple(_search_impl(corpus, query, _SEARCH_TOPK, include_witness, shelves, **path))
+        cached = tuple(_search_impl(corpus, query, _SEARCH_TOPK, include_witness, shelves))
         with corpus._search_lock:
             if len(cache) >= 2048:
                 cache.clear()
@@ -2374,7 +2342,7 @@ def search(query: str, limit: int = 25, include_witness: bool = True,
 
 
 def _search_impl(corpus: "Corpus", query: str, limit: int = 25, include_witness: bool = True,
-                 shelves: Optional[set] = None, also: Optional[frozenset] = None) -> List[dict]:
+                 shelves: Optional[set] = None) -> List[dict]:
     """Ranked search over the default corpus (cards.jsonl) — the floor's retrieval primitive.
     The keeping is shared across both surfaces by default (the .com includes the religious
     cards too); pass include_witness=False for an optional secular-only view. `shelves` scopes
@@ -2384,8 +2352,7 @@ def _search_impl(corpus: "Corpus", query: str, limit: int = 25, include_witness:
     so the shard FTS (which indexes the full text) fills the remaining slots, and any stub
     that made the cut is rehydrated. The reader never sees a lighter answer because the
     shelf rode the shard."""
-    path = {"also": also} if also else {}     # a walked card path rides both passes; absent, the call is as it was
-    out = corpus.search(query, limit, include_witness, shelves, **path)
+    out = corpus.search(query, limit, include_witness, shelves)
     frozen = frozen_shelves() if corpus._froze else frozenset()   # only a corpus built with freeze awareness merges shard freight
     if frozen and (shelves is None or (set(shelves) & frozen)) and len(out) < limit:
         from . import corpus_db
@@ -2435,7 +2402,7 @@ def _search_impl(corpus: "Corpus", query: str, limit: int = 25, include_witness:
                 if extra:
                     have = {c.get("id") for c in out}
                     exp_q = query + " " + " ".join(extra)
-                    for hit in corpus.search(exp_q, limit, include_witness, shelves, **path):
+                    for hit in corpus.search(exp_q, limit, include_witness, shelves):
                         if hit.get("id") in have or not is_public(hit):
                             continue
                         hit = dict(hit)

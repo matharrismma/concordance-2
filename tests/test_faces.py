@@ -219,7 +219,7 @@ def test_counselor_serves_the_function_and_shows_discernment():
     out = faces.compose("face_counselor", "my marriage is in conflict and I'm overwhelmed with grief",
                         crisis_fn=lambda t: False,
                         search_fn=lambda q, shelves=None, limit=6: [
-                            {"id": "card_c2", "title": "Grief", "shelf": "topical", "body": "..."}],
+                            {"id": "card_c2", "title": "Grief", "shelf": "narratives", "body": "..."}],
                         discern_fn=lambda t: {"kind": "guidance", "claim": None})
     assert out["kind"] == "served" and out["name"] == "the Counselor"
     assert "therapist" in out["manner"].lower()                # not a licensed therapist; crisis net first
@@ -455,48 +455,3 @@ def test_physician_catches_sick_and_doctor():
 if __name__ == "__main__":
     import pytest
     sys.exit(int(pytest.main([__file__, "-q"])))
-
-
-# ── A face's shelves are SHELVES (2026-12-01). The names a face lists are handed to the search as a shelf filter
-# and nothing else, so a name no card carries as its shelf gathers nothing while reading as though it did.
-
-_THE_EIGHT = {"archetypes", "canon", "creeds", "harmony", "narratives", "study", "theology", "voices"}
-
-
-def test_no_face_lists_a_name_that_is_not_a_shelf():
-    """Eight names stood in the registry from 2026-10-30 that no card carries as its shelf: boxes inside other
-    shelves, a file's name, modules, a verifier domain. A face that lists one tells the reader (and GET /faces)
-    it looks somewhere it cannot. The map of where each really lives is faces.NOT_SHELVES."""
-    for fid, f in faces.faces().items():
-        wrong = sorted(set(f["shelves"]) & set(faces.NOT_SHELVES))
-        assert not wrong, "%s lists %s — %s" % (fid, wrong, "; ".join(faces.NOT_SHELVES[w] for w in wrong))
-
-
-def test_each_of_the_eight_names_is_recorded_with_where_it_really_lives():
-    assert set(faces.NOT_SHELVES) == _THE_EIGHT
-    for name, where in faces.NOT_SHELVES.items():
-        assert len(where.strip()) > 20, name                   # a reason a person can act on, not a flag
-
-
-def test_removing_the_eight_took_no_real_shelf_from_any_face():
-    """The fix removed names that reached nothing. Every shelf these four faces really held, they still hold —
-    the Scholar above all keeps `scripture`, which is where the Harmony's cards are shelved."""
-    held = {f: set(d["shelves"]) for f, d in faces.faces().items()}
-    assert held["face_scholar"] >= {"commentary", "lexicon", "hebrew_ot", "greek_nt", "scripture"}
-    assert held["face_shepherd"] >= {"scripture", "topical", "sermons", "commentary"}
-    assert held["face_bard"] >= {"scripture", "topical"}
-    assert held["face_counselor"] >= {"topical", "philosophy"}
-    assert all(held.values())                                  # no face is left with nothing to look through
-
-
-def test_what_a_face_hands_the_search_is_its_shelves_and_only_real_ones():
-    """compose hands the search exactly the face's shelves — which is why a name that is not a shelf was never
-    harmless decoration: it went to the search and came back with nothing, every time."""
-    for fid in ("face_scholar", "face_shepherd", "face_bard", "face_counselor"):
-        handed = []
-        faces.compose(fid, "a question for the servant", crisis_fn=lambda t: False,
-                      search_fn=lambda q, shelves=None, limit=6: (handed.append(shelves) or
-                                                                 [{"id": "c", "title": "t", "shelf": "topical"}]),
-                      discern_fn=lambda t: None, faculty_fn=lambda f, t: None)
-        assert handed[0] == set(faces.faces()[fid]["shelves"])
-        assert not (handed[0] & _THE_EIGHT), fid
