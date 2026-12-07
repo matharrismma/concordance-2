@@ -2102,6 +2102,16 @@ def handle(request: dict, config: EngineConfig, session: Optional[Dict[str, Any]
                           annotations=dict(t.get("annotations") or {},
                                            readOnlyHint=allowed[t["name"]] == "read"))
                      for t in tools if t["name"] in allowed]
+        else:
+            # THE WHOLE HOUSE SAYS IT TOO (2026-12-07, the one desk): the full /mcp listing is the one a person's
+            # page and most agents read, and it carried no effect at all, so neither could tell a tool that only
+            # reads from one that keeps, publishes or acts outside. The same class, from the same registry, the
+            # same rule: readOnlyHint is true only for `read`. A tool the registry does not name gets neither.
+            tools = [dict(t, effect=_registry.CAPABILITY[t["name"]],
+                          annotations=dict(t.get("annotations") or {},
+                                           readOnlyHint=_registry.CAPABILITY[t["name"]] == "read"))
+                     if t["name"] in _registry.CAPABILITY else t
+                     for t in tools]
         return {"jsonrpc": "2.0", "id": rid, "result": {"tools": tools}}
     if method == "tools/call":
         # One call, answered, then ONE record of it (THE CALL RECORD, above): every ending passes here.

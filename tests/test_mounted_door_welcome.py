@@ -97,6 +97,23 @@ def test_read_only_hint_is_the_declared_effect_and_never_wider():
     assert core["verify"] is False and core["seal_fetch"] is True              # verify seals; it is not read-only
 
 
+def test_the_whole_house_listing_states_each_tool_s_effect_too():
+    """2026-12-07, the one desk: the full /mcp listing is the one a person's page and most agents read. Every tool
+    on it states the effect the registry declares, and readOnlyHint is true exactly where that effect is `read`."""
+    from concordance import tool_registry
+    for face in FACES:
+        for gate_open in (False, True):
+            r = handle({"jsonrpc": "2.0", "id": 5, "method": "tools/list"}, EngineConfig(face),
+                       {"gate_open": gate_open})
+            tools = r["result"]["tools"]
+            assert tools
+            for t in tools:
+                assert t["effect"] == tool_registry.CAPABILITY[t["name"]], (face, t["name"])
+                assert t["annotations"]["readOnlyHint"] is (t["effect"] == "read"), (face, t["name"])
+    full = {t["name"]: t for t in _listed("secular", None)}
+    assert full["verify"]["annotations"]["readOnlyHint"] is False                # verify seals; it is not read-only
+
+
 if __name__ == "__main__":
     for k, v in sorted(globals().items()):
         if k.startswith("test_") and callable(v):

@@ -2,6 +2,26 @@
 
 ## 2026-12-07
 
+- The desk (`/desk.html`): one page that reaches everything the engine does. One box sends what is
+  brought to `ask`, the router every agent starts at, so the page never guesses a route. Every answer
+  is drawn the same way (a verdict or a card, the trail, a seal, the one next step), and the next step
+  is a button that runs the tool it names with the parameters it carries. A cry for help is answered
+  with help and nothing else. Below the box, the five doors and every tool of each are read from the
+  running engine's own `tools/list` and `/capabilities` each time the page opens, each with a form drawn
+  from its own input schema, so the page cannot fall behind the engine. A tool that only reads or
+  computes runs at once; one that keeps a record, publishes or acts outside the library says so and
+  runs only after a second, plainly named button; a tool whose effect is not stated is treated as one
+  that writes. `verify` and `audit` show their seal box ticked, as the engine defaults, and send it
+  either way. The Keep door makes a signing key in the browser (`nh-keys.js`) and sends only its public
+  half, to be fingerprinted. The page holds one MCP session per tab, as an agent does, so asking opens
+  the Word for the visit the same way it does for an agent. In the Ctrl-K list as "The Desk".
+
+- The whole `/mcp` listing states each tool's effect. The mounted planes (`/mcp/<profile>`) carried
+  `effect` and `annotations.readOnlyHint`; the full listing, the one a person's page and most agents
+  read, carried neither, so no client could tell a tool that reads from one that keeps or publishes.
+  It now carries both, from the same registry and by the same rule: `readOnlyHint` is true only for
+  `read`.
+
 - The scan before a push reads what an update adds that no remote already holds. It read an update as
   everything between the branch's old tip and its new one, so a branch rebased onto master was judged on the
   whole of master it caught up with, history published long ago, and the push was stopped on that history's

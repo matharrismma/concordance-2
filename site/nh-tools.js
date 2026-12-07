@@ -17,6 +17,7 @@
   // onto a room already listed here.
   var TOOLS = [
     { h: '/',                n: 'Write',            k: 'ask new page home chat conversation start' },
+    { h: '/desk.html',       n: 'The Desk',         k: 'desk bring anything every tool all doors check find walk keep word capabilities one box' },
     { h: '/bible.html',      n: 'Scripture',        k: 'bible verse passage read canon testament word' },
     { h: '/read.html',       n: 'Study for a test', k: 'learn school lesson coach tutor curriculum practice' },
     { h: '/characters.html', n: 'Dictionary',       k: 'define meaning people names who character lexicon' },
