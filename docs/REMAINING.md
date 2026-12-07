@@ -224,7 +224,12 @@ dropping the three matching `CRISIS_FLOOR` cries in the same change.
   redacts prose params (`text`/`claim`/`query`/`q`/`word`, never `ref`/`id`/`domain`) at the single
   point every ending passes through. A reference param is left intact so a step still runs as
   written. → `doors.py`.
-- **`ask-5` · `redact.py` catches no phone number and no name.** *Open — measured 2026-11-22.* It
+- **`ask-5` · `redact.py` catches no phone number and no name.** *Closed for phones 2026-12-07 (plan
+  A8): a phone in a phone's own shape — (512) 555-0134, 512-555-0134, 512.555.0134, or any number led
+  by + with 8 to 15 digits — is now `[PHONE_n]`; numbers set apart by spaces alone are left as
+  quantities. Still open: a seven-digit local number (`555-0134`) and a name. `house.next_step` now
+  carries the strip's own form (`context.claim`), which also holds a leading "my doctor Sarah Chen
+  said that" frame at home.* Measured 2026-11-22: it
   catches **EMAIL, SSN, CARD, IP** and misses `555-0134`, `(512) 555-0134` and `+1 512 555 0134`, and
   cannot catch a name without NER (which the engine refuses). **This is why `ask-2`'s fix removes the
   prose rather than trusting redaction** — relying on it would have been false confidence. A phone

@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-07
+
+- The next step holds personal details at home (plan A8). `house.next_step` carries the caller's words
+  forward so the next tool can run them, and on master a name in "my doctor Sarah Chen said that ...", a
+  street address in "according to my neighbor Bob at 42 Oak Street, ..." and every phone number went out
+  verbatim; only email, SSN, card and IP were placeheld. `_step` now carries the strip's own form
+  (`context.claim`): a leading frame naming who said it is held home, and the claim's words travel. The
+  frame may now carry a name of one to three Capitalised words between the person and the verb. `redact`
+  catches a phone written in a phone's own shape, `[PHONE_n]`: (901) 555-0142, 901-555-0142, 901.555.0142,
+  1-800-555-0199, or any number led by + with 8 to 15 digits in three or more groups; numbers set apart by
+  spaces alone stay quantities ("the sum 100 200 3000"), and dates, SSNs, decimals and counts in thousands
+  are none of these shapes. Closes `ask-5` for phones; a seven-digit local number and a name outside a
+  leading frame are still not caught (pinned). Tests: tests/test_next_step_holds_details_home.py (46; 37
+  fail on master).
+
 ## 2026-12-01
 
 - The hive walks the village. A new step, `village` (`tools/village_round.py`), puts the village's

@@ -285,16 +285,19 @@ def test_a_reference_param_is_never_mangled_by_redaction():
     assert h["next_step"]["params"]["word"] == "mercy"
 
 
-def test_RECORDED_LIMIT_the_redactor_catches_no_phone_and_no_name():
-    """Measured 2026-11-22 and filed as `ask-5`: redact.py catches EMAIL, SSN, CARD, IP — and no
-    phone in any common shape, nor a name. That is WHY the crisis ending removes the prose instead
-    of redacting it; trusting redaction would have been false confidence.
+def test_RECORDED_LIMIT_the_redactor_catches_a_phone_in_a_phone_s_shape_and_no_name():
+    """Measured 2026-11-22 and filed as `ask-5`: redact.py caught EMAIL, SSN, CARD, IP and no phone in
+    any common shape, nor a name. Closed 2026-12-07 (plan A8): a phone written in a phone's own shape
+    is now [PHONE_n]. What it still does not catch is pinned here: a seven-digit local number, which
+    is no different in shape from a figure, and a name. That is still WHY the crisis ending removes
+    the prose instead of redacting it; trusting redaction would be false confidence.
 
-    A TRIPWIRE, not a requirement: if this fails because redact.py grew a phone or name pattern,
-    that is good news — delete the assertion and close `ask-5` on the sheet."""
+    A TRIPWIRE, not a requirement: if this fails because redact.py grew a local-number or name
+    pattern, that is good news — change the assertion and say so on the sheet (docs/REMAINING.md)."""
     from concordance import redact
-    for shape in ("call 555-0134", "call (512) 555-0134", "call +1 512 555 0134"):
-        assert redact.redact(shape)[0] == shape, f"redact.py now catches {shape!r} — see docstring"
+    for shape in ("call (512) 555-0134", "call +1 512 555 0134", "call 512-555-0134", "call 1-800-555-0199"):
+        assert redact.redact(shape)[0] == "call [PHONE_1]", shape
+    assert redact.redact("call 555-0134")[0] == "call 555-0134"
     assert redact.redact("my name is Matt Harris")[0] == "my name is Matt Harris"
     for shape, tag in (("a@b.com", "EMAIL"), ("123-45-6789", "SSN"),
                        ("4111 1111 1111 1111", "CARD"), ("192.168.4.11", "IP")):

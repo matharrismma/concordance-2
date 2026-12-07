@@ -7,9 +7,10 @@ placeholder stands in everywhere else.
 
 This is the DETERMINISTIC layer — the regex half Rampart runs first, at ~100% recall on the
 checksummable / structured classes: emails, US SSNs, credit cards (Luhn-checked), IPv4
-addresses, URLs. Stdlib only, zero dependencies, fully offline. The contextual ML layer
-(names, free-form phone numbers) is a future opt-in (Rampart's 14.7 MB ONNX model); this
-layer stands on its own and never leaves the engine.
+addresses, URLs, and phone numbers written in a phone's own shape (a North American number with
+its separators, or an international one that starts with +). Stdlib only, zero dependencies,
+fully offline. The contextual ML layer (names, free-form phone numbers) is a future opt-in
+(Rampart's 14.7 MB ONNX model); this layer stands on its own and never leaves the engine.
 
     clean, mapping = redact("write me at a@b.com")   # -> ("write me at [EMAIL_1]", {...})
     restore(clean, mapping) == "write me at a@b.com"
@@ -41,6 +42,10 @@ def _luhn_ok(digits: str) -> bool:
     return total % 10 == 0
 
 
+def _phone_digits_ok(text: str) -> bool:
+    return 8 <= sum(c.isdigit() for c in text) <= 15
+
+
 def _ipv4_ok(text: str) -> bool:
     parts = text.split(".")
     return len(parts) == 4 and all(p.isdigit() and 0 <= int(p) <= 255 for p in parts)
@@ -63,6 +68,16 @@ _RULES: List[Tuple[str, "re.Pattern[str]", object]] = [
     # point-and-digit, is part of a number, not an account.
     ("CARD", re.compile(r"(?<![.\d])\b\d(?:[ -]?\d){12,18}\b(?!\.\d)"), _luhn_ok),
     ("IP", re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b"), _ipv4_ok),
+    # A phone number in a phone's own shape, never a bare run of digits (that is a quantity): a North
+    # American number, (901) 555-0142 or 901-555-0142 or 901.555.0142 (one separator, used twice),
+    # optionally led by 1; or an international one led by + with 8 to 15 digits in at least three groups
+    # (+1 901 555 0142, +44 20 7946 0958). Numbers set apart by spaces alone are left as they are: "the
+    # sum 100 200 3000" is three quantities. A date (2026-12-07), an SSN (3-2-4), a count in thousands
+    # (8 000 000 000) and a decimal are none of these shapes. Added 2026-12-07 (plan A8): house.next_step
+    # carried phone numbers out verbatim.
+    ("PHONE", re.compile(r"(?<![\w.+-])(?:(?:1[ .-]?)?\(\d{3}\) ?\d{3}[ .-]\d{4}|(?:1[.-])?\d{3}([.-])\d{3}\1\d{4})"
+                         r"(?![\w-]|\.\d)"), None),
+    ("PHONE", re.compile(r"(?<![\w.+])\+\d{1,3}(?:[ .-]\(?\d{1,4}\)?){2,5}(?![\w-]|\.\d)"), _phone_digits_ok),
 ]
 
 

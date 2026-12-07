@@ -126,6 +126,10 @@ _PERSON = (r"(?:my|her|his|their|our|the|a)?\s*(?:mom|mother|dad|father|parents?
            r"sisters?|brothers?|aunts?|uncles?|cousins?|boss(?:es)?|colleagues?|co-?workers?|kids?|"
            r"child(?:ren)?|grand(?:ma|mother|pa|father)|nurses?|coach(?:es)?|guy|lady|woman|man|"
            r"people|someone|somebody)")
+# A person reference may carry the person's name, one to three Capitalised words, before the verb: "my
+# doctor Sarah Chen said that ..." (plan A8, 2026-12-07). Case-sensitive inside the IGNORECASE rule, so a
+# lower-case word ("my doctor really said") is never taken for a name.
+_NAME = r"(?:\s+(?-i:[A-Z][\w'.-]*)){1,3}"
 _PRONOUN = r"(?:he|she|they|i)"
 _SPEECH = (r"(?:said|says|say|told\s+me|tells\s+me|telling\s+me|asked|asks|wondered|wonders|claimed|"
            r"claims|claim|thinks?|thought|believes?|believed|figured|wrote|writes|mentioned|mentions|"
@@ -134,7 +138,7 @@ _SPEECH = (r"(?:said|says|say|told\s+me|tells\s+me|telling\s+me|asked|asks|wonde
 # "that", or "according to X,". High-confidence and bounded — a claim's own conditions can't match it.
 _ATTR = re.compile(
     r"^\s*(?:according\s+to\s+[^,]{1,40},\s*"
-    r"|(?:%s|%s)\s+%s\s+(?:that\s+)?)" % (_PERSON, _PRONOUN, _SPEECH),
+    r"|(?:%s(?:%s)?|%s)\s+%s\s+(?:that\s+)?)" % (_PERSON, _NAME, _PRONOUN, _SPEECH),
     re.IGNORECASE)
 
 

@@ -193,6 +193,7 @@ test_harness.py
 test_history_chronology.py
 test_hive_cycle.py
 test_house_ending.py
+test_next_step_holds_details_home.py
 test_hydrology.py
 test_identity.py
 test_identity_profile.py

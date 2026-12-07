@@ -103,22 +103,26 @@ def _step(do: str, door: str, tool: str = None, params: dict = None, web: str = 
     so no branch can forget (ask-2: the discern ending echoed the submitted text un-redacted, and
     the Gateway's browser-side stripping does not reach this door).
 
-    HONEST LIMIT, measured 2026-11-22: redact.py catches EMAIL, SSN, CARD and IP. It does NOT catch
-    a phone number in any common shape, and it cannot catch a NAME. So this reduces the echo; it
-    does not end it. The path where that matters most does not echo prose at all -- see
-    _help_ending, which carries no text."""
+    The text carried is the strip's own form (context.claim; plan A8, 2026-12-07): a leading frame
+    that names who said it ("my doctor Sarah Chen said that ...", "according to my neighbour Bob, ...")
+    is held home, and email, SSN, card, IP, URL and phone numbers written in a phone's shape travel as
+    placeholders. Only where the frame is all there was does the redacted text travel instead.
+
+    HONEST LIMIT: a NAME or a street address outside a leading frame is not caught; no deterministic
+    rule tells a name from a word. So this reduces the echo; it does not end it. The path where that
+    matters most does not echo prose at all -- see _help_ending, which carries no text."""
     s = {"do": do, "door": door}
     if tool:
         s["tool"] = tool
     if params:
         if any(k in params for k in _PROSE_PARAMS):
             try:
-                from . import redact as _redact
+                from . import context as _context, redact as _redact
                 params = dict(params)
                 for k in _PROSE_PARAMS:
                     v = params.get(k)
                     if isinstance(v, str) and v:
-                        params[k] = _redact.redact(v)[0]
+                        params[k] = _context.claim(v).strip() or _redact.redact(v)[0]
             except Exception:  # noqa: BLE001 - an ending must never break the answer
                 pass
         s["params"] = params
