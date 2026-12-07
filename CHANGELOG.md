@@ -2,6 +2,39 @@
 
 ## 2026-12-07
 
+- A face reaches a box by its card path, when the question names the card (plan A2). A path is a call
+  number that names a box (`codex.creeds`, `reference.archetypes`); the keeping's own call-number walk finds
+  the cards on it. A walked card is handed to the search only when every content word of its title is in what
+  was asked. It joins the page the face's own shelves make: the page is ranked, cut to its subject tier and cut
+  to its length exactly as before, and only then is the named card scored by the same ranker and set in where
+  its score puts it. The page's own cards keep their order and leave only from the end, and a search that found
+  nothing still finds nothing, so the whole-keeping fallback runs as before. `corpus.search` takes the named
+  cards as `also`; without it the search is unchanged. The first form of this (2026-12-01) let walked cards
+  take part in making the page and was taken back out the next day (`0aecb95`): on the box it led a doubt
+  question with the Athanasian Creed and emptied the forgiveness parable's page. Measured on the box, read-only,
+  96 questions of the 18 faces at two seeds (2026-12-02, and again 2026-12-07 over the seat fix): 8 change, the
+  same 8 at both seeds. The Apostles' Creed, The Lord's Prayer, The Nicene Creed (on "my pastor said ..."),
+  Jonah, The Rich Young Ruler, Thomas the Doubter and The Prodigal Son join their pages, and one page changes
+  by the strip below; the doubt question, "how can i be saved", "what is sin", "what is the nicene creed" and
+  the parable questions are unchanged, and 16 faces are unchanged on all 42 of their questions.
+- A face strips the context before it searches, and gives it back. The ask goes through `context.py`
+  (strip, hold locally, reattach): a leading "my pastor said that" and anything private stay home, the
+  keeping is asked what is left, and the person's own words come back in the voice untouched. Words
+  that are all private are not searched at all. Each answer now says what it asked the keeping
+  (`context`), which paths it walked and what each held and gave (`walked`), and which subsystems ran
+  (`fired`). The crisis gate still reads the person's own words, first.
+- The village round walks every card path and reports one that holds no card (`dead_paths`), beside the
+  dead shelf names, in its report and its history line.
+
+- Every shelf a face lists is a shelf. Eight names in the faces' registry held no card: `harmony`,
+  `creeds`, `archetypes` and `voices` are boxes inside other shelves, `study` is the name of a file
+  whose cards are shelved on `scripture`, `canon` and `narratives` are modules that were never carded,
+  and `theology` is a verifier domain. The search filters by shelf, so none of them was ever reached;
+  they are removed from the Shepherd, the Bard, the Scholar and the Counselor, and what those faces
+  gather is unchanged. The map of where each really lives is `faces.NOT_SHELVES`. Pointing a face at
+  the whole shelf around a box was measured and refused; the two boxes that hold cards are reached by
+  card path instead (above).
+
 - The next step holds personal details at home (plan A8). `house.next_step` carries the caller's words
   forward so the next tool can run them, and on master a name in "my doctor Sarah Chen said that ...", a
   street address in "according to my neighbor Bob at 42 Oak Street, ..." and every phone number went out

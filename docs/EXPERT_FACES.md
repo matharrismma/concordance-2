@@ -17,6 +17,7 @@ Face = {
   name:        "the Steward",           # the servant role, the WITNESS name (branding.COACH_NAME aware)
   scope:       [needs/keywords the router routes to this face — its life-domain],
   shelves:     [which keeping it draws on — the search is SCOPED to these first],
+  paths:       [card paths — call numbers naming a BOX it also draws on, e.g. codex.creeds; optional],
   verifiers:   [which deterministic checkers it runs on any checkable claim in the request],
   discernment: [which atlas charts / gates apply — e.g. stewardship: steward never executes],
   manner:      a FIXED frame for how the servant speaks (templated, never generated),
@@ -28,8 +29,12 @@ Face = {
 Given a request routed to a face, `faces.compose(face, request)`:
 1. **Kernel + crisis gates first** — the five-part kernel and the crisis net run before anything; a face
    never speaks over a cry (`feedback_crisis_*`). If crisis, hand off to the crisis response.
-2. **Gather** — `corpus.search` scoped to the face's `shelves` (then the whole keeping as fallback), so
-   the servant draws on its own domain's substance first.
+2. **Gather** — strip, card paths, then the search. The ask goes through `context.py` first (strip →
+   hold locally → reattach): a leading attribution frame and anything private stay home, and only what
+   is left is asked of the keeping. Each of the face's `paths` is walked (`Corpus.cids_for_call`), and
+   the cards found join the face's `shelves` in one `corpus.search` (`also=`), on one scale — a path
+   admits a card, it never favours it. Then the whole keeping as fallback. The result says what was
+   asked (`context`), what each path held and gave (`walked`), and which subsystems ran (`fired`).
 3. **Verify** — run the face's `verifiers` on any checkable claim the request carries (via the existing
    engine/`verify_derivation`); attach the worked trail + seal. Honest GAP where not checkable.
 4. **Discern** — apply the face's `discernment` charts/gates (the same `discern` + pairing as the front
