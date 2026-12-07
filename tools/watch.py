@@ -62,7 +62,8 @@ TIMEOUT = 60
 
 # THE DOORS. One engine serves both faces, yet a face can break alone (a route, a surface gate, the
 # proxy in front of it), so each is walked on its own. With no --host, every one of these is walked.
-DOORS = ("https://narrowhighway.com", "https://narrowhighway.org")
+# The verifier core's door joins them on 2026-12-07 (plan item B2), with its own checks (CORE_CHECKS, below).
+DOORS = ("https://narrowhighway.com", "https://narrowhighway.org", "https://api.narrowhighway.com")
 
 # A term no archive holds and no card mentions — so a miss stays a miss. Deliberately nonsense:
 # a real word would eventually be acquired and the check would rot into a false alarm.
@@ -333,10 +334,187 @@ CHECKS: List[Callable[[str], dict]] = [
     check_the_door_does_not_500_on_nonsense,
 ]
 
+# ── THE VERIFIER CORE'S DOOR (2026-12-07, plan item B2) ─────────────────────────────────────────
+# api.narrowhighway.com is V3, the verifier core: the door a caller brings a claim to for a verdict, a
+# worked trail and a seal. Until this date nothing walked it between deploys. Its only probes were the
+# two scripts each ship ran by hand (14 cases and 13), so a red there could stand from one release to the
+# next unseen. It answers /health, /verify and /seals, not search, the review desk or MCP, so it is walked
+# with its own checks. EVERY REQUEST HERE ASKS ?seal=0: a probe never writes.
+CORE_DOOR = "https://api.narrowhighway.com"
+
+
+def _cal(tz: str, at: str, claimed) -> dict:
+    return {"steps": [{"id": "c", "domain": "calendar_time", "spec": {"CAL_VERIFY": {
+        "timezone": tz, "at_iso": at, "claimed_utc_offset_hours": claimed}}}]}
+
+
+def _num(expr: str, claimed: str, **more) -> dict:
+    return {"mode": "numeric", "params": {"numeric_expr": expr, "claimed_value": claimed, **more}}
+
+
+def _fiber(spec: dict) -> dict:
+    return {"steps": [{"id": "s", "domain": "photonics", "spec": {"PHOT_VERIFY": spec}}]}
+
+
+# (what it is, the claim, the verdict the core gives it). The two scripts' cases, unchanged: the shipped
+# releases were judged by them, and each pair holds a true claim beside the wrong one it must refuse.
+CORE_CASES = [
+    # 2026-11-29 (4fb6b23): a zone was read from the machine's own tz files, so one claim held where they
+    # were installed and was INCOMPLETE where they were not; zones now come from one pinned release, and a
+    # name that is not a zone (a path) is never opened
+    ("New York in July is UTC-4", _cal("America/New_York", "2024-07-04T12:00:00", -4), "HOLDS"),
+    ("New York in January is UTC-5", _cal("America/New_York", "2024-01-04T12:00:00", -5), "HOLDS"),
+    ("New York in July is UTC-5 (wrong)", _cal("America/New_York", "2024-07-04T12:00:00", -5), "BROKEN"),
+    ("Kolkata is UTC+5.5", _cal("Asia/Kolkata", "2024-07-04T12:00:00", 5.5), "HOLDS"),
+    ("Buenos Aires is UTC-3", _cal("America/Argentina/Buenos_Aires", "2024-07-04T12:00:00", -3), "HOLDS"),
+    ("Etc/GMT+5 is UTC-5", _cal("Etc/GMT+5", "2024-07-04T12:00:00", -5), "HOLDS"),
+    ("a path given as a zone", _cal("../../etc/passwd", "2024-07-04T12:00:00", -4), "INCOMPLETE"),
+    ("a zone that does not exist", _cal("Not/AZone", "2024-07-04T12:00:00", -4), "INCOMPLETE"),
+    # 2026-11-28 (b1c2a5b): a window that was absolute below one could not refuse a tiny claim
+    ("10**-400 is 1e-400", _num("10**-400", "1e-400"), "HOLDS"),
+    ("10**-400 is 2e-400 (wrong)", _num("10**-400", "2e-400"), "BROKEN"),
+    ("x - x is 1e-400 (wrong)", _num("x - x", "1e-400", variables=["x"]), "BROKEN"),
+    ("0.1 + 0.2 - 0.3 is 0", _num("0.1+0.2-0.3", "0"), "HOLDS"),
+    ("an LC circuit, 10 uH and 100 pF, resonates at 5.0329 MHz",
+     _num("1/(2*pi*sqrt(10e-6*100e-12))/1e6", "5.03292121044"), "HOLDS"),
+    ("a shunt capacitor of 300 pF (wrong)", _num("1/(2*pi*14.2e6*50/sqrt(3))*1e12", "300"), "BROKEN"),
+    # 2026-11-30: the nine fiber and OTDR checks; an OTDR set to glass's index reads a hollow-core fiber wrong
+    ("1 km of glass delays 4.8967 us", _fiber({"group_index": 1.468, "length_km": 1, "claimed_delay_s": 4.8967e-6}),
+     "HOLDS"),
+    ("1 km of glass delays 3.35 us (wrong)",
+     _fiber({"group_index": 1.468, "length_km": 1, "claimed_delay_s": 3.35e-6}), "BROKEN"),
+    ("hollow core cuts latency by 0.3168",
+     _fiber({"group_index": 1.003, "reference_group_index": 1.468, "claimed_latency_reduction": 0.3168}), "HOLDS"),
+    ("hollow core cuts latency by 0.47, the speed gain (wrong)",
+     _fiber({"group_index": 1.003, "reference_group_index": 1.468, "claimed_latency_reduction": 0.47,
+             "claimed_literal": "0.47"}), "BROKEN"),
+    ("10 km warmed 20 C at 40 ps/km/C drifts 8000 ps",
+     _fiber({"thermal_delay_coefficient_ps_per_km_c": 40, "length_km": 10, "temperature_change_c": 20,
+             "claimed_delay_drift_ps": 8000}), "HOLDS"),
+    ("a 0.5 um membrane of index 1.45 resonates at 1.05 um",
+     _fiber({"membrane_thickness_m": 0.5e-6, "membrane_index": 1.45, "resonance_order": 1,
+             "claimed_resonance_wavelength_m": 1.0500e-6, "claimed_literal": "1.05e-6"}), "HOLDS"),
+    ("an OTDR set to glass's index on hollow core (wrong)",
+     _fiber({"otdr_round_trip_s": 2 * 10000 * 1.003 / 299792458, "group_index": 1.468, "claimed_distance_m": 10000}),
+     "BROKEN"),
+    ("a 10 ns pulse in glass resolves 1.021 m",
+     _fiber({"otdr_pulse_width_s": 10e-9, "group_index": 1.468, "claimed_resolution_m": 1.02109,
+             "claimed_literal": "1.02109"}), "HOLDS"),
+    ("1 kHz in glass reaches 102.1 km",
+     _fiber({"otdr_repetition_hz": 1000, "group_index": 1.468, "claimed_range_m": 102109,
+             "claimed_literal": "102109"}), "HOLDS"),
+    ("+15.3 and -14.7 dB average to a 0.30 dB event",
+     _fiber({"otdr_loss_a_to_b_db": 15.3, "otdr_loss_b_to_a_db": -14.7, "claimed_event_loss_db": 0.30}), "HOLDS"),
+    ("one direction read as the event, 15.3 dB (wrong)",
+     _fiber({"otdr_loss_a_to_b_db": 15.3, "otdr_loss_b_to_a_db": -14.7, "claimed_event_loss_db": 15.3}), "BROKEN"),
+    ("-80 dB backscatter, 10 ns, 1 dB peak: reflectance -72.329 dB",
+     _fiber({"otdr_backscatter_db_1ns": -80, "otdr_pulse_width_s": 10e-9, "otdr_peak_height_db": 1,
+             "claimed_reflectance_db": -72.329}), "HOLDS"),
+    ("the reflectance without its -1 (wrong)",
+     _fiber({"otdr_backscatter_db_1ns": -80, "otdr_pulse_width_s": 10e-9, "otdr_peak_height_db": 1,
+             "claimed_reflectance_db": -68.0}), "BROKEN"),
+]
+
+
+def check_the_core_answers(host: str) -> dict:
+    """The floor under the core's other checks, as for the faces: if /health does not answer, nothing
+    below means anything. The core's /health says only that it is up."""
+    code, body, _ = _get(host, "/health")
+    if code != 200 or not isinstance(body, dict) or body.get("ok") is not True:
+        return {"state": BROKEN, "detail": f"/health answered {code} {str(body)[:80] if body else ''}".strip()}
+    return {"state": HOLDS, "detail": "/health answers ok"}
+
+
+def check_the_core_judges_its_known_cases(host: str) -> dict:
+    """2026-12-07, plan item B2: nothing probed the public /verify between deploys. These are the cases the
+    releases of 2026-11-28 to 2026-12-07 were shipped on, each with the verdict it was shipped with. A
+    verdict that moves is BROKEN: a true claim refused, or a wrong one let through, is the defect itself."""
+    wrong, unread = [], []
+    for what, body, want in CORE_CASES:
+        code, got, _ = _post(host, "/verify?seal=0", body)
+        if code != 200 or not isinstance(got, dict):
+            unread.append(f"{what}: HTTP {code}")
+            continue
+        if got.get("verdict") != want:
+            wrong.append(f"{what}: {got.get('verdict')}, shipped {want}")
+    if wrong:
+        return {"state": BROKEN, "detail": f"{len(wrong)} of {len(CORE_CASES)} moved: " + "; ".join(wrong[:3])}
+    if unread:
+        return {"state": BROKEN, "detail": f"{len(unread)} of {len(CORE_CASES)} not answered: " + "; ".join(unread[:3])}
+    return {"state": HOLDS, "detail": f"{len(CORE_CASES)} of {len(CORE_CASES)} as shipped"}
+
+
+def check_a_probe_that_asks_for_no_seal_gets_none(host: str) -> dict:
+    """2026-11-02: a probe never writes. A seal is permanent and public, so every probe asks ?seal=0, and
+    the watchman runs hourly: a door that sealed anyway would fill the public record with the watchman's
+    own claims, one each hour."""
+    code, got, _ = _post(host, "/verify?seal=0", CORE_CASES[0][1])
+    if code != 200 or not isinstance(got, dict):
+        return {"state": CANNOT, "detail": f"/verify answered {code}"}
+    seal = got.get("seal")
+    if isinstance(seal, dict) and seal.get("content_hash"):
+        return {"state": BROKEN, "detail": f"asked ?seal=0 and was sealed: {seal.get('content_hash')[:16]}"}
+    return {"state": HOLDS, "detail": "asked ?seal=0: no seal"}
+
+
+def check_two_forms_in_one_call_are_refused(host: str) -> dict:
+    """2026-12-07 (b9540f4): a call that sent both a plain claim and steps was answered as one form alone,
+    so a false claim sent beside a true step read HOLDS. Such a call is now refused unanswered
+    (INVALID_SPEC, HTTP 400). A HOLDS here is the defect back; any other 2xx is a verdict on half the call."""
+    body = {"claim": "2 + 2 = 5", **_cal("America/New_York", "2024-07-04T12:00:00", -4)}
+    code, got, _ = _post(host, "/verify?seal=0", body)
+    if code == 400:
+        return {"state": HOLDS, "detail": "claim and steps together: refused (400)"}
+    if code == 200 and isinstance(got, dict):
+        return {"state": BROKEN, "detail": f"claim and steps together were answered {got.get('verdict')}: "
+                                           f"half the call was judged"}
+    if code == 0 or code >= 500:
+        return {"state": CANNOT, "detail": f"/verify answered {code}"}
+    return {"state": BROKEN, "detail": f"answered {code}, not the 400 that refuses it"}
+
+
+def check_the_core_does_not_500_on_nonsense(host: str) -> dict:
+    """Our fault must not surface as the caller's problem, on the core's door as on the faces'. Malformed
+    bodies, one request each: each is the caller's to fix, so a 4xx, never a 5xx."""
+    shapes = [("not json", b"this is not json"),
+              ("a list", b"[1, 2, 3]"),
+              ("steps as a string", json.dumps({"steps": "c"}).encode())]
+    bad = []
+    for label, raw in shapes:
+        req = urllib.request.Request(host.rstrip("/") + "/verify?seal=0", data=raw,
+                                     headers={"content-type": "application/json"}, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+                if r.status >= 500:
+                    bad.append(f"{label}->{r.status}")
+        except urllib.error.HTTPError as e:
+            if e.code >= 500:
+                bad.append(f"{label}->{e.code}")
+        except Exception as e:  # noqa: BLE001
+            bad.append(f"{label}->{type(e).__name__}")
+    if bad:
+        return {"state": BROKEN, "detail": "the core failed on malformed input: " + ", ".join(bad)}
+    return {"state": HOLDS, "detail": f"{len(shapes)} malformed bodies, no 5xx"}
+
+
+CORE_CHECKS: List[Callable[[str], dict]] = [
+    check_the_core_answers,
+    check_the_core_judges_its_known_cases,
+    check_a_probe_that_asks_for_no_seal_gets_none,
+    check_two_forms_in_one_call_are_refused,
+    check_the_core_does_not_500_on_nonsense,
+]
+
+
+def _checks_for(host: str) -> List[Callable[[str], dict]]:
+    """The core's door gets the core's checks; every other door is a face, and gets the faces' checks."""
+    return CORE_CHECKS if host.rstrip("/") == CORE_DOOR else CHECKS
+
 
 def watch(host: str) -> Dict[str, Any]:
     results, crashed = [], []
-    for fn in CHECKS:
+    checks = _checks_for(host)
+    for fn in checks:
         t0 = time.time()
         try:
             r = fn(host)
@@ -347,7 +525,7 @@ def watch(host: str) -> Dict[str, Any]:
         r["secs"] = round(time.time() - t0, 2)
         results.append(r)
     counts = {s: sum(1 for r in results if r["state"] == s) for s in (HOLDS, BROKEN, CANNOT)}
-    return {"host": host, "at": int(time.time()), "ran": len(results), "planned": len(CHECKS),
+    return {"host": host, "at": int(time.time()), "ran": len(results), "planned": len(checks),
             "crashed": crashed, "counts": counts, "checks": results}
 
 
@@ -355,7 +533,7 @@ def walk(host: str, record: str = "") -> int:
     """Walk ONE door, print what was found, write its record.
     0 nothing broken · 1 broken · 2 refused to report."""
     print(f"THE WATCHMAN — {host}")
-    print(f"  {len(CHECKS)} live checks, each one a defect that actually happened\n")
+    print(f"  {len(_checks_for(host))} live checks, each one a defect that actually happened\n")
     rep = watch(host)
 
     # THE COVERAGE GATE, on the watchman itself. A tidy table over a subset is worse than nothing.

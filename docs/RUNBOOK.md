@@ -51,7 +51,7 @@ files in `deploy/`. The merge itself did not touch the box; the next deploy re-v
 | Timer | When (UTC) | What it runs |
 |---|---|---|
 | `nh-traffic` | every 10 min (root) | `tools.traffic_rollup` — Caddy access logs → `data/traffic.json` |
-| `nh-watch` | hourly | `tools/watch.py` — the watchman: live invariants over the wire |
+| `nh-watch` | hourly | `tools/watch.py` — the watchman: live invariants over the wire, on .com, .org and the verifier core (api.narrowhighway.com, since 2026-12-07) |
 | `nh-storagebox` | 03:40 nightly | `tools/ark/storagebox_sync.sh` — the keeping to the Hetzner Storage Box (inert until configured) |
 | `nh-zim` | Sun 04:30 weekly | the field library cut as a Kiwix ZIM into `/srv/nh-releases` |
 | `nh-assay` | 05:10 nightly | `tools/live_assay.py` — every probe that ever passed must still pass; recall may only rise |

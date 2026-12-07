@@ -279,7 +279,7 @@ def test_with_no_door_named_every_door_is_walked(monkeypatch):
     monkeypatch.setattr(watch, "walk", lambda host, record="": walked.append((host, record)) or 0)
     assert watch.main([]) == 0
     assert walked == [(d, "") for d in watch.DOORS]
-    assert {"https://narrowhighway.com", "https://narrowhighway.org"} <= set(watch.DOORS)
+    assert {"https://narrowhighway.com", "https://narrowhighway.org", "https://api.narrowhighway.com"} <= set(watch.DOORS)
 
 
 def test_a_record_is_named_for_every_door_or_for_none(monkeypatch, tmp_path):
@@ -308,7 +308,161 @@ def test_the_timers_unit_walks_every_door_in_one_command():
     assert doors == list(watch.DOORS), "the timer must walk every door the watchman knows"
     records = [words[i + 1] for i, w in enumerate(words) if w == "--json"]
     assert len(records) == len(doors) and len(set(records)) == len(records), "one record per door"
-    assert [r.rsplit("/", 1)[-1] for r in records] == ["watch.json", "watch_org.json"]
+    assert [r.rsplit("/", 1)[-1] for r in records] == ["watch.json", "watch_org.json", "watch_core.json"]
+
+
+# ── the verifier core's door (2026-12-07, plan item B2) ─────────────────────────────────────────
+#
+# Nothing walked V3's public /verify between deploys: its probes were two scripts each ship ran by
+# hand. The core answers /health, /verify and /seals only, so it is walked with checks of its own, and
+# every request they send asks ?seal=0 (a probe never writes). Each is fed a broken core here.
+
+CORE = "https://api.narrowhighway.com"
+
+
+def _verdicts(moved=None, code=200):
+    """A core that gives every known case the verdict it was shipped with, except the case named."""
+    shipped = {json.dumps(body, sort_keys=True): want for _, body, want in watch.CORE_CASES}
+
+    def _p(host, path, payload, timeout=60):
+        want = shipped.get(json.dumps(payload, sort_keys=True))
+        if code != 200:
+            return code, None, 0
+        if moved and payload == moved[0]:
+            return 200, {"verdict": moved[1]}, 9
+        return 200, {"verdict": want}, 9
+    return _p
+
+
+def test_the_core_door_is_walked_with_the_cores_checks_and_every_other_door_with_the_faces():
+    assert CORE in watch.DOORS
+    assert watch._checks_for(CORE) is watch.CORE_CHECKS and watch._checks_for(CORE + "/") is watch.CORE_CHECKS
+    for door in ("https://narrowhighway.com", "https://narrowhighway.org", HOST):
+        assert watch._checks_for(door) is watch.CHECKS
+    assert not set(watch.CORE_CHECKS) & set(watch.CHECKS)
+
+
+def test_a_core_whose_health_is_not_ok_is_broken(monkeypatch):
+    monkeypatch.setattr(watch, "_get", _answers({"ok": False}))
+    assert watch.check_the_core_answers(CORE)["state"] == watch.BROKEN
+    monkeypatch.setattr(watch, "_get", _answers(None, code=502))
+    assert watch.check_the_core_answers(CORE)["state"] == watch.BROKEN
+    monkeypatch.setattr(watch, "_get", _answers({"ok": True}))
+    assert watch.check_the_core_answers(CORE)["state"] == watch.HOLDS
+
+
+def test_every_known_case_as_shipped_holds(monkeypatch):
+    monkeypatch.setattr(watch, "_post", _verdicts())
+    r = watch.check_the_core_judges_its_known_cases(CORE)
+    assert r["state"] == watch.HOLDS and f"{len(watch.CORE_CASES)} of {len(watch.CORE_CASES)}" in r["detail"]
+
+
+def test_a_wrong_claim_let_through_is_broken_and_named(monkeypatch):
+    what, body, want = next(c for c in watch.CORE_CASES if c[2] == "BROKEN")
+    monkeypatch.setattr(watch, "_post", _verdicts(moved=(body, "HOLDS")))
+    r = watch.check_the_core_judges_its_known_cases(CORE)
+    assert r["state"] == watch.BROKEN and what in r["detail"] and "HOLDS, shipped BROKEN" in r["detail"]
+
+
+def test_a_true_claim_refused_is_broken(monkeypatch):
+    what, body, _ = next(c for c in watch.CORE_CASES if c[2] == "HOLDS")
+    monkeypatch.setattr(watch, "_post", _verdicts(moved=(body, "INCOMPLETE")))
+    r = watch.check_the_core_judges_its_known_cases(CORE)
+    assert r["state"] == watch.BROKEN and what in r["detail"]
+
+
+def test_a_core_that_does_not_answer_its_cases_is_broken_not_a_pass(monkeypatch):
+    monkeypatch.setattr(watch, "_post", _verdicts(code=500))
+    r = watch.check_the_core_judges_its_known_cases(CORE)
+    assert r["state"] == watch.BROKEN and "not answered" in r["detail"]
+
+
+def test_the_known_cases_hold_a_wrong_claim_beside_each_kind_of_true_one():
+    """A list of true claims alone would pass a core that answered HOLDS to everything."""
+    wants = [want for _, _, want in watch.CORE_CASES]
+    assert wants.count("HOLDS") and wants.count("BROKEN") and wants.count("INCOMPLETE")
+    for kind in ("calendar_time", "numeric", "photonics"):
+        mine = [want for _, body, want in watch.CORE_CASES if kind in json.dumps(body)]
+        assert "HOLDS" in mine and "BROKEN" in mine, kind
+
+
+def test_a_core_that_seals_a_probe_is_broken(monkeypatch):
+    monkeypatch.setattr(watch, "_post", lambda h, p, pay, timeout=60: (
+        200, {"verdict": "HOLDS", "seal": {"content_hash": "ab" * 32, "cite_url": "x"}}, 9))
+    assert watch.check_a_probe_that_asks_for_no_seal_gets_none(CORE)["state"] == watch.BROKEN
+    monkeypatch.setattr(watch, "_post", lambda h, p, pay, timeout=60: (200, {"verdict": "HOLDS"}, 9))
+    assert watch.check_a_probe_that_asks_for_no_seal_gets_none(CORE)["state"] == watch.HOLDS
+    monkeypatch.setattr(watch, "_post", lambda h, p, pay, timeout=60: (503, None, 0))
+    assert watch.check_a_probe_that_asks_for_no_seal_gets_none(CORE)["state"] == watch.CANNOT
+
+
+def test_two_forms_answered_as_one_is_broken(monkeypatch):
+    """The defect itself: a false claim beside a true step, answered HOLDS."""
+    monkeypatch.setattr(watch, "_post", lambda h, p, pay, timeout=60: (200, {"verdict": "HOLDS"}, 9))
+    r = watch.check_two_forms_in_one_call_are_refused(CORE)
+    assert r["state"] == watch.BROKEN and "half the call" in r["detail"]
+    monkeypatch.setattr(watch, "_post", lambda h, p, pay, timeout=60: (400, None, 0))
+    assert watch.check_two_forms_in_one_call_are_refused(CORE)["state"] == watch.HOLDS
+    monkeypatch.setattr(watch, "_post", lambda h, p, pay, timeout=60: (0, {"__err__": "offline"}, 0))
+    assert watch.check_two_forms_in_one_call_are_refused(CORE)["state"] == watch.CANNOT
+
+
+def test_the_two_forms_call_sends_a_false_claim_beside_a_true_step():
+    sent = []
+    real = watch._post
+    try:
+        watch._post = lambda h, p, pay, timeout=60: sent.append(pay) or (400, None, 0)
+        watch.check_two_forms_in_one_call_are_refused(CORE)
+    finally:
+        watch._post = real
+    assert sent and "claim" in sent[0] and "steps" in sent[0] and "5" in sent[0]["claim"]
+
+
+class _Resp:
+    def __init__(self, status):
+        self.status = status
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+def test_a_core_that_500s_on_nonsense_is_broken(monkeypatch):
+    import urllib.error
+    import urllib.request
+
+    def _boom(req, timeout=60):
+        raise urllib.error.HTTPError(req.full_url, 500, "boom", {}, None)
+    monkeypatch.setattr(urllib.request, "urlopen", _boom)
+    assert watch.check_the_core_does_not_500_on_nonsense(CORE)["state"] == watch.BROKEN
+
+    def _refused(req, timeout=60):
+        raise urllib.error.HTTPError(req.full_url, 400, "bad", {}, None)
+    monkeypatch.setattr(urllib.request, "urlopen", _refused)
+    assert watch.check_the_core_does_not_500_on_nonsense(CORE)["state"] == watch.HOLDS
+
+
+def test_every_request_the_core_checks_send_asks_for_no_seal(monkeypatch):
+    """A probe never writes (2026-11-02), and this one runs every hour."""
+    import urllib.request
+    paths = []
+    monkeypatch.setattr(watch, "_get", lambda h, p, timeout=60: paths.append(("GET", p)) or (200, {"ok": True}, 9))
+    monkeypatch.setattr(watch, "_post", lambda h, p, pay, timeout=60: paths.append(("POST", p)) or (
+        200, {"verdict": "HOLDS"}, 9))
+    monkeypatch.setattr(urllib.request, "urlopen",
+                        lambda req, timeout=60: paths.append(("POST", req.full_url)) or _Resp(400))
+    for fn in watch.CORE_CHECKS:
+        fn(CORE)
+    posts = [p for m, p in paths if m == "POST"]
+    assert len(posts) >= len(watch.CORE_CASES) + 5
+    assert all("/verify?seal=0" in p for p in posts), [p for p in posts if "seal=0" not in p]
+
+
+def test_every_core_check_names_the_defect_it_exists_for():
+    for fn in watch.CORE_CHECKS:
+        assert (fn.__doc__ or "").strip(), f"{fn.__name__} must say what it is guarding"
 
 
 if __name__ == "__main__":

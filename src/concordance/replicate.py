@@ -53,7 +53,7 @@ ALLOW = (
     "sticks.jsonl",              # THE TICK STICK (2026-10-05): open questions and their sealed marks
 )
 NEVER = ("node_identity.json", "known_branches.json", "sync_status.json", "contact_inbox.jsonl",
-         "web_cache.jsonl", "watch.json", "watch_org.json", "watch_history.jsonl", "activity.jsonl",
+         "web_cache.jsonl", "watch.json", "watch_org.json", "watch_core.json", "watch_history.jsonl", "activity.jsonl",
          "traffic.json", "provider_health.json", "integrity_status.json")
 
 

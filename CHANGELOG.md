@@ -2,6 +2,19 @@
 
 ## 2026-12-07
 
+- The watchman walks the verifier core's public door, api.narrowhighway.com, every hour (plan B2). Until now
+  nothing probed V3's `/verify` between deploys: its probes were two scripts each ship ran by hand. The core
+  answers `/health`, `/verify` and `/seals`, not search, the review desk or MCP, so it has checks of its own
+  (`CORE_CHECKS`): its `/health` answers ok; the 27 cases the releases of 2026-11-28 to 2026-12-07 were shipped
+  on still give the verdicts they were shipped with (zones from the pinned release, a path given as a zone, the
+  tiny claims, the fiber and OTDR checks, each true claim beside the wrong one it must refuse); a probe that
+  asks for no seal gets none; a false claim sent beside a true step is refused (400), never answered HOLDS; and
+  malformed bodies get a 4xx, never a 5xx. Every request asks `?seal=0`. Walked live on adding it: 5 of 5
+  hold, 27 of 27 as shipped. Run bare (the hive), the watchman walks all three doors. The timer's unit names
+  each door, so `deploy/nh-watch.service` names the third with its record (`data/watch_core.json`, never
+  replicated), and has to be installed again for the timer to walk it. Tests: 13 more in
+  tests/test_watch.py, each feeding the core a broken answer.
+
 - The box comparison (2026-12-01, below) reads what each face SAYS as well as what it gathers: the line its
   voice names the found card in, or that it said its gap, so a change to which card the voice names is no
   longer read as no change at all. It runs with 3.5 G available on the box (it was 4 G; the owner's word,
