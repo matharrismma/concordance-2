@@ -138,14 +138,23 @@ def test_the_marks_name_exactly_the_nine_seals_once_each_plus_two_notes():
     assert all(set(m) == ({"kind", "claim", "seal"} if "seal" in m else {"kind", "claim"}) for m in st[0]["marks"])
 
 
-def test_the_stick_is_stick_the_sky_as_a_data_stream_and_no_other_entry_states_it():
+def test_the_stick_is_stick_the_sky_as_a_data_stream_and_no_other_entry_defines_it_otherwise():
+    """Another entry may state the question only to add notes: data/sticks/natural_links.json does (2026-11-25). Then
+    it carries the same statement, field and references, because create() keeps whichever entry comes first, so the
+    stick reads the same whichever is seeded first, and only this entry seals or marks an instance."""
     from concordance import tickstick
-    assert "stick_" + tickstick._slug(entry()["sticks"][0]["question"]) == "stick_the_sky_as_a_data_stream"
+    st = entry()["sticks"][0]
+    assert "stick_" + tickstick._slug(st["question"]) == "stick_the_sky_as_a_data_stream"
+    restated = []
     for path in sorted(ENTRY.parent.glob("*.json")):
         if path != ENTRY:
             other = json.loads(path.read_text(encoding="utf-8"))
-            assert all(tickstick._slug(st.get("question", "")) != "the_sky_as_a_data_stream"
-                       for st in other.get("sticks", [])), path.name
+            for o in other.get("sticks", []):
+                if tickstick._slug(o.get("question", "")) == "the_sky_as_a_data_stream":
+                    restated.append(path.name)
+                    assert o["marks"] and all(m["kind"] == "note" and "seal" not in m for m in o["marks"]), path.name
+                    assert all(o.get(k) == st[k] for k in ("statement", "field", "references")), path.name
+    assert restated == ["natural_links.json"]
 
 
 def test_no_field_is_cut_on_the_way_in():

@@ -60,6 +60,10 @@ ALLOWED: Dict[Tuple[str, str, str], str] = {
     ("src/concordance/verifiers/riemann_accel.py", "<module>", IMPORT_SUBPROCESS):
         "build compiles this repo's own _rs.c with a fixed argument list; the compiler comes from the environment and "
         "the paths from this module, and no text from a request reaches the command",
+    ("src/concordance/web/helm_probes.py", "<module>", IMPORT_SUBPROCESS):
+        "the Helm's probes, behind the operator gate: a request names a PROBES key and nothing else, and _run_tool "
+        "spawns that key's tool by an argv of sys.executable, -I and a path resolved from this module, shell=False, "
+        "with a timeout; no text from a request reaches the command: tests/test_helm_probes.py",
 }
 
 
