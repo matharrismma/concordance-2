@@ -117,6 +117,7 @@ test_days.py
 test_deck_api.py
 test_deck_coverage.py
 test_decks.py
+test_deposit_plain_order.py
 test_dictionary.py
 test_discern.py
 test_discern_integration.py

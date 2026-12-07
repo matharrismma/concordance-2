@@ -1148,12 +1148,17 @@ class Corpus:
         from . import alignment as _align     # gate the keeping by agreement (gated OFF → keep, damp = True, 1.0)
         align_ctx = _align.context(query)     # the subjects the query explicitly names (empty when off)
         scored = []
+        # THE PLAIN SCORE of every card the trail lifted in this search: what it scores with no trail, by
+        # the same arithmetic less that one factor. Empty when the trail is off or lifted nobody here. It
+        # is read once, below, to decide where this search lays its pheromone; it never touches `scored`.
+        unlifted: Dict[Any, float] = {}
 
-        def _finalize(c: dict, s: float) -> float:
+        def _finalize(c: dict, s: float, damp: float = 1.0) -> float:
             """The exact-title / survival / theory boosts — applied IDENTICALLY to a resident
             candidate and to a frozen hit pulled from the shard, so the two sources rank on one
             scale. Boosts multiply the base score, so they only reorder WITHIN the tier a card
             already earned; they can never smuggle an off-subject hit into the subject tier.
+            `damp` is the alignment gate's factor, applied last, as it always was.
 
             The pronunciation guard: a pron card's title IS its headword for all ~125k of them, so
             an exact-title match is an INDEX COLLISION, not evidence of definitiveness (without it
@@ -1183,12 +1188,16 @@ class Corpus:
                     s *= 4.0           # a full-phrase title/bands match edges out a one-token THEORY hit
             # STIGMERGY (ants): a well-travelled trail leads WITHIN its tier — multiplies the base
             # score like the boosts above, capped, so it never crosses tiers. 1.0 when gated off.
-            s *= _stig.boost_factor(c.get("id"))
+            lift = _stig.boost_factor(c.get("id"))
             # REPELLENT (no-entry pheromone): a source discernment judged leads-astray is down-weighted
             # WITHIN its tier, so it stops crowding queries it does not answer. 1.0 when gated off, and
             # floored (never zeroed) — a repelled card stays retrievable for discernment.
-            s *= _rep.damp_factor(c.get("id"))
-            return s
+            repel = _rep.damp_factor(c.get("id"))
+            if lift != 1.0:
+                unlifted[c.get("id")] = s * repel * damp      # the same product with the lift left out
+            s *= lift
+            s *= repel
+            return s * damp
 
         for cid in self._candidates(
                 query_tokens, seat_family=(self.subject_family(seat) if seat else None)):
@@ -1203,7 +1212,7 @@ class Corpus:
             if s > 0:
                 keep, damp = _align.verdict(c, align_ctx)   # gate by agreement (no-op when off)
                 if keep:
-                    scored.append((_finalize(c, s) * damp, c))
+                    scored.append((_finalize(c, s, damp), c))
 
         # FROZEN FREIGHT RIDES THE SHARD, SCORED ON ONE SCALE. Frozen shelves are no longer in the
         # resident index, so their hits come from the shard FTS (which indexes the full text) and are
@@ -1235,7 +1244,7 @@ class Corpus:
                 keep, damp = _align.verdict(hit, align_ctx)   # gate by agreement (no-op when off)
                 if not keep:
                     continue
-                scored.append((_finalize(hit, s) * damp, hit))
+                scored.append((_finalize(hit, s, damp), hit))
                 have.add(hit.get("id"))
         # a TOTAL order: equal scores tie-break on id, so the ranking is a function of the
         # cards and the query alone — never of construction order (invariant I)
@@ -1252,14 +1261,39 @@ class Corpus:
         # eight with two lies, and the count then means what it says. (The shard merge already
         # excludes rather than demotes; this makes both halves of the rule behave alike, which
         # they did not, and that inconsistency is what reached the reader.)
+        ranked = scored                               # the whole order, before the tier rule narrows it
         if scored and scored[0][0] >= SUBJECT_TIER:
             scored = [(s, c) for s, c in scored if s >= SUBJECT_TIER]
         out = [c for _s, c in scored[:max(1, int(limit))]]
-        # STIGMERGY DEPOSIT (gated OFF → no-op): the cards this search returned proved retrieval-worthy,
-        # so lay a little pheromone on them — aggregate, no identity, no query. Trails that serve
-        # strengthen; the evaporation in the module fades the rest.
-        _stig.deposit(c.get("id") for c in out)
+        # STIGMERGY DEPOSIT (gated OFF → no-op): lay a little pheromone — aggregate, no identity, no query.
+        # Trails that serve strengthen; the evaporation in the module fades the rest.
+        #
+        # THE DEPOSIT GOES ON THE PLAIN ORDER (2026-12-02): the cards this search would have returned with
+        # no trail at all. It used to go on the cards returned. But the trail's lift helps choose those, so
+        # a card returned only because it was lifted was strengthened for having been lifted: the trail fed
+        # itself. Measured on the live keeping 2026-11-24, four in ten returned cards were returned only
+        # because of the lift, every one of them already trailed. A trail is to be driven by what the
+        # keeping holds for the question, never by its own output. What is RETURNED is not changed here:
+        # `out` above is the lifted order, exactly as before. Where the trail lifted nobody in this search
+        # the two orders are one list and the old line runs.
+        if unlifted:
+            _stig.deposit(_plain_top(ranked, unlifted, limit))
+        else:
+            _stig.deposit(c.get("id") for c in out)
         return out
+
+
+def _plain_top(ranked: List[tuple], unlifted: Dict[Any, float], limit: int) -> List[Any]:
+    """The ids `Corpus.search` would have returned with no trail: `ranked` is its whole scored order
+    (score, card), `unlifted` the plain score of each card the trail lifted. The same order rule (score,
+    then id), the same tier rule (when any card holds the subject, only those), the same limit."""
+    import heapq
+    k = max(1, int(limit))
+    top = heapq.nsmallest(k, ((-unlifted.get(c.get("id"), s), str(c.get("id") or ""), c.get("id"))
+                              for s, c in ranked), key=lambda x: (x[0], x[1]))
+    if top and -top[0][0] >= SUBJECT_TIER:
+        top = [t for t in top if -t[0] >= SUBJECT_TIER]
+    return [t[2] for t in top]
 
 
 # ── module-level default corpus (lazy, from cards.jsonl) ─────────────────

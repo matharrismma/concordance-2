@@ -2,10 +2,15 @@
 
 Ants coordinate with no central plan by leaving pheromone in the shared environment: trails that prove
 useful strengthen (deposit), unused ones fade (evaporation), and the colony self-organizes onto the
-good paths. The keeping is our shared environment; this makes the CARDS the trails. A card retrieved in
-a result deposits a little pheromone; all trails evaporate over time; a small, capped ranking boost
-lets a well-travelled card lead WITHIN the tier it already earned (never smuggling an off-subject hit
-up — same discipline as the other _finalize boosts).
+good paths. The keeping is our shared environment; this makes the CARDS the trails. A search deposits a
+little pheromone on the cards it would return WITH NO TRAIL (the plain order); all trails evaporate
+over time; a small, capped ranking boost lets a well-travelled card lead WITHIN the tier it already
+earned (never smuggling an off-subject hit up — same discipline as the other _finalize boosts).
+
+THE TRAIL IS DRIVEN BY ITS INPUT, NEVER BY ITS OWN OUTPUT (2026-12-02). The boost helps choose what a
+search returns. Were the deposit laid on what was returned, a card returned only because it was boosted
+would be strengthened for having been boosted, and the trail would feed itself. So `Corpus.search` hands
+`deposit` the plain order. The boost still shapes what is returned; it no longer shapes what is learned.
 
 ONE SHARED TRAIL, MANY WORKERS. The two faces (.org witness, .com secular) are two processes over ONE
 keeping, so they share one pheromone store. A naive "write my whole in-memory view" would let each
@@ -149,7 +154,8 @@ def _maybe_resync(now: float) -> None:
 
 
 def deposit(card_ids: Iterable[str], amount: float = 1.0) -> None:
-    """A retrieval deposits pheromone on each card it returned — aggregate, no identity, no query. The
+    """Lay pheromone on each card named — aggregate, no identity, no query. A search names the cards it
+    would return with no trail (see the module note), never the cards the boost put on the page. The
     deposit is recorded as a PENDING delta (merged onto the shared trail at flush), and mirrored into the
     local cache so this process sees its own trail immediately."""
     if not enabled():
