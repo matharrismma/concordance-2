@@ -14,6 +14,22 @@
   each door, so `deploy/nh-watch.service` names the third with its record (`data/watch_core.json`, never
   replicated), and has to be installed again for the timer to walk it. Tests: 13 more in
   tests/test_watch.py, each feeding the core a broken answer.
+- The secret scan before a push is the repository's own (plan B6). It was done by hand, from a script
+  outside any repository; a signing keypair was once found published in the Lighthouse archive.
+  `tools/secret_scan.py` reads every line each commit adds, commit by commit (a key added and removed again
+  is still in the history a push publishes), and names by file, line and kind each private key block, cloud
+  or code-host token, API key, JSON web token, key or seed under a field that names it private,
+  secret-named field given a long literal, e-mail address and IP address, with the match masked so the scan
+  never prints the secret it found. Addresses that name no one pass: loopback, documentation and private
+  nets, example and invalid domains, the commit trailers' noreply address. The project's own private terms
+  (its people, its box, its paths) are read from a file outside every repository (`NH_SCAN_TERMS`, else
+  `~/.config/narrowhighway/scan_terms.txt`): a list of them here would publish what it guards. Without that
+  file it says the terms were not scanned. A line that must carry a shape says `secret-scan: allow`. Exit 0
+  clean, 1 found, 2 could not read. `tools/hooks/pre-push` runs it on the refs being pushed and stops the
+  push on a hit; turn it on once per clone with `git config core.hooksPath tools/hooks`. Over the last 400
+  commits (187,344 added lines) it finds 8: the box's address in four documents published before it, a law's
+  section number shaped like an address (three), and a test's made-up address. Tests:
+  tests/test_secret_scan.py (36), every fake secret built at run time so the file carries none.
 
 - The box comparison (2026-12-01, below) reads what each face SAYS as well as what it gathers: the line its
   voice names the found card in, or that it said its gap, so a change to which card the voice names is no

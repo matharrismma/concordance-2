@@ -1,0 +1,7 @@
+#!/bin/sh
+# git's pre-push hook: the secret scan over every commit this push would publish (tools/secret_scan.py).
+# A hit stops the push; nothing is sent. Turn it on once per clone, from the clone's root:
+#     git config core.hooksPath tools/hooks
+# The project's own private terms are read from outside the repository (see the tool's docstring).
+PY=$(command -v python3 || command -v python) || { echo "secret scan: no python found; the push is stopped"; exit 2; }
+exec "$PY" tools/secret_scan.py --pre-push

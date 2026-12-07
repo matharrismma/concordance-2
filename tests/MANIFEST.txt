@@ -351,6 +351,7 @@ test_seam_lazy.py
 test_search_ceiling.py
 test_search_precision.py
 test_seat_restart.py
+test_secret_scan.py
 test_security.py
 test_security_sweep_d6.py
 test_seeds.py

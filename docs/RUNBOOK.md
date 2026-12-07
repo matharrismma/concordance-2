@@ -225,3 +225,9 @@ silently — the 1.0 runbook did exactly that (the record is in `archive/LESSONS
 the feature switches the box turns on (`STIGMERGY`, `QUORUM`, `FLOCK`, `ELDERSHIP`, `ALLOCATION`,
 `ALIGNMENT`, `INHIBITION`). The deploy key `~/.ssh/id_ed25519_nh` is 0600, workstation-only, never in git
 or OneDrive. Nothing from `.env` goes in a commit, a CI log, or a chat; rotate anything exposed.
+
+**Before a push, the scan.** `python tools/secret_scan.py` reads every line the commits no remote has yet
+add, and stops at a key, a token, an address or one of the project's private terms. Run as git's pre-push
+hook it stops the push itself: `git config core.hooksPath tools/hooks`, once per clone. The private terms
+live outside every repository, one per line, in `~/.config/narrowhighway/scan_terms.txt` (or the file
+`NH_SCAN_TERMS` names); without it the scan says the terms were not scanned.
