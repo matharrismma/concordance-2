@@ -206,6 +206,30 @@ def test_the_report_says_it_grades_nothing(capsys):
     assert "old: law: card a | law: card b" in out and "new: law: card b" in out
 
 
+def test_what_the_face_names_as_found_is_recorded_and_so_is_its_gap():
+    def compose(fid, text, search_fn=None, **_kw):
+        hits = search_fn(text, shelves={"law"}, limit=6)
+        voice = {"found": "From X: card a"} if text == "named" else {"gap": "I do not have this."}
+        return {"kind": "served", "gathered": hits, "voice": voice}
+
+    table = {("named", True): [_card("a")], ("silent", True): [_card("a")]}
+    named, silent = fg.walk([("face_x", "named"), ("face_x", "silent")], compose, _search(table))
+    assert named["says"] == "From X: card a" and silent["says"] == fg.GAP
+    assert "says" not in fg.walk([("face_x", "own")], _compose, _search({}))[0]     # a face with no voice says nothing
+
+
+def test_a_change_in_what_the_face_names_alone_is_a_change(capsys):
+    # 2026-12-07 (plan A7): which card the voice names can change while every page stays as it was
+    old, new = _arm("old", "0", PAGES), _arm("new", "0", PAGES)
+    old["asks"][0]["says"], new["asks"][0]["says"] = "From X: card a", fg.GAP
+    rep = fg.compare([old, new])
+    assert [(c["face"], c["q"]) for c in rep["seeds"][0]["changed"]] == [("face_a", "one")]
+    fg.show(rep)
+    out = capsys.readouterr().out
+    assert "old says: From X: card a" in out and f"new says: {fg.GAP}" in out
+    assert "or the card the face names as found" in out
+
+
 # ------------------------------------------------------------------------------------------------ read-only
 def test_the_trail_the_load_and_the_cache_are_switched_off(monkeypatch):
     for k in ("CONCORDANCE_STIGMERGY", "CONCORDANCE_ALLOCATION", "CONCORDANCE_CORPUS_CACHE"):
