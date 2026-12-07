@@ -755,8 +755,9 @@ def compose(face_id: str, text: str, config: Any = None, *,
     # steps above FOUND, chosen deterministically. Nothing here is content: the card, the verdict, the witness
     # ride in the slots; an empty slot is an honest silence, never a leaked brace.
     # THE REATTACH is here: the voice names the ask in the person's OWN words — `text`, which the strip held
-    # whole and never rewrote — while what it found was found by the stripped ask.
-    voice = _voice(face_id, text, hits, verify, faculty, witnesses)
+    # whole and never rewrote — while what it found was found by the stripped ask. Which card it may name as
+    # found is judged against the stripped ask too: the words the keeping was asked (see _anchor).
+    voice = _voice(face_id, text, hits, verify, faculty, witnesses, asked=asked)
     fired.append("voice")
 
     # 5. RENDER FRAME — DATA the caller renders; the manner is fixed, the content is the keeping's.
@@ -934,11 +935,70 @@ def _source_label(card: Optional[dict]) -> str:
     return str(c.get("shelf") or "the keeping")
 
 
+def _anchor(asked: str, hits: List[dict]) -> Optional[dict]:
+    """THE CARD THE VOICE NAMES AS FOUND: the first card of the page that holds a word of what was asked.
+
+    The `found` frame says "<source> says: <card>" — that the keeping holds something on THIS. It named the
+    page's first card whatever it was, and on 2026-11-23 the faces said the wrong thing on 3 of 3 of their own
+    questions (plan A7). Read again on the box on 2026-12-07, the 18 faces' 96 questions: the Counselor, asked
+    "my marriage is in conflict and I'm overwhelmed with grief — how do I cope", answered "Others have written of
+    exactly this; from Project Gutenberg: Men I'm Not Married To — Dorothy Parker". The page held not one of the
+    person's words. `i'm` had taken the search's subject seat by rarity, and every card on the page held `i'm`.
+
+    The page is retrieval's, and retrieval is where the cure lies; three changes to it were measured in November
+    and are parked, because each turned honest gaps into confident noise (plan A10). This rule goes the other
+    way: it can only turn a confident line into an honest one. It never changes the page, and it never names a
+    card the page does not hold.
+
+    THE RULE. A card may be named only if it holds, in the text the keeping's own matcher scores, a word that
+    was asked — in either number (Corpus.subject_family, as the subject partition reads it) — counting only words
+    that carry a subject: not the stop list, and not a stopword wearing an apostrophe (corpus_db.carries_subject:
+    `i'm`, `can't`). The first such card is named; when none holds one, the voice says its gap. A question with
+    no such word at all is not judged, and the first card is named as before.
+
+    MEASURED BEFORE IT WAS WRITTEN (the box's own pages, 96 questions, against a bar written first): 6 of 96
+    change — the Counselor's two marriage questions and the Steward's "I'm sick and I can't afford to see a
+    doctor" now say their gap instead of naming Dorothy Parker; "what is my purpose" says its gap instead of a
+    timeline card on the church at Antioch; the Social Worker answers "I lost my job, I can't afford rent" with
+    LawHelp instead of the radio prowords; "how do i worship" names a commentary that speaks of worship. 0 of 21
+    plainly right answers changed. Two stricter rules were measured and refused: one also skipped the shelves'
+    own boundary cards (the Physician then named "Severe allergic reaction" on the word `see`); one asked for the
+    word in the title or twice (it silenced a fair answer on the Trinity and named a pronunciation card for
+    Peter's denial). WHAT THIS DOES NOT CURE: the Physician still names the first-aid shelf's boundary card for
+    the sick person who cannot afford a doctor. It holds `doctor`; nothing else on that page holds any word of
+    the question. That is the page's fault, and the Social Worker, who holds the floor, is not seated for it.
+    """
+    if not hits:
+        return None
+    from .corpus import Corpus, _card_text, _tokens
+    from .corpus_db import _STOP, carries_subject
+    said = {t for t in _tokens(asked or "") if t not in _STOP and carries_subject(t)}
+    if not said:
+        return hits[0] or {}
+    families = [Corpus.subject_family(t) for t in said]
+    for h in hits:
+        if not isinstance(h, dict):
+            continue
+        # the keeping's own card text, read from a card of any shape a caller hands in (a source given as a
+        # bare string, a title that is None) — the voice never crashes on a card it is only reading
+        src = h.get("source")
+        card = {"title": str(h.get("title") or ""), "body": str(h.get("body") or ""),
+                "bands": [str(b) for b in (h.get("bands") or []) if b is not None],
+                "source": ({"ref": str(src.get("ref") or ""), "label": str(src.get("label") or "")}
+                           if isinstance(src, dict) else {"label": str(src or "")})}
+        held = set(_tokens(_card_text(card)))
+        if any(f & held for f in families):
+            return h
+    return None
+
+
 def _voice(face_id: str, text: str, hits: List[dict], verify: Optional[Dict[str, Any]],
-           faculty: Any, witnesses: List[Dict[str, Any]]) -> Dict[str, str]:
+           faculty: Any, witnesses: List[Dict[str, Any]], asked: Optional[str] = None) -> Dict[str, str]:
     """Fill the frames for one composed answer. Every slot is optional; a slot speaks only when its content was
     FOUND. Order: receive · name · found|gap · holds|broken|incomplete · offering · witness · boundary · refer ·
-    beyond · close. `step`, `narrow` and `pass` are the Conductor's to fill (direct/convene), not compose's."""
+    beyond · close. `step`, `narrow` and `pass` are the Conductor's to fill (direct/convene), not compose's.
+    `found` names the card _anchor chooses, judged against `asked` (the stripped ask; the person's words when
+    none is given)."""
     voice: Dict[str, str] = {}
 
     def say(slot: str, **kw: Any) -> None:
@@ -948,8 +1008,8 @@ def _voice(face_id: str, text: str, hits: List[dict], verify: Optional[Dict[str,
 
     say("receive")
     say("name", ask=" ".join((text or "").split())[:140])
-    if hits:
-        top = hits[0] or {}
+    top = _anchor(text if asked is None else asked, hits)
+    if top is not None:
         say("found", found=str(top.get("title") or top.get("id") or "").strip(), source=_source_label(top))
     else:
         say("gap")

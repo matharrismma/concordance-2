@@ -2,6 +2,22 @@
 
 ## 2026-12-07
 
+- A face names as found only a card that holds a word of what was asked (plan A7). The `found` frame says
+  "<source> says: <card>", and it named the page's first card whatever it was: asked "my marriage is in
+  conflict and I'm overwhelmed with grief — how do I cope", the Counselor answered "Others have written of
+  exactly this; from Project Gutenberg: Men I'm Not Married To — Dorothy Parker". That page held not one of the
+  person's words, only `i'm`, which takes the search's subject seat by rarity. Now the voice names the first card
+  that holds a word of the stripped ask, in either number, counting only words that carry a subject (not the
+  stop list, and not a stopword wearing an apostrophe: `corpus_db.carries_subject`, the function written for
+  the parked seat change, word for word); when no card on the page holds one, the face says its gap. The page
+  is never changed, and the search does not read the new function. Measured on the box, read-only, 96
+  questions of the 18 faces at two seeds, against a bar written first: 6 change, the same 6 at both seeds, and
+  every page is as it was. The Counselor's two marriage questions, the Steward's "I'm sick and I can't afford
+  to see a doctor" and "what is my purpose" now say their gap; the Social Worker answers "I lost my job, I can't
+  afford rent" with LawHelp instead of the radio prowords; "how do i worship" names a commentary that speaks of
+  worship. None of the 21 answers the bar named as plainly right changed. Not cured: the Physician still names
+  the first-aid shelf's own boundary card for the sick person who cannot afford a doctor; it holds `doctor`, and
+  nothing else on that page holds a word of the question. That is the page's fault.
 - A face reaches a box by its card path, when the question names the card (plan A2). A path is a call
   number that names a box (`codex.creeds`, `reference.archetypes`); the keeping's own call-number walk finds
   the cards on it. A walked card is handed to the search only when every content word of its title is in what

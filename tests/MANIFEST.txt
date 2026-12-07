@@ -145,6 +145,7 @@ test_explicit_formula.py
 test_face_frames.py
 test_face_lora.py
 test_faces.py
+test_voice_anchor.py
 test_four_gates.py
 test_factfind.py
 test_failure_report_2026_10_08.py

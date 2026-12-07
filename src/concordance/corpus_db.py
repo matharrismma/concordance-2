@@ -428,6 +428,40 @@ than so such about into over under again more most other some any all each own s
 should would will shall may might must have has had not no nor only just also too both few
 """.split())
 
+# THE CLITIC IS NOT A SUBJECT — the stop list's own rule, one step further, measured 2026-11-16.
+#
+# `_STOP` holds `i`, `am`, `can`, `not`, `that`, `is` — and not one CONTRACTION of them. In a
+# public-domain keeping, which spells them out, `i'm` appears in ~22 of 923,965 cards, so it earns
+# the highest IDF in the whole keeping (10.645, above `doctor` 7.647 and `grief` 7.286). Five
+# pastoral questions — marriage, grief, money, sickness, doubt — came back with the SAME six
+# cards: Dorothy Parker's "Men I'm Not Married To" and a pronunciation card titled `i'm`.
+#
+# This needs no list of contractions. Every clitic spells out to a word the stop list ALREADY
+# holds — 'm→am, 're→are, 've→have, 'll→will, 'd→would, n't→not — so a token wearing one carries
+# no subject of its own. `'s` is the one ambiguous ending, because it is also the POSSESSIVE,
+# whose subject is the possessor ("the shepherd's rod" is about the shepherd): it carries a
+# subject unless its head is itself a stopword ("that's", "he's", "what's").
+#
+# WHO READS IT, ON THIS BRANCH (2026-12-07): the faces' voice, to decide which card it may name as
+# FOUND (faces._anchor). The ranker does NOT read it here: on the search side this rule was built
+# with the principal-term seat (9c4fb28, branch weave-measure) and is parked with it, because moving
+# the seat turned honest gaps into noise (plan A10). This is the same function, word for word.
+_CLITICS = frozenset({"m", "s", "t", "d", "re", "ve", "ll"})
+
+
+def carries_subject(token: str) -> bool:
+    """False iff this token is a contraction of function words — a stopword wearing an apostrophe.
+
+    A possessive is kept (its head is the subject); so is any apostrophe that is not a clitic at
+    all (`o'clock`, `d'Artagnan`). The judgement is about the TOKEN, never about the question: a
+    refused token is simply not a candidate to BE the subject."""
+    if "'" not in token:
+        return True
+    head, _, tail = token.rpartition("'")
+    if not head or tail not in _CLITICS:
+        return True
+    return tail == "s" and head not in _STOP
+
 
 def _match(query: str, mode: str = "all") -> str:
     """Build the FTS expression. `mode="all"` requires every content word; `"any"` is the fallback.

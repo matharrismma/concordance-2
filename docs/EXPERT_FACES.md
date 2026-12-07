@@ -41,7 +41,10 @@ Given a request routed to a face, `faces.compose(face, request)`:
    door), so the servant's answer is calibrated to the Word and flags what it must.
 5. **Render** — present as that servant would, in the wisdom-engine frame (narrow to a discernible
    scenario, a parable/fable): a TEMPLATED rendering over the gathered+verified+discerned material.
-   Never generated prose — the manner is a fixed frame, the content is the keeping's.
+   Never generated prose — the manner is a fixed frame, the content is the keeping's. The `found` line
+   names the first card of the page that holds a word of what was asked (either number; not a stopword,
+   and not a stopword wearing an apostrophe such as `i'm`); when no card on the page holds one, the face
+   says its `gap` instead (`faces._anchor`, 2026-12-07). The page itself is never reordered.
 6. **(Optional) BYOM polish** — a face MAY call a user's BYOM worker (Phase 4) for synthesis, but ONLY
    through airlock → verify/discern → seal. Default is the deterministic assembly; BYOM is opt-in.
 
