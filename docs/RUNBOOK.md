@@ -82,7 +82,8 @@ sh tools/compare_ship.sh --asks eval/face_gather_asks.json src/concordance/faces
 
 It sends the named files into a temporary directory on the box, builds two source trees there (the engine's
 own, and the same with the candidates laid over), asks every face its questions on each at fixed hash
-seeds, and prints which questions changed for which face. It deploys nothing, restarts nothing, lays no
+seeds, and prints which questions changed for which face: the cards it gathered, or the card its voice
+names as found. It deploys nothing, restarts nothing, lays no
 trail, and removes the directory when it ends. It refuses to run beside the hive. It does not grade: read
 the changed pages. (`tools/face_gathers.py` is the reading; `tools/compare_box.sh` is the box's half.)
 

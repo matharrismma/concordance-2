@@ -2,6 +2,10 @@
 
 ## 2026-12-07
 
+- The box comparison (2026-12-01, below) reads what each face SAYS as well as what it gathers: the line its
+  voice names the found card in, or that it said its gap, so a change to which card the voice names is no
+  longer read as no change at all. It runs with 3.5 G available on the box (it was 4 G; the owner's word,
+  2026-12-02); the 3 G cap on an arm is unchanged. Its first use was the anchor rule below.
 - A face names as found only a card that holds a word of what was asked (plan A7). The `found` frame says
   "<source> says: <card>", and it named the page's first card whatever it was: asked "my marriage is in
   conflict and I'm overwhelmed with grief — how do I cope", the Counselor answered "Others have written of
