@@ -176,6 +176,32 @@ def test_the_hook_scans_a_new_branch_and_lets_a_clean_one_through(repo):
     assert gone.returncode == 0                             # a delete publishes nothing
 
 
+def test_a_rebased_branch_is_judged_by_what_it_adds_not_by_the_history_it_catches_up_with(repo):
+    """A branch rebased onto main is pushed over its old tip. The commits it catches up with are already on a
+    remote, and whatever they carry was published with them: the push adds only the branch's own commits, and
+    only those are read. A finding in the branch's own commits still stops it."""
+    first = _git(repo, "rev-parse", "HEAD")
+    (repo / "m.txt").write_text(FAKES["AWS access key"] + "\n", encoding="utf-8")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-qm", "published long ago")
+    _git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")          # main, with its finding, is public
+    _git(repo, "switch", "-q", "-c", "feat", first)
+    (repo / "f.txt").write_text("clean\n", encoding="utf-8")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-qm", "the branch's own work")
+    old = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "update-ref", "refs/remotes/origin/feat", old)             # the branch as the remote has it
+    _git(repo, "rebase", "-q", "main")
+    new = _git(repo, "rev-parse", "HEAD")
+    r = _run(repo, "--pre-push", stdin=f"refs/heads/feat {new} refs/heads/feat {old}\n")
+    assert r.returncode == 0, r.stdout
+    (repo / "f.txt").write_text("clean\n" + FAKES["GitHub token"] + "\n", encoding="utf-8")
+    _git(repo, "commit", "-qam", "a finding of its own")
+    own = _git(repo, "rev-parse", "HEAD")
+    r = _run(repo, "--pre-push", stdin=f"refs/heads/feat {own} refs/heads/feat {old}\n")
+    assert r.returncode == 1 and "GitHub token" in r.stdout and "AWS access key" not in r.stdout
+
+
 def test_what_it_cannot_read_is_not_a_pass(repo):
     r = _run(repo, "--range", "no-such-ref..HEAD")
     assert r.returncode == 2 and "could not read" in r.stdout

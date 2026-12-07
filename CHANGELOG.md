@@ -2,6 +2,11 @@
 
 ## 2026-12-07
 
+- The scan before a push reads what an update adds that no remote already holds. It read an update as
+  everything between the branch's old tip and its new one, so a branch rebased onto master was judged on the
+  whole of master it caught up with, history published long ago, and the push was stopped on that history's
+  own findings. A new branch was already read this way; an update now is too, fast-forward or forced. What a
+  branch adds of its own is read as before. Tests: one more in tests/test_secret_scan.py.
 - The watchman walks the verifier core's public door, api.narrowhighway.com, every hour (plan B2). Until now
   nothing probed V3's `/verify` between deploys: its probes were two scripts each ship ran by hand. The core
   answers `/health`, `/verify` and `/seals`, not search, the review desk or MCP, so it has checks of its own

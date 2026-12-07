@@ -199,7 +199,10 @@ def patch_for_push(lines: Iterable[str]) -> str:
         if remote_sha == ZEROS:
             parts.append(_log_patch(local_sha, "--not", "--remotes"))   # a new branch: what no remote has
         else:
-            parts.append(_log_patch(f"{remote_sha}..{local_sha}"))
+            # An update, fast-forward or forced: what it adds that neither the commit it replaces nor any
+            # remote already holds. `remote..local` alone read the whole catch-up of a branch rebased onto
+            # master, history published long ago, and stopped the push on that history's own findings.
+            parts.append(_log_patch(local_sha, "--not", remote_sha, "--remotes"))
     return "\n".join(parts)
 
 
