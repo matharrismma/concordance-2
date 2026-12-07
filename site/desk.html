@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Narrow Highway — bring anything</title>
-<meta name="description" content="One box and five doors. Bring a claim, a question, a word or a verse: what comes back is found, checked and sealed, never generated.">
+<title>Narrow Highway — check it before you rely on it</title>
+<meta name="description" content="Bring a figure, a formula, a claim or a document. What comes back is found, checked and sealed, never generated: the same engine your agent reaches at /mcp.">
 <script src="/shell.js"></script>
 <script src="/nh-keys.js"></script>
 <!--
@@ -51,6 +51,7 @@ Nothing typed here is stored by the page; the walk below the box lives only in t
   --holds:#4cc386;--broken:#f07a6f;--partial:#e3a948;--incomplete:#97a4b1;--help:#f07a6f;color-scheme:dark}
 
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
 a{color:var(--accent)}
@@ -117,7 +118,7 @@ details.raw pre{font:400 .76rem/1.45 var(--mono);background:var(--chip);border:1
 /* the five doors */
 .doors-h{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin:1.4rem 0 .7rem}
 .doors-h h2{font:600 1.35rem var(--serif);margin:0}
-.doors{display:grid;grid-template-columns:repeat(5,1fr);gap:.6rem}
+.doors{display:grid;grid-template-columns:repeat(var(--doors,5),1fr);gap:.6rem}
 @media(max-width:820px){.doors{grid-template-columns:repeat(2,1fr)}}
 .door{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:.8rem .85rem .85rem;cursor:pointer;text-align:left;
   display:flex;flex-direction:column;gap:.3rem;min-height:8.2rem}
@@ -157,13 +158,14 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
 <body>
 <main class="wrap" id="main">
   <section class="front" aria-labelledby="h">
-    <p class="eyebrow">Found · checked · sealed · never generated</p>
-    <h1 id="h">Bring anything.</h1>
-    <p class="lead">A claim to check, a question, a word, a verse, a moment you are in. One box: the engine sends it
-      to the door that fits, and every answer ends in one next step you can take.</p>
+    <!-- the words are the .com face's (the primary, the owner's word 2026-12-07); FACES below gives .org its own -->
+    <p class="eyebrow" id="eyebrow">Found · checked · sealed · never generated</p>
+    <h1 id="h">Check it before you rely on it.</h1>
+    <p class="lead" id="lead">A figure, a formula, a claim, a document, a term. The engine finds what is kept, checks
+      what can be checked, and seals the result so anyone can fetch it again. Every answer ends in one next step.</p>
     <form id="box" autocomplete="off">
       <label class="sr" for="q">What do you bring?</label>
-      <textarea id="q" name="q" rows="2" placeholder="e.g. $1,000 at 5% compounded yearly for 2 years is $1,102.50 · John 3:16 · what does grace mean"></textarea>
+      <textarea id="q" name="q" rows="2" placeholder="e.g. $1,000 at 5% compounded yearly for 2 years is $1,102.50 · 1 mile is 1.609 km"></textarea>
       <button class="go" id="go" type="submit">Bring it</button>
     </form>
     <div class="tries" id="tries"><span>Try</span></div>
@@ -175,8 +177,8 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
   <section id="walk" aria-live="polite" aria-label="Your walk"></section>
 
   <section aria-labelledby="doors-h">
-    <div class="doors-h"><h2 id="doors-h">Five doors</h2><span class="soft" id="engine-line"></span></div>
-    <div class="doors" id="doors" role="group" aria-label="The five doors"></div>
+    <div class="doors-h"><h2 id="doors-h">The doors</h2><span class="soft" id="engine-line"></span></div>
+    <div class="doors" id="doors" role="group" aria-label="The doors"></div>
     <div id="room" hidden></div>
   </section>
 </main>
@@ -190,6 +192,9 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
       <div><a href="/proof.html">What we prove, and what we will not</a></div>
       <div><a href="/connect.html">Connect your agent</a> · <a href="https://github.com/matharrismma/concordance-2" rel="noopener">The source</a></div>
     </div>
+    <div id="faces"><span id="faces-lead">The same engine, in its other rooms:</span>
+      <a id="face-a" href="https://narrowhighway.org">narrowhighway.org</a> <span class="soft" id="face-a-is">Christ focused</span> ·
+      <a id="face-b" href="https://narrowhighway.tv">narrowhighway.tv</a> <span class="soft" id="face-b-is">family</span></div>
   </div>
 </footer>
 <script src="/nh-home.js"></script>
@@ -206,7 +211,39 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
     if (/^https:\/\/(api\.)?narrowhighway\.(com|org)$/.test(asked)) ENGINE = asked;
   } catch (e) {}
   var FACE = /(^|\.)narrowhighway\.org$/.test(location.hostname) || /[?&]face=witness\b/.test(location.search) ? "witness" : "reach";
-  var ORDER = FACE === "witness" ? ["WORD", "WALK", "CHECK", "FIND", "KEEP"] : ["CHECK", "FIND", "WALK", "KEEP", "WORD"];
+  /* EACH FACE IN ITS OWN WORDS (the owner, 2026-12-07: ".com is more secular and geared to professional use. .org is Christ
+     focused. .tv is family and entertainment focused. The primary today is .com"). One engine, one page; what differs is
+     the words, the examples and the order of the doors. On .com the Word is behind the engine's own Gate ("facts by
+     default; if what you ask turns toward God, the Word opens for this session"): its door appears when a reply says the
+     Gate opened, or when the person goes to it by name (#word). The markup carries the .com words, so the primary face
+     never waits on this script. */
+  var FACES = {
+    reach: {order: ["CHECK", "FIND", "WALK", "KEEP", "WORD"], gated: {WORD: true},
+      tries: [["a figure", "15% of 62,400 is 9,360"], ["compound interest", "$1,000 at 5% compounded yearly for 2 years is $1,102.50"],
+              ["a unit", "1 mile is 1.609 km"], ["a term", "what does fiduciary mean"], ["a wrong one", "the speed of light is 300,000 km/s exactly"]]},
+    witness: {order: ["WORD", "WALK", "CHECK", "FIND", "KEEP"], gated: {},
+      title: "Narrow Highway — bring it to the Word",
+      eyebrow: "Christ is the center · the Word is the foundation",
+      h1: "Bring it to the Word.",
+      lead: "A verse, a word in the original Hebrew or Greek, a question, a moment you are in. Scripture is read in its own words, verbatim and cited, and every answer ends in one next step.",
+      placeholder: "e.g. John 15:5 · what does grace mean · I am anxious about tomorrow",
+      faces: ["The same engine, in its other rooms:", "https://narrowhighway.com", "narrowhighway.com", "for professional checking",
+              "https://narrowhighway.tv", "narrowhighway.tv", "family"],
+      tries: [["a verse", "John 15:5"], ["a word", "what does grace mean"], ["a moment", "I am anxious about tomorrow"],
+              ["a question", "what did Jesus say about forgiveness"], ["a claim", "15% of 62,400 is 9,360"]]}
+  };
+  var LOOK = FACES[FACE], ORDER = LOOK.order;
+  (function wordsOfThisFace() {
+    if (LOOK.title) document.title = LOOK.title;
+    [["eyebrow", "eyebrow"], ["h", "h1"], ["lead", "lead"]].forEach(function (p) { if (LOOK[p[1]]) document.getElementById(p[0]).textContent = LOOK[p[1]]; });
+    if (LOOK.placeholder) document.getElementById("q").placeholder = LOOK.placeholder;
+    if (LOOK.faces) {
+      var f = LOOK.faces;
+      document.getElementById("faces-lead").textContent = f[0];
+      var a = document.getElementById("face-a"); a.href = f[1]; a.textContent = f[2]; document.getElementById("face-a-is").textContent = f[3];
+      var b = document.getElementById("face-b"); b.href = f[4]; b.textContent = f[5]; document.getElementById("face-b-is").textContent = f[6];
+    }
+  })();
   var NAMES = {CHECK: "Check", FIND: "Find", WALK: "Walk", KEEP: "Keep", WORD: "Word"};
   var WRITES = {preserve: "keeps a durable record", publish: "places what you send where others will see it",
                 external_action: "acts outside the library, and asks for consent first", unknown: "does not state its effect, so it is treated as one that writes"};
@@ -499,6 +536,7 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
     if (opt && opt.from && opt.from.parentNode === walk) walk.insertBefore(pending, opt.from.nextSibling);
     else walk.insertBefore(pending, walk.firstChild);
     return call(tool, args).then(function (body) {
+      if (body && body.gate_open === true) gateOpened();
       var card = renderAnswer(tool, args, body);
       pending.replaceWith(card);
       card.scrollIntoView({behavior: "smooth", block: "nearest"});
@@ -517,17 +555,30 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
     run("ask", {text: text}).then(function () { go.disabled = false; }, function () { go.disabled = false; });
   });
   q.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); box.requestSubmit(); } });
-  [["a claim", "15% of 62,400 is 9,360"], ["a verse", "John 3:16"], ["a word", "what does grace mean"],
-   ["a question", "how do I talk to my kids about money"], ["a wrong one", "the speed of light is 300,000 km/s exactly"]]
-    .forEach(function (t) {
+  LOOK.tries.forEach(function (t) {
       var c = el("button", "chip", t[0]); c.type = "button"; c.title = t[1];
       c.onclick = function () { q.value = t[1]; q.focus(); };
       document.getElementById("tries").appendChild(c);
     });
 
-  /* ── the five doors and their rooms ── */
+  /* ── the doors and their rooms ── */
   var doorsEl = document.getElementById("doors"), room = document.getElementById("room"), openDoor = null;
+  var GATE_KEY = "nh-desk-gate:" + (ENGINE || location.origin), GATE = false;
+  try { GATE = sessionStorage.getItem(GATE_KEY) === "1"; } catch (e) {}
+  function showDoors() {
+    var shown = 0;
+    doorsEl.querySelectorAll(".door").forEach(function (d) {
+      d.hidden = !!LOOK.gated[d.dataset.door] && !GATE; if (!d.hidden) shown++;
+    });
+    doorsEl.style.setProperty("--doors", shown);
+  }
+  function gateOpened() {                        // the engine said so in a reply; the page only listens
+    if (GATE) return;
+    GATE = true; try { sessionStorage.setItem(GATE_KEY, "1"); } catch (e) {}
+    showDoors();
+  }
   function drawDoors() {
+    if ((location.hash || "").toLowerCase() === "#word") GATE = true;     // going to the Word by name is asking
     ORDER.forEach(function (k) {
       var d = el("button", "door"); d.type = "button"; d.setAttribute("aria-pressed", "false"); d.dataset.door = k;
       d.appendChild(el("span", "n", NAMES[k]));
@@ -536,6 +587,7 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
       d.onclick = function () { toggleDoor(k); };
       doorsEl.appendChild(d);
     });
+    showDoors();
     loadCatalog().then(function () {
       ORDER.forEach(function (k) {
         var d = doorsEl.querySelector('[data-door="' + k + '"]'), info = DOORS[k];
