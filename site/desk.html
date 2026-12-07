@@ -306,11 +306,23 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
     var m = /^\[([A-Z]+)\s*·\s*([a-z ]+)\]\s*/.exec(t.description || "");
     return m ? {door: m[1], role: m[2].trim(), text: (t.description || "").slice(m[0].length)} : {door: "", role: "", text: t.description || ""};
   }
+  /* THE HOUSE'S OWN /capabilities. On narrowhighway.org that path is answered by the verifier core (its engine, version
+     and verifiers), which names no doors and no keeping, so the .org desk showed the doors bare (2026-12-07, live after
+     the deploy). Both faces are one engine over one keeping: when the answer here names no doors, the .com face's is read,
+     the same doors and the same count. Its /capabilities is open to any origin. */
+  var HOUSE = "https://narrowhighway.com";
+  function capabilities() {
+    function get(base) { return fetch(base + "/capabilities").then(function (r) { return r.json(); }).catch(function () { return {}; }); }
+    return get(ENGINE).then(function (c) {
+      if ((c && c.doors) || ENGINE === HOUSE) return c;
+      return get(HOUSE).then(function (h) { return (h && h.doors) ? h : c; });
+    });
+  }
   function loadCatalog() {
     if (CATALOG) return CATALOG;
     CATALOG = Promise.all([
       rpc("tools/list").then(function (d) { return (d.result && d.result.tools) || []; }),
-      fetch(ENGINE + "/capabilities").then(function (r) { return r.json(); }).catch(function () { return {}; })
+      capabilities()
     ]).then(function (got) {
       var tools = got[0], caps = got[1];
       if (tools.every(function (t) { return t.effect; })) return [tools, caps, []];

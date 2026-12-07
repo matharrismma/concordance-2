@@ -2,6 +2,10 @@
 
 ## 2026-12-07
 
+- The desk on narrowhighway.org names its doors and the keeping. There `/capabilities` is answered by the
+  verifier core, which names no doors and no keeping, so the .org desk showed five bare doors and no count
+  (seen live after the deploy). Both faces are one engine over one keeping: when the answer names no doors,
+  the desk reads the .com face's, the same doors and the same count.
 - The desk (`/desk.html`): one page that reaches everything the engine does. One box sends what is
   brought to `ask`, the router every agent starts at, so the page never guesses a route. Every answer
   is drawn the same way (a verdict or a card, the trail, a seal, the one next step), and the next step
