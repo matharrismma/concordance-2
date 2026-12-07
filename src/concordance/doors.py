@@ -333,7 +333,15 @@ def house(tool: str, r: dict, args: dict = None) -> dict:
                    if d else _step("keep your first card; a study starts a deck", "KEEP", "study_create"))
         elif tool == "read_passage":
             kind, trail, seal = "passage", "verses", r.get("ref")
-            nxt = _step("what Scripture says beside it", "WORD", "cross_references", {"ref": str(r.get("ref") or asked)})
+            # cross_references reads ONE verse: handed a range or a chapter ("John 3:16-17", "John 3") it answered
+            # "could not parse/resolve reference", so the step the ending promised would run did not (2026-12-07,
+            # the desk). A passage of more than one verse steps from its first verse, and says so.
+            vs = [v for v in (r.get("verses") or []) if isinstance(v, dict) and v.get("ref")]
+            if len(vs) > 1:
+                nxt = _step("what Scripture says beside its first verse", "WORD", "cross_references", {"ref": str(vs[0]["ref"])})
+            else:
+                nxt = _step("what Scripture says beside it", "WORD", "cross_references",
+                            {"ref": str((vs[0]["ref"] if vs else "") or r.get("ref") or asked)})
         elif tool == "word_study":
             kind, trail = "word", "verses"
             v = _first(r.get("verses"), "ref")

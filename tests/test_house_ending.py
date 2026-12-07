@@ -285,6 +285,23 @@ def test_a_reference_param_is_never_mangled_by_redaction():
     assert h["next_step"]["params"]["word"] == "mercy"
 
 
+def test_a_passage_of_more_than_one_verse_steps_from_its_first_verse():
+    """cross_references reads one verse; handed "John 3:16-17" it answered "could not parse/resolve reference", so
+    the step a passage ended with did not run as given (found 2026-12-07 on the desk). The step now carries the
+    passage's first verse, and says that it does; a single verse steps exactly as before."""
+    rng = doors.house("read_passage", {"ref": "John 3:16-17", "verses": [{"ref": "John 3:16"}, {"ref": "John 3:17"}]},
+                      {"ref": "John 3:16-17"})["next_step"]
+    assert rng["tool"] == "cross_references" and rng["params"] == {"ref": "John 3:16"}
+    assert "first verse" in rng["do"]
+    chapter = doors.house("read_passage", {"ref": "Psalm 23", "verses": [{"ref": "Psalm 23:%d" % n} for n in range(1, 7)]},
+                          {"ref": "Psalm 23"})["next_step"]
+    assert chapter["params"] == {"ref": "Psalm 23:1"}
+    one = doors.house("read_passage", {"ref": "John 3:16", "verses": [{"ref": "John 3:16"}]}, {"ref": "John 3:16"})
+    assert one["next_step"]["params"] == {"ref": "John 3:16"} and one["next_step"]["do"] == "what Scripture says beside it"
+    bare = doors.house("read_passage", {"ref": "John 3:16"}, {"ref": "John 3:16"})["next_step"]   # no verses held
+    assert bare["params"] == {"ref": "John 3:16"}
+
+
 def test_RECORDED_LIMIT_the_redactor_catches_a_phone_in_a_phone_s_shape_and_no_name():
     """Measured 2026-11-22 and filed as `ask-5`: redact.py caught EMAIL, SSN, CARD, IP and no phone in
     any common shape, nor a name. Closed 2026-12-07 (plan A8): a phone written in a phone's own shape
