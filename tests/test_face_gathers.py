@@ -277,7 +277,9 @@ def test_each_arm_runs_at_a_fixed_seed_inside_the_hives_limits():
                   '-p EnvironmentFile="$envfile"', '--src "$B/$arm/src"', '-E PYTHONPATH="$B/$arm/src"',
                   "PYTHONDONTWRITEBYTECODE=1"):
         assert piece in BOX_TEXT, piece
-    assert "the hive is running" in BOX_TEXT and "-ge 4096" in BOX_TEXT
+    assert "the hive is running" in BOX_TEXT
+    # the floor: 3.5 G available, lowered from 4 G on 2026-12-02 by the owner's word; the 3 G cap did not move
+    assert '[ "$avail" -ge 3584 ] || refuse' in BOX_TEXT and "-ge 4096" not in BOX_TEXT
 
 
 def test_no_new_file_names_a_machine():

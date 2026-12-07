@@ -12,7 +12,7 @@
 # and limits, so each arm reads what the hive would read and can cost no more than the hive may.
 #
 # It writes nothing outside the bundle directory. It restarts nothing and installs nothing. The engine that is
-# serving never sees the candidate files. It refuses to run beside the hive, or with less than 4 G to spare.
+# serving never sees the candidate files. It refuses to run beside the hive, or with less than 3.5 G to spare.
 set -eu
 
 B=$1; DEST=$2; SEEDS=$3; ASKS=$4
@@ -23,7 +23,11 @@ cd "$DEST" || refuse "the engine's directory is not here"
 [ -f "$B/tools/face_gathers.py" ] && [ -f "$B/$ASKS" ] && [ -d "$B/src/concordance" ] || refuse "the bundle is not whole"
 if systemctl is-active --quiet nh-hive.service 2>/dev/null; then refuse "the hive is running; this never runs beside it"; fi
 avail=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)
-[ "$avail" -ge 4096 ] || refuse "only $avail MB is available; an arm may take 3 G"
+# THE FLOOR IS 3.5 G (2026-12-02, the owner's word). It was 4 G: the 3 G an arm is capped at and 1 G beside it.
+# The first morning the box held 4.0 G available, both engines having been restarted cold together by an automatic
+# update, 3,974 MB was refused and no reading could be made. An arm has been measured at 2.5 G at most, and the
+# hive runs the same walk each day with no floor at all. The cap is unchanged: an arm that reaches 3 G is ended.
+[ "$avail" -ge 3584 ] || refuse "only $avail MB is available; an arm may take 3 G and the floor is 3,584 MB"
 
 # the hive's own environment file: the switches and the frozen shelves this machine really runs with
 envfile=$(systemctl show nh-hive.service -p EnvironmentFiles --value 2>/dev/null | awk '{print $1}')
