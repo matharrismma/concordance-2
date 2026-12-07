@@ -13,12 +13,14 @@ the same night.
 
 So a change to what a search returns is read AT THE BOX'S SHAPE before it is put to anyone. This file is the
 reading: for each question and each face the question is labelled for, it asks the face to gather exactly as
-it would for a person, and writes down the cards. Run once per source tree — the code as it stands, and the
+it would for a person, and writes down the cards — and what the face SAYS it found: the line its voice names
+the found card in, or that it said its gap (2026-12-07, plan A7: a change to which card the voice names leaves
+every page as it was, and a reading of the pages alone would call it no change at all). Run once per source tree — the code as it stands, and the
 same code with the candidate files laid over it — and the two lines are compared. tools/compare_ship.sh runs
 both arms on the box (never deploying anything) and hands the lines back here.
 
-WHAT IT DOES NOT SAY. "Changed" means the cards a face gathered differ between the two trees. It does not
-say which is better. Nothing here grades an answer; the lists are printed so a person can read them.
+WHAT IT DOES NOT SAY. "Changed" means the cards a face gathered, or the card it names as found, differ between
+the two trees. It does not say which is better. Nothing here grades an answer; the lists are printed so a person can read them.
 
 IT IS READ-ONLY. Before anything is imported from the engine, in this process only:
   * the trail is off (a search deposits pheromone when stigmergy is on) and so is the load a served face
@@ -50,6 +52,7 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 ROOT = Path(__file__).resolve().parent.parent
 ASKS = ROOT / "eval" / "face_routes.json"
 MARK = "GATHERS_JSON "
+GAP = "(the gap: it names no card as found)"
 TITLE = 60                  # characters of a card's title kept in a line
 
 try:
@@ -119,6 +122,9 @@ def walk(pairs: Iterable[Tuple[str, str]], compose_fn: Callable[..., Dict[str, A
                                 faculty_fn=lambda _f, _t: None,
                                 **({"walk_fn": walk_fn} if walk_fn is not None else {}))
             rec["kind"] = served.get("kind")
+            voice = served.get("voice") or {}
+            if voice.get("found") or voice.get("gap"):
+                rec["says"] = voice.get("found") or GAP     # what the face names as found, or that it said its gap
             if served.get("error"):
                 rec["error"] = str(served.get("error"))
             if served.get("walked"):
@@ -143,7 +149,7 @@ def served(rec: Dict[str, Any]) -> List[List[Any]]:
 
 
 def _key(rec: Dict[str, Any]) -> Tuple[Any, ...]:
-    return (rec.get("kind"), bool(rec.get("raised")), tuple(h[0] for h in served(rec)))
+    return (rec.get("kind"), bool(rec.get("raised")), tuple(h[0] for h in served(rec)), rec.get("says"))
 
 
 def read(lines: Iterable[str]) -> List[Dict[str, Any]]:
@@ -222,10 +228,14 @@ def show(rep: Dict[str, Any]) -> None:
                 print(f"      walked {w}")
             print(f"      {old}: {_page(c['old'])}")
             print(f"      {new}: {_page(c['new'])}")
+            if c["old"].get("says") != c["new"].get("says"):
+                print(f"      {old} says: {str(c['old'].get('says') or '-')[:150]}")
+                print(f"      {new} says: {str(c['new'].get('says') or '-')[:150]}")
     for name, n in rep["varies"].items():
         print(f"\n  between seeds, {name} differs on {n} question(s)"
               + ("" if not n else " — a seed's flip, not the change's; compare like with like"))
-    print("\n  'changed' means the cards differ. Which page serves a person better is a person's reading.")
+    print("\n  'changed' means the cards, or the card the face names as found, differ. Which serves a person better"
+          " is a person's reading.")
 
 
 def _live(src: Path) -> Tuple[Callable[..., Dict[str, Any]], Callable[..., List[dict]],
