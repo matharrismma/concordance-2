@@ -100,7 +100,11 @@ def test_status_hands_over_the_public_key_and_never_the_fingerprint(server):
     assert st["available"] is True, st
     assert st["delivery_enabled"] is False          # off by default; a device may still register
     assert isinstance(st["key"], str) and len(st["key"]) > 80   # the VAPID P-256 public point
-    assert "fp" not in json.dumps(st).lower().replace("unavailable_because", "")
+    # no field is named for the fingerprint. The key itself is left out of this read: it is random base64, and
+    # about one key in thirteen holds the letters "fp" somewhere (1,571 of 20,000 drawn) (CI, 2026-12-07: "...jfpvk2..."), which said
+    # nothing about the fingerprint. The line below checks the fingerprint's own value against the whole reply.
+    named = {k: v for k, v in st.items() if k != "key"}
+    assert "fp" not in json.dumps(named).lower().replace("unavailable_because", "")
     from concordance.web import helm_push
     assert helm_push._fp() not in json.dumps(st), "the Helm's secret fingerprint reached a browser"
 
