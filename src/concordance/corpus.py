@@ -1019,11 +1019,31 @@ class Corpus:
         be held by a form the corpus CONTAINS: an absent token has df=0, which _idf reads as
         maximal rarity, so without the present-form step a typo or a plural would always win the
         seat and then partition out everything (the Southern Baptists failure).
+
+        A TIE IS SETTLED BY THE KEEPING, THEN BY THE SPELLING — NEVER BY THE ORDER THE WORDS ARRIVE IN.
+        This was `max()` over a set: among words equally rare it returned whichever the set yielded
+        first, and that order follows the hash seed, so it re-rolled on every restart — the same
+        heisenbug `_candidates` had, one function over. Measured 2026-12-01 on 11,599 real cards, 69
+        queries, 8 seeds: 6 answers changed with the seed. "how do I forgive someone who hurt me" has
+        `forgive` and `someone` in 14 cards each; six seeds seated `forgive` and served 16 cards on
+        forgiving, two seated `someone` and served 14 cards that merely say "someone". The other five
+        were the semantic supplement's appended hits: its expanded query carries stems no card holds
+        ("longsuffer", "meeknes", "tempt"), every absent word reads as maximally rare, and they tie.
+
+        The order is the one `_candidates` already walks: the rarest form the keeping HOLDS first, a
+        word it does not hold last, then the spelling. So among absent words the seat goes to one
+        whose present form exists ("tempt" -> "tempts") before one that seats nobody, and a seat
+        nobody holds is taken only when every tied word is such. Nothing here is a weight: a word
+        that is strictly the rarest still wins exactly as before, and a tie gets an answer the old
+        code already gave under some seed.
         """
         if not query_tokens:
             return None
-        chosen = max(query_tokens, key=lambda t: idf.get(t, 0.0))
-        return self._present_form(chosen)
+
+        def _order(t: str):
+            return (-idf.get(t, 0.0), self._df(self._present_form(t)) or 10**9, t)
+
+        return self._present_form(min(query_tokens, key=_order))
 
     def _score(self, card: dict, query_tokens: set, idf: Dict[str, float],
                subject: Optional[str] = None) -> float:
