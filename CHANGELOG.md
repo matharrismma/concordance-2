@@ -8,8 +8,10 @@
   `com` and `concordance` set a dark button ink and the roads' dark tints outside any dark rule, so a light page
   got them too; the buttons take the accent's own ink and the roads hold light and dark values. `styles.css`, the
   dark gold theme of July, set the look's own names to gold on void: it now keeps its legacy names pointed at the
-  look, and `live.html` and the engine's card, seal and badge pages link `look.css` before it. The drawings (the
-  atlas, the map, completeness, the torus) are next: their renderers colour in script.
+  look, and `live.html` and the engine's card, seal and badge pages link `look.css` before it. The map is on the
+  look too: `graph.js` drew every view dark, so it now draws in the page's own light or dark and redraws when that
+  changes (without it, a card page's connection graph would have put light labels on the light page), and the
+  map's own constellation reads the look's tokens when it draws. The atlas, completeness and the torus are next.
 
 - A page moved to .org is sent there in one hop: `.com/bible` answered 301 to `.org/bible`, which answered 301 to
   `.org/bible.html`. A bare address of a moved page now goes straight to the .org page's own address, query kept.

@@ -17,7 +17,6 @@ NOT_YET = {
     "desk.html": "the source of the tokens: it carries them inline, and test_the_desk_and_look_css_agree holds them equal",
     "explore.html": "the atlas: its drawing is coloured in script, which must read the tokens at draw time",
     "completeness.html": "an atlas page: its SVG carries fixed fills",
-    "map.html": "the map: its drawing is coloured in script",
     "torus.html": "a drawing coloured in script",
     "theories.html": "a drawing coloured in script",
     "tv.html": "the .tv face (family and entertainment): the review keeps it apart from the desk",
@@ -155,3 +154,14 @@ def test_the_engines_own_pages_link_the_look_before_styles_css():
     assert head.index("/look.css") < head.index("/styles.css")
     live = (SITE / "live.html").read_text(encoding="utf-8")
     assert live.index("/look.css") < live.index("/styles.css")
+
+
+def test_the_graph_draws_in_the_pages_own_light_or_dark():
+    """graph.js drew every view "dark", on the dark map and the dark gold card pages. Once those pages follow the
+    reader, a light page would get light labels on light. Each view now takes the page's theme and redraws when the
+    shell's toggle or the system setting changes it."""
+    js = (SITE / "graph.js").read_text(encoding="utf-8")
+    assert 'new View(cv, "dark")' not in js and "new View(cv, pageTheme())" in js
+    assert 'attributeFilter: ["data-theme"]' in js and "prefers-color-scheme: dark" in js
+    page = (SITE / "map.html").read_text(encoding="utf-8")
+    assert 'tok("--ink"' in page and 'attributeFilter:["data-theme"]' in page
