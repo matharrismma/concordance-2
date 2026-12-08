@@ -51,16 +51,37 @@ def test_agent_endpoints_and_ambiguous_pages_do_not_move():
 
 # ---- the bare homepage: SORTED BY SURFACE (Matt, 2026-09-01) ----
 
-def test_the_reach_face_lands_on_the_verifier_and_the_witness_in_the_console():
+def test_the_reach_face_lands_on_the_desk_and_the_witness_in_the_console():
+    # THE ONE DESK (the owner, 2026-12-07: "Yes, make it home"): the reach face lands on the desk, which
+    # reaches every door and names the MCP endpoint on the page. The witness face is untouched.
+    assert home_for("secular", SITE, "/") == "/desk.html"
+    assert home_for("secular", SITE, "/index.html") == "/desk.html"
+    assert home_for("witness", SITE, "/") == "/console.html"
+    assert home_for("witness", SITE, "/index.html") == "/console.html"
+
+
+def test_the_reach_face_falls_back_to_the_verifier_without_the_desk(tmp_path):
+    # The rollback path, pinned: with no desk.html the reach face lands on the verifier, exactly the
+    # landing of 2026-11-19, so deleting one file is a complete revert.
+    (tmp_path / "verifier.html").write_text("x", encoding="utf-8")
+    (tmp_path / "console.html").write_text("x", encoding="utf-8")
+    assert home_for("secular", tmp_path, "/") == "/verifier.html"
+    assert home_for("witness", tmp_path, "/") == "/console.html"
+
+
+def test_the_verifier_landing_of_2026_11_19_without_the_desk(tmp_path):
     # THE MVP FRONT DOOR (Matt, 2026-11-19: "the verifier core needs to be all that we have on the
     # landing"). The REACH face lands on the verifier, because the agent builder is the buyer who
     # actually arrived — measured 2026-11-18: 77,981 /mcp calls from 2,950 distinct clients in 30
     # days, against TWENTY /ask requests. The WITNESS face is untouched and still lands in THE
     # UNIFIED HERO (Matt, 2026-10-11), so the family library keeps its front door.
-    assert home_for("secular", SITE, "/") == "/verifier.html"
-    assert home_for("secular", SITE, "/index.html") == "/verifier.html"
-    assert home_for("witness", SITE, "/") == "/console.html"
-    assert home_for("witness", SITE, "/index.html") == "/console.html"
+    # Since 2026-12-07 this is the landing the desk falls back to: read here with the desk absent.
+    for name in ("verifier.html", "console.html"):
+        (tmp_path / name).write_text("x", encoding="utf-8")
+    assert home_for("secular", tmp_path, "/") == "/verifier.html"
+    assert home_for("secular", tmp_path, "/index.html") == "/verifier.html"
+    assert home_for("witness", tmp_path, "/") == "/console.html"
+    assert home_for("witness", tmp_path, "/index.html") == "/console.html"
 
 
 def test_the_reach_face_falls_back_to_the_console_without_the_verifier(tmp_path):

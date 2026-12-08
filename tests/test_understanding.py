@@ -64,7 +64,9 @@ def test_concierge_points_to_sources_but_not_on_verified_answers():
     # libraries, deterministically, regardless of what the corpus holds
     d = ask.respond("is xqzptn wibbleforp glorptastic", cfg, gate_open=True)
     refs = [r.get("ref") for r in (d.get("resources") or [])]
-    assert "/corpus.html" in refs, "point to where a verified answer can be found"
+    assert "/desk.html#find" in refs, "point to where a verified answer can be found"
+    # the desk's own doors (2026-12-07): /corpus.html only redirected home, and /check.html to the agent page
+    assert "/desk.html#check" in refs and not {"/corpus.html", "/check.html"} & set(refs)
 
 
 def test_anticipate_offers_next_for_content():

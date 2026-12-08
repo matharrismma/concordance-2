@@ -225,8 +225,8 @@ def test_the_palette_reaches_every_public_page():
                # redirect (and by /keep* and /bridge*, its older doors), never by the palette.
                "console.html", "helm.html",
                # verifier.html — the .com MVP landing, served at / on the reach face by home_for()
-               # (2026-11-19). Reached as the domain root, never a /verifier.html <a href>: the same
-               # surface-routing excuse as com.html and console.html.
+               # (2026-11-19 to 2026-12-07; since then the desk is, and this is its fallback). Never a
+               # /verifier.html <a href>: the same surface-routing excuse as com.html and console.html.
                "verifier.html"}
     dead = sorted(n for n in excused if not (SITE / n).exists())
     assert not dead, f"excused names pages that no longer ship — drop them: {dead}"

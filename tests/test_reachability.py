@@ -195,9 +195,9 @@ UNLISTED_PAGES = {
     # file — see test_retired_pages), so it is never a nav <a href> either, same limit as com.html.
     # (It was listed twice until 2026-11-22; a set hid the duplicate.)
     "console.html",
-    # THE MVP FRONT DOOR (2026-11-19): verifier.html is served at / on the REACH face by home_for().
-    # A human reaches it as the domain root, never a /verifier.html <a href>, so the static
-    # link-checker cannot see it — the same surface-routing limit as com.html and console.html.
+    # THE MVP FRONT DOOR (2026-11-19): verifier.html was served at / on the REACH face by home_for().
+    # Since 2026-12-07 the desk is served there and verifier.html is its fallback (and its own address);
+    # never a nav <a href>, so the static link-checker cannot see it, the same limit as com.html.
     "verifier.html",
 }
 

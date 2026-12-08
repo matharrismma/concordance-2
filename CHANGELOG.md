@@ -2,6 +2,15 @@
 
 ## 2026-12-07
 
+- The desk is the .com home (the owner's word, 2026-12-07). `/` on narrowhighway.com serves `/desk.html`: one
+  box that takes anything, every answer ending in one next step, and the five doors with every tool below it.
+  It leads with checking and names the MCP endpoint on the page, so the agent builder the verifier landing
+  (2026-11-19) spoke to still finds the door; the verifier is one of its tools and keeps its own address.
+  Guarded on the file: without desk.html the home is the verifier again. narrowhighway.org is unchanged.
+- Two of ask's pointers lead to the desk's doors. For a question with no verified answer, ask points to "the
+  free libraries & references" and to "check a specific claim"; they named `/corpus.html`, which only
+  redirected home, and `/check.html`, which redirected to the page for connecting an agent. They now open the
+  desk's Find and Check doors (`/desk.html#find`, `/desk.html#check`), on both faces.
 - The desk on narrowhighway.org names its doors and the keeping. There `/capabilities` is answered by the
   verifier core, which names no doors and no keeping, so the .org desk showed five bare doors and no count
   (seen live after the deploy). Both faces are one engine over one keeping: when the answer names no doors,

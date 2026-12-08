@@ -4583,6 +4583,15 @@ def home_for(surface: str, site, path: str) -> str:
         # Console; the family library is not moved, only unsignposted on .com. Guarded on the file
         # existing, so a missing verifier.html falls through to exactly the old behaviour.
         # Reversible: drop this branch and .com returns to the Console.
+        # THE ONE DESK (the owner, 2026-12-07: "Yes, make it home"). The reach face lands on the desk: one box
+        # that takes anything to `ask`, every answer drawn one way and ending in one next step, and below it
+        # the five doors and every tool, read from the running engine. It leads with checking ("check it
+        # before you rely on it") and names the MCP endpoint on the page, so the agent builder the landing of
+        # 2026-11-19 spoke to still finds the door; the verifier is one of its tools. Guarded on the file:
+        # with no desk.html the reach face lands on the verifier exactly as before. Reversible: drop this
+        # branch. The witness face is untouched.
+        if surface == "secular" and resolve_site_file(site, "/desk.html"):
+            return "/desk.html"
         if surface == "secular" and resolve_site_file(site, "/verifier.html"):
             return "/verifier.html"
         if resolve_site_file(site, "/console.html"):
