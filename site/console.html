@@ -385,7 +385,7 @@ async function weaveInto(ref, el){
     + xr.map(x=>'<button class="chip" data-ask="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div>');
   const bc = d.book_connections;
   if(bc && bc.connections && bc.connections.length) parts.push('<div class="dim-row"><span class="k">'
-    + esc(bc.book)+' connects most to · <a href="/crossrefs" style="color:var(--brass);text-decoration:none">the whole map ↗</a></span>'
+    + esc(bc.book)+' connects most to · <a href="/crossrefs.html" style="color:var(--brass);text-decoration:none">the whole map ↗</a></span>'
     + bc.connections.map(c=>'<button class="chip" data-ask="'+esc(c.book)+'">'+esc(c.book)+'</button>').join('')+'</div>');
   const ow = d.original_words;
   if(ow && ow.words && ow.words.length){

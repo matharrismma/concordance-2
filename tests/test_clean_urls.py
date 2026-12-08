@@ -1,7 +1,10 @@
 """Clean URLs — "2 paths on everything" (Matt, 2026-08-22).
+And ONE ADDRESS PER PAGE (2026-12-08).
 
-Every page must answer to BOTH its clean address (`/golf`) and its old `.html` address
-(`/golf.html`), with no forced redirect — whichever a visitor types is served. And the clean-URL
+Every page must answer to BOTH its clean address (`/golf`) and its `.html` address (`/golf.html`):
+whichever a visitor types arrives. Since 2026-12-08 (the owner, agreeing to the UX review's decision 4)
+the clean one arrives by a 301 to the `.html` one, so each page has one address that is shared, cached
+and counted (see one_address in web/api.py for why `.html` is the one kept). And the clean-URL
 fallback must never become a traversal or content-type hole: an escaping path returns nothing, and
 a missing *extensioned* asset (a stray `.css`) is not retried as `.html`.
 
@@ -13,10 +16,12 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from concordance.web.api import resolve_site_file, home_for, redirect_for, MOVED_TO_ORG  # noqa: E402
+from concordance.web.api import resolve_site_file, home_for, redirect_for, MOVED_TO_ORG, one_address  # noqa: E402
 
 SITE = (ROOT / "site").resolve()
 
@@ -113,9 +118,75 @@ def test_clean_path_serves_the_html_twin():
 
 
 def test_explicit_html_still_resolves():
-    # the old address must keep working — two paths, both served, no redirect
+    # the .html address is the page's one address: it is served as it is
     for name in ("golf", "grappling", "music", "provision", "wisdom", "workshop", "halls"):
         assert resolve_site_file(SITE, "/" + name + ".html") == (SITE / (name + ".html")).resolve()
+
+
+# ---- one address per page (2026-12-08) ----
+
+def test_a_clean_address_is_sent_to_its_page_with_its_query():
+    for name in ("golf", "grappling", "music", "provision", "wisdom", "halls"):
+        assert one_address(SITE, "/" + name) == "/" + name + ".html", name
+    assert one_address(SITE, "/golf", "hole=3&club=7i") == "/golf.html?hole=3&club=7i"
+
+
+def test_what_keeps_its_address():
+    """/, a directory, an extension, a missing page, an escape, and /tv: tv.html is retired to narrowhighway.tv/,
+    which serves /tv by a Caddy rewrite, so sending /tv to /tv.html would loop."""
+    assert resolve_site_file(SITE, "/tv") is not None, "the /tv case needs tv.html to mean anything"
+    for path in ("/", "", "/golf.html", "/definitely-missing.css", "/library/", "/no-such-hall",
+                 "/../secret", "/tv"):
+        assert one_address(SITE, path) is None, path
+
+
+def test_no_link_on_the_site_takes_a_hop():
+    """Every link to a bare /x is either an API route or served as it is; a page is linked by its one address."""
+    import re
+    from concordance.web.api import _API_GET_PATHS
+    hops = []
+    for f in sorted(list(SITE.glob("*.html")) + list(SITE.glob("*.js"))):
+        for path in re.findall(r'href="(/[a-z0-9_-]+)["#?]', f.read_text(encoding="utf-8")):
+            if path not in _API_GET_PATHS and one_address(SITE, path) is not None:
+                hops.append(f"{f.name}: {path}")
+    assert not hops, hops
+
+
+@pytest.fixture(scope="module")
+def server():
+    import os
+    import tempfile
+    import threading
+    from concordance.web import api
+    os.environ.setdefault("CONCORDANCE_DATA_DIR", tempfile.mkdtemp())
+    httpd = api.build_server(host="127.0.0.1", port=0, surface="secular", site_dir=str(SITE), warm=False)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    yield ("127.0.0.1", httpd.server_address[1])
+    httpd.shutdown()
+
+
+def _raw_get(addr, path):
+    import http.client
+    conn = http.client.HTTPConnection(addr[0], addr[1], timeout=30)
+    try:
+        conn.request("GET", path)
+        r = conn.getresponse()
+        r.read()
+        return r.status, {k.lower(): v for k, v in r.getheaders()}
+    finally:
+        conn.close()
+
+
+def test_the_handler_sends_a_clean_address_to_its_page(server):
+    """Over a real socket: the redirect is the handler's, so the wire is what is checked."""
+    status, h = _raw_get(server, "/golf")
+    assert status == 301 and h["location"] == "/golf.html"
+    status, h = _raw_get(server, "/golf?hole=3")
+    assert status == 301 and h["location"] == "/golf.html?hole=3"
+    assert _raw_get(server, "/golf.html")[0] == 200
+    assert _raw_get(server, "/tv")[0] == 200                 # served, not looped
+    assert _raw_get(server, "/")[0] == 200
+    assert _raw_get(server, "/capabilities")[0] == 200       # an API route is never moved
 
 
 def test_root_is_index():
