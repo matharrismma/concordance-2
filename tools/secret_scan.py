@@ -5,7 +5,7 @@
     python tools/secret_scan.py --staged        # what is staged now
     python tools/secret_scan.py --range A..B    # the commits in a range
     git diff | python tools/secret_scan.py -    # a diff on stdin
-    tools/hooks/pre-push                        # as git's pre-push hook: the refs being pushed
+    tools/hooks/pre-push                        # as git's pre-push hook: the refs being pushed, and where
 
 WHY. A push to a public repository cannot be taken back: it is cloned, cached and indexed within the
 hour, and a key published once has to be treated as known to everyone. A signing keypair was found
@@ -186,8 +186,17 @@ def _log_patch(*rev: str) -> str:
     return _git("log", "-p", "--no-merges", "--no-color", "--no-ext-diff", "--unified=0", "--format=commit:%H", *rev)
 
 
-def patch_for_push(lines: Iterable[str]) -> str:
-    """git's pre-push stdin: `<local ref> <local sha> <remote ref> <remote sha>` per ref being pushed."""
+def patch_for_push(lines: Iterable[str], remote: Optional[str] = None) -> str:
+    """git's pre-push stdin: `<local ref> <local sha> <remote ref> <remote sha>` per ref being pushed.
+
+    WHAT THE DESTINATION ALREADY HOLDS, AND ONLY THAT. A commit is left unread only when the remote being
+    pushed TO already has it (its remote-tracking refs, `--remotes=<name>`). Excluding what ANY remote holds
+    let history that sat only on a private remote be pushed to a public one unread (the review of
+    2026-12-08). git hands the hook the destination as its first argument: a configured remote's name, or a
+    bare URL. A destination with no remote-tracking refs to read (a URL) is read conservatively: an update
+    leaves out only the commit it replaces, and a new branch is read whole."""
+    named = bool(remote) and remote in _git("remote").split()
+    held = [f"--remotes={remote}"] if named else []
     parts = []
     for raw in lines:
         f = raw.split()
@@ -197,12 +206,13 @@ def patch_for_push(lines: Iterable[str]) -> str:
         if local_sha == ZEROS:
             continue                                   # a delete publishes nothing
         if remote_sha == ZEROS:
-            parts.append(_log_patch(local_sha, "--not", "--remotes"))   # a new branch: what no remote has
+            # a new branch: what the destination does not hold yet
+            parts.append(_log_patch(local_sha, *(["--not", *held] if held else [])))
         else:
-            # An update, fast-forward or forced: what it adds that neither the commit it replaces nor any
-            # remote already holds. `remote..local` alone read the whole catch-up of a branch rebased onto
-            # master, history published long ago, and stopped the push on that history's own findings.
-            parts.append(_log_patch(local_sha, "--not", remote_sha, "--remotes"))
+            # An update, fast-forward or forced: what it adds that neither the commit it replaces nor the
+            # destination already holds. `remote..local` alone read the whole catch-up of a branch rebased
+            # onto master, history published long ago, and stopped the push on that history's own findings.
+            parts.append(_log_patch(local_sha, "--not", remote_sha, *held))
     return "\n".join(parts)
 
 
@@ -216,6 +226,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--staged", action="store_true", help="scan what is staged")
     ap.add_argument("--range", help="scan the commits in this range (A..B)")
     ap.add_argument("--pre-push", action="store_true", help="read git's pre-push lines on stdin")
+    ap.add_argument("--remote", help="with --pre-push: the destination git names (a remote's name, or a URL)")
     ap.add_argument("--terms", help="the private terms file (default: NH_SCAN_TERMS or ~/.config/narrowhighway/scan_terms.txt)")
     args = ap.parse_args(argv)
 
@@ -227,7 +238,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         elif args.range:
             patch, what = _log_patch(args.range), f"the commits in {args.range}"
         elif args.pre_push:
-            patch, what = patch_for_push(sys.stdin.read().splitlines()), "the commits being pushed"
+            patch, what = patch_for_push(sys.stdin.read().splitlines(), args.remote), "the commits being pushed"
         else:
             patch, what = _log_patch("HEAD", "--not", "--remotes"), "the commits no remote has yet"
     except Exception as e:  # noqa: BLE001

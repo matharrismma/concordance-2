@@ -181,6 +181,7 @@ def test_a_rebased_branch_is_judged_by_what_it_adds_not_by_the_history_it_catche
     remote, and whatever they carry was published with them: the push adds only the branch's own commits, and
     only those are read. A finding in the branch's own commits still stops it."""
     first = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "remote", "add", "origin", str(repo.parent / "origin.git"))
     (repo / "m.txt").write_text(FAKES["AWS access key"] + "\n", encoding="utf-8")
     _git(repo, "add", ".")
     _git(repo, "commit", "-qm", "published long ago")
@@ -193,13 +194,52 @@ def test_a_rebased_branch_is_judged_by_what_it_adds_not_by_the_history_it_catche
     _git(repo, "update-ref", "refs/remotes/origin/feat", old)             # the branch as the remote has it
     _git(repo, "rebase", "-q", "main")
     new = _git(repo, "rev-parse", "HEAD")
-    r = _run(repo, "--pre-push", stdin=f"refs/heads/feat {new} refs/heads/feat {old}\n")
+    r = _run(repo, "--pre-push", "--remote", "origin", stdin=f"refs/heads/feat {new} refs/heads/feat {old}\n")
     assert r.returncode == 0, r.stdout
     (repo / "f.txt").write_text("clean\n" + FAKES["GitHub token"] + "\n", encoding="utf-8")
     _git(repo, "commit", "-qam", "a finding of its own")
     own = _git(repo, "rev-parse", "HEAD")
-    r = _run(repo, "--pre-push", stdin=f"refs/heads/feat {own} refs/heads/feat {old}\n")
+    r = _run(repo, "--pre-push", "--remote", "origin", stdin=f"refs/heads/feat {own} refs/heads/feat {old}\n")
     assert r.returncode == 1 and "GitHub token" in r.stdout and "AWS access key" not in r.stdout
+
+
+def test_what_only_another_remote_holds_is_read_before_it_reaches_this_one(repo):
+    """A private remote and a public one (the review of 2026-12-08). History the private remote already
+    holds is still unpublished to the public one: a push THERE reads it. Pushed back to the private remote,
+    the same history is what that remote already has, and is left unread."""
+    zeros = "0" * 40
+    _git(repo, "remote", "add", "private", str(repo.parent / "private.git"))
+    _git(repo, "remote", "add", "public", str(repo.parent / "public.git"))
+    (repo / "p.txt").write_text(FAKES["AWS access key"] + "\n", encoding="utf-8")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-qm", "kept on the private remote")
+    head = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "update-ref", "refs/remotes/private/main", head)
+    to_public = _run(repo, "--pre-push", "--remote", "public", stdin=f"refs/heads/main {head} refs/heads/main {zeros}\n")
+    assert to_public.returncode == 1 and "AWS access key" in to_public.stdout, to_public.stdout
+    to_private = _run(repo, "--pre-push", "--remote", "private", stdin=f"refs/heads/main {head} refs/heads/main {zeros}\n")
+    assert to_private.returncode == 0, to_private.stdout
+
+
+def test_a_push_to_a_bare_url_is_read_conservatively(repo):
+    """git names a destination that is no configured remote by its URL: no remote-tracking refs say what it
+    holds, so an update leaves out only the commit it replaces, and the history it catches up with is read."""
+    first = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "remote", "add", "origin", str(repo.parent / "origin.git"))
+    (repo / "m.txt").write_text(FAKES["AWS access key"] + "\n", encoding="utf-8")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-qm", "on origin")
+    _git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+    _git(repo, "switch", "-q", "-c", "feat", first)
+    (repo / "f.txt").write_text("clean\n", encoding="utf-8")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-qm", "own")
+    old = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "rebase", "-q", "main")
+    new = _git(repo, "rev-parse", "HEAD")
+    url = str(repo.parent / "elsewhere.git")
+    r = _run(repo, "--pre-push", "--remote", url, stdin=f"refs/heads/feat {new} refs/heads/feat {old}\n")
+    assert r.returncode == 1 and "AWS access key" in r.stdout, r.stdout
 
 
 def test_what_it_cannot_read_is_not_a_pass(repo):
@@ -210,3 +250,4 @@ def test_what_it_cannot_read_is_not_a_pass(repo):
 def test_the_hook_runs_the_scan_on_the_refs_being_pushed():
     hook = (ROOT / "tools" / "hooks" / "pre-push").read_text(encoding="utf-8")
     assert "tools/secret_scan.py --pre-push" in hook and hook.startswith("#!/bin/sh")
+    assert '--remote "$1"' in hook          # the destination git names: only what IT holds is left unread
