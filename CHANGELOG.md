@@ -2,6 +2,19 @@
 
 ## 2026-12-08
 
+- One bar. Eleven pages (the Word's pages, the walk's and the keeping's) drew a menu of their own under the shell bar,
+  and the menus disagreed: one page was "Signposts" on three and "Prophecy" on three others, "Verify" opened the home
+  (`/#verify`, an anchor the desk does not have), and "The daily walk" opened the plow's JSON (`/plow`). Their links
+  now live once, in the shell (`ROOMS` in shell.js), drawn as a second row on the pages inside the Word, Walk and
+  Keep doors, with the page you are on marked; on a phone the row scrolls sideways and brings that page into view.
+  The reach face is closed and draws no row, as it draws no nav. The pages' own headers and the CSS that styled only
+  them are gone. The card pages' "verify one yourself" and proof's "Try one yourself" open the desk's Check door
+  (`/desk.html#check`). The reachability check reads the shell's links, and a test holds every page to one bar.
+- One address per page. A bare `/x` whose page is `x.html` answers 301 to `/x.html`, its query kept, so each page has
+  one address to share, cache and count. `.html` is the one kept because it is the one in use: the site's links,
+  the engine's replies, the sitemap and the canonical tags. `/`, directories, files with an extension, API routes
+  and `/tv` (served by a rewrite on narrowhighway.tv, which `/tv.html` is retired to) keep their addresses. The site's
+  links that would have taken a hop name the page's address.
 - api.narrowhighway.com may call its own `/mcp`. Its home is the desk since the desk became the secular home, and the
   origin was not on the MCP door's list, so every call from that page was refused 403 and the page said the engine
   could not be reached.

@@ -49,6 +49,35 @@
     { k: "keep",  label: "Keep",  href: "/profile.html" }
   ];
   var NAV = activeFace() === "witness" ? NAV_WITNESS : NAV_REACH;
+  /* EACH DOOR'S ROOMS, ONCE (2026-12-08: the owner agreed to the UX review's decision 3, retire each page's own
+     menu and keep only this bar). Eleven pages carried a menu of their own under this bar, with names that
+     disagreed (Signposts and Prophecy for one page) and links that broke (/#verify opened the home; /plow is
+     JSON). Their links live here now, one list per door, drawn as a second row on the pages inside that door
+     (activeSection decides which). A closed face draws no row, as it draws no nav (see CLOSED_STYLE). */
+  var ROOMS = {
+    word: [
+      { label: "The Word",      href: "/bible.html" },
+      { label: "Dictionary",    href: "/characters.html" },
+      { label: "Wisdom",        href: "/wisdom.html" },
+      { label: "Prophecy",      href: "/prophecy.html" },
+      { label: "Harmony",       href: "/harmony.html" },
+      { label: "Timeline",      href: "/timeline.html" },
+      { label: "Learn to read", href: "/read.html" }
+    ],
+    walk: [
+      { label: "Right now",     href: "/situations.html" },
+      { label: "The coach",     href: "/coach.html" },
+      { label: "The halls",     href: "/halls.html" },
+      { label: "The patterns",  href: "/explore.html?view=strategy" },
+      { label: "The Playbook",  href: "/playbook.html" }
+    ],
+    keep: [
+      { label: "Your keeping",  href: "/profile.html" },
+      { label: "Gather",        href: "/fellowship.html" },
+      { label: "The daily walk", href: "/plow.html" },
+      { label: "Help build it", href: "/workshop.html" }
+    ]
+  };
   var FACES = [
     { k: "reach",   label: "reach",   href: "https://narrowhighway.com" },
     { k: "witness", label: "witness", href: "https://narrowhighway.org" },
@@ -138,6 +167,15 @@
   '.nhs-btn{font:inherit;color:var(--b-ink);background:var(--b-chip);border:1px solid var(--b-line);' +
     'border-radius:8px;width:32px;height:30px;display:grid;place-items:center;cursor:pointer;padding:0;transition:color .12s,border-color .12s}' +
   '.nhs-btn:hover{color:var(--b-accent);border-color:var(--b-accent)}' +
+  /* the door's rooms: a second row under the bar, on the pages inside that door; it scrolls sideways on a phone */
+  '.nhs-rooms{border-top:1px solid var(--b-line)}' +
+  '.nhs-rooms-in{max-width:1180px;margin:0 auto;height:38px;display:flex;align-items:center;gap:1.15rem;' +
+    'padding:0 clamp(1rem,3.5vw,2.4rem);overflow-x:auto;scrollbar-width:none;font-size:.8rem}' +
+  '.nhs-rooms-in::-webkit-scrollbar{display:none}' +
+  '.nhs-rooms a{color:var(--b-ink);text-decoration:none;white-space:nowrap;padding:.1rem 0;border-bottom:2px solid transparent}' +
+  '.nhs-rooms a:hover{color:var(--b-accent)}' +
+  '.nhs-rooms a[aria-current]{color:var(--b-brand);border-bottom-color:var(--b-accent)}' +
+  '.nhs-rooms a:focus-visible{outline:2px solid var(--b-accent);outline-offset:2px}' +
   '.nhs-menu{display:none}' +
   '.nhs-panel{display:none}' +
   /* the reciprocal road — fills <div data-nh-road>; closes the reach/witness/museum loop from any face */
@@ -259,6 +297,23 @@
     inner.appendChild(right);
     bar.appendChild(inner);
 
+    /* the door's rooms (see ROOMS): the page you are on is marked; a room with a query is marked only on that view */
+    if (!closed && ROOMS[sec]) {
+      var door = NAV.filter(function (item) { return item.k === sec; })[0];
+      var rooms = el("nav", "nhs-rooms", { "aria-label": "In " + (door ? door.label : sec) });
+      var rin = el("div", "nhs-rooms-in");
+      ROOMS[sec].forEach(function (r) {
+        var a = el("a", null, { href: r.href });
+        if (a.pathname === location.pathname && (!a.search || a.search === location.search)) {
+          a.setAttribute("aria-current", "page");
+        }
+        a.textContent = r.label;
+        rin.appendChild(a);
+      });
+      rooms.appendChild(rin);
+      bar.appendChild(rooms);
+    }
+
     /* mobile panel — same links, stacked. A closed face has no links to stack. */
     if (!closed) {
       var panel = el("div", "nhs-panel");
@@ -279,6 +334,11 @@
     }
 
     document.body.insertBefore(bar, document.body.firstChild);
+    /* on a phone the rooms row scrolls sideways; bring the page you are on into view */
+    var here = bar.querySelector(".nhs-rooms a[aria-current]");
+    if (here && here.offsetLeft + here.offsetWidth > here.parentNode.clientWidth) {
+      here.parentNode.scrollLeft = here.offsetLeft - 24;
+    }
 
     function syncMode() { bar.setAttribute("data-mode", effectiveDark() ? "dark" : "light"); }
     syncMode();

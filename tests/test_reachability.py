@@ -223,6 +223,16 @@ def _palette():
     return set(re.findall(r"h: '/([a-z0-9_-]+\.html)", js.read_text(encoding="utf-8")))
 
 
+def _spine():
+    """The shell bar (shell.js): its five doors and each door's rooms are drawn on every page that loads it,
+    written as object literals (`href: "/bible.html"`), which the `href="..."` reading cannot see. Since
+    2026-12-08 the rooms ARE the menus eleven pages used to carry, so a page linked only there is linked."""
+    js = SITE / "shell.js"
+    if not js.exists():
+        return set()
+    return set(re.findall(r'href: "/([a-z0-9_-]+\.html)', js.read_text(encoding="utf-8")))
+
+
 def test_every_api_route_is_reachable_or_declared_agent_only():
     from concordance.web import api
     markup = _all_markup()
@@ -261,7 +271,7 @@ def test_unlisted_declarations_are_real_pages():
 
 def test_every_page_is_linked_or_declared_unlisted():
     markup = _all_markup()
-    linked = set(re.findall(r'href="/?([a-z0-9_\-]+\.html)"', markup)) | _palette()
+    linked = set(re.findall(r'href="/?([a-z0-9_\-]+\.html)"', markup)) | _palette() | _spine()
     orphans = [p.name for p in _pages()
                if p.name not in linked and p.name != "index.html"
                and p.name not in UNLISTED_PAGES]
