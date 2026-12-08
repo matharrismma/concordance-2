@@ -2,6 +2,12 @@
 
 ## 2026-12-08
 
+- The atlas, completeness and the torus on the one look. Each is written on demand by a generator in `tools/`, so the
+  generator took the edit and the committed page took the same difference (made before and after from the same
+  seeds), leaving the snapshots' data as it was. The panels, tabs, headings and text follow the reader's light or
+  dark; each drawing keeps its own night plate, since its colours (and the torus's depth shading) are made for it.
+  Gold text the generators wrote inline, unreadable on a light page, now names the page's colours.
+
 - Six more pages on the one look. `com`, `concordance`, `systems` and `steward` had palettes of their own; their
   names now point at the look's tokens (the seal and the green are the accent; good, warn and crit, keep and spend
   are the verdict colours), so they follow the reader's light and dark, and two stop asking Google for fonts.
@@ -11,7 +17,7 @@
   look, and `live.html` and the engine's card, seal and badge pages link `look.css` before it. The map is on the
   look too: `graph.js` drew every view dark, so it now draws in the page's own light or dark and redraws when that
   changes (without it, a card page's connection graph would have put light labels on the light page), and the
-  map's own constellation reads the look's tokens when it draws. The atlas, completeness and the torus are next.
+  map's own constellation reads the look's tokens when it draws.
 
 - A page moved to .org is sent there in one hop: `.com/bible` answered 301 to `.org/bible`, which answered 301 to
   `.org/bible.html`. A bare address of a moved page now goes straight to the .org page's own address, query kept.

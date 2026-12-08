@@ -15,9 +15,6 @@ TOKENS = {"bg", "panel", "ink", "soft", "faint", "line", "accent", "accent-ink",
 # Pages that do not link look.css yet, each with why. A page leaves this list when it takes the look.
 NOT_YET = {
     "desk.html": "the source of the tokens: it carries them inline, and test_the_desk_and_look_css_agree holds them equal",
-    "explore.html": "the atlas: its drawing is coloured in script, which must read the tokens at draw time",
-    "completeness.html": "an atlas page: its SVG carries fixed fills",
-    "torus.html": "a drawing coloured in script",
     "theories.html": "a drawing coloured in script",
     "tv.html": "the .tv face (family and entertainment): the review keeps it apart from the desk",
     "helm.html": "the operator's panel, not a reader's page",
@@ -165,3 +162,17 @@ def test_the_graph_draws_in_the_pages_own_light_or_dark():
     assert 'attributeFilter: ["data-theme"]' in js and "prefers-color-scheme: dark" in js
     page = (SITE / "map.html").read_text(encoding="utf-8")
     assert 'tok("--ink"' in page and 'attributeFilter:["data-theme"]' in page
+
+
+def test_the_drawings_keep_their_plate_and_their_generators_carry_the_look():
+    """The atlas, completeness and the torus are written by tools/ generators, on demand. Their pages took the look by
+    the same edit as their generators (made before and after from the same seeds, the difference applied to the
+    page), so the next regeneration keeps it. The drawings stay on their own night plate: the figure is not the page."""
+    gens = {"explore.html": "atlas_explore.py", "completeness.html": "completeness_view.py", "torus.html": "torus_map.py"}
+    for page, gen in gens.items():
+        src = (SITE.parent / "tools" / gen).read_text(encoding="utf-8")
+        assert '<link rel="stylesheet" href="/look.css">' in src, gen
+        assert "--bg:" not in src and "--ink:#" not in src and "color-scheme:dark" not in src, gen
+    assert "fill:'#0f0d09'" in (SITE / "explore.html").read_text(encoding="utf-8")
+    assert 'fill="#0f0d09"' in (SITE / "completeness.html").read_text(encoding="utf-8")
+    assert "radial-gradient(120% 120% at 50% 35%,#151209" in (SITE / "torus.html").read_text(encoding="utf-8")

@@ -29,6 +29,10 @@ GOLD2 = "#e6c374"
 DIM = "#5a5344"
 BLUE = "#6f9ec6"
 STATUS_COL = {"definition": DIM, "element": GOLD, "predicted": GOLD2, "potential": GOLD, "conjugate": BLUE}
+# The one look (2026-12-08): the figures keep their night plate and the colours above; the text around them is on
+# the page, light or dark, so it names the page's own colours (gold on a light page cannot be read).
+TEXT_COL = {"definition": "var(--faint)", "element": "var(--gold)", "predicted": "var(--gold2)",
+            "potential": "var(--gold)", "conjugate": "var(--blue)"}
 DASHED = {"definition", "conjugate"}
 STATUS_TAG = {"definition": "definition", "element": "known element", "predicted": "PREDICTED",
               "potential": "potential", "conjugate": "conjugate pair"}
@@ -99,14 +103,14 @@ def _diamond_svg(s: str) -> str:
 def _rel_rows(s: str) -> str:
     rows = []
     for r in sorted(s["relations"], key=lambda x: STATUS_ORD[x["status"]]):
-        col = STATUS_COL[r["status"]]
+        col = TEXT_COL[r["status"]]
         head = r.get("element") or r.get("of") or r["name"].title()
         extra = ""
         if r["status"] == "predicted":
-            extra = (f'<span class=prov><b style="color:{GOLD2}">Predicted:</b> {esc(r["predicted"])}<br>'
-                     f'<b style="color:{GOLD2}">Confirmed:</b> {esc(r["confirmed"])}</span>')
+            extra = (f'<span class=prov><b style="color:var(--gold2)">Predicted:</b> {esc(r["predicted"])}<br>'
+                     f'<b style="color:var(--gold2)">Confirmed:</b> {esc(r["confirmed"])}</span>')
         elif r["status"] == "potential":
-            extra = f'<span class=prov><b style="color:{GOLD2}">Maxwell:</b> <code>{esc(r["maxwell"])}</code></span>'
+            extra = f'<span class=prov><b style="color:var(--gold2)">Maxwell:</b> <code>{esc(r["maxwell"])}</code></span>'
         elif r["status"] == "element":
             extra = f'<span class=prov>{esc(r.get("since",""))}</span>'
         elif r.get("note"):
@@ -150,38 +154,39 @@ def build() -> str:
 <meta name=viewport content="width=device-width,initial-scale=1">
 <script src="/shell.js"></script>
 <title>Completeness &mdash; Subsystems of a Watch</title>
+<link rel="stylesheet" href="/look.css">
 <style>
-:root{{--bg:{BG};--ink:#e8dfc9;--dim:#a99c82;--faint:#7d745f;--gold:{GOLD};--gold2:{GOLD2};--blue:{BLUE};--line:#241f18}}
-body{{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,'Iowan Old Style',serif;line-height:1.6}}
+:root{{--dim:var(--soft);--gold:var(--accent);--gold2:color-mix(in srgb,var(--accent) 75%,var(--ink));--blue:var(--incomplete)}}
+body{{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);line-height:1.6}}
 .wrap{{max-width:60rem;margin:0 auto;padding:1.8rem 1.1rem 4rem}}
 h1{{color:var(--gold);font-weight:400;font-size:2rem;margin:.2rem 0 .1rem}}
 .lede{{color:var(--dim);max-width:48rem}}
-.fig{{width:100%;height:auto;display:block;max-width:520px;margin:1rem auto}}
+.fig{{width:100%;height:auto;display:block;max-width:520px;margin:1rem auto;border-radius:12px;overflow:hidden}}
 .edge.pred line{{animation:pulse 2.6s ease-in-out infinite}}
 @keyframes pulse{{0%,100%{{opacity:.75}}50%{{opacity:1}}}}
 @media(prefers-reduced-motion:reduce){{.edge.pred line{{animation:none}}}}
 h2{{color:var(--gold2);font-weight:400;font-size:1.32rem;margin:2.4rem 0 .4rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}}
 .setblock{{margin-top:.5rem}}
 .finding{{color:var(--gold2);text-align:center;max-width:40rem;margin:.2rem auto 1.2rem;font-size:.95rem}}
-.rel{{display:grid;grid-template-columns:3.4rem 1fr;gap:.1rem .8rem;padding:.5rem .3rem;border-bottom:1px solid #1c1710;align-items:baseline}}
-.rel.predicted{{background:#15120d;border-radius:7px;border:1px solid #3a3118}}
+.rel{{display:grid;grid-template-columns:3.4rem 1fr;gap:.1rem .8rem;padding:.5rem .3rem;border-bottom:1px solid var(--line);align-items:baseline}}
+.rel.predicted{{background:color-mix(in srgb,var(--accent) 6%,var(--panel));border-radius:7px;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line))}}
 .pair{{font-style:italic;font-size:1.1rem;grid-row:span 2}}
-.main b{{color:var(--ink)}}.main code,.prov code{{color:var(--gold2);font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:.82rem;margin:0 .25rem}}
+.main b{{color:var(--ink)}}.main code,.prov code{{color:var(--gold2);font-family:var(--mono);font-size:.82rem;margin:0 .25rem}}
 .tag{{font-size:.66rem;text-transform:uppercase;letter-spacing:.06em}}
 .note{{color:var(--dim);font-size:.85rem;margin-top:.15rem}}
 .prov{{color:var(--faint);font-size:.82rem;grid-column:2}}
 .watch{{color:var(--dim);max-width:48rem;font-size:.96rem}}
-.conn{{display:grid;grid-template-columns:8.5rem 1fr;gap:.8rem;padding:.7rem .2rem;border-bottom:1px solid #1c1710}}
+.conn{{display:grid;grid-template-columns:8.5rem 1fr;gap:.8rem;padding:.7rem .2rem;border-bottom:1px solid var(--line)}}
 .conn .ckind{{color:var(--blue);text-transform:uppercase;font-size:.7rem;letter-spacing:.06em;padding-top:.15rem}}
 .conn .cwhich{{color:var(--gold2);font-size:.82rem;display:block;margin-bottom:.15rem}}
 .conn .cbody{{color:var(--dim);font-size:.92rem}}.conn .cbody b{{color:var(--ink)}}
-.pred{{display:grid;grid-template-columns:8rem 1fr;gap:.7rem;padding:.5rem .2rem;border-bottom:1px solid #1c1710;font-size:.9rem}}
+.pred{{display:grid;grid-template-columns:8rem 1fr;gap:.7rem;padding:.5rem .2rem;border-bottom:1px solid var(--line);font-size:.9rem}}
 .pred .by{{color:var(--gold);font-weight:600}}.pred .yr{{color:var(--faint);font-weight:400;font-size:.82rem}}
 .pred .field{{color:var(--gold2);text-transform:uppercase;font-size:.72rem;letter-spacing:.05em}}
 .pred .body{{color:var(--dim)}}.pred .body b{{color:var(--ink)}}.pred .conf{{color:var(--faint);font-size:.82rem}}
-.mind{{background:#13100b;border:1px solid #2b2416;border-radius:10px;padding:1.1rem 1.2rem;margin-top:1rem}}
+.mind{{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1.1rem 1.2rem;margin-top:1rem}}
 .mind p{{color:var(--dim);max-width:48rem}}.mind b{{color:var(--ink)}}.mind .k{{color:var(--gold2)}}
-.foot{{color:#7d745f;font-size:.82rem;margin-top:2rem}}
+.foot{{color:var(--faint);font-size:.82rem;margin-top:2rem}}
 </style></head>
 <body><div class=wrap>
 
@@ -233,7 +238,7 @@ do, or it is apophenia wearing confidence.</p>
 const edges=[...document.querySelectorAll('.edge')];
 const rels=[...document.querySelectorAll('.rel')];
 function lite(name){{ edges.forEach(e=>e.style.opacity=(!name||e.dataset.rel===name)?'1':'0.16');
-  rels.forEach(r=>r.style.background=(r.dataset.rel===name)?'#1c1810':''); }}
+  rels.forEach(r=>r.style.background=(r.dataset.rel===name)?'color-mix(in srgb,var(--accent) 9%,transparent)':''); }}
 edges.forEach(e=>{{ e.addEventListener('mouseenter',()=>lite(e.dataset.rel)); e.addEventListener('mouseleave',()=>lite(null)); }});
 rels.forEach(r=>{{ r.addEventListener('mouseenter',()=>lite(r.dataset.rel)); r.addEventListener('mouseleave',()=>lite(null)); }});
 </script>
