@@ -38,7 +38,6 @@
   details.sit>summary{list-style:none; cursor:pointer; padding:.9rem 1rem; display:block}
   details.sit>summary::-webkit-details-marker{display:none}
   .sit-name{font-size:1.16rem; color:var(--ink); display:flex; justify-content:space-between; align-items:baseline; gap:.6rem}
-  .sit-name .n{color:var(--faint); font-size:.74rem; white-space:nowrap; font-family:var(--sans); letter-spacing:.06em}
   .sit-desc{color:var(--soft); font-size:.9rem; margin-top:.25rem}
   details.sit[open]>summary{border-bottom:1px solid var(--line); background:linear-gradient(var(--panel),var(--chip))}
   .hand{padding:.5rem 1rem 1rem}
@@ -48,10 +47,15 @@
   .card-row a{color:var(--accent); font-size:1.02rem}
   .card-row .shelf{color:var(--faint); font-size:.7rem; text-transform:uppercase; letter-spacing:.12em; margin-left:.4rem}
   .card-row .snip{color:var(--soft); font-size:.86rem; margin-top:.15rem}
-  .more{display:inline-block; margin-top:.5rem; font-size:.82rem; color:var(--accent)}
+  .more{display:inline-block; margin-top:.5rem; padding:0; border:0; background:none; cursor:pointer;
+    font:inherit; font-size:.82rem; color:var(--accent)}
+  .more:hover{text-decoration:underline}
   .domains{display:flex; flex-wrap:wrap; gap:.4rem .5rem; margin:.4rem 0}
-  .domains a{border:1px solid color-mix(in srgb,var(--accent) 28%,transparent); border-radius:20px; padding:.28rem .7rem;
-    font-size:.86rem; color:var(--soft)}
+  .domains button{border:1px solid color-mix(in srgb,var(--accent) 28%,transparent); border-radius:20px; padding:.28rem .7rem;
+    background:none; cursor:pointer; font:inherit; font-size:.86rem; color:var(--soft)}
+  .domains button[aria-pressed="true"]{color:var(--ink); border-color:var(--accent); background:var(--chip)}
+  .dhand{border:1px solid var(--line); border-radius:5px; background:var(--panel); margin:.8rem 0}
+  .dhand .dhead{padding:.8rem 1rem; border-bottom:1px solid var(--line); font-size:1.1rem}
   .foot{margin-top:2.6rem; border-top:1px solid color-mix(in srgb,var(--accent) 18%,transparent); padding-top:1.1rem;
     color:var(--faint); font-size:.84rem}
   .foot a{color:var(--accent)}
@@ -72,10 +76,11 @@
   <p class="sub">Everything here is <b>checked and cited to its source</b>, never invented. <b>Free, no account.</b> And the whole Word is always aboard.</p>
 
   <h2>By your situation</h2>
-  <div id="situations"><p class="load" style="color:var(--ink-faint)">Opening the shelves…</p></div>
+  <div id="situations"><p class="load" style="color:var(--faint)">Opening the shelves…</p></div>
 
   <h2>Or by subject</h2>
   <div class="domains" id="domains"></div>
+  <div class="dhand" id="domain-hand" hidden aria-live="polite"></div>
 
   <div class="foot">
     <p>Narrow Highway is a conduit, not an oracle: it finds and checks what is already known, shows the
@@ -98,24 +103,34 @@
       +(c.snippet?'<div class="snip">'+esc(c.snippet)+'</div>':'')+'</div>';
   }
 
-  function openDeck(det, id){
-    var hand=det.querySelector('.hand');
-    if(det.dataset.loaded){ return; }
-    det.dataset.loaded='1';
+  // A hand is dealt here, on the page, never by sending a person to /deck/open (that is the agents' JSON).
+  // The first deal is 12 cards; "More cards" deals the most the engine gives (60) in place.
+  var FIRST=12, MOST=60;
+  function deal(hand, id, limit){
     hand.innerHTML='<div class="load">Dealing the cards…</div>';
-    fetch('/deck/open?id='+encodeURIComponent(id)+'&limit=12').then(function(r){return r.json();})
+    fetch('/deck/open?id='+encodeURIComponent(id)+'&limit='+limit).then(function(r){return r.json();})
       .then(function(res){
         var d=(res&&res.data)?res.data:res, cards=(d&&d.cards)||[];
         if(!cards.length){ hand.innerHTML='<div class="load">No cards here yet — try <a href="/">the desk</a>.</div>'; return; }
-        hand.innerHTML=cards.map(cardRow).join('')
-          +'<a class="more" href="/deck/open?id='+encodeURIComponent(id)+'">the whole hand →</a>';
+        hand.innerHTML=cards.map(cardRow).join('');
+        if(cards.length>=limit && limit<MOST){
+          var more=document.createElement('button'); more.type='button'; more.className='more'; more.textContent='More cards';
+          more.addEventListener('click',function(){ deal(hand,id,MOST); });
+          hand.appendChild(more);
+        }
       }).catch(function(){ hand.innerHTML='<div class="err">Couldn\'t reach the shelves — please try again.</div>'; });
   }
 
+  function openDeck(det, id){
+    if(det.dataset.loaded){ return; }
+    det.dataset.loaded='1';
+    deal(det.querySelector('.hand'), id, FIRST);
+  }
+
+  // No counts: a person in trouble needs the right door, not the size of the shelf behind it.
   function sit(d){
     var det=document.createElement('details'); det.className='sit'; det.dataset.id=d.id;
-    det.innerHTML='<summary><span class="sit-name"><span>'+esc(d.name)+'</span>'
-      +'<span class="n">'+(d.cards||0)+' cards</span></span>'
+    det.innerHTML='<summary><span class="sit-name"><span>'+esc(d.name)+'</span></span>'
       +'<div class="sit-desc">'+esc(d.desc||'')+'</div></summary>'
       +'<div class="hand"></div>';
     det.addEventListener('toggle',function(){ if(det.open) openDeck(det,d.id); });
@@ -129,11 +144,27 @@
     // situations: the fullest hands first (most cards), so the richest doors lead
     need.sort(function(a,b){return (b.cards||0)-(a.cards||0);});
     SIT.innerHTML='';
-    if(!need.length){ SIT.innerHTML='<p class="load" style="color:var(--ink-faint)">No situations yet.</p>'; }
+    if(!need.length){ SIT.innerHTML='<p class="load" style="color:var(--faint)">No situations yet.</p>'; }
     need.forEach(function(x){ SIT.appendChild(sit(x)); });
-    DOM.innerHTML=dom.map(function(x){
-      return '<a href="/deck/open?id='+encodeURIComponent(x.id)+'">'+esc(x.name)+'</a>';
-    }).join('');
+    // A subject opens its hand under the subjects, one at a time; pressing it again closes it.
+    var DH=document.getElementById('domain-hand');
+    DOM.innerHTML='';
+    dom.forEach(function(x){
+      var b=document.createElement('button'); b.type='button'; b.textContent=x.name;
+      b.setAttribute('aria-pressed','false'); b.setAttribute('aria-controls','domain-hand');
+      b.addEventListener('click',function(){
+        var was=b.getAttribute('aria-pressed')==='true';
+        [].forEach.call(DOM.querySelectorAll('button'),function(o){ o.setAttribute('aria-pressed','false'); });
+        if(was){ DH.hidden=true; DH.innerHTML=''; return; }
+        b.setAttribute('aria-pressed','true'); DH.hidden=false;
+        DH.innerHTML='<div class="dhead">'+esc(x.name)+(x.desc?'<div class="sit-desc">'+esc(x.desc)+'</div>':'')+'</div>'
+          +'<div class="hand"></div>';
+        deal(DH.querySelector('.hand'), x.id, FIRST);
+        // on a phone the panel sits below all the subjects: bring its head into view
+        if(DH.scrollIntoView){ DH.scrollIntoView({block:'nearest', behavior:'smooth'}); }
+      });
+      DOM.appendChild(b);
+    });
   }).catch(function(){
     SIT.innerHTML='<p class="err">Couldn\'t reach the shelves — please try again, or go to <a href="/">the desk</a>.</p>';
   });

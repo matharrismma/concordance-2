@@ -104,3 +104,45 @@ def test_no_room_takes_a_hop_or_opens_json():
 def test_a_closed_face_draws_no_rooms():
     """The reach face is closed (no nav, CLOSED_STYLE); the rooms row is drawn only where the doors are."""
     assert "if (!closed && ROOMS[sec])" in SHELL
+
+
+# Links to a route the engine answers with JSON, kept on purpose: each shows the reader it is the machine's answer.
+JSON_ON_PURPOSE = {
+    ("about.html", "/identity"): "shown as the path, for agents: the engine's identity document",
+    ("gateway.html", "/capabilities"): "the agent gateway's footer: the capability listing is what it points agents to",
+    ("map.html", "/capabilities"): "the map's footer, beside systems: the listing the map is drawn from",
+    ("helm.html", "/components"): "the operator's panel, shown as the path: the live computation it reads",
+    ("proof.html", "/benchmarks"): "the evidence for '0 false positives', measured on the box",
+    ("proof.html", "/seals"): "shown as the path: the seal ledger the sentence reports",
+}
+
+
+def test_a_link_never_sends_a_person_to_the_agents_json():
+    """2026-12-08: the Walk page sent "the whole hand" and every subject to /deck/open, and the Workshop hall card to
+    /workshop (an operator-only JSON queue that answers 403), the way /plow answered JSON before the one bar. A page
+    link names a page; a route the engine answers with JSON is linked only where the page says so (JSON_ON_PURPOSE)."""
+    import sys
+    sys.path.insert(0, str(ROOT / "src"))
+    from concordance.web import api
+    json_paths = {r["path"] for r in api.ROUTES if r.get("api") and not r.get("serve")}
+    assert "/deck/open" in json_paths and "/workshop" in json_paths
+    pat = re.compile(r"""href=\\?["']?(/[^"'?#\s>\\]*)""")
+    found, bad = set(), []
+    for p in sorted(list(SITE.glob("*.html")) + list(SITE.glob("*.js"))):
+        text = p.read_text(encoding="utf-8", errors="replace")
+        for m in pat.finditer(text):
+            if m.group(1) in json_paths:
+                key = (p.name, m.group(1))
+                found.add(key)
+                if key not in JSON_ON_PURPOSE:
+                    bad.append((p.name, text.count("\n", 0, m.start()) + 1, m.group(1)))
+    assert not bad, f"page links that open the agents' JSON: {bad}"
+    assert set(JSON_ON_PURPOSE) <= found, f"named on purpose but no longer linked: {set(JSON_ON_PURPOSE) - found}"
+
+
+def test_the_walk_page_shows_no_raw_counts():
+    """The UX review's finding 9: the Walk page, which a person in trouble may reach, read "354117 cards" beside each
+    situation. The fullest hands still come first; the size of the shelf is not shown."""
+    page = (SITE / "situations.html").read_text(encoding="utf-8")
+    assert " cards</span>" not in page and "d.cards||0)+'" not in page
+    assert "(b.cards||0)-(a.cards||0)" in page
