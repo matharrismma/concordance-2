@@ -1951,7 +1951,7 @@ def _attribution_leads(hits: List[Dict[str, Any]], text: str, subj: str) -> List
 
 
 def _respond_core(text: str, config: EngineConfig, *, gate_open: bool = False,
-                  gate_just_opened: bool = False) -> Dict[str, Any]:
+                  gate_just_opened: bool = False, seal: bool = True) -> Dict[str, Any]:
     """Compose a conduit response: found + verified + cited + curated material only. No LLM.
 
     The Gate: on the witness surface — or once a .com conversation has opened the door — the full
@@ -2095,7 +2095,7 @@ def _respond_core(text: str, config: EngineConfig, *, gate_open: bool = False,
             res = {"verdict": verdict, "steps": 1, "confirmed_steps": 1 if verdict == "HOLDS" else 0,
                    "detail": raw.get("detail", ""),
                    "trail": [{"domain": "number theory", "note": raw.get("detail", ""), "status": status}]}
-            return _witnessed({**base, "verify": attach(res, config=config, domain="number_theory")},
+            return _witnessed({**base, "verify": attach(res, config=config, domain="number_theory", enabled=seal)},
                               text, witness, gate_just_opened)
         from .derivation import verify as _verify
         m = _MATH_EQ.match(text)
@@ -2106,10 +2106,10 @@ def _respond_core(text: str, config: EngineConfig, *, gate_open: bool = False,
         # polynomial claim with an '=') falls through to the full recognizer, so no checkable claim
         # dead-ends on the fast door and no future case needs a hand-coded exclusion in _looks_math.
         if str(res.get("verdict")) in ("INCOMPLETE", "SYSTEM_ERROR"):
-            _checked = _candidate_checked(base, text, config, witness, gate_just_opened)
+            _checked = _candidate_checked(base, text, config, witness, gate_just_opened, seal=seal)
             if _checked is not None:
                 return _checked
-        return _witnessed({**base, "verify": attach(res, config=config, domain="mathematics")},
+        return _witnessed({**base, "verify": attach(res, config=config, domain="mathematics", enabled=seal)},
                           text, witness, gate_just_opened)
 
     if kind == "compute":
@@ -2125,8 +2125,9 @@ def _respond_core(text: str, config: EngineConfig, *, gate_open: bool = False,
                    "trail": [{"id": "compute", "domain": "arithmetic", "status": "PASS",
                               "claim": ans, "detail": "computed deterministically"}]}
             return {**base, "message": ans,
-                    "verify": attach(res, config=config, domain="mathematics"),
-                    "note": "Computed exactly, and sealed so anyone can re-check it."}
+                    "verify": attach(res, config=config, domain="mathematics", enabled=seal),
+                    "note": ("Computed exactly, and sealed so anyone can re-check it." if seal else
+                             "Computed exactly. No receipt was kept: ask with a seal for one anyone can re-check.")}
         # fell through (shouldn't, classify gated on it) — degrade to search
         return {**base, "results": [corpus._brief(c) for c in corpus.search(text, limit=6)]}
 
@@ -2310,7 +2311,7 @@ def _respond_core(text: str, config: EngineConfig, *, gate_open: bool = False,
     # TOP of respond(); every specific kind returned above; this is the general path only.
     # Additive and safe: no checkable claim -> from_prose returns None -> everything below runs
     # exactly as before. The narrowing must never break the answer, so it is fully guarded.
-    _checked = _candidate_checked(base, text, config, witness, gate_just_opened)
+    _checked = _candidate_checked(base, text, config, witness, gate_just_opened, seal=seal)
     if _checked is not None:
         return _checked
 
@@ -2783,7 +2784,7 @@ def _with_role(text: str, config: EngineConfig, r: Dict[str, Any]) -> Dict[str, 
 
 
 def _candidate_checked(base: Dict[str, Any], text: str, config: "EngineConfig",
-                       witness: bool, gate_just_opened: bool) -> Optional[Dict[str, Any]]:
+                       witness: bool, gate_just_opened: bool, seal: bool = True) -> Optional[Dict[str, Any]]:
     """Run the Candidate Engine (the full recognizer) and shape its result as a 'checked' answer, or
     None when the text carries no checkable claim. ONE source for this construction — the general path
     AND the verify door's fall-through both use it, so the fast sympy door can defer anything it cannot
@@ -2795,20 +2796,30 @@ def _candidate_checked(base: Dict[str, Any], text: str, config: "EngineConfig",
         return None
     if cset is None:
         return None
-    try:
-        _cand.receipt(cset, config=config)        # seal the WHOLE narrowing, losers included
-    except Exception:  # noqa: BLE001
-        pass
+    rec = None
+    if seal:
+        try:
+            rec = _cand.receipt(cset, config=config)        # seal the WHOLE narrowing, losers included
+        except Exception:  # noqa: BLE001
+            rec = None
+    checked = _cand.as_checked(cset)
+    # THE RECEIPT IT MINTED, NAMED (2026-12-08). The narrowing was sealed and its address dropped, so the answer
+    # said "here is each, with its receipt" over `seal: null`, and a page drew "not sealed" beside a public
+    # record. A stored receipt is named where the checked answer keeps its seal.
+    if isinstance(rec, dict) and rec.get("cite_url") and isinstance(checked, dict):
+        checked = dict(checked, seal={"content_hash": rec["content_hash"], "cite_url": rec["cite_url"]})
     return _witnessed({**base, "kind": "checked",
-                       "audit": _cand.as_checked(cset),
-                       "message": _cand.checked_message(cset),
+                       "audit": checked,
+                       "message": _cand.checked_message(cset, receipt=bool(isinstance(checked, dict) and checked.get("seal"))),
                        "results": [corpus._brief(c) for c in corpus.search(text, limit=4)]},
                       text, witness, gate_just_opened, topical=False)
 
 
 def respond(text: str, config: EngineConfig, *, gate_open: bool = False,
-            gate_just_opened: bool = False) -> Dict[str, Any]:
+            gate_just_opened: bool = False, seal: bool = True) -> Dict[str, Any]:
     """Compose a conduit response (see _respond_core) and, when a face fits the situation, carry the role in
     the same voice (_with_role). The Steward speaks here; a role is just another shape of this one voice."""
-    r = _respond_core(text, config, gate_open=gate_open, gate_just_opened=gate_just_opened)
+    # seal=False (2026-12-08): the same answer, and no receipt minted. A person's page asks this way, so a
+    # public record is kept only when the person chooses one; every other caller seals as before.
+    r = _respond_core(text, config, gate_open=gate_open, gate_just_opened=gate_just_opened, seal=seal)
     return _with_role(text, config, r)

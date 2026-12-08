@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-12-08
+
+- The desk, after an outside review. A check that minted a receipt was drawn "not sealed": the desk looked for the
+  seal only at the top of the answer, and ask keeps it under `verify` or `audit`. The desk now finds it where the
+  engine put it, shows the verifier's verdict rather than ask's true/false summary, and asks every tool that can
+  seal not to: beside a check that kept none it offers "Create a public receipt", and a seal ticked in a form asks
+  first. Every call (the box, a form, a next step, an offer) goes through one gate, so a next step that keeps a
+  record, such as `want_open`, runs only after a plainly named yes. The page no longer says personal details stay
+  on the person's side: it swaps emails, card numbers, US Social Security numbers, IP addresses and web links for
+  placeholders before sending (redact.js), shows them back locally, and says that names are not caught. Links in
+  answers are parsed: the desk's own doors open in place, from `/` and from `/desk.html`, keeping the walk; another
+  site shows its name; anything else is not a link. Resources show beside results. A failed catalog is not kept,
+  and offers to try again; an error is never read as an empty catalog. Booleans a person did not touch are not
+  sent, so the engine's default stands. A session the engine no longer holds is noticed and replaced, and a call
+  that may have run is never sent twice. Focus moves to each answer and to each confirmation.
+- `ask` takes `seal` (default true, as before): `seal: false` answers the same and mints nothing. A checked answer
+  names the receipt it minted (`audit.seal`), and its message says "with its receipt" only when one was kept.
+- `playbook_signable.affirms`, `kernel_gate.wait_satisfied` and the `seal` of `verify` and `audit` declare their
+  default of true; a test holds every boolean a handler defaults to true to the same.
+- The desk home is a setting: `NH_DESK_HOME=0` puts the verifier back at `/` and leaves the desk where ask's links
+  point. Deleting the page would have broken those links.
+- The secret scan before a push leaves out only what the destination remote already holds, not what any remote
+  holds, so history kept on a private remote is read before it reaches a public one. The hook passes git's
+  destination; a bare URL is read conservatively.
+
 ## 2026-12-07
 
 - The desk is the .com home (the owner's word, 2026-12-07). `/` on narrowhighway.com serves `/desk.html`: one
