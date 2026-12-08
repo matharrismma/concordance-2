@@ -4,4 +4,5 @@
 #     git config core.hooksPath tools/hooks
 # The project's own private terms are read from outside the repository (see the tool's docstring).
 PY=$(command -v python3 || command -v python) || { echo "secret scan: no python found; the push is stopped"; exit 2; }
-exec "$PY" tools/secret_scan.py --pre-push
+# git passes the destination as $1 (a remote's name, or a URL): only what THAT remote already holds is left unread.
+exec "$PY" tools/secret_scan.py --pre-push --remote "$1"
