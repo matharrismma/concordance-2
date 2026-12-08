@@ -7,6 +7,7 @@
 <meta name="description" content="Bring a figure, a formula, a claim or a document. What comes back is found, checked and sealed, never generated: the same engine your agent reaches at /mcp.">
 <script src="/shell.js"></script>
 <script src="/nh-keys.js"></script>
+<script src="/redact.js"></script>
 <!--
 THE DESK (2026-12-07). One page that reaches everything the engine does, and stays true to it by construction:
 
@@ -18,9 +19,14 @@ THE DESK (2026-12-07). One page that reaches everything the engine does, and sta
   * FIVE DOORS, EVERY TOOL. The doors and their tools are read from the running engine (`tools/list`, `/capabilities`)
     each time the page opens, never listed here, so the page cannot fall behind what the engine can do. Each tool's
     form is drawn from its own input schema.
-  * EFFECT BEFORE ACTION. A tool that only reads or computes runs at once. One that keeps a record, publishes where
-    others see it, or acts outside the library says so, and runs only when the person presses a second, plainly named
+  * EFFECT BEFORE ACTION. Every call goes through one function (run), whether it came from the box, a form, a next
+    step or an offer. A tool that only reads or computes runs at once. One that keeps a record, publishes where others
+    see it, or acts outside the library says so, and runs only when the person presses a second, plainly named
     button. A tool whose effect the engine has not stated is treated as one that writes.
+  * A RECEIPT IS CHOSEN. A seal is a public record anyone can fetch, kept for good, so the page asks every tool that
+    can seal not to, and offers "Create a public receipt" beside a check that kept none (the review of 2026-12-08).
+  * WHAT LEAVES THE PAGE. The box swaps the personal details redact.js recognises for placeholders before sending,
+    and shows them back here. Names are not caught, and the page says so.
 
 Nothing typed here is stored by the page; the walk below the box lives only in this tab.
 -->
@@ -122,8 +128,11 @@ details.raw pre{font:400 .76rem/1.45 var(--mono);background:var(--chip);border:1
 @media(max-width:820px){.doors{grid-template-columns:repeat(2,1fr)}}
 .door{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:.8rem .85rem .85rem;cursor:pointer;text-align:left;
   display:flex;flex-direction:column;gap:.3rem;min-height:8.2rem}
-.door:hover,.door[aria-pressed=true]{border-color:var(--accent)}
-.door[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--accent)}
+.door:hover,.door[aria-expanded=true]{border-color:var(--accent)}
+.door[aria-expanded=true]{box-shadow:inset 0 0 0 1px var(--accent)}
+.host{color:var(--faint);font-weight:400}
+.ans-head:focus,.help h2:focus,#room h2:focus{outline:none}
+.ans:focus-within{border-color:var(--accent)}
 .door .n{font:600 1.15rem var(--serif)}
 .door .l{font-size:.83rem;color:var(--soft);line-height:1.4}
 .door .c{margin-top:auto;font:500 .68rem var(--mono);letter-spacing:.1em;color:var(--faint);text-transform:uppercase}
@@ -162,14 +171,17 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
     <p class="eyebrow" id="eyebrow">Found · checked · sealed · never generated</p>
     <h1 id="h">Check it before you rely on it.</h1>
     <p class="lead" id="lead">A figure, a formula, a claim, a document, a term. The engine finds what is kept, checks
-      what can be checked, and seals the result so anyone can fetch it again. Every answer ends in one next step.</p>
+      what can be checked, and, when you ask for one, seals a receipt anyone can fetch again. Every answer ends in one
+      next step.</p>
     <form id="box" autocomplete="off">
       <label class="sr" for="q">What do you bring?</label>
       <textarea id="q" name="q" rows="2" placeholder="e.g. $1,000 at 5% compounded yearly for 2 years is $1,102.50 · 1 mile is 1.609 km"></textarea>
       <button class="go" id="go" type="submit">Bring it</button>
     </form>
     <div class="tries" id="tries"><span>Try</span></div>
-    <p class="privacy">Personal details are held on your side before anything is searched or sealed. Free. No account.
+    <p class="privacy" id="privacy">What you bring is sent to the engine to be answered. First, this page swaps email
+      addresses, card numbers, US Social Security numbers, IP addresses and web links for placeholders; names are not
+      caught, so leave them out. Nothing is sealed unless you ask for a receipt. Free. No account.
       <span class="crisis-line">In danger or thinking of harming yourself? Call or text <a href="tel:988">988</a>
       (US) or find your country's line at <a href="https://findahelpline.com" rel="noopener">findahelpline.com</a>.</span></p>
   </section>
@@ -246,14 +258,29 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
   })();
   var NAMES = {CHECK: "Check", FIND: "Find", WALK: "Walk", KEEP: "Keep", WORD: "Word"};
   var WRITES = {preserve: "keeps a durable record", publish: "places what you send where others will see it",
-                external_action: "acts outside the library, and asks for consent first", unknown: "does not state its effect, so it is treated as one that writes"};
+                external_action: "acts outside the library, and asks for consent first", unknown: "does not state its effect, so it is treated as one that writes",
+                seal: "mints a public receipt: a record anyone can fetch at its address, kept for good"};
   var READS = {read: "reads what is held", derive: "computes from what you give it"};
   document.getElementById("mcp-url").textContent = (ENGINE || location.origin).replace(/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?/, "https://narrowhighway.com") + "/mcp";
 
+  /* ── small DOM helpers: text only, never markup from a reply. While an answer is drawn, VIEW holds the placeholders
+        this page put in place of personal details before sending, so the person reads their own words back; what is
+        sent onward (a next step's parameters) keeps the placeholders. ── */
+  var VIEW = null;
+  function shown(t) { return (VIEW && window.Rampart) ? Rampart.reveal(t, VIEW) : t; }
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = shown(String(text)); return n; }
+  function str(v) { return v == null ? "" : (typeof v === "string" ? v : (typeof v === "number" || typeof v === "boolean") ? String(v) : ""); }
+  function first(o, keys) { for (var i = 0; i < keys.length; i++) { var v = o && o[keys[i]]; if (str(v)) return str(v); } return ""; }
+  function clip(s, n) { s = str(s).replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : s; }
+  function nice(n) { return typeof n === "number" ? n.toLocaleString() : (/^\d{4,}$/.test(str(n)) ? Number(n).toLocaleString() : str(n)); }
+  function obj(v) { return v && typeof v === "object" && !Array.isArray(v) ? v : null; }
+  function later(ms) { return new Promise(function (_, no) { setTimeout(function () { no(new Error("timeout")); }, ms); }); }
+
   /* ── one way to the engine: MCP over HTTP, the same call an agent makes, in one session per tab.
         The session is what remembers that asking opened the Word (the engine decides, never the page). ── */
-  var rid = 0, SID = null, SID_KEY = "nh-desk-session:" + (ENGINE || location.origin);
+  var rid = 0, SID = null, SID_KEY = "nh-desk-session:" + (ENGINE || location.origin), SID_CHECKED = false;
   try { SID = sessionStorage.getItem(SID_KEY); } catch (e) {}
+  function forget() { SID = null; try { sessionStorage.removeItem(SID_KEY); } catch (e) {} }
   function post(method, params, path, sid) {
     var h = {"Content-Type": "application/json", "Accept": "application/json"};
     if (sid) h["Mcp-Session-Id"] = sid;
@@ -262,114 +289,211 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
   }
   var opening = null;
   function session() {
+    /* A session kept from earlier in this tab may be one the engine no longer holds (a restart). A POST under an
+       unknown id is answered in a scratch session that forgets the Gate, so the id is asked about once, by the GET
+       that answers 404 for an id the engine does not hold. */
+    if (SID && !SID_CHECKED) {
+      SID_CHECKED = true;
+      return Promise.race([fetch(ENGINE + "/mcp", {method: "GET", headers: {"Mcp-Session-Id": SID, "Accept": "text/event-stream"}}), later(4000)])
+        .then(function (r) { if (r.status === 404) forget(); }, function () {}).then(session);
+    }
     if (SID) return Promise.resolve(SID);
     if (!opening) opening = post("initialize", {protocolVersion: "2025-06-18",
-        clientInfo: {name: "narrowhighway-desk", version: "1"}, capabilities: {}}).then(function (r) {
-      SID = r.headers.get("Mcp-Session-Id"); opening = null;
+        clientInfo: {name: "narrowhighway-desk", version: "2"}, capabilities: {}}).then(function (r) {
+      SID = r.headers.get("Mcp-Session-Id"); SID_CHECKED = true; opening = null;
       try { if (SID) sessionStorage.setItem(SID_KEY, SID); } catch (e) {}
       return SID;
     }, function () { opening = null; return null; });
     return opening;
   }
-  function rpc(method, params, path) {
+  /* `again` says the call may be sent a second time: only a call that reads or computes. */
+  function rpc(method, params, path, again) {
     if (path) return post(method, params, path).then(function (r) { return r.json(); });
     return session().then(function (sid) {
       return post(method, params, null, sid).then(function (r) {
-        if (r.status === 404 && sid) {            // the session expired on the engine: open a fresh one, once
-          SID = null; try { sessionStorage.removeItem(SID_KEY); } catch (e) {}
+        if (r.status === 404 && sid) {            // the engine no longer holds this session
+          forget();
+          if (!again) return {error: {message: "The engine had closed this session, so the call was not sent again. Whether it ran is not known; run it again if you still want it."}};
           return session().then(function (s2) { return post(method, params, null, s2).then(function (r2) { return r2.json(); }); });
         }
         return r.json();
       });
     });
   }
-  function call(tool, args) {
-    return rpc("tools/call", {name: tool, arguments: args || {}}).then(function (d) {
-      if (d.error) return {error: d.error.message || "the engine refused the call", code: d.error.code, _failed: true};
+  /* A reply is the record the tool returned, and the house ending beside it. Most tools carry the ending inside the
+     record; a receipt fetched by seal_fetch carries it in _meta, so the sealed bytes stay as they were sealed. */
+  function call(tool, args, again) {
+    return rpc("tools/call", {name: tool, arguments: args || {}}, null, again).then(function (d) {
+      if (d.error) return {body: {error: d.error.message || "the engine refused the call", code: d.error.code, _failed: true}, meta: {}};
       var res = d.result || {}, text = (res.content && res.content[0] && res.content[0].text) || "{}", body;
       try { body = JSON.parse(text); } catch (e) { body = {text: text}; }
       if (res.isError) body._failed = true;
-      return body;
+      return {body: body, meta: obj(res._meta) || {}};
     });
   }
 
-  /* ── small DOM helpers: text only, never markup from a reply ── */
-  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = String(text); return n; }
-  function str(v) { return v == null ? "" : (typeof v === "string" ? v : (typeof v === "number" || typeof v === "boolean") ? String(v) : ""); }
-  function first(o, keys) { for (var i = 0; i < keys.length; i++) { var v = o && o[keys[i]]; if (str(v)) return str(v); } return ""; }
-  function clip(s, n) { s = str(s).replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : s; }
-  function nice(n) { return typeof n === "number" ? n.toLocaleString() : (/^\d{4,}$/.test(str(n)) ? Number(n).toLocaleString() : str(n)); }
-
-  /* ── the catalog: doors and tools, read from the running engine ── */
-  var CATALOG = null, DOORS = {}, EFFECT = {}, BY_NAME = {};
+  /* ── the catalog: doors and tools, read from the running engine. The tools come first and are drawn as soon as
+        they arrive; the doors' leads and the kept count follow, and are never waited on. A failed read is not kept:
+        the next door, or the retry, asks again. ── */
+  var CATALOG = null, CAPS = null, DOORS = {}, EFFECT = {}, BY_NAME = {}, KEPT = "", TOOLS_N = 0;
+  ORDER.forEach(function (k) { DOORS[k] = {key: k, lead: "", page: null, tools: []}; });
   function doorOf(t) {
     var m = /^\[([A-Z]+)\s*·\s*([a-z ]+)\]\s*/.exec(t.description || "");
     return m ? {door: m[1], role: m[2].trim(), text: (t.description || "").slice(m[0].length)} : {door: "", role: "", text: t.description || ""};
   }
-  /* THE HOUSE'S OWN /capabilities. On narrowhighway.org that path is answered by the verifier core (its engine, version
-     and verifiers), which names no doors and no keeping, so the .org desk showed the doors bare (2026-12-07, live after
-     the deploy). Both faces are one engine over one keeping: when the answer here names no doors, the .com face's is read,
-     the same doors and the same count. Its /capabilities is open to any origin. */
-  var HOUSE = "https://narrowhighway.com";
-  function capabilities() {
-    function get(base) { return fetch(base + "/capabilities").then(function (r) { return r.json(); }).catch(function () { return {}; }); }
-    return get(ENGINE).then(function (c) {
-      if ((c && c.doors) || ENGINE === HOUSE) return c;
-      return get(HOUSE).then(function (h) { return (h && h.doors) ? h : c; });
+  function listTools() {
+    return rpc("tools/list", {}, null, true).then(function (d) {
+      var tools = d && !d.error && d.result && d.result.tools;
+      if (!Array.isArray(tools) || !tools.length) throw new Error((d && d.error && d.error.message) || "the engine listed no tools");
+      return tools;
     });
   }
   function loadCatalog() {
     if (CATALOG) return CATALOG;
-    CATALOG = Promise.all([
-      rpc("tools/list").then(function (d) { return (d.result && d.result.tools) || []; }),
-      capabilities()
-    ]).then(function (got) {
-      var tools = got[0], caps = got[1];
-      if (tools.every(function (t) { return t.effect; })) return [tools, caps, []];
+    CATALOG = listTools().then(function (tools) {
+      if (tools.every(function (t) { return t.effect; })) return [tools, []];
       // an engine whose whole listing does not yet state each tool's effect: the mounted planes do (unknown still writes)
       return Promise.all(["core", "library", "sovereign", "coach", "witness"].map(function (p) {
         return rpc("tools/list", {}, "/mcp/" + p).then(function (d) { return (d.result && d.result.tools) || []; }).catch(function () { return []; });
-      })).then(function (planes) { return [tools, caps, planes]; });
+      })).then(function (planes) { return [tools, planes]; });
     }).then(function (got) {
-      var tools = got[0], caps = got[1];
-      got[2].forEach(function (list) { list.forEach(function (t) { if (t.effect) EFFECT[t.name] = t.effect; }); });
+      var tools = got[0];
+      got[1].forEach(function (list) { list.forEach(function (t) { if (t.effect) EFFECT[t.name] = t.effect; }); });
       tools.forEach(function (t) {
         BY_NAME[t.name] = t;
         var d = doorOf(t); t._door = d.door; t._role = d.role; t._text = d.text;
         t._effect = t.effect || EFFECT[t.name] || "unknown";
       });
-      var leads = (caps && caps.doors) || {};
-      ORDER.forEach(function (k) {
-        DOORS[k] = {key: k, lead: (leads[k] && leads[k].lead) || "", page: leads[k] && leads[k].page,
-                    tools: tools.filter(function (t) { return t._door === k; })};
-      });
-      var line = [];
-      if (caps && caps.substrate && caps.substrate.cards && caps.substrate.cards.count) line.push(nice(caps.substrate.cards.count) + " kept");
-      line.push(tools.length + " tools");
-      document.getElementById("engine-line").textContent = line.join(" · ");
+      ORDER.forEach(function (k) { DOORS[k].tools = tools.filter(function (t) { return t._door === k; }); });
+      TOOLS_N = tools.length; engineLine();
+      loadCaps();
       return tools;
     });
+    CATALOG.catch(function () { CATALOG = null; });
     return CATALOG;
+  }
+  /* THE HOUSE'S OWN /capabilities. On narrowhighway.org that path is answered by the verifier core (its engine, version
+     and verifiers), which names no doors and no keeping, so the .org desk showed the doors bare (2026-12-07, live after
+     the deploy). Both faces are one engine over one keeping: when the answer here names no doors, the .com face's is read,
+     the same doors and the same count, within a few seconds or not at all. Its /capabilities is open to any origin. */
+  var HOUSE = "https://narrowhighway.com";
+  function capabilities() {
+    function get(base) {
+      return Promise.race([fetch(base + "/capabilities").then(function (r) { return r.json(); }), later(5000)]).catch(function () { return {}; });
+    }
+    return get(ENGINE).then(function (c) {
+      if ((c && c.doors) || ENGINE === HOUSE) return c;
+      return get(HOUSE).then(function (h) { return (h && h.doors) ? h : c; });
+    });
+  }
+  function loadCaps() {
+    if (CAPS) return CAPS;
+    CAPS = capabilities().then(function (caps) {
+      var leads = (caps && caps.doors) || {};
+      ORDER.forEach(function (k) {
+        DOORS[k].lead = (leads[k] && leads[k].lead) || ""; DOORS[k].page = leads[k] && leads[k].page;
+        var d = doorsEl.querySelector('[data-door="' + k + '"]');
+        if (d) d.querySelector(".l").textContent = DOORS[k].lead;
+      });
+      if (caps && caps.substrate && caps.substrate.cards && caps.substrate.cards.count) KEPT = nice(caps.substrate.cards.count) + " kept";
+      engineLine();
+      if (openDoor) { var rl = room.querySelector(".room-lead"); if (rl) rl.textContent = DOORS[openDoor].lead; }
+      return caps;
+    });
+    return CAPS;
+  }
+  var engineEl = document.getElementById("engine-line");
+  function engineLine() { engineEl.textContent = [KEPT, TOOLS_N ? TOOLS_N + " tools" : ""].filter(Boolean).join(" · "); }
+  function unreachable(where, retry) {
+    where.textContent = "";
+    where.appendChild(el("span", "err", "The engine could not be reached. "));
+    var b = el("button", "alt", "Try again"); b.type = "button"; b.onclick = retry; where.appendChild(b);
+  }
+
+  /* ── what a tool does, decided in ONE place for every way a tool is run: the box, a form, a next step, an offer.
+        A seal is a write wherever it is asked for: it mints a public record. ── */
+  function schemaOf(tool) { var t = BY_NAME[tool]; return (t && t.inputSchema && t.inputSchema.properties) || null; }
+  function takesSeal(tool) { var p = schemaOf(tool); return p ? !!p.seal : tool === "ask"; }
+  function effectOf(tool, args) {
+    if (args && args.seal === true) return "seal";
+    var t = BY_NAME[tool];
+    return t ? t._effect : (tool === "ask" ? "read" : "unknown");   // the box's own door, before the list arrives
+  }
+
+  /* ── the receipt an answer carries, wherever the engine put it ── */
+  function sealOf(body, house) {
+    var spots = [body.seal, obj(body.verify) && body.verify.seal, obj(body.audit) && body.audit.seal];
+    for (var i = 0; i < spots.length; i++) {
+      var s = obj(spots[i]); var h = s && str(s.content_hash || s.hash);
+      if (/^[0-9a-f]{64}$/.test(h)) return h;
+    }
+    if (typeof body.content_hash === "string" && /^[0-9a-f]{64}$/.test(body.content_hash)) return body.content_hash;
+    if (typeof house.seal === "string" && /^[0-9a-f]{64}$/.test(house.seal)) return house.seal;
+    return "";
+  }
+  /* the verdict an answer reached: the verifier's own word, never the summary flag ask sets beside it */
+  function verdictOf(b) {
+    if (obj(b.verify) && str(b.verify.verdict)) return {v: str(b.verify.verdict), at: b.verify};
+    if (str(b.verdict) && !/^(true|false)$/i.test(str(b.verdict))) return {v: str(b.verdict), at: b};
+    return null;
+  }
+  function isCheck(b) { return !!(verdictOf(b) || (obj(b.audit) && Array.isArray(b.audit.results) && b.audit.results.length)); }
+
+  /* ── a link from a reply: parsed, never trusted by its first characters. The desk's own doors open in place, so the
+        walk is kept; another site says which one it is. ── */
+  function deskDoor(u) {
+    if (u.origin !== location.origin) return "";
+    var home = /^\/(index\.html)?$/;
+    var here = u.pathname === location.pathname || u.pathname === "/desk.html" || (home.test(u.pathname) && home.test(location.pathname));
+    var k = (u.hash || "").replace("#", "").toUpperCase();
+    return here && NAMES[k] ? k : "";
+  }
+  function linkTo(ref, label, cls) {
+    var raw = str(ref), u;
+    if (!raw) return null;
+    try { u = new URL(raw, location.href); } catch (e) { return null; }
+    var a;
+    if (u.protocol === "tel:" || u.protocol === "sms:") {
+      a = el("a", cls, label); a.href = u.href;
+      if (label.indexOf(raw.replace(/^(tel|sms):/, "")) < 0) a.appendChild(el("span", "host", " · " + raw.replace(/^(tel|sms):/, "")));
+      return a;
+    }
+    var same = u.origin === location.origin;
+    if (!(u.protocol === "https:" || (same && u.protocol === "http:"))) return null;
+    a = el("a", cls, label); a.href = u.href;
+    var door = deskDoor(u);
+    if (door) a.onclick = function (e) { e.preventDefault(); goToDoor(door); };
+    else if (!same) {
+      a.rel = "noopener";
+      var host = u.hostname.replace(/^www\./, "");
+      if (label.toLowerCase().indexOf(host) < 0) a.appendChild(el("span", "host", " · " + host));
+    }
+    return a;
   }
 
   /* ── rendering one answer. Each shape the engine gives is shown as itself; anything else as plain fields. ── */
-  function renderAnswer(tool, args, body) {
-    var house = body.house || {};
+  function renderAnswer(tool, args, body, meta, opt) {
+    opt = opt || {};
+    VIEW = opt.map || null;
+    try { return drawAnswer(tool, args, body, meta || {}, opt); } finally { VIEW = null; }
+  }
+  function drawAnswer(tool, args, body, meta, opt) {
+    var house = obj(body.house) || obj(meta.house) || {};
     var card = el("article", "ans");
+    card._map = opt.map || null;
     var x = el("button", "dismiss", "×"); x.type = "button"; x.setAttribute("aria-label", "Remove this answer");
     x.onclick = function () { card.remove(); }; card.appendChild(x);
 
     // HELP FIRST: a cry is met with real people and nothing else
     if (house.kind === "help" || body.kind === "crisis") {
       card.className = "help";
-      card.appendChild(el("h2", null, str(body.message) || "You are not alone. Reach a real person now."));
+      var hh = el("h2", null, str(body.message) || "You are not alone. Reach a real person now."); hh.tabIndex = -1; card.appendChild(hh);
       var res = Array.isArray(body.resources) ? body.resources : [];
       var ul = el("ul", "items");
       (res.length ? res : [{label: "Call or text 988 (US), 24/7", ref: "tel:988"}, {label: "Find a line in your country", ref: "https://findahelpline.com"}])
         .forEach(function (r) {
-          var li = el("li"); var href = str(r.ref || r.url || r.tel || r.href);
-          if (href && /^(tel:|sms:|https:)/.test(href)) { var a = el("a", null, first(r, ["label", "name"]) || href); a.href = href; li.appendChild(a); }
-          else li.appendChild(el("span", "t", first(r, ["label", "name", "text"])));
+          var li = el("li"), lab = first(r, ["label", "name"]), a = linkTo(r.ref || r.url || r.tel || r.href, lab || str(r.ref), "t");
+          li.appendChild(a || el("span", "t", first(r, ["label", "name", "text"])));
           if (str(r.detail || r.note)) li.appendChild(el("div", "d", str(r.detail || r.note)));
           ul.appendChild(li);
         });
@@ -377,12 +501,12 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
       return card;
     }
 
-    var head = el("div", "ans-head");
+    var head = el("div", "ans-head"); head.tabIndex = -1;
     head.appendChild(el("span", "door-chip", NAMES[house.door] || house.door || "answer"));
     head.appendChild(el("span", null, "· " + tool));
     if (house.kind) head.appendChild(el("span", null, "· " + house.kind));
     card.appendChild(head);
-    var said = first(args, ["text", "claim", "query", "q", "ref", "word", "id", "strongs", "name"]);
+    var said = opt.shown || first(args, ["text", "claim", "query", "q", "ref", "word", "id", "strongs", "name"]);
     if (said) card.appendChild(el("p", "asked", "“" + clip(said, 220) + "”"));
 
     if (body._failed) {
@@ -392,65 +516,113 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
       renderShape(card, body);
     }
 
-    // the ending: the seal and the one next step
+    // the ending: the seal, or the choice to make one, and the one next step
     var ends = el("div", "ends");
-    var seal = body.seal && typeof body.seal === "object" ? (body.seal.content_hash || body.seal.hash) : (body.content_hash || "");
-    if (!seal && typeof house.seal === "string" && /^[0-9a-f]{64}$/.test(house.seal)) seal = house.seal;
-    if (seal) { var s = el("a", "seal", "sealed · " + seal.slice(0, 12) + "…"); s.href = ENGINE + "/s/" + seal; s.title = "Re-fetch the receipt: the bytes must match"; ends.appendChild(s); }
-    else if (body.verdict) ends.appendChild(el("span", "seal", "not sealed"));
-    var nx = house.next_step;
-    if (nx && (nx.tool || nx.web)) {
-      if (nx.tool) {
-        var b = el("button", "next", "Next: " + (nx.do || nx.tool)); b.type = "button";
-        b.onclick = function () { run(nx.tool, nx.params || {}, {from: card}); };
-        ends.appendChild(b);
-      } else if (/^(\/|https:)/.test(nx.web)) {
-        var a2 = el("a", "next", "Next: " + (nx.do || "open")); a2.href = nx.web; ends.appendChild(a2);
+    var seal = sealOf(body, house);
+    if (seal) {
+      var s = el("a", "seal", "sealed · " + seal.slice(0, 12) + "…"); s.href = ENGINE + "/s/" + seal; s.title = "Re-fetch the receipt: the bytes must match"; ends.appendChild(s);
+    } else if (!body._failed && isCheck(body)) {
+      ends.appendChild(el("span", "seal", "no receipt kept"));
+      if (takesSeal(tool)) {
+        var mk = el("button", "alt", "Create a public receipt"); mk.type = "button";
+        mk.title = "Runs this again with a seal: a record anyone can fetch at its address, kept for good.";
+        mk.onclick = function () { var a2 = {}; Object.keys(args).forEach(function (k) { a2[k] = args[k]; }); a2.seal = true;
+          run(tool, a2, {from: card, confirmed: true, shown: opt.shown, map: card._map}); };
+        ends.appendChild(mk);
       }
+    }
+    var nx = house.next_step;
+    if (nx && nx.tool) {
+      var b = el("button", "next", "Next: " + (nx.do || nx.tool)); b.type = "button";
+      b.onclick = function () { run(nx.tool, nx.params || {}, {from: card, trigger: b, map: card._map}); };
+      ends.appendChild(b);
+    } else if (nx && nx.web) {
+      var a3 = linkTo(nx.web, "Next: " + (nx.do || "open"), "next"); if (a3) ends.appendChild(a3);
     } else if (nx && nx.do) ends.appendChild(el("span", "soft", "Next: " + nx.do));
     // "see also" offers that name a tool become steps too, where that tool asks for one thing and this word is it
-    if (body.see_also && typeof body.see_also === "object" && !Array.isArray(body.see_also)) {
+    if (obj(body.see_also)) {
       var word = str(body.word) || first(args, ["word", "text"]);
       Object.keys(body.see_also).forEach(function (k) {
         var target = BY_NAME[str(body.see_also[k])], req = target && target.inputSchema && target.inputSchema.required;
         if (!word || !req || req.length !== 1 || !/^(word|text|query)$/.test(req[0])) return;
         var a = {}; a[req[0]] = word;
         var bb = el("button", "alt", k.replace(/_/g, " ")); bb.type = "button";
-        bb.onclick = function () { run(target.name, a, {from: card}); };
+        bb.onclick = function () { run(target.name, a, {from: card, trigger: bb, map: card._map}); };
         ends.appendChild(bb);
       });
     }
     card.appendChild(ends);
 
-    var raw = el("details", "raw"); raw.appendChild(el("summary", null, "the whole reply"));
+    // the whole reply, as the engine sent it (placeholders and all): written without the local reveal
+    var raw = document.createElement("details"); raw.className = "raw";
+    var sm = document.createElement("summary"); sm.textContent = "the whole reply, as the engine sent it"; raw.appendChild(sm);
     var copy = {}; Object.keys(body).forEach(function (k) { if (k !== "_failed") copy[k] = body[k]; });
-    raw.appendChild(el("pre", null, JSON.stringify(copy, null, 2))); card.appendChild(raw);
+    if (obj(meta.house) && !body.house) copy._meta = {house: meta.house};
+    var pre = document.createElement("pre"); pre.textContent = JSON.stringify(copy, null, 2); raw.appendChild(pre); card.appendChild(raw);
     return card;
+  }
+
+  var STATUS = {PASS: "HOLDS", CONFIRMED: "HOLDS", TRUE: "HOLDS", FAIL: "BROKEN", REJECT: "BROKEN", MISMATCH: "BROKEN", FALSE: "BROKEN", HELD: "INCOMPLETE"};
+  function chip(v) { var u = v.toUpperCase(); return el("span", "verdict v-" + (STATUS[u] || u), v); }
+  function itemList(card, list, n) {
+    var ul = el("ul", "items");
+    list.slice(0, n).forEach(function (it) {
+      var li = el("li");
+      if (typeof it !== "object" || it === null) { li.appendChild(el("span", "t", str(it))); ul.appendChild(li); return; }
+      var title = first(it, ["title", "label", "ref", "name", "domain", "id"]), ref = str(it.ref);
+      var a = ref && ref !== title ? linkTo(ref, title, "t") : null;
+      li.appendChild(a || el("span", "t", title));
+      var d = first(it, ["snippet", "text", "web_text", "summary", "body", "why", "note", "lead", "description"]);
+      if (!d && Array.isArray(it.why)) d = it.why.join(", ");
+      if (d) li.appendChild(el("div", "d", clip(d, 300)));
+      if (str(it.id) && /^card_/.test(it.id)) {
+        var open = el("button", "alt", "open"); open.type = "button";
+        open.onclick = function () { run("card_get", {id: it.id}, {from: card, trigger: open, map: card._map}); }; li.appendChild(open);
+      }
+      if (ref && /^(?:[1-3] ?)?[A-Z][A-Za-z]+(?: [A-Z][a-z]+)* \d+(?::\d+)?/.test(ref)) {
+        var rd = el("button", "alt", "read it"); rd.type = "button";
+        rd.onclick = function () { run("read_passage", {ref: ref}, {from: card, trigger: rd, map: card._map}); }; li.appendChild(rd);
+      }
+      ul.appendChild(li);
+    });
+    card.appendChild(ul);
+    if (list.length > n) card.appendChild(el("p", "soft", (list.length - n) + " more in the whole reply"));
+  }
+  /* the places to look, drawn on their own: beside results, not instead of them */
+  function resources(card, b) {
+    if (!Array.isArray(b.resources) || !b.resources.length) return;
+    card.appendChild(el("div", "more", "Where to look"));
+    itemList(card, b.resources, 8);
   }
 
   function renderShape(card, b) {
     // what the engine said first, in its own words
     if (str(b.headline)) card.appendChild(el("div", "headline", b.headline));
     if (str(b.message) && b.kind !== "crisis") card.appendChild(el("p", "body-text", b.message));
-    // a verdict: the claim, each check, what was not checked
-    if (str(b.verdict)) {
-      card.appendChild(el("span", "verdict v-" + str(b.verdict).toUpperCase(), b.verdict));
-      if (str(b.read)) card.appendChild(el("span", "soft", b.read));
-      var a = b.audit && typeof b.audit === "object" ? b.audit : {};
-      var checks = [b.checks, b.results, a.results, b.trail].filter(function (x) { return Array.isArray(x) && x.length; })[0] || [];
+    // a check: the verifier's verdict, each check, what was not checked
+    if (isCheck(b)) {
+      var vd = verdictOf(b), au = obj(b.audit) || {};
+      if (vd) {
+        card.appendChild(chip(vd.v));
+        if (str(b.read)) card.appendChild(el("span", "soft", b.read));
+        if (vd.at !== b && str(vd.at.detail)) card.appendChild(el("p", "body-text", vd.at.detail));
+      }
+      var at = vd ? vd.at : {};
+      var checks = [at.checks, at.results, obj(at.audit) && at.audit.results, at.trail, au.results].filter(function (x) { return Array.isArray(x) && x.length; })[0] || [];
       if (checks.length) {
         var ul = el("ul", "items");
         checks.slice(0, 12).forEach(function (c) {
           var li = el("li"); var v = str(c.verdict || c.status);
-          if (v) li.appendChild(el("span", "verdict v-" + v.toUpperCase(), v));
-          li.appendChild(el("span", "t", first(c, ["claim", "quote", "text"])));
-          if (str(c.detail)) li.appendChild(el("div", "d", clip(c.detail, 420)));
-          if (str(c.domain)) li.appendChild(el("div", "d", "checked in " + c.domain));
+          if (v) li.appendChild(chip(v));
+          li.appendChild(el("span", "t", first(c, ["claim", "quote", "text", "domain"])));
+          if (str(c.detail || c.note)) li.appendChild(el("div", "d", clip(c.detail || c.note, 420)));
+          if (str(c.domain) && str(c.claim || c.quote || c.text)) li.appendChild(el("div", "d", "checked in " + c.domain));
           ul.appendChild(li);
         });
         card.appendChild(ul);
       }
       if (str(b.note)) card.appendChild(el("p", "soft", b.note));
+      resources(card, b);
       return;
     }
     // Scripture: the verses, in the translation named
@@ -460,7 +632,7 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
       var p = el("p", "body-text");
       b.verses.slice(0, 40).forEach(function (v) {
         if (b.verses.length > 1 || str(v.verse)) p.appendChild(el("span", "verse-n", str(v.verse) || str(v.ref)));
-        p.appendChild(document.createTextNode(str(v.text || v.web_text) + " "));
+        p.appendChild(document.createTextNode(shown(str(v.text || v.web_text)) + " "));
       });
       card.appendChild(p);
       if (b.verses.length > 40) card.appendChild(el("p", "soft", (b.verses.length - 40) + " more in the whole reply"));
@@ -472,7 +644,7 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
     if (str(b.title) && (str(b.body) || str(b.summary))) {
       card.appendChild(el("div", "headline", b.title));
       card.appendChild(el("p", "body-text", clip(b.body || b.summary, 1600)));
-      var src = b.source && typeof b.source === "object" ? first(b.source, ["label", "ref", "title"]) : str(b.source);
+      var src = obj(b.source) ? first(b.source, ["label", "ref", "title"]) : str(b.source);
       if (src) card.appendChild(el("p", "soft", "Source: " + src));
       return;
     }
@@ -483,88 +655,106 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
       return;
     }
     // a path: how the engine read the situation, and the one step it found
-    if (b.path && typeof b.path === "object") {
+    if (obj(b.path)) {
       var pth = el("p", "body-text");
       if (str(b.path.framing)) pth.appendChild(el("span", null, b.path.framing + " "));
       if (str(b.path.step)) pth.appendChild(el("b", null, b.path.step));
       card.appendChild(pth);
-      if (b.path.anchor && typeof b.path.anchor === "object") {
-        var an = first(b.path.anchor, ["ref", "title"]), at = first(b.path.anchor, ["text", "web_text", "body"]);
-        if (an || at) card.appendChild(el("p", "body-text", (at ? "“" + clip(at, 500) + "” " : "") + (an ? "— " + an : "")));
+      if (obj(b.path.anchor)) {
+        var an = first(b.path.anchor, ["ref", "title"]), at2 = first(b.path.anchor, ["text", "web_text", "body"]);
+        if (an || at2) card.appendChild(el("p", "body-text", (at2 ? "“" + clip(at2, 500) + "” " : "") + (an ? "— " + an : "")));
       }
     }
     // the threshold: the verse that meets someone the first time the Word opens for them
-    if (b.threshold && typeof b.threshold === "object" && str(b.threshold.text)) {
+    if (obj(b.threshold) && str(b.threshold.text)) {
       card.appendChild(el("p", "body-text", "“" + b.threshold.text + "” — " + str(b.threshold.ref)));
       if (str(b.threshold.note)) card.appendChild(el("p", "soft", b.threshold.note));
     }
-    // a list of things found: cards, verses, references, candidates, subjects, the places to look
-    var listKey = ["results", "scripture", "cards", "cross_references", "candidates", "subjects", "items", "entries", "matches", "units", "groups", "wants", "resources"]
+    // a list of things found: cards, verses, references, candidates, subjects
+    var listKey = ["results", "scripture", "cards", "cross_references", "candidates", "subjects", "items", "entries", "matches", "units", "groups", "wants"]
       .filter(function (k) { return Array.isArray(b[k]) && b[k].length; })[0];
     var headline = first(b, ["detail", "answer", "summary", "step"]);
     if (headline) card.appendChild(el("div", "headline", clip(headline, 400)));
-    if (listKey) {
-      var ul2 = el("ul", "items");
-      b[listKey].slice(0, 14).forEach(function (it) {
-        var li = el("li");
-        if (typeof it !== "object") { li.appendChild(el("span", "t", str(it))); ul2.appendChild(li); return; }
-        var title = first(it, ["title", "label", "ref", "name", "domain", "id"]), ref = str(it.ref);
-        if (ref && ref !== title && /^(\/|https:|tel:|sms:)/.test(ref)) {
-          var link = el("a", "t", title); link.href = ref; if (/^https:/.test(ref)) link.rel = "noopener"; li.appendChild(link);
-        } else li.appendChild(el("span", "t", title));
-        var d = first(it, ["snippet", "text", "web_text", "summary", "body", "why", "note", "lead", "description"]);
-        if (!d && Array.isArray(it.why)) d = it.why.join(", ");
-        if (d) li.appendChild(el("div", "d", clip(d, 300)));
-        if (str(it.id) && /^card_/.test(it.id)) {
-          var open = el("button", "alt", "open"); open.type = "button";
-          open.onclick = function () { run("card_get", {id: it.id}, {from: card}); }; li.appendChild(open);
-        }
-        if (ref && /^(?:[1-3] ?)?[A-Z][A-Za-z]+(?: [A-Z][a-z]+)* \d+(?::\d+)?/.test(ref)) {
-          var rd = el("button", "alt", "read it"); rd.type = "button";
-          rd.onclick = function () { run("read_passage", {ref: ref}, {from: card}); }; li.appendChild(rd);
-        }
-        ul2.appendChild(li);
-      });
-      card.appendChild(ul2);
-      if (b[listKey].length > 14) card.appendChild(el("p", "soft", (b[listKey].length - 14) + " more in the whole reply"));
-    }
+    if (listKey) itemList(card, b[listKey], 14);
+    resources(card, b);
     // any plain fields left: a few, by name (what was already shown, and the engine's own bookkeeping, stay in the whole reply)
     var SHOWN = {house: 1, _failed: 1, generated: 1, headline: 1, message: 1, note: 1, kind: 1, gate_open: 1, read: 1, verdict: 1};
-    var dl = el("dl", "kv"), shown = 0;
+    var dl = el("dl", "kv"), n = 0;
     Object.keys(b).forEach(function (k) {
-      if (shown >= 10 || SHOWN[k] || k === listKey) return;
+      if (n >= 10 || SHOWN[k] || k === listKey) return;
       var v = b[k]; if (!(typeof v === "string" || typeof v === "number" || typeof v === "boolean")) return;
       if (str(v) === headline) return;
-      dl.appendChild(el("dt", null, k.replace(/_/g, " "))); dl.appendChild(el("dd", null, clip(nice(v), 300))); shown++;
+      dl.appendChild(el("dt", null, k.replace(/_/g, " "))); dl.appendChild(el("dd", null, clip(nice(v), 300))); n++;
     });
-    if (shown) card.appendChild(dl);
+    if (n) card.appendChild(dl);
   }
 
-  /* ── running a tool, from the box, a door, or a next step ── */
+  /* ── running a tool: the ONE way, from the box, a form, a next step or an offer. A tool that keeps a record, publishes,
+        acts outside, mints a seal, or does not say what it does runs only after a second, plainly named yes. A tool
+        that can seal is asked not to, unless the person chose a receipt. ── */
   var walk = document.getElementById("walk");
+  function place(node, opt) {
+    if (opt && opt.from && opt.from.parentNode === walk) walk.insertBefore(node, opt.from.nextSibling);
+    else walk.insertBefore(node, walk.firstChild);
+  }
+  function focusOn(node) {
+    var f = node.querySelector(".ans-head, h2, .confirm-yes") || node;
+    try { f.focus({preventScroll: true}); } catch (e) { f.focus(); }
+    node.scrollIntoView({behavior: "smooth", block: "nearest"});
+  }
   function run(tool, args, opt) {
-    var pending = el("article", "ans");
-    pending.appendChild(el("p", "working", "Asking the engine… (" + tool + ")"));
-    if (opt && opt.from && opt.from.parentNode === walk) walk.insertBefore(pending, opt.from.nextSibling);
-    else walk.insertBefore(pending, walk.firstChild);
-    return call(tool, args).then(function (body) {
-      if (body && body.gate_open === true) gateOpened();
-      var card = renderAnswer(tool, args, body);
-      pending.replaceWith(card);
-      card.scrollIntoView({behavior: "smooth", block: "nearest"});
-      return body;
-    }).catch(function () {
-      pending.replaceWith(renderAnswer(tool, args, {_failed: true, error: "The engine could not be reached. Nothing was checked; try again in a moment."}));
+    opt = opt || {};
+    return loadCatalog().catch(function () { return null; }).then(function () {
+      var a = {}; Object.keys(args || {}).forEach(function (k) { a[k] = args[k]; });
+      if (takesSeal(tool) && !("seal" in a)) a.seal = false;
+      var eff = effectOf(tool, a);
+      if (!READS[eff] && !opt.confirmed) { confirmRun(tool, a, eff, opt); return null; }
+      var pending = el("article", "ans");
+      pending.appendChild(el("p", "working", "Asking the engine… (" + tool + ")"));
+      place(pending, opt);
+      return call(tool, a, !!READS[eff]).then(function (got) {
+        if (got.body && got.body.gate_open === true) gateOpened();
+        var card = renderAnswer(tool, a, got.body, got.meta, opt);
+        pending.replaceWith(card);
+        focusOn(card);
+        return got.body;
+      }).catch(function () {
+        var card = renderAnswer(tool, a, {_failed: true, error: READS[eff]
+          ? "The engine could not be reached, or its answer was lost on the way. Nothing was kept by this call; try it again in a moment."
+          : "The engine could not be reached, or its answer was lost on the way. Whether this call ran is not known."}, {}, opt);
+        pending.replaceWith(card);
+        focusOn(card);
+      });
     });
   }
+  function confirmRun(tool, args, eff, opt) {
+    var box2 = el("article", "ans confirm");
+    box2.setAttribute("role", "group"); box2.setAttribute("aria-label", "Confirm before running " + tool);
+    box2.appendChild(el("p", null, tool + " " + (WRITES[eff] || WRITES.unknown) + ". It runs only if you say so."));
+    var yes = el("button", "run confirm-yes", "Yes, run " + tool); yes.type = "button";
+    var no = el("button", "alt", "Not now"); no.type = "button";
+    yes.onclick = function () { box2.remove(); run(tool, args, {from: opt.from, confirmed: true, trigger: opt.trigger, shown: opt.shown, map: opt.map}); };
+    no.onclick = function () { box2.remove(); if (opt.trigger && opt.trigger.isConnected) opt.trigger.focus(); };
+    var row = el("div", "row"); row.appendChild(yes); row.appendChild(no); box2.appendChild(row);
+    place(box2, opt);
+    focusOn(box2);
+  }
 
-  /* ── the box ── */
+  /* ── the box. Before anything leaves this page, the personal details redact.js can recognise (emails, card numbers,
+        US Social Security numbers, IP addresses, web links) are swapped for placeholders; the answer shows them back
+        here. Names are not caught, and the page says so. Without the filter nothing is sent. ── */
   var box = document.getElementById("box"), q = document.getElementById("q"), go = document.getElementById("go");
   box.addEventListener("submit", function (e) {
     e.preventDefault();
     var text = q.value.trim(); if (!text) { q.focus(); return; }
+    if (!(window.Rampart && Rampart.protect)) {
+      place(renderAnswer("ask", {}, {_failed: true, error: "The page's privacy filter did not load, so nothing was sent. Reload the page and try again."}, {}, {}), {});
+      return;
+    }
+    var safe = Rampart.protect(text);
     go.disabled = true;
-    run("ask", {text: text}).then(function () { go.disabled = false; }, function () { go.disabled = false; });
+    run("ask", {text: safe.clean, seal: false}, {shown: text, map: safe.map, trigger: go})
+      .then(function () { go.disabled = false; }, function () { go.disabled = false; });
   });
   q.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); box.requestSubmit(); } });
   LOOK.tries.forEach(function (t) {
@@ -578,21 +768,28 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
   var GATE_KEY = "nh-desk-gate:" + (ENGINE || location.origin), GATE = false;
   try { GATE = sessionStorage.getItem(GATE_KEY) === "1"; } catch (e) {}
   function showDoors() {
-    var shown = 0;
+    var n = 0;
     doorsEl.querySelectorAll(".door").forEach(function (d) {
-      d.hidden = !!LOOK.gated[d.dataset.door] && !GATE; if (!d.hidden) shown++;
+      d.hidden = !!LOOK.gated[d.dataset.door] && !GATE; if (!d.hidden) n++;
     });
-    doorsEl.style.setProperty("--doors", shown);
+    doorsEl.style.setProperty("--doors", n);
   }
   function gateOpened() {                        // the engine said so in a reply; the page only listens
     if (GATE) return;
     GATE = true; try { sessionStorage.setItem(GATE_KEY, "1"); } catch (e) {}
     showDoors();
   }
-  function drawDoors() {
-    if ((location.hash || "").toLowerCase() === "#word") GATE = true;     // going to the Word by name is asking
+  function fillDoors() {
     ORDER.forEach(function (k) {
-      var d = el("button", "door"); d.type = "button"; d.setAttribute("aria-pressed", "false"); d.dataset.door = k;
+      var d = doorsEl.querySelector('[data-door="' + k + '"]');
+      d.querySelector(".c").textContent = DOORS[k].tools.length + " tools";
+    });
+  }
+  function catalogFailed() { unreachable(engineEl, function () { engineEl.textContent = "…"; loadCatalog().then(fillDoors, catalogFailed); }); }
+  function drawDoors() {
+    ORDER.forEach(function (k) {
+      var d = el("button", "door"); d.type = "button"; d.dataset.door = k;
+      d.setAttribute("aria-expanded", "false"); d.setAttribute("aria-controls", "room");
       d.appendChild(el("span", "n", NAMES[k]));
       d.appendChild(el("span", "l", ""));
       d.appendChild(el("span", "c", ""));
@@ -600,26 +797,33 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
       doorsEl.appendChild(d);
     });
     showDoors();
-    loadCatalog().then(function () {
-      ORDER.forEach(function (k) {
-        var d = doorsEl.querySelector('[data-door="' + k + '"]'), info = DOORS[k];
-        d.querySelector(".l").textContent = info.lead;
-        d.querySelector(".c").textContent = info.tools.length + " tools";
-      });
-      var want = (location.hash || "").replace("#", "").toUpperCase();
-      if (DOORS[want]) toggleDoor(want);
-    }, function () { document.getElementById("engine-line").textContent = "the engine could not be reached"; });
+    loadCatalog().then(fillDoors, catalogFailed);
+    var want = (location.hash || "").replace("#", "").toUpperCase();
+    if (NAMES[want]) goToDoor(want, true);
   }
+  /* going to a door by name: an address (#check), a link in an answer, or the back of the browser. Going to the Word by
+     name is asking for it. The walk above is kept. */
+  function goToDoor(k, quiet) {
+    if (LOOK.gated[k] && !GATE) { GATE = true; showDoors(); }
+    if (openDoor !== k) toggleDoor(k);
+    if (!quiet) room.scrollIntoView({behavior: "smooth", block: "start"});
+  }
+  window.addEventListener("hashchange", function () {
+    var k = (location.hash || "").replace("#", "").toUpperCase();
+    if (NAMES[k]) goToDoor(k);
+  });
   function toggleDoor(k) {
     if (openDoor === k) { openDoor = null; room.hidden = true; sync(); history.replaceState(null, "", location.pathname + location.search); return; }
     openDoor = k; sync(); history.replaceState(null, "", location.pathname + location.search + "#" + k.toLowerCase());
-    loadCatalog().then(function () { drawRoom(DOORS[k]); });
+    room.hidden = false; room.textContent = ""; room.appendChild(el("p", "working", "Opening the " + NAMES[k] + " door…"));
+    loadCatalog().then(function () { fillDoors(); if (openDoor === k) drawRoom(DOORS[k]); },
+      function () { if (openDoor === k) unreachable(room, function () { openDoor = null; toggleDoor(k); }); });
   }
-  function sync() { doorsEl.querySelectorAll(".door").forEach(function (d) { d.setAttribute("aria-pressed", d.dataset.door === openDoor ? "true" : "false"); }); }
+  function sync() { doorsEl.querySelectorAll(".door").forEach(function (d) { d.setAttribute("aria-expanded", d.dataset.door === openDoor ? "true" : "false"); }); }
 
   function drawRoom(info) {
     room.hidden = false; room.textContent = "";
-    var h = el("h2", "doors-h", NAMES[info.key]); h.style.font = "600 1.5rem var(--serif)"; room.appendChild(h);
+    var h = el("h2", "doors-h", NAMES[info.key]); h.style.font = "600 1.5rem var(--serif)"; h.tabIndex = -1; room.appendChild(h);
     room.appendChild(el("p", "room-lead", info.lead));
     var primary = info.tools.filter(function (t) { return t._role === "door"; });
     var rest = info.tools.filter(function (t) { return t._role !== "door"; });
@@ -633,7 +837,7 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
       f.oninput = function () { var w = f.value.toLowerCase().trim(); grid2.childNodes.forEach(function (c) { c.hidden = w && c.dataset.find.indexOf(w) < 0; }); };
       room.appendChild(grid2);
     }
-    if (info.page) { var p = el("p", "soft"); var a = el("a", null, "The " + NAMES[info.key] + " room, in full →"); a.href = info.page; p.appendChild(a); room.appendChild(p); }
+    if (info.page) { var p = el("p", "soft"); var a = linkTo(info.page, "The " + NAMES[info.key] + " room, in full →"); if (a) { p.appendChild(a); room.appendChild(p); } }
   }
 
   function toolCard(t, primary) {
@@ -660,9 +864,10 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
         p.enum.forEach(function (v) { var o = el("option", null, v); o.value = v; input.appendChild(o); });
       } else if (type === "boolean") {
         input = el("input"); input.type = "checkbox";
-        // the engine's default, from the schema or its own words ("default true"): the box starts where the engine stands
-        if (p.default === true || /\(default true\)/i.test(str(p.description))) input.checked = true;
-        if (n === "seal") { lab.textContent = "seal a receipt anyone can re-fetch (this writes a public record)"; }
+        if (n === "seal") {
+          // a seal is a public record: never ticked for the person, and ticked it asks first
+          lab.textContent = "create a public receipt (anyone can fetch it; this writes a public record)";
+        } else if (p.default === true || /\(default true\)/i.test(str(p.description))) input.checked = true;
       } else if (type === "integer" || type === "number") {
         input = el("input"); input.type = "number"; input.step = type === "integer" ? "1" : "any";
       } else if (type === "array" || type === "object") {
@@ -671,29 +876,42 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
         input = /text|claim|body|statement|content|confession|note|description|summary/.test(n) ? el("textarea") : el("input");
         if (input.tagName === "INPUT") input.type = "text";
       }
-      input.id = id; input.name = n; fields[n] = {input: input, type: type};
-      if (type === "boolean") { var row = el("div", "row"); row.appendChild(input); row.appendChild(lab); form.appendChild(row); }
-      else { form.appendChild(lab); form.appendChild(input); }
+      input.id = id; input.name = n; fields[n] = {input: input, type: type, touched: false};
+      if (type === "boolean") {
+        input.addEventListener("change", function () { fields[n].touched = true; });
+        var row = el("div", "row"); row.appendChild(input); row.appendChild(lab); form.appendChild(row);
+      } else { form.appendChild(lab); form.appendChild(input); }
     });
     var btn = el("button", "run", "Run"); btn.type = "submit";
     var actions = el("div", "row"); actions.appendChild(btn); form.appendChild(actions);
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var args = {}, bad = "";
+      var args = {}, bad = [], why = "";
       Object.keys(fields).forEach(function (n) {
         var f = fields[n], v;
-        if (f.type === "boolean") { args[n] = f.input.checked; return; }   // always said, so an unticked box is never the engine's default
+        f.input.removeAttribute("aria-invalid");
+        // a box the person did not touch is not sent, so the engine's own default stands, declared or not;
+        // the seal is the one box always said (run() asks for no seal unless this one is ticked)
+        if (f.type === "boolean") { if (f.touched || (n === "seal" && f.input.checked)) args[n] = f.input.checked; return; }
         v = f.input.value.trim(); if (!v) return;
         if (f.type === "integer" || f.type === "number") { args[n] = Number(v); return; }
-        if (f.type === "array" || f.type === "object") { try { args[n] = JSON.parse(v); } catch (er) { bad = n + " is not valid JSON"; } return; }
+        if (f.type === "array" || f.type === "object") { try { args[n] = JSON.parse(v); } catch (er) { bad.push(n); why = n.replace(/_/g, " ") + " is not valid JSON"; } return; }
         args[n] = v;
       });
-      var missing = req.filter(function (n) { return !(n in args); });
-      if (bad || missing.length) { showNote(form, bad || ("required: " + missing.join(", "))); return; }
-      if (writes && !form.dataset.confirmed) { askFirst(form, t, args); return; }
+      var missing = req.filter(function (n) { return !(n in args) && bad.indexOf(n) < 0; });
+      if (bad.length || missing.length) {
+        var note = showNote(form, why || ("required: " + missing.map(function (n) { return n.replace(/_/g, " "); }).join(", ")));
+        bad.concat(missing).forEach(function (n) { if (fields[n]) { fields[n].input.setAttribute("aria-invalid", "true"); fields[n].input.setAttribute("aria-describedby", note.id); } });
+        var firstBad = fields[bad.concat(missing)[0]]; if (firstBad) firstBad.input.focus();
+        return;
+      }
+      var old = form.querySelector(".note"); if (old) old.remove();
+      var a = {}; Object.keys(args).forEach(function (k) { a[k] = args[k]; });
+      if (takesSeal(t.name) && !("seal" in a)) a.seal = false;
+      var effect = effectOf(t.name, a);
+      if (!READS[effect] && !form.dataset.confirmed) { askFirst(form, t, a, effect, btn); return; }
       form.dataset.confirmed = "";
-      run(t.name, args);
-      walk.scrollIntoView({behavior: "smooth", block: "start"});
+      run(t.name, a, {confirmed: !READS[effect], trigger: btn});
     });
     c.appendChild(form);
     return c;
@@ -717,25 +935,32 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
         box3.appendChild(dl);
         var keep = el("details", "confirm"); keep.appendChild(el("summary", null, "Your private key: save it now; this page keeps no copy"));
         keep.appendChild(el("pre", null, k.private_key)); box3.appendChild(keep);
-        call("identity_fingerprint", {public_key: k.public_key}).then(function (r) { fp.textContent = str(r.id) || "(the engine did not answer)"; });
+        call("identity_fingerprint", {public_key: k.public_key}, true).then(function (r) { fp.textContent = str(r.body.id) || "(the engine did not answer)"; },
+          function () { fp.textContent = "(the engine could not be reached)"; });
       });
     };
     box3.appendChild(b);
     return box3;
   }
+  var noteN = 0;
   function showNote(form, text) {
-    var n = form.querySelector(".note") || el("p", "note err"); n.textContent = text; form.appendChild(n);
+    var n = form.querySelector(".note") || el("p", "note err");
+    if (!n.id) n.id = "note-" + (++noteN);
+    n.setAttribute("role", "alert"); n.textContent = text; form.appendChild(n);
+    return n;
   }
-  function askFirst(form, t, args) {
+  function askFirst(form, t, args, effect, btn) {
     var old = form.querySelector(".confirm"); if (old) old.remove();
     var box2 = el("div", "confirm");
-    box2.appendChild(el("p", null, "This tool " + (WRITES[t._effect] || WRITES.unknown) + ". It runs only if you say so."));
+    box2.setAttribute("role", "group"); box2.setAttribute("aria-label", "Confirm before running " + t.name);
+    box2.appendChild(el("p", null, "This tool " + (WRITES[effect] || WRITES.unknown) + ". It runs only if you say so."));
     var yes = el("button", "run", "Yes, run " + t.name); yes.type = "button";
     var no = el("button", "alt", "Not now"); no.type = "button";
-    yes.onclick = function () { box2.remove(); form.dataset.confirmed = "1"; form.requestSubmit(); };
-    no.onclick = function () { box2.remove(); };
+    yes.onclick = function () { box2.remove(); form.dataset.confirmed = ""; run(t.name, args, {confirmed: true, trigger: btn}); };
+    no.onclick = function () { box2.remove(); btn.focus(); };
     var row = el("div", "row"); row.appendChild(yes); row.appendChild(no); box2.appendChild(row);
     form.appendChild(box2);
+    yes.focus();
   }
 
   drawDoors();

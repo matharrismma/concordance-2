@@ -726,7 +726,7 @@ def as_checked(cset: Dict[str, Any]) -> Dict[str, Any]:
             "seal": cset.get("receipt", {}).get("cite_url") or cset.get("receipt", {}).get("content_hash")}
 
 
-def checked_message(cset: Dict[str, Any]) -> str:
+def checked_message(cset: Dict[str, Any], receipt: bool = True) -> str:
     """One plain sentence over a narrowed set — what checked out, what did not, what is held.
     No jargon: a person reads 'checked', not 'CandidateSet'."""
     k = as_checked(cset)
@@ -742,7 +742,9 @@ def checked_message(cset: Dict[str, Any]) -> str:
         parts.append(f"{k['held']} I could not check (held, not judged)")
     body = "; ".join(parts) if parts else "held"
     claim_word = "claim" if n == 1 else "claims"
-    return f"I checked {n} {claim_word} in what you wrote — {body}. Here is each, with its receipt."
+    # `receipt` says whether one was kept: "with its receipt" over an answer that kept none told a person a
+    # public record existed when none did (2026-12-08)
+    return f"I checked {n} {claim_word} in what you wrote — {body}. Here is each" + (", with its receipt." if receipt else ".")
 
 
 __all__ = [

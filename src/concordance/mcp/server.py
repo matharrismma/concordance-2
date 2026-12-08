@@ -75,7 +75,7 @@ def _secular_tools() -> List[dict]:
              "params": {"type": "object", "description": "MATH form: e.g. {expr_a, expr_b, variables} for equality"},
              "steps": {"type": "array", "description": "DOMAIN form: [{id, domain, spec}] — spec is the domain's packet",
                        "items": {"type": "object"}},
-             "seal": {"type": "boolean", "description": "mint a re-checkable seal (default true)"}}}},
+             "seal": {"type": "boolean", "default": True, "description": "mint a re-checkable seal (default true)"}}}},
         {"name": "audit",
          "description": ("Audit a whole text: deterministic extractors find every checkable "
                          "quantitative claim (sums, percentages, hourly/annual pay, compound "
@@ -86,7 +86,7 @@ def _secular_tools() -> List[dict]:
                          "it checked; it never guesses and never implies full coverage."),
          "inputSchema": {"type": "object", "properties": {
              "text": {"type": "string", "description": "the document/text to audit"},
-             "seal": {"type": "boolean", "description": "mint a re-checkable seal (default true)"}},
+             "seal": {"type": "boolean", "default": True, "description": "mint a re-checkable seal (default true)"}},
              "required": ["text"]}},
         {"name": "search",
          "description": "Ranked search over the keeping (the kept library).",
@@ -387,7 +387,9 @@ def _secular_tools() -> List[dict]:
              "anchors": {"type": "array", "items": {"type": "string"}}, "action": {"type": "string"},
              "situation": {"type": "string"}, "body": {"type": "string"},
              "witness": {"type": "string"}, "by": {"type": "string"},
-             "entry_id": {"type": "string"}, "affirms": {"type": "boolean"},
+             "entry_id": {"type": "string"},
+             "affirms": {"type": "boolean", "default": True,
+                         "description": "true affirms the entry, false witnesses against it (default true)"},
              "outcome": {"type": "string"}, "reason": {"type": "string"},
              "note": {"type": "string"}}, "required": ["op"]}},
         {"name": "playbook_submit",
@@ -575,7 +577,8 @@ def _secular_tools() -> List[dict]:
              "witness": {"type": "string", "description": "who corroborated it — must differ from author"},
              "author": {"type": "string", "description": "who produced it"},
              "contradicts": {"type": "boolean"},
-             "wait_satisfied": {"type": "boolean"},
+             "wait_satisfied": {"type": "boolean", "default": True,
+                                "description": "the wait was kept before deciding (default true); false quarantines"},
              "in_kind_checked": {"type": "boolean", "description": "was an in-kind lookup done first"},
              "content": {"type": "string", "description": "decision text to scan for the RED/FLOOR moral "
                          "constraints — a hit on a non-negotiable (deception, exploitation, harm) REJECTS"}},
@@ -662,7 +665,10 @@ def _secular_tools() -> List[dict]:
                          "the Harmony, the Timeline, the lexicon) become callable — the same way it "
                          "opens for a person, in your own words. Nothing is generated."),
          "inputSchema": {"type": "object", "properties": {
-             "text": {"type": "string", "description": "what you are bringing, in your own words"}},
+             "text": {"type": "string", "description": "what you are bringing, in your own words"},
+             "seal": {"type": "boolean", "default": True,
+                      "description": "mint a re-checkable seal of any check the answer makes (default true); "
+                                     "false answers the same and keeps no receipt"}},
              "required": ["text"]}},
         {"name": "discern",
          "description": ("Discern what to do with anything WITHOUT doing it — the proposal half of the "
@@ -1644,8 +1650,11 @@ def _call_tool(name: str, args: dict, config: EngineConfig, gate_open: bool = Fa
             return {"error": "text required — what you are bringing, in your own words"}
         kind = _ask.classify(text)
         opened = _ask.gate_signal(text)
+        # seal:false answers the same and mints nothing (2026-12-08, the desk's review): a person's page sends
+        # it so a public receipt is kept only when they choose one. Omitted, ask seals as it always has.
         result = _ask.respond(text, config, gate_open=bool(allow_witness or opened),
-                              gate_just_opened=bool(opened and not allow_witness))
+                              gate_just_opened=bool(opened and not allow_witness),
+                              seal=args.get("seal", True) is not False)
         if isinstance(result, dict):
             result.setdefault("kind", kind)
             result["gate_open"] = bool(allow_witness or opened)

@@ -4590,7 +4590,12 @@ def home_for(surface: str, site, path: str) -> str:
         # 2026-11-19 spoke to still finds the door; the verifier is one of its tools. Guarded on the file:
         # with no desk.html the reach face lands on the verifier exactly as before. Reversible: drop this
         # branch. The witness face is untouched.
-        if surface == "secular" and resolve_site_file(site, "/desk.html"):
+        # THE SWITCH IS A SETTING, NOT A DELETION (2026-12-08, the desk's review): deleting desk.html would also
+        # break the links ask now hands out (/desk.html#find, #check) on both faces. NH_DESK_HOME=0 in the box's
+        # .env (and a restart) puts the verifier back at / and leaves the desk where those links point.
+        import os as _os
+        desk_home = _os.environ.get("NH_DESK_HOME", "1").strip().lower() not in ("0", "false", "off", "no")
+        if surface == "secular" and desk_home and resolve_site_file(site, "/desk.html"):
             return "/desk.html"
         if surface == "secular" and resolve_site_file(site, "/verifier.html"):
             return "/verifier.html"
