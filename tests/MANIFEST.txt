@@ -476,3 +476,11 @@ test_near_zero_window.py
 test_semantic_supplement.py
 test_village_round.py
 test_card_paths.py
+test_domestic_shelf.py
+test_lookup_doors_help_first.py
+test_practical_lane.py
+test_recombine_crisis.py
+test_riemann_fft.py
+test_desk_review.py
+test_one_bar.py
+test_one_look.py
