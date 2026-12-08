@@ -23,6 +23,7 @@ const CORE = [
   '/', '/index.html', '/read.html', '/bible.html', // one entry for the Corpus, not one per section: the sections are views of a single document,
   // so `?section=` would precache the same bytes three times under three cache keys
   '/look.css', // the one look (2026-12-08): every page on it reads its colours and type here
+  '/shell.js', // the shell bar and each door's rooms (2026-12-08): the only links a page has, so it travels too
   '/kinds.js', '/nh-tools.js', '/nh-home.js', '/speak.js', '/gate.js', '/redact.js', '/nh-search.js',
   '/manifest.webmanifest', '/icon.svg',
   '/coach.html', '/situations.html', // the audio-native front door + the urgent-need triage — offline-ready, with the static crisis floor
@@ -49,7 +50,17 @@ const NEVER = [/^\/verify/, /^\/seal/, /^\/s\//, /^\/audit/];
  * offline loses nothing. The cache is NOT bumped for this: purging would take the keeping off the
  * device of someone who carried it deliberately, which is a worse harm than one stale load.
  */
-const SHELL = ['/nh-home.js', '/nh-tools.js', '/nh-search.js', '/kinds.js', '/gate.js', '/sw.js'];
+/*
+ * Measured again 2026-12-08, the first load after the one bar shipped: the page arrived fresh
+ * (documents are network-first) with its own menu gone, and shell.js, never on this list, came from
+ * yesterday's cache without the rooms that replaced the menu. That load had no links but the bar.
+ * So the rule is now every script and stylesheet a page loads from this site, not the ones a bug
+ * has named; tests/test_one_look.py holds every page to it.
+ */
+const SHELL = ['/shell.js', '/look.css', '/styles.css',
+               '/nh-home.js', '/nh-tools.js', '/nh-search.js', '/kinds.js', '/gate.js',
+               '/speak.js', '/redact.js', '/nh-listen.js', '/nh-keys.js', '/nh-caps.js', '/graph.js',
+               '/sw.js'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -119,6 +130,7 @@ self.addEventListener('fetch', (e) => {
         })
         // A document with no network falls back to the companion page. A SCRIPT must not — handing
         // HTML to a <script> tag is a syntax error, and the page would lose the shell entirely.
+        // Nor a stylesheet: the look would be the companion page's bytes read as CSS.
         .catch(() => caches.match(req)
           .then((hit) => hit || (isShell ? Response.error() : caches.match())))
     );
