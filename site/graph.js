@@ -33,10 +33,34 @@
   function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML; }
   function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
 
+  // ── the page's light or dark (the one look, 2026-12-08) ─────────────────
+  // Both drivers drew "dark" always, on the dark map and the dark gold card pages. The pages now follow the reader:
+  // the shell's toggle sets data-theme on <html>, else the system setting decides. A view draws in the page's own
+  // theme and redraws when it changes, so its labels never land light on light.
+  function pageTheme() {
+    var t = document.documentElement.getAttribute("data-theme");
+    if (t === "dark" || t === "light") return t;
+    return (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+  }
+  var VIEWS = [];
+  function retheme() {
+    var t = pageTheme();
+    VIEWS.forEach(function (v) { if (v.theme !== t) { v.theme = t; v.draw(); } });
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(retheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  }
+  if (window.matchMedia) {
+    var scheme = window.matchMedia("(prefers-color-scheme: dark)");
+    if (scheme.addEventListener) scheme.addEventListener("change", retheme);
+    else if (scheme.addListener) scheme.addListener(retheme);
+  }
+
   // ── the view ────────────────────────────────────────────────────────────
   function View(canvas, theme) {
     this.cv = canvas; this.ctx = canvas.getContext("2d");
     this.theme = theme === "dark" ? "dark" : "light";
+    VIEWS.push(this);
     this.nodes = []; this.links = []; this.byId = {};
     this.tx = 0; this.ty = 0; this.scale = 1;
     this.alpha = 0; this.centerId = null; this.fitted = false;
@@ -244,7 +268,7 @@
     api("/graph?scope=card&id=" + encodeURIComponent(cardId)).then(function (d) {
       if (!d || !d.nodes || d.nodes.length < 2) { section.style.display = "none"; return; }
       section.style.display = "";
-      var v = new View(cv, "dark"); v.setData(d.nodes, d.links, d.center);
+      var v = new View(cv, pageTheme()); v.setData(d.nodes, d.links, d.center);
       var cap = document.getElementById(canvasId + "-cap");
       if (cap) {
         var more = d.total > d.shown ? (" (showing the " + d.shown + " most-connected of " + d.total + ")") : "";
@@ -261,7 +285,7 @@
     var back = document.getElementById(cfg.back);
     var search = document.getElementById(cfg.search);
     var legend = document.getElementById(cfg.legend);
-    var v = new View(cv, "dark");
+    var v = new View(cv, pageTheme());
     var state = { level: "overview", label: "" };
     var layersEl = document.getElementById(cfg.layers);
     // The transparencies — each a plane/system; view one alone, or stack them for the whole picture.

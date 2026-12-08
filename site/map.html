@@ -7,35 +7,31 @@
 <meta name="robots" content="noindex">
 <title>The Map</title>
 <meta name="description" content="The whole engine on one page: the flow, the three surfaces, the live subsystem health, and the constellation of the keeping.">
+<link rel="stylesheet" href="/look.css">
 <style>
-@font-face{font-family:"Spectral";font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/spectral-500.woff2) format("woff2")}
-@font-face{font-family:"Spectral";font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/spectral-600.woff2) format("woff2")}
-@font-face{font-family:"Spectral";font-style:italic;font-weight:400;font-display:swap;src:url(/fonts/spectral-400i.woff2) format("woff2")}
-@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/plexsans-400.woff2) format("woff2")}
-@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/plexsans-600.woff2) format("woff2")}
-@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/plexmono-400.woff2) format("woff2")}
 :root{
-  --bg:#0b0e13; --panel:#121924; --panel-2:#0e151e; --line:#223040; --line-soft:#1a2531;
-  --ink:#e7edf3; --ink-soft:#9db0c0; --ink-faint:#66788a;
-  --seal:#3bb6a3; --seal-dim:rgba(59,182,163,.14);
-  --degraded:#d99a3c; --degraded-dim:rgba(217,154,60,.15);
-  --out:#d9694a; --out-dim:rgba(217,105,74,.15);
+  /* the one look (2026-12-08): this page's names point at the look's tokens; the three faces keep their colours */
+  --panel-2:color-mix(in srgb,var(--bg) 50%,var(--panel)); --line-soft:color-mix(in srgb,var(--ink) 7%,transparent);
+  --ink-soft:var(--soft); --ink-faint:var(--faint);
+  --seal:var(--accent); --seal-dim:color-mix(in srgb,var(--accent) 14%,transparent);
+  --degraded:var(--partial); --degraded-dim:color-mix(in srgb,var(--partial) 15%,transparent);
+  --out:var(--broken); --out-dim:color-mix(in srgb,var(--broken) 15%,transparent);
   --com:#3bb6a3; --org:#c9a24a; --tv:#8a7fd6;
 }
 *{box-sizing:border-box}
 body{margin:0; background:var(--bg); color:var(--ink);
-  font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; font-size:15.5px; line-height:1.55;
-  background-image:radial-gradient(1200px 500px at 70% -10%, rgba(59,182,163,.06), transparent 60%);}
+  font-family:var(--sans); font-size:15.5px; line-height:1.55;
+  background-image:radial-gradient(1200px 500px at 70% -10%, color-mix(in srgb,var(--accent) 6%,transparent), transparent 60%);}
 .wrap{max-width:1180px; margin:0 auto; padding:0 clamp(1rem,3.5vw,2.4rem)}
-h1,h2,h3{font-family:"Spectral",Georgia,serif; font-weight:500; letter-spacing:-.01em; text-wrap:balance}
+h1,h2,h3{font-family:var(--serif); font-weight:500; letter-spacing:-.01em; text-wrap:balance}
 a{color:inherit}
-.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
-.eyebrow{font-family:"IBM Plex Mono",monospace; font-size:.68rem; letter-spacing:.22em; text-transform:uppercase; color:var(--seal)}
+.mono{font-family:var(--mono)}
+.eyebrow{font-family:var(--mono); font-size:.68rem; letter-spacing:.22em; text-transform:uppercase; color:var(--seal)}
 .tnum{font-variant-numeric:tabular-nums}
 
-header.bar{position:sticky; top:0; z-index:10; background:rgba(11,14,19,.85); backdrop-filter:blur(8px); border-bottom:1px solid var(--line-soft)}
+header.bar{position:sticky; top:0; z-index:10; background:color-mix(in srgb,var(--bg) 85%,transparent); backdrop-filter:blur(8px); border-bottom:1px solid var(--line-soft)}
 .bar .wrap{display:flex; align-items:center; gap:1rem; height:56px}
-.brand{font-family:"Spectral",serif; font-weight:600; display:flex; align-items:center; gap:.5rem}
+.brand{font-family:var(--serif); font-weight:600; display:flex; align-items:center; gap:.5rem}
 .brand .mk{width:13px; height:13px; border:2px solid var(--seal); border-radius:50%}
 .bar nav{margin-left:auto; display:flex; gap:1.3rem; font-size:.88rem}
 .bar nav a{color:var(--ink-soft); text-decoration:none} .bar nav a:hover{color:var(--seal)}
@@ -52,17 +48,17 @@ section.blk{padding:1.6rem 0}
 .flow{display:grid; grid-template-columns:repeat(4,1fr) auto; gap:.5rem; align-items:stretch}
 @media(max-width:760px){.flow{grid-template-columns:1fr 1fr}}
 .stage{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:.85rem .95rem; position:relative}
-.stage b{display:block; font-family:"Spectral",serif; font-size:1.02rem; color:var(--ink)}
+.stage b{display:block; font-family:var(--serif); font-size:1.02rem; color:var(--ink)}
 .stage span{display:block; font-size:.8rem; color:var(--ink-soft); margin-top:.2rem}
 .stage.split{background:linear-gradient(90deg,var(--panel) 50%,var(--panel-2) 50%)}
-.kernel{margin-top:.7rem; font-family:"IBM Plex Mono",monospace; font-size:.76rem; color:var(--ink-faint); letter-spacing:.02em}
+.kernel{margin-top:.7rem; font-family:var(--mono); font-size:.76rem; color:var(--ink-faint); letter-spacing:.02em}
 .kernel b{color:var(--seal); font-weight:400}
 
 /* surfaces */
 .surfaces{display:grid; grid-template-columns:repeat(3,1fr); gap:.9rem}
 @media(max-width:760px){.surfaces{grid-template-columns:1fr}}
 .surf{background:var(--panel); border:1px solid var(--line); border-left-width:3px; border-radius:10px; padding:1rem 1.1rem}
-.surf .d{font-family:"IBM Plex Mono",monospace; font-size:.82rem; font-weight:600}
+.surf .d{font-family:var(--mono); font-size:.82rem; font-weight:600}
 .surf h3{font-size:1.05rem; margin:.35rem 0 .3rem} .surf p{margin:0; font-size:.86rem; color:var(--ink-soft)}
 .surf.com{border-left-color:var(--com)} .surf.com .d{color:var(--com)}
 .surf.org{border-left-color:var(--org)} .surf.org .d{color:var(--org)}
@@ -72,13 +68,13 @@ section.blk{padding:1.6rem 0}
 .counts{display:grid; grid-template-columns:repeat(5,1fr); gap:1px; background:var(--line-soft); border:1px solid var(--line-soft); border-radius:10px; overflow:hidden}
 @media(max-width:640px){.counts{grid-template-columns:1fr 1fr 1fr}}
 .count{background:var(--panel); padding:1rem .9rem}
-.count .v{font-family:"Spectral",serif; font-size:1.7rem; color:var(--ink); line-height:1}
-.count .k{font-family:"IBM Plex Mono",monospace; font-size:.66rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-faint); margin-top:.4rem}
+.count .v{font-family:var(--serif); font-size:1.7rem; color:var(--ink); line-height:1}
+.count .k{font-family:var(--mono); font-size:.66rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-faint); margin-top:.4rem}
 
 /* subsystems */
 .course{display:inline-flex; align-items:baseline; gap:.5rem; padding:.3rem .7rem; border:1px solid var(--line); border-radius:999px; background:var(--panel)}
-.course b{font-family:"Spectral",serif; font-size:1.1rem; color:var(--seal)}
-.course span{font-size:.72rem; color:var(--ink-faint); font-family:"IBM Plex Mono",monospace; letter-spacing:.08em; text-transform:uppercase}
+.course b{font-family:var(--serif); font-size:1.1rem; color:var(--seal)}
+.course span{font-size:.72rem; color:var(--ink-faint); font-family:var(--mono); letter-spacing:.08em; text-transform:uppercase}
 .subs{display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:.6rem; margin-top:1rem}
 .sub{background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:.7rem .8rem; display:flex; align-items:center; gap:.6rem}
 .sub .dot{width:9px; height:9px; border-radius:50%; flex:none; box-shadow:0 0 0 3px transparent}
@@ -86,9 +82,9 @@ section.blk{padding:1.6rem 0}
 .sub.degraded .dot{background:var(--degraded); box-shadow:0 0 8px var(--degraded)}
 .sub.out .dot{background:var(--out); box-shadow:0 0 8px var(--out)}
 .sub .nm{flex:1; font-size:.86rem; color:var(--ink)}
-.sub .hc{font-family:"IBM Plex Mono",monospace; font-size:.78rem; color:var(--ink-faint)}
-.sub.degraded{border-color:rgba(217,154,60,.4); background:var(--degraded-dim)}
-.sub.out{border-color:rgba(217,105,74,.5); background:var(--out-dim)}
+.sub .hc{font-family:var(--mono); font-size:.78rem; color:var(--ink-faint)}
+.sub.degraded{border-color:color-mix(in srgb,var(--partial) 40%,transparent); background:var(--degraded-dim)}
+.sub.out{border-color:color-mix(in srgb,var(--broken) 50%,transparent); background:var(--out-dim)}
 .legend-status{display:flex; gap:1.1rem; margin-top:.8rem; font-size:.76rem; color:var(--ink-faint); flex-wrap:wrap}
 .legend-status i{display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:.35rem}
 /* the body constellation */
@@ -132,7 +128,7 @@ section.blk{padding:1.6rem 0}
 @media(max-width:640px){.mine-cols{grid-template-columns:1fr}}
 #deck .item,#board .item{background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:.6rem .7rem; margin-bottom:.5rem}
 #deck .t,#board .t{font-size:.9rem}
-#deck .m,#board .m{font-family:"IBM Plex Mono",monospace; font-size:.72rem; color:var(--ink-faint)}
+#deck .m,#board .m{font-family:var(--mono); font-size:.72rem; color:var(--ink-faint)}
 #deck .d,#board .d{font-size:.85rem; color:var(--ink-soft); margin-top:.25rem}
 #mine .empty{color:var(--ink-faint); font-size:.85rem}
 #verses{resize:vertical}
@@ -140,8 +136,8 @@ section.blk{padding:1.6rem 0}
 /* the library's media (the format transparency) */
 #media .fmt{margin-bottom:1.1rem}
 #media .fmt-h{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:.3rem}
-#media .fmt-label{font-family:"Spectral",serif; font-size:1.05rem}
-#media .fmt-n{font-family:"IBM Plex Mono",monospace; font-size:.8rem; color:var(--ink-faint)}
+#media .fmt-label{font-family:var(--serif); font-size:1.05rem}
+#media .fmt-n{font-family:var(--mono); font-size:.8rem; color:var(--ink-faint)}
 #media .fmt-bar{height:8px; background:var(--panel); border-radius:4px; overflow:hidden; margin-bottom:.45rem}
 #media .fmt-bar i{display:block; height:100%; background:var(--seal)}
 #media .fmt-secs{display:flex; flex-wrap:wrap; gap:.35rem}
@@ -173,7 +169,7 @@ footer a{color:var(--ink-soft); text-decoration:none} footer a:hover{color:var(-
       <div class="stage"><b>Discern</b><span>classify &amp; clarify: crisis first, then the kind</span></div>
       <div class="stage split"><b>Verify &nbsp;|&nbsp; Find</b><span>check it deterministically &mdash; or go find &amp; cite the source</span></div>
       <div class="stage"><b>Seal</b><span>verdict + worked trail + a permanent, re-checkable receipt</span></div>
-      <div class="stage" style="display:flex;align-items:center;justify-content:center;font-family:'Spectral',serif;color:var(--seal)">&rarr;</div>
+      <div class="stage" style="display:flex;align-items:center;justify-content:center;font-family:var(--serif);color:var(--seal)">&rarr;</div>
     </div>
     <div class="kernel">the kernel beneath every step: <b>find</b> &middot; <b>distinguish</b> &middot; <b>verify</b> &middot; <b>preserve the trail</b> &middot; <b>never silently upgrade authority</b> &mdash; a conduit, not the source; nothing generated.</div>
   </section>
@@ -441,12 +437,19 @@ footer a{color:var(--ink-soft); text-decoration:none} footer a:hover{color:var(-
 
   // THE BODY as a constellation — the polymathic connection, fractal: subsystems drawn the way the
   // cards are (a force graph). Nodes = parts (colour=health, size=how wired), edges = real import links.
+  // the one look: the body is drawn in the page's tokens, read at draw time, and drawn again when the theme changes
+  var lastBody=null;
+  function redrawBody(){ if(lastBody) drawBody(lastBody); }
+  if(window.MutationObserver) new MutationObserver(redrawBody).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+  if(window.matchMedia){ var mqBody=window.matchMedia("(prefers-color-scheme: dark)"); if(mqBody.addEventListener) mqBody.addEventListener("change",redrawBody); }
   function drawBody(d){
     var cv=document.getElementById("bodyCanvas"); if(!cv) return;
+    lastBody=d;
+    var css=getComputedStyle(document.documentElement), tok=function(n,f){ return (css.getPropertyValue(n)||"").trim()||f; };
     var dpr=window.devicePixelRatio||1, W=cv.clientWidth||600, H=cv.clientHeight||360;
     cv.width=W*dpr; cv.height=H*dpr; var ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
     var subs=d.subsystems||[], edges=(d.graph&&d.graph.edges)||[];
-    var COL={connected:"#3bb6a3",degraded:"#d99a3c",out:"#d9694a"};
+    var COL={connected:tok("--accent","#3bb6a3"),degraded:tok("--partial","#d99a3c"),out:tok("--broken","#d9694a")};
     var idx={}, nodes=subs.map(function(s,i){ idx[s.slug]=i;
       var it=s.integration||{}; return {slug:s.slug, name:(s.name||s.slug).split(" / ")[0],
         st:(s.live&&s.live.status)||"connected", deg:it.degree||0, iso:it.status==="isolated",
@@ -466,14 +469,14 @@ footer a{color:var(--ink-soft); text-decoration:none} footer a:hover{color:var(-
     }
     ctx.clearRect(0,0,W,H);
     links.forEach(function(l){ var a=nodes[l.s],b=nodes[l.t];
-      ctx.strokeStyle="rgba(150,172,192,.16)"; ctx.lineWidth=1; ctx.beginPath();
+      ctx.strokeStyle=tok("--line","rgba(150,172,192,.16)"); ctx.lineWidth=1; ctx.beginPath();
       ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); });
-    ctx.font='600 11px "IBM Plex Sans",sans-serif'; ctx.textAlign="center"; ctx.textBaseline="alphabetic";
-    nodes.forEach(function(n){ var r=6+Math.min(11,n.deg), c=COL[n.st]||"#3bb6a3";
+    ctx.font='600 11px '+tok("--sans","sans-serif"); ctx.textAlign="center"; ctx.textBaseline="alphabetic";
+    nodes.forEach(function(n){ var r=6+Math.min(11,n.deg), c=COL[n.st]||COL.connected;
       ctx.beginPath(); ctx.arc(n.x,n.y,r,0,6.2832); ctx.fillStyle=c; ctx.fill();
-      if(n.iso){ ctx.strokeStyle="#d9694a"; ctx.lineWidth=2; ctx.setLineDash([3,3]);
+      if(n.iso){ ctx.strokeStyle=COL.out; ctx.lineWidth=2; ctx.setLineDash([3,3]);
         ctx.beginPath(); ctx.arc(n.x,n.y,r+5,0,6.2832); ctx.stroke(); ctx.setLineDash([]); }
-      ctx.fillStyle="#d3dee8"; ctx.fillText(n.name, n.x, n.y-r-4); });
+      ctx.fillStyle=tok("--ink","#d3dee8"); ctx.fillText(n.name, n.x, n.y-r-4); });
   }
 
   // the constellation — the renderer that was written for this page
