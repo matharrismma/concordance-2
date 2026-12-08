@@ -189,6 +189,19 @@ def test_the_handler_sends_a_clean_address_to_its_page(server):
     assert _raw_get(server, "/capabilities")[0] == 200       # an API route is never moved
 
 
+def test_a_page_moved_to_org_is_sent_there_in_one_hop(server):
+    """2026-12-08, read live: .com/bible answered 301 to .org/bible, which answered 301 to .org/bible.html. A bare
+    address of a page moved to .org now goes straight to the .org page's own address, query kept."""
+    status, h = _raw_get(server, "/bible")
+    assert status == 301 and h["location"] == "https://narrowhighway.org/bible.html"
+    status, h = _raw_get(server, "/read?book=John")
+    assert status == 301 and h["location"] == "https://narrowhighway.org/read.html?book=John"
+    status, h = _raw_get(server, "/bible.html")
+    assert status == 301 and h["location"] == "https://narrowhighway.org/bible.html"
+    status, h = _raw_get(server, "/encyclopedia")                # no page of that name here: the path is kept
+    assert status == 301 and h["location"] == "https://narrowhighway.org/encyclopedia"
+
+
 def test_root_is_index():
     assert resolve_site_file(SITE, "/") == (SITE / "index.html").resolve()
 

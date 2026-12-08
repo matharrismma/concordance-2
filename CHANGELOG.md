@@ -2,6 +2,17 @@
 
 ## 2026-12-08
 
+- A page moved to .org is sent there in one hop: `.com/bible` answered 301 to `.org/bible`, which answered 301 to
+  `.org/bible.html`. A bare address of a moved page now goes straight to the .org page's own address, query kept.
+
+- The Walk page deals its hands in place. It showed each situation's raw count ("354117 cards") on a page a person
+  in trouble may reach: the counts are gone, and the fullest hands still come first. Its "whole hand" link and its
+  33 subjects sent a person to `/deck/open`, the agents' JSON: a situation now deals 12 cards and "More cards" deals
+  the most the engine gives (60) in place, and a subject opens its hand under the subjects, one at a time. The
+  Workshop hall card linked `/workshop`, an operator-only JSON queue that answers 403; it opens `workshop.html`. A
+  test now holds every page to it: a link names a page, and the six links to the machine's JSON that are kept on
+  purpose (identity, capabilities, components, benchmarks, seals) are named with why.
+
 - The shell and the look are asked of the network first. The first load after the one bar shipped came with the
   page fresh (its menu gone) and `shell.js` stale from the offline worker's cache, without the rooms that replaced
   the menu: one load with no links but the bar. `shell.js` had never been on the worker's network-first list, and
