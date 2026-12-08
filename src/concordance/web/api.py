@@ -4370,6 +4370,10 @@ def build_server(host: str = "127.0.0.1", port: int = 8000, surface: str = "secu
                 org = redirect_for(surface, u.path)
                 if org is not None:
                     return self._redirect(301, org + (("?" + u.query) if u.query else ""))
+                # one address per page (2026-12-08): a bare /x whose page is x.html is sent there
+                kept = one_address(site, u.path, u.query)
+                if kept is not None:
+                    return self._redirect(301, kept)
                 return self._static(u.path)
             q = {k: v[0] for k, v in parse_qs(u.query).items()}
             body = None
@@ -4552,6 +4556,34 @@ def resolve_site_file(site, path: str):
     if not fp.is_relative_to(site) or not fp.is_file():
         return None
     return fp
+
+
+def one_address(site, path: str, query: str = ""):
+    """ONE ADDRESS PER PAGE (the owner, 2026-12-08, agreeing to the UX review's decision 4): the Location a bare
+    clean path is sent to, or None when it is served as it is.
+
+    Every page answered at both /x and /x.html since 2026-08-22, so one page had two addresses: shared, cached and
+    counted twice. /x.html is the address kept, because it is the one in use: 113 links in the site, 185 in the
+    engine's replies (ask's /desk.html#find among them), the sitemap and the canonical tags. A bare /x whose only
+    file is x.html answers 301 to /x.html with its query kept, so whatever was typed or bookmarked still arrives.
+
+    Not moved: /, a directory, a path with an extension, a path that is a file of its own, a path with no page,
+    and a page whose .html address is itself retired. /tv.html is retired to narrowhighway.tv/, which serves /tv by
+    a Caddy rewrite, so /tv keeps its clean address or the two would loop. API paths never reach here: the static
+    branch runs only for paths that are not API routes."""
+    rel = (path or "").lstrip("/")
+    if not rel or rel.endswith("/"):
+        return None
+    last = rel.rsplit("/", 1)[-1]
+    if "." in last:
+        return None
+    twin = "/" + rel + ".html"
+    if twin in _RETIRED:
+        return None
+    fp = resolve_site_file(site, path)
+    if fp is None or fp.name != last + ".html":
+        return None
+    return twin + (("?" + query) if query else "")
 
 
 def home_for(surface: str, site, path: str) -> str:
