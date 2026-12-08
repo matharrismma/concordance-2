@@ -2,6 +2,15 @@
 
 ## 2026-12-08
 
+- The shell and the look are asked of the network first. The first load after the one bar shipped came with the
+  page fresh (its menu gone) and `shell.js` stale from the offline worker's cache, without the rooms that replaced
+  the menu: one load with no links but the bar. `shell.js` had never been on the worker's network-first list, and
+  nine files the pages load were not (`shell.js`, `look.css`, `styles.css`, `speak.js`, `redact.js`,
+  `nh-listen.js`, `nh-keys.js`, `nh-caps.js`, `graph.js`). The list is now every script and stylesheet a page loads
+  from this site, `shell.js` travels offline with `look.css`, and `tests/test_one_look.py` holds every page, and
+  the engine's card pages, to it. Seen in a browser: under the old worker a changed `shell.js` came back stale,
+  under the new one fresh. The cache is not bumped, as before: nothing carried offline is taken away.
+
 - One look, for 32 pages. The desk's tokens (Spectral to read, Plex to work, Plex Mono for labels, the teal accent,
   its verdict colours, light and dark) now live once, in `site/look.css`. A page takes the look by linking it and
   naming its tokens: where a page had names of its own (`--void`, `--gold`, `--walnut`, `--rule`, `--brass`), they

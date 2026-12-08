@@ -93,3 +93,49 @@ def test_the_look_is_carried_offline_and_its_fonts_ship():
     assert "'/look.css'" in core
     for src in re.findall(r'url\((/fonts/[^)]+)\)', LOOK):
         assert (SITE / src.lstrip("/")).exists(), src
+
+
+def _local_assets(text):
+    """Every script and stylesheet a page loads from this site, as the path the worker sees."""
+    found = set()
+    for tag in re.findall(r"<script\b[^>]*>", text):
+        m = re.search(r"""\bsrc=["']?([^"'\s>]+)""", tag)
+        if m:
+            found.add(m.group(1))
+    for tag in re.findall(r"<link\b[^>]*>", text):
+        if "stylesheet" in tag:
+            m = re.search(r"""\bhref=["']?([^"'\s>]+)""", tag)
+            if m:
+                found.add(m.group(1))
+    out = set()
+    for src in found:
+        src = src.split("?")[0].split("#")[0]
+        if src.startswith(("http:", "https:", "//", "data:", "/vendor/")):
+            continue
+        path = "/" + src.lstrip("./").lstrip("/")
+        if (SITE / path.lstrip("/")).is_file():
+            out.add(path)
+    return out
+
+
+def test_every_script_and_stylesheet_a_page_loads_is_asked_of_the_network_first():
+    """2026-12-08, the first load after the one bar shipped: the page came fresh with its menu gone and shell.js came
+    stale from the worker's cache without the rooms, so that load had no links but the bar. A file that decides what a
+    page does or shows must be network-first (sw.js SHELL), with the cached copy for no network. The engine's own
+    pages (card, seal) count too."""
+    sw = (SITE / "sw.js").read_text(encoding="utf-8")
+    shell = set(re.findall(r"'(/[^']+)'", sw[sw.index("const SHELL"):sw.index("];", sw.index("const SHELL"))]))
+    loaded = {}
+    sources = list(SITE.glob("*.html")) + [ROOT / "src" / "concordance" / "web" / "api.py"]
+    for p in sources:
+        for a in _local_assets(p.read_text(encoding="utf-8", errors="replace").replace('\\"', '"')):
+            loaded.setdefault(a, p.name)
+    assert {"/shell.js", "/look.css"} <= set(loaded), sorted(loaded)
+    stale = {a: page for a, page in loaded.items() if a not in shell}
+    assert not stale, f"loaded by a page but served stale-while-revalidate: {stale}"
+
+
+def test_the_shell_travels_offline():
+    sw = (SITE / "sw.js").read_text(encoding="utf-8")
+    core = sw[sw.index("const CORE"):sw.index("];", sw.index("const CORE"))]
+    assert "'/shell.js'" in core, "the pages' only links are drawn by shell.js; offline they need it"
