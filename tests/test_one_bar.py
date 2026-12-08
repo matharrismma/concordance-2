@@ -1,0 +1,106 @@
+"""ONE BAR (2026-12-08: the owner agreed to the UX review's decision 3, retire each page's own menu and keep
+only the shell bar). Eleven pages drew a menu of their own under the shell's five doors, and the menus
+disagreed: one page was "Signposts" on three of them and "Prophecy" on three others, /#verify opened the
+home, and /plow answered JSON. Their links now live in one place, shell.js ROOMS, drawn as a second row on
+the pages inside that door. These tests keep it one place."""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE = ROOT / "site"
+SHELL = (SITE / "shell.js").read_text(encoding="utf-8")
+
+# A <nav> that is not a menu of pages. Each is named with why.
+NOT_A_MENU = {
+    # in-page tab strips: CONTROLS that switch the view on the page, not routes (CLOSED_STYLE spares them too)
+    ("golf.html", 'class="tabs"'), ("grappling.html", 'class="tabs"'), ("music.html", 'class="tabs"'),
+    ("provision.html", 'class="tabs"'), ("wisdom.html", 'class="tabs"'),
+    # index.html is the last landing home_for falls back to (served only with no console.html and no desk);
+    # its door grid is the page's content, the five doors drawn as cards, and its top strip holds buttons
+    ("index.html", 'class="top"'), ("index.html", 'id="desk"'),
+}
+
+
+def _rooms():
+    """shell.js ROOMS, read as text: {door: [(label, href), ...]}."""
+    block = SHELL[SHELL.index("var ROOMS = {"):]
+    block = block[:block.index("\n  };")]
+    out, door = {}, None
+    for line in block.splitlines():
+        m = re.match(r'\s*(\w+): \[', line)
+        if m:
+            door = m.group(1)
+            out[door] = []
+        m = re.search(r'label: "([^"]+)",\s*href: "([^"]+)"', line)
+        if m:
+            out[door].append((m.group(1), m.group(2)))
+    return out
+
+
+def _section_map():
+    body = SHELL[SHELL.index("function activeSection()"):]
+    body = body[:body.index("return map[p]")]
+    return dict(re.findall(r'"(/[a-z0-9_-]+\.html)": "(\w+)"', body))
+
+
+def test_no_page_carries_a_menu_of_its_own():
+    menus = []
+    for p in sorted(SITE.glob("*.html")):
+        s = p.read_text(encoding="utf-8")
+        if "/shell.js" not in s:
+            continue
+        for m in re.finditer(r'<nav\b([^>]*)>(.*?)</nav>', s, re.S):
+            attrs = m.group(1)
+            if any(p.name == page and mark in attrs for page, mark in NOT_A_MENU):
+                continue
+            menus.append(f"{p.name}: <nav{attrs}>")
+    assert not menus, ("a page draws its own menu under the shell bar; put its links in shell.js ROOMS: "
+                       + "; ".join(menus))
+
+
+def test_every_room_is_a_page_that_ships_and_lives_behind_its_door():
+    rooms, section = _rooms(), _section_map()
+    assert set(rooms) == {"word", "walk", "keep"}, rooms.keys()
+    for door, items in rooms.items():
+        assert items, door
+        for label, href in items:
+            page = href.split("?")[0]
+            assert (SITE / page.lstrip("/")).exists(), f"{door}: {label} -> {href} does not ship"
+            # a room is drawn on the pages of its door, so it must open a page of that door, or the row
+            # would vanish under the reader's hand (The patterns is the one view of a find page, named here)
+            if href != "/explore.html?view=strategy":
+                assert section.get(page) == door, f"{label} ({page}) is not inside the {door} door"
+
+
+def test_each_page_of_a_door_with_rooms_is_one_of_its_rooms():
+    """A page inside a door that has rooms but is not in the row would be a page with no way back to
+    itself and no mark on the row; name it there or move it to another door. The halls' own rooms (golf,
+    grappling, music, provision, systems) are reached from the halls, which is in the row."""
+    rooms, section = _rooms(), _section_map()
+    named = {href.split("?")[0] for items in rooms.values() for _, href in items}
+    halls = {"/golf.html", "/grappling.html", "/music.html", "/provision.html", "/systems.html"}
+    loose = sorted(p for p, door in section.items() if door in rooms and p not in named and p not in halls)
+    assert not loose, loose
+
+
+def test_no_room_takes_a_hop_or_opens_json():
+    """The two broken links the old menus carried, pinned shut: /#verify (the home, not a verifier) and
+    /plow (the plow's JSON door, not its page)."""
+    for _, href in [it for items in _rooms().values() for it in items]:
+        assert href.startswith("/") and href.split("?")[0].endswith(".html"), href
+    assert 'href: "/#verify"' not in SHELL
+    assert 'href: "/plow"' not in SHELL
+    for p in SITE.glob("*.html"):
+        s = p.read_text(encoding="utf-8")
+        assert 'href="/#verify"' not in s and 'href="/plow"' not in s, p.name
+    # the engine's card pages said the same; the desk opens its Check door at #check
+    from concordance.web.api import render_card_html
+    _, html = render_card_html("x", {"id": "x", "title": "x", "body": "x"})
+    assert "/#verify" not in html and "/desk.html#check" in html
+
+
+def test_a_closed_face_draws_no_rooms():
+    """The reach face is closed (no nav, CLOSED_STYLE); the rooms row is drawn only where the doors are."""
+    assert "if (!closed && ROOMS[sec])" in SHELL

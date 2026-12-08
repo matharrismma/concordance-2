@@ -564,7 +564,7 @@ def render_card_html(card_id: str, card: Optional[Dict[str, Any]]) -> Tuple[int,
             f"<footer class=site><p>A record from the keeping — found and cited, never generated. "
             f"<a href=/search>Search the keeping →</a></p>"
             f"<p class=muted style=\"font-size:.82rem\">"
-            f"Every claim here can be checked: <a href=\"/#verify\">verify one yourself ↗</a>"
+            f"Every claim here can be checked: <a href=\"/desk.html#check\">verify one yourself ↗</a>"
             f" · members keep and share their own in <a href=\"/fellowship.html\">the fellowship ↗</a>"
             f" · <a href=\"/llms.txt\">if you are an agent, start here ↗</a></p></footer></main>"
             f"<script src=/graph.js defer></script>"
