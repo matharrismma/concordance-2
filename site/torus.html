@@ -2,16 +2,18 @@
 <meta name=viewport content="width=device-width,initial-scale=1">
 <script src="/shell.js"></script>
 <title>The Torus</title>
+<link rel="stylesheet" href="/look.css">
 <style>
-  :root{color-scheme:dark}
+  /* the one look (2026-12-08): the page follows the reader's light or dark; the stage is the night plate the torus
+     is shaded against (far points dim toward it), so it and its tooltip keep their own colours */
   *{box-sizing:border-box}
-  body{margin:0;background:#12100c;color:#e8dfc9;font-family:Georgia,'Iowan Old Style',serif}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif)}
   .wrap{max-width:1200px;margin:0 auto;padding:1.5rem 1rem 3rem}
-  a.home{color:#8a8172;font:400 .8rem system-ui,sans-serif;text-decoration:none}
-  a.home:hover{color:#c69a4a}
-  h1{color:#c69a4a;font-weight:400;font-size:1.8rem;margin:.35rem 0 .2rem}
-  p.lede{color:#a99c82;max-width:60rem;line-height:1.6;font-size:1rem}
-  p.lede b{color:#cbbfa4;font-weight:400}
+  a.home{color:var(--faint);font:400 .8rem var(--sans);text-decoration:none}
+  a.home:hover{color:var(--accent)}
+  h1{color:var(--accent);font-weight:400;font-size:1.8rem;margin:.35rem 0 .2rem}
+  p.lede{color:var(--soft);max-width:60rem;line-height:1.6;font-size:1rem}
+  p.lede b{color:var(--ink);font-weight:400}
   .stage{position:relative;margin:1rem 0 0;border:1px solid #241f18;border-radius:12px;
     background:radial-gradient(120% 120% at 50% 35%,#151209 0%,#100e0a 70%,#0c0a07 100%);overflow:hidden;
     aspect-ratio:16/11;touch-action:none;cursor:grab}
@@ -19,20 +21,20 @@
   canvas{display:block;width:100%;height:100%}
   .tip{position:absolute;pointer-events:none;opacity:0;transition:opacity .1s;max-width:19rem;
     background:#1c1811;border:1px solid #3a3427;border-radius:8px;padding:.5rem .65rem;
-    font:400 .78rem/1.45 system-ui,sans-serif;color:#e8dfc9;box-shadow:0 8px 30px -12px #000;z-index:5}
+    font:400 .78rem/1.45 var(--sans);color:#e8dfc9;box-shadow:0 8px 30px -12px #000;z-index:5}
   .tip b{color:#e6c374;font-weight:600} .tip .dim{color:#a99c82}
-  .tip .eq{font-family:ui-monospace,'Cascadia Code',Menlo,monospace;font-size:.72rem;color:#cbbfa4;
+  .tip .eq{font-family:var(--mono);font-size:.72rem;color:#cbbfa4;
     display:block;margin-top:.25rem}
   .controls{display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;align-items:center;margin:.85rem 0 0;
-    font:400 .82rem system-ui,sans-serif;color:#a99c82}
+    font:400 .82rem var(--sans);color:var(--soft)}
   .controls label{display:inline-flex;align-items:center;gap:.35rem;cursor:pointer;user-select:none}
-  .controls input{accent-color:#c69a4a}
-  .controls .btn{background:#1c1811;border:1px solid #3a3427;color:#cbbfa4;border-radius:6px;
+  .controls input{accent-color:var(--accent)}
+  .controls .btn{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:6px;
     padding:.28rem .6rem;cursor:pointer;font:inherit}
-  .controls .btn:hover{border-color:#c69a4a;color:#e6c374}
-  .legend{font:400 .8rem system-ui,sans-serif;color:#a99c82;margin:.9rem 0 0;line-height:1.9}
-  .foot{color:#7d745f;font-size:.8rem;margin-top:1.1rem;max-width:60rem;line-height:1.55}
-  noscript .ns{display:block;margin:1rem 0;padding:1rem;border:1px solid #3a3427;border-radius:10px;color:#cbbfa4}
+  .controls .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .legend{font:400 .8rem var(--sans);color:var(--soft);margin:.9rem 0 0;line-height:1.9}
+  .foot{color:var(--faint);font-size:.8rem;margin-top:1.1rem;max-width:60rem;line-height:1.55}
+  noscript .ns{display:block;margin:1rem 0;padding:1rem;border:1px solid var(--line);border-radius:10px;color:var(--ink)}
 </style></head>
 <body><div class=wrap>
 <h1>The Torus</h1>
@@ -49,11 +51,11 @@ nothing peripheral. <b>Drag to turn it</b> (or let it drift). 408 calculations &
   <div class="tip" id="tip"></div>
 </div>
 <noscript><div class="ns">This view turns the Atlas in your browser and needs JavaScript. The same body is
-laid out flat in <a href="/explore.html" style="color:#c69a4a">the interactive Atlas</a> and
-<a href="/spiral.html" style="color:#c69a4a">the spiral</a>.</div></noscript>
+laid out flat in <a href="/explore.html" style="color:var(--accent)">the interactive Atlas</a> and
+<a href="/spiral.html" style="color:var(--accent)">the spiral</a>.</div></noscript>
 
 <div class="controls">
-  <label><input type="checkbox" id="cForm" checked> form&nbsp;rings <span style="color:#7d745f">(bridges)</span></label>
+  <label><input type="checkbox" id="cForm" checked> form&nbsp;rings <span style="color:var(--faint)">(bridges)</span></label>
   <label><input type="checkbox" id="cDom"> domain&nbsp;rings</label>
   <label><input type="checkbox" id="cMaster"> master&nbsp;equations</label>
   <label><input type="checkbox" id="cSpin" checked> auto-turn</label>

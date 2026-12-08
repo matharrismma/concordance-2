@@ -177,55 +177,58 @@ _SHELL = r"""<!doctype html><html lang=en><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
 <script src="/shell.js"></script>
 <title>Atlas</title>
+<link rel="stylesheet" href="/look.css">
 <style>
-:root{--bg:#0f0d09;--ink:#e8dfc9;--dim:#a99c82;--faint:#7d745f;--gold:#c69a4a;--gold2:#e6c374;--line:#241f18;--panel:#15120d}
+/* the one look (2026-12-08): the panel follows the reader's light or dark; the figure is drawn on its own night plate
+   (the #bg rect), so the drawing keeps its colours and only what sits on the page names the page's */
+:root{--dim:var(--soft);--gold:var(--accent);--gold2:color-mix(in srgb,var(--accent) 75%,var(--ink));--plate:#0f0d09}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,'Iowan Old Style',serif}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif)}
 .wrap{display:flex;min-height:100vh}
 .figwrap{flex:1 1 63%;min-width:0;padding:.8rem 1rem;display:flex;flex-direction:column}
 .top{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.1rem 0 .3rem}
 .top h1{color:var(--gold);font-weight:400;font-size:1.2rem;margin:0;letter-spacing:.5px}
 .tabs{display:flex;gap:.25rem;flex-wrap:wrap}
-.tab{background:#161209;border:1px solid var(--line);color:var(--dim);border-radius:5px;padding:.22rem .6rem;
+.tab{background:var(--chip);border:1px solid var(--line);color:var(--dim);border-radius:5px;padding:.22rem .6rem;
   cursor:pointer;font:inherit;font-size:.8rem}
-.tab:hover{color:var(--ink)}.tab.on{background:#241a0b;color:var(--gold2);border-color:#5a4a28}
+.tab:hover{color:var(--ink)}.tab.on{background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--gold2);border-color:var(--accent)}
 .hint{color:var(--faint);font-size:.76rem;margin:0}
-#fig{width:100%;height:auto;display:block;flex:1;min-height:0}
+#fig{width:100%;height:auto;display:block;flex:1;min-height:0;background:var(--plate);border-radius:12px}
 .side{flex:0 0 34%;max-width:34%;background:var(--panel);border-left:1px solid var(--line);
   padding:.9rem 1rem 2rem;overflow-y:auto;max-height:100vh}
 .side h2{color:var(--gold2);font-weight:400;font-size:.98rem;margin:.6rem 0 .4rem;border-bottom:1px solid var(--line);padding-bottom:.25rem}
 .bar{display:flex;gap:.5rem;align-items:center;margin:0 0 .5rem}
-.reset{background:#1a1610;border:1px solid var(--line);color:var(--gold);border-radius:4px;padding:.25rem .6rem;cursor:pointer;font:inherit;font-size:.8rem}
-.reset:hover{background:#221a0c}
-.search{flex:1;background:#120f0a;border:1px solid var(--line);color:var(--ink);border-radius:4px;padding:.28rem .5rem;font:inherit;font-size:.82rem}
-.detail .eq{font-family:'DejaVu Sans Mono',monospace;color:var(--gold2);font-size:1.02rem;margin:.2rem 0;word-break:break-word}
+.reset{background:var(--chip);border:1px solid var(--line);color:var(--gold);border-radius:4px;padding:.25rem .6rem;cursor:pointer;font:inherit;font-size:.8rem}
+.reset:hover{background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+.search{flex:1;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:4px;padding:.28rem .5rem;font:inherit;font-size:.82rem}
+.detail .eq{font-family:var(--mono);color:var(--gold2);font-size:1.02rem;margin:.2rem 0;word-break:break-word}
 .detail .gist{color:var(--dim);font-size:.85rem;margin:.1rem 0 .5rem}
 .detail .fam{font-size:.78rem;margin:0 0 .5rem}.detail .fam .fdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
 .famhead{display:flex;align-items:baseline;gap:.42rem;margin:.75rem 0 .3rem;padding-left:.5rem;border-left:3px solid var(--line)}
 .famhead .fdot{width:9px;height:9px;border-radius:50%;flex:0 0 auto;align-self:center}
-.famhead b{color:var(--ink);font-weight:600;font-family:Georgia,serif;font-size:.94rem}
-.famhead .fn{color:var(--gold);font-family:'DejaVu Sans Mono',monospace;font-size:.72rem}
+.famhead b{color:var(--ink);font-weight:600;font-family:var(--serif);font-size:.94rem}
+.famhead .fn{color:var(--gold);font-family:var(--mono);font-size:.72rem}
 .famhead .fg{color:var(--faint);font-size:.75rem}
 .detail table{border-collapse:collapse;width:100%;font-size:.8rem}
-.detail td{padding:.2rem .4rem;border-top:1px solid #201c15;vertical-align:top}
+.detail td{padding:.2rem .4rem;border-top:1px solid var(--line);vertical-align:top}
 .detail td.d{color:var(--gold);white-space:nowrap;cursor:pointer}.detail td.d:hover{color:var(--gold2);text-decoration:underline}
 .detail td.s{color:var(--dim)}
 .detail .lead{color:var(--dim);font-size:.86rem}
-.mlist .row{padding:.3rem 0;border-top:1px solid #201c15;cursor:pointer;display:flex;gap:.5rem;align-items:center;font-size:.82rem}
+.mlist .row{padding:.3rem 0;border-top:1px solid var(--line);cursor:pointer;display:flex;gap:.5rem;align-items:center;font-size:.82rem}
 .mlist .row:hover{color:var(--gold2)}.mlist .sw{flex:0 0 auto;width:14px;height:3px;border-radius:2px}
 .calc{color:var(--faint);font-size:.78rem;padding:.16rem .25rem;cursor:pointer;border-radius:3px}
-.calc code{color:#8a7f63;font-family:'DejaVu Sans Mono',monospace}
-.calc:hover{background:#1c1710}.calc:hover b{color:var(--gold2)}.calc:hover code{color:var(--gold)}
-.calc b{color:#bcae8a;font-weight:400}
+.calc code{color:var(--soft);font-family:var(--mono)}
+.calc:hover{background:var(--chip)}.calc:hover b{color:var(--gold2)}.calc:hover code{color:var(--gold)}
+.calc b{color:var(--ink);font-weight:400}
 .domlink,.formlink,.thlink{color:var(--gold);cursor:pointer}.domlink:hover,.formlink:hover,.thlink:hover{color:var(--gold2);text-decoration:underline}
 .chips{display:flex;flex-wrap:wrap;gap:.3rem;margin:.3rem 0}
-.chip{background:#161209;border:1px solid var(--line);border-left-width:3px;border-radius:4px;color:var(--ink);
+.chip{background:var(--chip);border:1px solid var(--line);border-left-width:3px;border-radius:4px;color:var(--ink);
   padding:.18rem .4rem;font:inherit;font-size:.7rem;cursor:pointer}
-.chip code{font-family:'DejaVu Sans Mono',monospace}.chip .sw{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
-.chip:hover,.chip.on{background:#241a0b}
-.detail .strat .case{display:grid;grid-template-columns:4.6rem 1fr;gap:.04rem .5rem;padding:.3rem 0;border-top:1px solid #1c1710;font-size:.82rem}
-.detail .strat .failhead{margin:.5rem 0 .1rem;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:#b86a4a}
-.detail .strat .case.fail{border-left:2px solid #b86a4a;background:rgba(184,106,74,.06);padding-left:.4rem}
+.chip code{font-family:var(--mono)}.chip .sw{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.chip:hover,.chip.on{background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
+.detail .strat .case{display:grid;grid-template-columns:4.6rem 1fr;gap:.04rem .5rem;padding:.3rem 0;border-top:1px solid var(--line);font-size:.82rem}
+.detail .strat .failhead{margin:.5rem 0 .1rem;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--broken)}
+.detail .strat .case.fail{border-left:2px solid var(--broken);background:color-mix(in srgb,var(--broken) 6%,transparent);padding-left:.4rem}
 .detail .strat .case .ar{grid-row:span 2;font-size:.77rem;padding-top:.05rem}
 .detail .strat .case .who{color:var(--ink)}.detail .strat .case .when{color:var(--faint);font-size:.77rem}
 .detail .strat .case .ev{color:var(--dim);font-size:.79rem}.detail .strat .case .ev i{color:var(--faint)}
@@ -250,7 +253,7 @@ text.lbl{font-family:Georgia,serif;pointer-events:none}
       <button class=tab data-l=spiral>spiral</button>
       <button class=tab data-l=domains>domains</button>
       <button class=tab data-l=bridges>bridges</button>
-      <button class=tab data-l=strategy style="margin-left:.4rem;border-color:#5a4a28;color:#c69a4a">strategy</button>
+      <button class=tab data-l=strategy style="margin-left:.4rem;border-color:color-mix(in srgb,var(--accent) 45%,var(--line));color:var(--accent)">strategy</button>
     </div>
   </div>
   <div class=hint id=hint>Hover to preview, click to select. Selection is kept when you switch layout.</div>
@@ -572,12 +575,12 @@ function showDomain(dom){sel={type:'domain',id:dom};
 function showForm(f){sel={type:'form',id:f};const par=D.formParent[f];
   let calcs=[];for(const g in D.calcsByForm){let x=g;while(x!==undefined){if(x===f){calcs=calcs.concat(D.calcsByForm[g]);break;}x=D.formParent[x];}}
   const duals=[];D.dualities.forEach((d,i)=>{if(d[0]===f||d[1]===f)duals.push([d[0]===f?d[1]:d[0],d[2],i]);});
-  const durows=duals.map(([o,k,i])=>`<div class=row data-du="${i}"><code style="color:var(--gold)">↔ ${esc(o)}</code> <span style="color:#5f584a">${esc(k)}</span></div>`).join('');
-  const crows=calcs.map(s=>`<div class=calc data-id="${s}"><b>${esc(D.calcs[s].t)}</b> <code>${esc(D.calcs[s].f)}</code> <span style="color:#5f584a">${esc(D.calcs[s].dom)}</span></div>`).join('');
+  const durows=duals.map(([o,k,i])=>`<div class=row data-du="${i}"><code style="color:var(--gold)">↔ ${esc(o)}</code> <span style="color:var(--faint)">${esc(k)}</span></div>`).join('');
+  const crows=calcs.map(s=>`<div class=calc data-id="${s}"><b>${esc(D.calcs[s].t)}</b> <code>${esc(D.calcs[s].f)}</code> <span style="color:var(--faint)">${esc(D.calcs[s].dom)}</span></div>`).join('');
   detail.innerHTML=`<div class=eq style="color:var(--gold)">${esc(f)}</div><div class=gist>${esc(D.formEq[f]||'')}`+
     (par?` · a finer case of <span class=formlink data-form="${esc(par)}">${esc(par)}</span>`:'')+`</div>`+
-    (duals.length?`<h2>Dualities <span style="color:#5f584a">(${duals.length})</span></h2><div class=mlist>${durows}</div>`:'')+
-    `<h2>Calculations of this form <span style="color:#5f584a">(${calcs.length})</span></h2>${crows}`;
+    (duals.length?`<h2>Dualities <span style="color:var(--faint)">(${duals.length})</span></h2><div class=mlist>${durows}</div>`:'')+
+    `<h2>Calculations of this form <span style="color:var(--faint)">(${calcs.length})</span></h2>${crows}`;
   wireLinks();detail.querySelectorAll('.row[data-du]').forEach(r=>r.onclick=()=>{pinned=true;showDuality(+r.dataset.du);});
   applyHi();setCount('form: '+f);}
 function showDuality(idx){sel={type:'duality',id:idx};const d=D.dualities[idx];
@@ -586,12 +589,12 @@ function showDuality(idx){sel={type:'duality',id:idx};const d=D.dualities[idx];
   wireLinks();applyHi();setCount('duality');}
 function showTheory(th){sel={type:'theory',id:th};const calcs=Object.keys(D.calcs).filter(s=>D.calcs[s].thid===th);
   const isos=[];D.theoryIso.forEach(e=>{if(e[0]===th||e[1]===th)isos.push([e[0]===th?e[1]:e[0],e[2]]);});
-  const isorows=isos.map(([o,ev])=>`<div class=row data-th="${esc(o)}"><span class=thlink data-th="${esc(o)}">↔ ${esc(D.theoryTitles[o]||o)}</span><div style="color:#6f6555;font-size:.76rem;margin-left:.2rem">${esc(ev)}</div></div>`).join('');
-  const crows=calcs.map(s=>`<div class=calc data-id="${s}"><b>${esc(D.calcs[s].t)}</b> <code>${esc(D.calcs[s].f)}</code> <span style="color:#5f584a">${esc(D.calcs[s].dom)}</span></div>`).join('');
+  const isorows=isos.map(([o,ev])=>`<div class=row data-th="${esc(o)}"><span class=thlink data-th="${esc(o)}">↔ ${esc(D.theoryTitles[o]||o)}</span><div style="color:var(--faint);font-size:.76rem;margin-left:.2rem">${esc(ev)}</div></div>`).join('');
+  const crows=calcs.map(s=>`<div class=calc data-id="${s}"><b>${esc(D.calcs[s].t)}</b> <code>${esc(D.calcs[s].f)}</code> <span style="color:var(--faint)">${esc(D.calcs[s].dom)}</span></div>`).join('');
   detail.innerHTML=`<div class=eq style="font-family:Georgia,serif;color:var(--gold2)">${esc(D.theoryTitles[th]||th)}</div>`+
     `<div class=gist>A theory on THE FLOOR.</div>`+
-    (isos.length?`<h2>Same form as <span style="color:#5f584a">(${isos.length})</span></h2><div class=mlist>${isorows}</div>`:'')+
-    `<h2>Calculations that rest here <span style="color:#5f584a">(${calcs.length})</span></h2>${crows||'<div class=lead>none</div>'}`;
+    (isos.length?`<h2>Same form as <span style="color:var(--faint)">(${isos.length})</span></h2><div class=mlist>${isorows}</div>`:'')+
+    `<h2>Calculations that rest here <span style="color:var(--faint)">(${calcs.length})</span></h2>${crows||'<div class=lead>none</div>'}`;
   wireLinks();detail.querySelectorAll('.row[data-th]').forEach(r=>r.onclick=()=>{pinned=true;showTheory(r.dataset.th);});
   applyHi();setCount('theory');}
 function showCalc(slug){sel={type:'calc',id:slug};const c=D.calcs[slug];
@@ -621,7 +624,7 @@ document.getElementById('search').addEventListener('input',e=>{const q=e.target.
   for(const s in D.calcs){if(D.calcs[s].t.toLowerCase().includes(q)||s.includes(q))hits.push(['calc',s,D.calcs[s].t]);}
   D.domOrder.forEach(d=>{if(d.includes(q))hits.push(['dom',d,d]);});
   for(const t in D.theoryTitles){if((D.theoryTitles[t]||'').toLowerCase().includes(q))hits.push(['th',t,D.theoryTitles[t]]);}
-  const rows=hits.slice(0,40).map(([k,id,label])=>`<div class=calc data-k="${k}" data-v="${esc(id)}">${esc(label)} <span style="color:#5f584a">${k}</span></div>`).join('');
+  const rows=hits.slice(0,40).map(([k,id,label])=>`<div class=calc data-k="${k}" data-v="${esc(id)}">${esc(label)} <span style="color:var(--faint)">${k}</span></div>`).join('');
   detail.innerHTML=`<div class=lead>${hits.length} match${hits.length==1?'':'es'}</div>`+rows;
   detail.querySelectorAll('.calc[data-k]').forEach(el=>el.onclick=()=>{pinned=true;const k=el.dataset.k,v=el.dataset.v;
     if(k==='calc')showCalc(v);else if(k==='dom')showDomain(v);else showTheory(v);});});
