@@ -6,36 +6,19 @@
 <script src="/shell.js"></script>
 <title>Steward</title>
 <meta name="description" content="Steward helps you manage your money — it never moves it. Build a budget, see your savings rate, and find cost destroyed, with a sealed receipt for the arithmetic.">
+<link rel="stylesheet" href="/look.css">
 <style>
 :root{
-  --bg:#f7f6f2; --surface:#ffffff; --surface-2:#f1efe8;
-  --ink:#20241f; --ink-soft:#565f52; --ink-faint:#8a9282;
-  --line:#dcdcd0; --line-soft:#ebebe1;
-  --keep:#3a6b4a; --keep-wash:rgba(58,107,74,.09);
-  --spend:#8a4a2a; --spend-wash:rgba(138,74,42,.08);
-  --accent:#3a6b4a;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#12140f; --surface:#191c15; --surface-2:#15170f;
-    --ink:#e8ece2; --ink-soft:#aab19f; --ink-faint:#727a67;
-    --line:#2b2f22; --line-soft:#1f2318;
-    --keep:#6fbd85; --keep-wash:rgba(111,189,133,.12);
-    --spend:#d99568; --spend-wash:rgba(217,149,104,.1);
-    --accent:#6fbd85;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#12140f; --surface:#191c15; --surface-2:#15170f;
-  --ink:#e8ece2; --ink-soft:#aab19f; --ink-faint:#727a67;
-  --line:#2b2f22; --line-soft:#1f2318;
-  --keep:#6fbd85; --keep-wash:rgba(111,189,133,.12);
-  --spend:#d99568; --spend-wash:rgba(217,149,104,.1);
-  --accent:#6fbd85;
+  /* the one look (2026-12-08): this page's names point at the look's tokens; keep is what holds, spend is partial */
+  --surface:var(--panel); --surface-2:color-mix(in srgb,var(--ink) 4%,var(--panel));
+  --ink-soft:var(--soft); --ink-faint:var(--faint);
+  --line-soft:color-mix(in srgb,var(--ink) 6%,transparent);
+  --keep:var(--holds); --keep-wash:color-mix(in srgb,var(--holds) 10%,transparent);
+  --spend:var(--partial); --spend-wash:color-mix(in srgb,var(--partial) 9%,transparent);
 }
 *{box-sizing:border-box}
 body{margin:0; background:var(--bg); color:var(--ink);
-  font-family:-apple-system,"Segoe UI",Roboto,sans-serif; font-size:16px; line-height:1.55}
+  font-family:var(--sans); font-size:16px; line-height:1.55}
 .wrap{max-width:760px; margin:0 auto; padding:0 1.3rem 4rem}
 h1,h2{font-weight:600; letter-spacing:-.01em}
 a{color:var(--accent)}

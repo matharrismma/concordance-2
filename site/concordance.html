@@ -5,49 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Narrow Highway — the Concordance</title>
 <meta name="description" content="A guide to what is true. Bring anything — a word, a question, a verse, a claim — and it sorts itself, then hands you what is kept, checked, and sealed. Found, never generated.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif+Hebrew:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/look.css">
 <style>
 :root{
-  --bg:#f5f3ea; --panel:#fbfaf4; --grid:#e8e4d6; --ink:#1b241f; --ink-soft:#5a6b62; --ink-faint:#93a096;
-  --line:#e3ddce; --green:#1a6b52; --green-deep:#0f4a39; --green-wash:#e7efe9;
-  --gold:#9a7638; --gold-wash:#f2ebd9; --star:#1a6b52; --bad:#a2482f;
+  /* the one look (2026-12-08): this page's names point at the look's tokens; its green is the accent */
+  --grid:color-mix(in srgb,var(--ink) 8%,var(--bg)); --ink-soft:var(--soft); --ink-faint:var(--faint);
+  --green:var(--accent); --green-deep:color-mix(in srgb,var(--accent) 70%,var(--ink));
+  --green-wash:color-mix(in srgb,var(--accent) 10%,var(--panel));
+  --gold:var(--partial); --gold-wash:color-mix(in srgb,var(--partial) 12%,var(--panel));
+  --star:var(--accent); --bad:var(--broken);
   --shadow:0 1px 2px rgba(27,36,31,.05),0 18px 46px rgba(27,36,31,.09);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0d1512; --panel:#141d19; --grid:#1a2620; --ink:#eaf1ec; --ink-soft:#9db3a8; --ink-faint:#5f746a;
-  --line:#212e27; --green:#5fbf9a; --green-deep:#8ad4b4; --green-wash:#15251d;
-  --gold:#cba95f; --gold-wash:#221d12; --star:#3f7d67; --bad:#e08b6f;
   --shadow:0 1px 2px rgba(0,0,0,.35),0 20px 50px rgba(0,0,0,.5);
 }}
 :root[data-theme="dark"]{
-  --bg:#0d1512; --panel:#141d19; --grid:#1a2620; --ink:#eaf1ec; --ink-soft:#9db3a8; --ink-faint:#5f746a;
-  --line:#212e27; --green:#5fbf9a; --green-deep:#8ad4b4; --green-wash:#15251d;
-  --gold:#cba95f; --gold-wash:#221d12; --star:#3f7d67; --bad:#e08b6f;
   --shadow:0 1px 2px rgba(0,0,0,.35),0 20px 50px rgba(0,0,0,.5);
 }
 *{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Inter",system-ui,sans-serif;line-height:1.55;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;overflow-x:hidden}
 #sky{position:fixed;inset:0;z-index:0;pointer-events:none}
 .wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:0 22px;min-height:100%;display:flex;flex-direction:column}
 header.bar{display:flex;align-items:center;justify-content:space-between;padding:22px 0 0}
-.brand{display:flex;align-items:center;gap:9px;font-family:"Spectral",serif;font-weight:500;font-size:1rem;color:var(--ink);text-decoration:none;letter-spacing:.01em}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--serif);font-weight:500;font-size:1rem;color:var(--ink);text-decoration:none;letter-spacing:.01em}
 .brand .ring{width:13px;height:13px;border-radius:50%;border:2px solid var(--green)}
 .rightbar{display:flex;align-items:center;gap:12px}
-.faces{display:flex;gap:2px;font-family:"IBM Plex Mono",monospace;font-size:.64rem}
+.faces{display:flex;gap:2px;font-family:var(--mono);font-size:.64rem}
 .faces a{padding:4px 9px;border-radius:20px;text-decoration:none;color:var(--ink-soft);letter-spacing:.04em}
-.faces a.on{background:var(--green);color:#fff}
-:root[data-theme="dark"] .faces a.on,:root:not([data-theme="light"]) .faces a.on{color:#08130e}
+.faces a.on{background:var(--green);color:var(--accent-ink)}
 .tog{background:none;border:1px solid var(--line);border-radius:50%;width:30px;height:30px;cursor:pointer;color:var(--ink-soft);font-size:.85rem}
 
 .stage{flex:1;display:flex;flex-direction:column}
 .home{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 0 70px}
-.home .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.34em;text-transform:uppercase;color:var(--green);margin-bottom:22px}
-.home h1{font-family:"Spectral",serif;font-weight:400;font-size:clamp(2.3rem,6vw,3.5rem);line-height:1.04;letter-spacing:-.015em;margin:0 0 8px;text-wrap:balance}
+.home .eyebrow{font-family:var(--mono);font-size:.66rem;letter-spacing:.34em;text-transform:uppercase;color:var(--green);margin-bottom:22px}
+.home h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.3rem,6vw,3.5rem);line-height:1.04;letter-spacing:-.015em;margin:0 0 8px;text-wrap:balance}
 .home h1 em{font-style:italic;color:var(--green-deep)}
-.home .said{font-family:"Spectral",serif;font-style:italic;font-size:1.08rem;color:var(--ink-soft);margin:0 0 34px;max-width:34ch}
+.home .said{font-family:var(--serif);font-style:italic;font-size:1.08rem;color:var(--ink-soft);margin:0 0 34px;max-width:34ch}
 @keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
 body.intro .home .eyebrow{opacity:0;animation:rise .9s .1s ease forwards}
 body.intro .home h1{opacity:0;animation:rise .9s .22s ease forwards}
@@ -58,15 +52,14 @@ body.intro .whisper{opacity:0;animation:rise .9s .6s ease forwards}
 .box .field{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:5px 5px 5px 20px;transition:border-color .2s}
 .box .field:focus-within{border-color:var(--green)}
 .box .glyph{color:var(--green);font-size:1.05rem;flex:none}
-.box input{flex:1;border:none;background:none;outline:none;font-family:"Spectral",serif;font-size:1.22rem;color:var(--ink);padding:12px 0}
+.box input{flex:1;border:none;background:none;outline:none;font-family:var(--serif);font-size:1.22rem;color:var(--ink);padding:12px 0}
 .box input::placeholder{color:var(--ink-faint)}
-.box button{flex:none;border:none;background:var(--green);color:#fff;font-family:"Inter";font-weight:600;font-size:.95rem;padding:12px 20px;border-radius:12px;cursor:pointer}
+.box button{flex:none;border:none;background:var(--green);color:var(--accent-ink);font-family:var(--sans);font-weight:600;font-size:.95rem;padding:12px 20px;border-radius:12px;cursor:pointer}
 .box button.micbtn{background:none;color:var(--ink-faint);font-size:1.15rem;padding:8px 10px;border-radius:12px;-webkit-user-select:none;user-select:none;touch-action:none}
 .box button.micbtn:hover{color:var(--green)}
-.box button.micbtn[aria-pressed="true"]{color:#fff;background:var(--green)}
-:root[data-theme="dark"] .box button,:root:not([data-theme="light"]) .box button{color:#08130e}
-.whisper{margin-top:20px;font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.08em;color:var(--ink-faint)}
-.learn-cta{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.05em;color:var(--green-deep);text-decoration:none;border:1px solid var(--line);border-radius:22px;padding:9px 18px;transition:.16s}
+.box button.micbtn[aria-pressed="true"]{color:var(--accent-ink);background:var(--green)}
+.whisper{margin-top:20px;font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;color:var(--ink-faint)}
+.learn-cta{display:inline-block;font-family:var(--mono);font-size:.72rem;letter-spacing:.05em;color:var(--green-deep);text-decoration:none;border:1px solid var(--line);border-radius:22px;padding:9px 18px;transition:.16s}
 .learn-cta:hover{border-color:var(--green);background:var(--green-wash)}
 .whisper b{color:var(--ink-soft);font-weight:500}
 
@@ -74,30 +67,29 @@ body.intro .whisper{opacity:0;animation:rise .9s .6s ease forwards}
 .topsearch{display:none;padding:16px 0 6px;gap:12px;align-items:center}
 .opened .topsearch{display:flex;animation:rise .5s ease}
 .topsearch .field{flex:1;display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:4px 4px 4px 16px;box-shadow:var(--shadow)}
-.topsearch input{flex:1;border:none;background:none;outline:none;font-family:"Spectral",serif;font-size:1.05rem;color:var(--ink);padding:9px 0}
-.topsearch button{border:none;background:var(--green);color:#fff;font-weight:600;font-family:Inter;font-size:.85rem;padding:9px 15px;border-radius:10px;cursor:pointer}
-:root[data-theme="dark"] .topsearch button,:root:not([data-theme="light"]) .topsearch button{color:#08130e}
+.topsearch input{flex:1;border:none;background:none;outline:none;font-family:var(--serif);font-size:1.05rem;color:var(--ink);padding:9px 0}
+.topsearch button{border:none;background:var(--green);color:var(--accent-ink);font-weight:600;font-family:var(--sans);font-size:.85rem;padding:9px 15px;border-radius:10px;cursor:pointer}
 
 .entry{padding:8px 0 60px;display:none}
 .opened .entry{display:block}
 .entry.show{animation:open .5s ease}
 @keyframes open{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.readas{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);margin:14px 0 12px;display:flex;align-items:center;gap:10px}
+.readas{font-family:var(--mono);font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);margin:14px 0 12px;display:flex;align-items:center;gap:10px}
 .readas .k{color:var(--green-deep);border:1px solid var(--green);border-radius:20px;padding:3px 11px}
-.loading{font-family:"Spectral",serif;font-style:italic;color:var(--ink-soft);padding:24px 6px;font-size:1.05rem}
+.loading{font-family:var(--serif);font-style:italic;color:var(--ink-soft);padding:24px 6px;font-size:1.05rem}
 .loading .dot{display:inline-block;animation:blink 1.2s infinite}
 .loading .dot:nth-child(2){animation-delay:.2s}.loading .dot:nth-child(3){animation-delay:.4s}
 @keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
 
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:18px}
 .card .top{padding:24px 30px 18px;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
-.card .top .subj{font-family:"Spectral",serif;font-weight:500;font-size:clamp(1.7rem,5vw,2.6rem);line-height:.98;letter-spacing:-.02em}
-.card .top .ess{font-family:"Spectral",serif;font-style:italic;color:var(--ink-soft);font-size:1rem;flex:1;min-width:170px}
+.card .top .subj{font-family:var(--serif);font-weight:500;font-size:clamp(1.7rem,5vw,2.6rem);line-height:.98;letter-spacing:-.02em}
+.card .top .ess{font-family:var(--serif);font-style:italic;color:var(--ink-soft);font-size:1rem;flex:1;min-width:170px}
 .reg{display:grid;grid-template-columns:132px 1fr;gap:20px;padding:22px 30px;border-bottom:1px solid var(--line)}
 .reg:last-child{border-bottom:none}
-.reg .lab{font-family:"IBM Plex Mono",monospace;font-size:.63rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);padding-top:2px}
+.reg .lab{font-family:var(--mono);font-size:.63rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);padding-top:2px}
 .reg .c{min-width:0}
-.src{font-family:"IBM Plex Mono",monospace;font-size:.62rem;color:var(--ink-faint);letter-spacing:.03em;margin-top:9px}
+.src{font-family:var(--mono);font-size:.62rem;color:var(--ink-faint);letter-spacing:.03em;margin-top:9px}
 .src a{color:var(--green-deep);text-decoration:none;border-bottom:1px solid var(--green-wash)}
 .def{font-size:1.06rem;line-height:1.55}
 .hit{display:block;padding:9px 0;border-bottom:1px dashed var(--line)}
@@ -105,43 +97,41 @@ body.intro .whisper{opacity:0;animation:rise .9s .6s ease forwards}
 .hitmain{display:block;text-decoration:none;color:inherit}
 .hit .t{font-weight:600;color:var(--ink)}
 .hit .sn{color:var(--ink-soft);font-size:.92rem;line-height:1.5}
-.hit .sh{font-family:"IBM Plex Mono",monospace;font-size:.6rem;color:var(--green-deep);letter-spacing:.04em;text-transform:uppercase;margin-right:7px}
-.hitread{display:inline-block;margin-top:6px;font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.04em;color:var(--green-deep);text-decoration:none;border:1px solid var(--line);border-radius:20px;padding:3px 11px;transition:.16s}
+.hit .sh{font-family:var(--mono);font-size:.6rem;color:var(--green-deep);letter-spacing:.04em;text-transform:uppercase;margin-right:7px}
+.hitread{display:inline-block;margin-top:6px;font-family:var(--mono);font-size:.66rem;letter-spacing:.04em;color:var(--green-deep);text-decoration:none;border:1px solid var(--line);border-radius:20px;padding:3px 11px;transition:.16s}
 .hitread:hover{border-color:var(--green);background:var(--green-wash)}
 .domlist{display:flex;flex-wrap:wrap;gap:7px}
 .dom{font-size:.8rem;padding:6px 11px;border-radius:8px;background:var(--green-wash);color:var(--green-deep);line-height:1.25;text-decoration:none}
 /* the off-ramp rail — from any answer, every surface is one click on. The finding path holds everything. */
 .ramps{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:20px 2px 0;padding-top:15px;border-top:1px dashed var(--line)}
-.rlab{font-family:"IBM Plex Mono",monospace;font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin-right:3px}
-.ramp{font-family:"IBM Plex Mono",monospace;font-size:.72rem;color:var(--green-deep);text-decoration:none;border:1px solid var(--line);border-radius:20px;padding:5px 13px;transition:.16s;white-space:nowrap}
+.rlab{font-family:var(--mono);font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin-right:3px}
+.ramp{font-family:var(--mono);font-size:.72rem;color:var(--green-deep);text-decoration:none;border:1px solid var(--line);border-radius:20px;padding:5px 13px;transition:.16s;white-space:nowrap}
 .ramp:hover{border-color:var(--green);background:var(--green-wash);color:var(--ink)}
 .ramp.primary{border-color:var(--green);background:var(--green-wash);color:var(--ink);font-weight:600}
 .ramp .g{opacity:.6;margin-right:5px}
 
 .verdict-hero{display:flex;align-items:center;gap:16px;padding:24px 30px;flex-wrap:wrap}
-.vbadge{font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:.72rem;letter-spacing:.12em;padding:7px 14px;border-radius:8px;background:var(--green);color:#fff;white-space:nowrap}
+.vbadge{font-family:var(--mono);font-weight:500;font-size:.72rem;letter-spacing:.12em;padding:7px 14px;border-radius:8px;background:var(--green);color:var(--accent-ink);white-space:nowrap}
 .vbadge.no{background:var(--gold-wash);color:var(--gold)}
-:root[data-theme="dark"] .vbadge,:root:not([data-theme="light"]) .vbadge{color:#08130e}
-:root[data-theme="dark"] .vbadge.no,:root:not([data-theme="light"]) .vbadge.no{color:var(--gold)}
-.vclaim{font-family:"Spectral",serif;font-size:1.28rem;flex:1;min-width:190px;line-height:1.3}
+.vclaim{font-family:var(--serif);font-size:1.28rem;flex:1;min-width:190px;line-height:1.3}
 .vdetail{padding:0 30px 22px;color:var(--ink-soft);font-size:.96rem}
-.vdetail .mono{font-family:"IBM Plex Mono",monospace;font-size:.82rem;color:var(--green-deep);background:var(--green-wash);padding:2px 7px;border-radius:5px}
-.window{margin:16px 30px;padding:12px 16px;border-left:3px solid var(--gold);background:var(--gold-wash);font-family:"Spectral",serif;font-style:italic;font-size:.98rem;color:var(--ink-soft);border-radius:0 8px 8px 0}
+.vdetail .mono{font-family:var(--mono);font-size:.82rem;color:var(--green-deep);background:var(--green-wash);padding:2px 7px;border-radius:5px}
+.window{margin:16px 30px;padding:12px 16px;border-left:3px solid var(--gold);background:var(--gold-wash);font-family:var(--serif);font-style:italic;font-size:.98rem;color:var(--ink-soft);border-radius:0 8px 8px 0}
 .hebrow{display:flex;flex-wrap:wrap;gap:6px;direction:rtl}
 .hw{border:1px solid var(--line);border-radius:8px;padding:6px 9px 5px;text-align:center;background:var(--bg);min-width:44px}
 .hw .h{font-family:"Noto Serif Hebrew",serif;font-size:1.35rem;color:var(--gold)}
-.hw .s{font-family:"IBM Plex Mono",monospace;font-size:.56rem;color:var(--ink-faint);margin-top:2px;direction:ltr}
+.hw .s{font-family:var(--mono);font-size:.56rem;color:var(--ink-faint);margin-top:2px;direction:ltr}
 .orig{margin-top:12px}
-.orig summary{cursor:pointer;font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.06em;color:var(--gold);list-style:none;outline:none}
+.orig summary{cursor:pointer;font-family:var(--mono);font-size:.64rem;letter-spacing:.06em;color:var(--gold);list-style:none;outline:none}
 .orig summary::-webkit-details-marker{display:none}
 .orig summary::before{content:"▸ ";color:var(--ink-faint)}
 .orig[open] summary::before{content:"▾ "}
 .orig .hebrow{margin-top:11px}
-.err{padding:22px 30px;color:var(--bad);font-family:"Spectral",serif;font-style:italic}
+.err{padding:22px 30px;color:var(--bad);font-family:var(--serif);font-style:italic}
 
 .creed{text-align:center;padding:8px 20px 40px;color:var(--ink-faint)}
-.creed .b{font-family:"Spectral",serif;font-style:italic;font-size:1.02rem;color:var(--ink-soft);max-width:42ch;margin:0 auto 7px;text-wrap:balance}
-.creed .s{font-family:"IBM Plex Mono",monospace;font-size:.6rem;letter-spacing:.14em}
+.creed .b{font-family:var(--serif);font-style:italic;font-size:1.02rem;color:var(--ink-soft);max-width:42ch;margin:0 auto 7px;text-wrap:balance}
+.creed .s{font-family:var(--mono);font-size:.6rem;letter-spacing:.14em}
 .creed a{color:var(--ink-soft);text-decoration:none;border-bottom:1px solid var(--line)}
 @media(max-width:600px){
   .reg{grid-template-columns:1fr;gap:7px;padding:18px 18px}
@@ -292,7 +282,7 @@ async function doVerse(raw){
   const ref=(ps&&ps.ref)||(d&&d.ref)||raw;
   const cells=words.map(w=>`<span class="hw"><span class="h">${esc(w.word)}</span><span class="s">${esc(w.strongs||"")}</span></span>`).join("");
   let h=`<div class="card"><div class="top"><span class="subj" style="font-size:1.6rem">${esc(ref)}</span></div>`;
-  if(eng) h+=reg("The passage", `<div class="def" style="font-family:Spectral,serif;font-size:1.12rem;line-height:1.5">“${esc(eng)}”</div><div class="src">World English Bible</div>`);
+  if(eng) h+=reg("The passage", `<div class="def" style="font-family:var(--serif);font-size:1.12rem;line-height:1.5">“${esc(eng)}”</div><div class="src">World English Bible</div>`);
   if(cells) h+=reg("In the original", `<div class="hebrow">${cells}</div><div class="src">${words.length} words — the tongue it was given, each to its Strong’s · the plumb-line</div>`);
   const xrs=(xr&&xr.cross_references)||[];
   if(xrs.length){
@@ -322,7 +312,7 @@ async function doWord(raw){
   if(sc && sc.status==="ok" && (sc.english || (sc.words&&sc.words.length))){
     const cells=(sc.words||[]).map(w=>`<span class="hw"><span class="h">${esc(w.word)}</span><span class="s">${esc(w.strongs||"")}</span></span>`).join("");
     h+=reg("In the Word",
-      (sc.english?`<div class="def" style="font-family:Spectral,serif;font-style:italic">“${esc(sc.english)}”</div>`:"")
+      (sc.english?`<div class="def" style="font-family:var(--serif);font-style:italic">“${esc(sc.english)}”</div>`:"")
       +`<div class="src" style="margin:8px 0 0">“${esc(raw)}” — <b style="color:var(--gold)">${esc(sc.ref)}</b> · World English Bible</div>`
       +(cells?`<details class="orig"><summary>in the original tongue</summary><div class="hebrow">${cells}</div><div class="src">each word to its Strong’s · the plumb-line</div></details>`:""));
   }

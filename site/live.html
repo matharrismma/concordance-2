@@ -3,28 +3,30 @@
 <script src="/shell.js"></script>
 <title>Under the hood — Narrow Highway</title>
 <meta name="description" content="What the engine is doing, in the open: a live ledger of recent seals — every one already public and re-checkable. Counts and verdicts only, no bodies, no accounts.">
+<link rel="stylesheet" href="/look.css">
 <link rel=stylesheet href=/styles.css>
 <style>
-  /* the witness voice: gold on dark, sovereign serif — matches .org */
+  /* the one look (2026-12-08): the desk's tokens from look.css; --hair and --fg name the line and the ink */
+  :root{--hair:var(--line);--fg:var(--ink)}
   .hood{max-width:760px;margin:0 auto;padding:2.2rem 1.1rem 4rem}
-  .hood .kicker{font-family:ui-sans-serif,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;color:var(--gold,#d8b45a);margin:0 0 .5rem}
-  .hood h1{font-family:Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:.01em;margin:0 0 .3rem}
-  .hood .sub{color:var(--muted,#9a978d);margin:0 0 1.6rem;font-size:.98rem}
-  .why{color:var(--muted,#8a877d);font-size:.86rem;margin-top:1.1rem;padding-top:1.1rem;border-top:1px solid var(--hair,#2a2a28);line-height:1.55}
-  .why a{color:var(--gold,#d8b45a)}
-  .tallies{display:flex;gap:1.6rem;flex-wrap:wrap;margin:0 0 1.8rem;padding:0 0 1.4rem;border-bottom:1px solid var(--hair,#2a2a28)}
-  .tally .n{font-family:Georgia,serif;font-size:1.9rem;line-height:1;color:var(--gold,#d8b45a)}
-  .tally .l{display:block;color:var(--muted,#9a978d);font-size:.8rem;margin-top:.25rem;text-transform:uppercase;letter-spacing:.06em}
+  .hood .kicker{font-family:var(--sans);text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;color:var(--gold);margin:0 0 .5rem}
+  .hood h1{font-family:var(--serif);font-weight:600;letter-spacing:.01em;margin:0 0 .3rem}
+  .hood .sub{color:var(--muted);margin:0 0 1.6rem;font-size:.98rem}
+  .why{color:var(--muted);font-size:.86rem;margin-top:1.1rem;padding-top:1.1rem;border-top:1px solid var(--hair);line-height:1.55}
+  .why a{color:var(--gold)}
+  .tallies{display:flex;gap:1.6rem;flex-wrap:wrap;margin:0 0 1.8rem;padding:0 0 1.4rem;border-bottom:1px solid var(--hair)}
+  .tally .n{font-family:var(--serif);font-size:1.9rem;line-height:1;color:var(--gold)}
+  .tally .l{display:block;color:var(--muted);font-size:.8rem;margin-top:.25rem;text-transform:uppercase;letter-spacing:.06em}
   .stream{list-style:none;margin:0;padding:0}
-  .row{display:flex;align-items:baseline;gap:.6rem;padding:.5rem 0;border-bottom:1px solid var(--hair,#1f1f1d);font-size:.95rem}
+  .row{display:flex;align-items:baseline;gap:.6rem;padding:.5rem 0;border-bottom:1px solid var(--hair);font-size:.95rem}
   .v{flex:0 0 auto;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;padding:.12rem .5rem;border-radius:.2rem;border:1px solid currentColor}
-  .v.HOLDS,.v.pass,.v.CONFIRMED{color:#7fd88a} .v.BROKEN,.v.reject,.v.MISMATCH{color:#e08a7a}
-  .v.sealed,.v.INCOMPLETE,.v.quarantine{color:#c9a24a}
-  .row .dom{color:var(--fg,#e7e4da);flex:1 1 auto}
-  .row a.h{color:var(--muted,#8a877d);font-family:ui-monospace,Menlo,monospace;font-size:.82rem;text-decoration:none;border-bottom:1px dotted #55534c}
-  .row .t{color:#66645c;font-size:.78rem;flex:0 0 auto}
-  .foot{color:var(--muted,#8a877d);font-size:.84rem;margin-top:1.6rem;line-height:1.5}
-  .foot a{color:var(--gold,#d8b45a)}
+  .v.HOLDS,.v.pass,.v.CONFIRMED{color:var(--holds)} .v.BROKEN,.v.reject,.v.MISMATCH{color:var(--broken)}
+  .v.sealed,.v.INCOMPLETE,.v.quarantine{color:var(--partial)}
+  .row .dom{color:var(--fg);flex:1 1 auto}
+  .row a.h{color:var(--muted);font-family:var(--mono);font-size:.82rem;text-decoration:none;border-bottom:1px dotted var(--faint)}
+  .row .t{color:var(--faint);font-size:.78rem;flex:0 0 auto}
+  .foot{color:var(--muted);font-size:.84rem;margin-top:1.6rem;line-height:1.5}
+  .foot a{color:var(--gold)}
 </style></head>
 <body>
 <main class="hood">
