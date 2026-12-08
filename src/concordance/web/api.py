@@ -4369,6 +4369,11 @@ def build_server(host: str = "127.0.0.1", port: int = 8000, surface: str = "secu
                 # only; the API routes above already ran, so agent endpoints never redirect).
                 org = redirect_for(surface, u.path)
                 if org is not None:
+                    # one hop (2026-12-08): a bare /bible goes straight to the .org page's own address, not to
+                    # .org's /bible, which would send it on to /bible.html
+                    kept = one_address(site, u.path, u.query)
+                    if kept is not None:
+                        return self._redirect(301, CANONICAL_WITNESS + kept)
                     return self._redirect(301, org + (("?" + u.query) if u.query else ""))
                 # one address per page (2026-12-08): a bare /x whose page is x.html is sent there
                 kept = one_address(site, u.path, u.query)
