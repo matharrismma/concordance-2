@@ -2,6 +2,9 @@
 
 ## 2026-12-08
 
+- api.narrowhighway.com may call its own `/mcp`. Its home is the desk since the desk became the secular home, and the
+  origin was not on the MCP door's list, so every call from that page was refused 403 and the page said the engine
+  could not be reached.
 - The desk, after an outside review. A check that minted a receipt was drawn "not sealed": the desk looked for the
   seal only at the top of the answer, and ask keeps it under `verify` or `audit`. The desk now finds it where the
   engine put it, shows the verifier's verdict rather than ask's true/false summary, and asks every tool that can

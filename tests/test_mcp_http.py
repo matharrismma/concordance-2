@@ -139,3 +139,13 @@ def test_origin_is_parsed_never_prefix_matched():
     assert not _origin_allowed("http://localhost:99999")        # garbage port
     assert not _origin_allowed("null")                          # opaque origin
     assert not _origin_allowed("file://localhost")
+
+
+def test_every_host_the_desk_runs_on_may_call_its_own_mcp():
+    """The desk calls /mcp on the host that served it. api.narrowhighway.com serves the desk at / (the secular home,
+    2026-12-08) and was refused 403 on every call, so its home said the engine could not be reached."""
+    from concordance.mcp.http import _origin_allowed
+    for host in ("narrowhighway.com", "api.narrowhighway.com", "narrowhighway.org"):
+        assert _origin_allowed(f"https://{host}"), host
+    assert not _origin_allowed("https://api.narrowhighway.com.evil.com")
+    assert not _origin_allowed("http://api.narrowhighway.com")    # the scheme is compared too
