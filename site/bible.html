@@ -6,16 +6,15 @@
 <script src="/shell.js"></script>
 <title>The Word — Narrow Highway</title>
 <meta name="description" content="Read the Scripture with its inherent context restored: parallel public-domain text, the original words you can tap to hear and study, cross-references that connect the dots, and an honest canon layer. Found and cited, never generated.">
+<link rel="stylesheet" href="/look.css">
 <style>
   :root{
-    --void:#0a0b10; --ink:#e9e3d4; --dim:#8f8a7c; --gold:#c9a24a; --goldsoft:#a98a3f;
-    --line:rgba(201,162,74,.16); --pass:#8bbf8f; --fail:#c98a8a;
-    --serif:Georgia,"Palatino Linotype",Palatino,"Times New Roman",serif;
+    --void:var(--bg); --dim:var(--soft); --gold:var(--accent); --goldsoft:var(--accent); --pass:var(--holds); --fail:var(--broken);
   }
   *{box-sizing:border-box}
   html,body{margin:0}
   body{
-    background:radial-gradient(62% 44% at 50% -10%, rgba(201,162,74,.11), rgba(201,162,74,0) 70%), var(--void);
+    background:radial-gradient(62% 44% at 50% -10%, color-mix(in srgb,var(--accent) 11%,transparent), transparent 70%), var(--void);
     background-attachment:fixed; color:var(--ink);
     font:17px/1.75 var(--serif); -webkit-font-smoothing:antialiased;
   }
@@ -24,7 +23,7 @@
   .kicker{color:var(--gold); letter-spacing:.34em; text-transform:uppercase; font-size:.66rem; margin-top:2.4rem}
   h1{font-weight:400; letter-spacing:.02em; font-size:2rem; margin:.5rem 0 .4rem}
   .lede{color:var(--dim); font-size:1.02rem; max-width:40rem}
-  .askrow{display:flex; gap:.4rem; border:1px solid var(--line); background:rgba(255,255,255,.02); padding:.15rem; margin-top:1.6rem}
+  .askrow{display:flex; gap:.4rem; border:1px solid var(--line); background:color-mix(in srgb,var(--ink) 2%,transparent); padding:.15rem; margin-top:1.6rem}
   .askrow input{flex:1; background:transparent; border:0; color:var(--ink); font:inherit; padding:.7rem .8rem; outline:none}
   .askrow input::placeholder{color:var(--dim)}
   .askrow button{background:transparent; border:0; color:var(--gold); font:inherit; letter-spacing:.16em; text-transform:uppercase; font-size:.72rem; padding:0 1.1rem; cursor:pointer}
@@ -43,13 +42,13 @@
   .passage{margin:2.2rem 0 0}
   .pref{color:var(--gold); letter-spacing:.06em; font-size:1.15rem; margin-bottom:1rem}
   .verse-row{padding:.35rem .2rem; border-radius:2px; cursor:pointer}
-  .verse-row:hover{background:rgba(201,162,74,.05)}
-  .verse-row.open{background:rgba(201,162,74,.06)}
+  .verse-row:hover{background:color-mix(in srgb,var(--accent) 5%,transparent)}
+  .verse-row.open{background:color-mix(in srgb,var(--accent) 6%,transparent)}
   .vn{color:var(--goldsoft); font-size:.68rem; vertical-align:.5em; margin-right:.35rem}
   .study{margin:.4rem 0 1rem 1rem; padding:.9rem 1rem; border-left:2px solid var(--line); display:none}
   .study.open{display:block}
   .slabel{color:var(--goldsoft); letter-spacing:.2em; text-transform:uppercase; font-size:.62rem; margin:.2rem 0 .5rem}
-  .chip{display:inline-block; background:rgba(201,162,74,.06); border:1px solid var(--line); color:var(--ink); font:inherit; font-size:.95rem; padding:.2rem .5rem; margin:.15rem; cursor:pointer; border-radius:2px}
+  .chip{display:inline-block; background:color-mix(in srgb,var(--accent) 6%,transparent); border:1px solid var(--line); color:var(--ink); font:inherit; font-size:.95rem; padding:.2rem .5rem; margin:.15rem; cursor:pointer; border-radius:2px}
   .chip:hover{border-color:var(--gold)}
   .chip .sn{color:var(--goldsoft); font-size:.66rem; margin-left:.35rem}
   /* an untagged word of the verse — shown in its place, never dropped; nothing to tap into */

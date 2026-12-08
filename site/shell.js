@@ -126,7 +126,8 @@
       if (m) {
         var p = m[1].split(",").map(parseFloat);
         var lum = 0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2];
-        if (!isNaN(lum)) return lum < 128;
+        /* a body painted only with gradients reports transparent black: that says nothing about its tone */
+        if (!isNaN(lum) && !(p.length > 3 && p[3] === 0)) return lum < 128;
       }
     } catch (e) {}
     return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);

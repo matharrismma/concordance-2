@@ -1,0 +1,95 @@
+"""ONE LOOK (2026-12-08: the owner agreed to the UX review's decision 5, the desk's tokens on every page, page by
+page). site/look.css holds the desk's tokens once; a page takes the look by linking it and naming its tokens. These
+tests keep the tokens in one place and keep the pages not yet on it named, with why, so the rest is visible work."""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE = ROOT / "site"
+LOOK = (SITE / "look.css").read_text(encoding="utf-8")
+TOKENS = {"bg", "panel", "ink", "soft", "faint", "line", "accent", "accent-ink", "chip", "holds", "broken", "partial",
+          "incomplete", "help", "serif", "sans", "mono"}
+
+# Pages that do not link look.css yet, each with why. A page leaves this list when it takes the look.
+NOT_YET = {
+    "desk.html": "the source of the tokens: it carries them inline, and test_the_desk_and_look_css_agree holds them equal",
+    "com.html": "already the desk's teal and Plex, with seven token blocks of its own to fold in",
+    "concordance.html": "eight token blocks of its own (Spectral, Inter, green) and Google Fonts",
+    "systems.html": "its own status palette (good, warn, crit) in light and dark, and Google Fonts",
+    "steward.html": "its own keep and spend colours in light and dark",
+    "live.html": "takes its colours from styles.css, which the engine's card and seal pages share; they move together",
+    "explore.html": "the atlas: its drawing is coloured in script, which must read the tokens at draw time",
+    "completeness.html": "an atlas page: its SVG carries fixed fills",
+    "map.html": "the map: its drawing is coloured in script",
+    "torus.html": "a drawing coloured in script",
+    "theories.html": "a drawing coloured in script",
+    "tv.html": "the .tv face (family and entertainment): the review keeps it apart from the desk",
+    "helm.html": "the operator's panel, not a reader's page",
+    "index.html": "the last landing home_for falls back to, served only with no console.html and no desk",
+}
+
+
+def _blocks(text):
+    """The :root token blocks of a stylesheet: {selector: {name: value}}, light first."""
+    out = {}
+    text = re.sub(r'/\*.*?\*/', "", text, flags=re.S)
+    for m in re.finditer(r'(:root[^{]*)\{([^{}]*)\}', text):
+        out.setdefault(m.group(1).strip(), {}).update(
+            {k: v.strip() for k, v in re.findall(r'--([\w-]+)\s*:\s*([^;]+);', m.group(2))})
+    return out
+
+
+def test_the_desk_and_look_css_agree():
+    desk = (SITE / "desk.html").read_text(encoding="utf-8")
+    desk_css = desk[desk.index("<style>"):desk.index("</style>")]
+    look, mine = _blocks(LOOK), _blocks(desk_css)
+    assert set(look) == {":root", ":root:not([data-theme=light])", ":root[data-theme=dark]"}, look.keys()
+    for sel, tokens in look.items():
+        assert {"bg", "ink", "accent", "accent-ink"} <= set(tokens), sel
+        assert mine.get(sel) == tokens, f"desk.html and look.css differ at {sel}"
+
+
+def test_every_page_takes_the_look_or_is_named_with_why():
+    missing = sorted(p.name for p in SITE.glob("*.html")
+                     if 'href="/look.css"' not in p.read_text(encoding="utf-8") and p.name not in NOT_YET)
+    assert not missing, f"pages with neither the look nor a reason in NOT_YET: {missing}"
+    stale = sorted(n for n in NOT_YET if not (SITE / n).exists())
+    assert not stale, f"NOT_YET names pages that no longer ship: {stale}"
+    done = sorted(n for n in NOT_YET if 'href="/look.css"' in (SITE / n).read_text(encoding="utf-8"))
+    assert not done, f"these pages took the look; take them off NOT_YET: {done}"
+
+
+def test_a_page_on_the_look_does_not_redefine_its_tokens():
+    """A page that links look.css and then sets --accent (or any token) in its own :root would quietly fork the look
+    again. Its own names (--void, --ot, ...) may stay, pointed at the tokens or kept for what only it draws."""
+    forks = []
+    for p in sorted(SITE.glob("*.html")):
+        s = p.read_text(encoding="utf-8")
+        if 'href="/look.css"' not in s:
+            continue
+        head = s[:s.index('href="/look.css"')]
+        assert "<style" not in head, f"{p.name}: look.css must come before the page's own style"
+        css = "".join(re.findall(r'<style[^>]*>(.*?)</style>', s, re.S))
+        for sel, tokens in _blocks(css).items():
+            clash = sorted(set(tokens) & TOKENS)
+            if clash:
+                forks.append(f"{p.name} {sel}: {clash}")
+    assert not forks, forks
+
+
+def test_a_page_on_the_look_fetches_no_outside_fonts():
+    """The look's fonts are served from /fonts; a page on it asks no font host for anything."""
+    for p in sorted(SITE.glob("*.html")):
+        s = p.read_text(encoding="utf-8")
+        if 'href="/look.css"' in s:
+            assert "fonts.googleapis.com" not in s and "fonts.gstatic.com" not in s, p.name
+
+
+def test_the_look_is_carried_offline_and_its_fonts_ship():
+    sw = (SITE / "sw.js").read_text(encoding="utf-8")
+    core = sw[sw.index("const CORE"):sw.index("];", sw.index("const CORE"))]
+    assert "'/look.css'" in core
+    for src in re.findall(r'url\((/fonts/[^)]+)\)', LOOK):
+        assert (SITE / src.lstrip("/")).exists(), src

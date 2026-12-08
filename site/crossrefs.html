@@ -5,76 +5,61 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cross-Reference Map — Narrow Highway</title>
 <meta name="description" content="The Word connects to itself: every book of the Bible and how it cross-references every other, from the Treasury of Scripture Knowledge, as one map. Tap a cell for the verse links. Found and cited, never generated.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&display=swap">
+<link rel="stylesheet" href="/look.css">
 <style>
   /* The Word's own web of self-reference — a book×book matrix, in the reverent parchment-and-brass of
      the Console. Light by day; a candlelit cathedral by night. Found + cited, never generated. */
-  :root{
-    --paper:#f1ece0; --panel:#e9e2d1; --ink:#1b1712; --ink-soft:#574e42; --dim:#8a8070;
-    --line:#d3c9b4; --hair:#e2dac7; --brass:#9a7623; --brass-lit:#b78f36;
-    --ot:#2f4b8f; --nt:#9a2f27; --cross:#6b3a86; --self:#9a7623;   /* OT blue · NT red · cross purple · self brass */
-    --serif:Georgia,'Iowan Old Style','Palatino Linotype',serif;
-    --display:'Cormorant Garamond',Georgia,serif;
-    --plaque:ui-sans-serif,system-ui,'Segoe UI',sans-serif;
-    --mono:ui-monospace,'Cascadia Mono','SF Mono',Menlo,Consolas,monospace;
-    color-scheme:light;
-  }
-  @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
-    --paper:#12121a; --panel:#1a1a23; --ink:#ece5d4; --ink-soft:#a79d8a; --dim:#746b5a;
-    --line:#2b2934; --hair:#242230; --brass:#cfa54c; --brass-lit:#e3c06c;
-    --ot:#6f8fd8; --nt:#e07a6f; --cross:#b088d8; --self:#cfa54c; color-scheme:dark; }}
-  :root[data-theme="dark"]{ --paper:#12121a; --panel:#1a1a23; --ink:#ece5d4; --ink-soft:#a79d8a;
-    --dim:#746b5a; --line:#2b2934; --hair:#242230; --brass:#cfa54c; --brass-lit:#e3c06c;
-    --ot:#6f8fd8; --nt:#e07a6f; --cross:#b088d8; --self:#cfa54c; color-scheme:dark; }
+  :root{ --ot:#2f4b8f; --nt:#9a2f27; --cross:#6b3a86; }
+  @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){ --ot:#6f8fd8; --nt:#e07a6f; --cross:#b088d8; }}
+  :root[data-theme="dark"]{ --ot:#6f8fd8; --nt:#e07a6f; --cross:#b088d8; }
   *{ box-sizing:border-box }
-  html,body{ margin:0; background:var(--paper); color:var(--ink); font-family:var(--serif) }
+  html,body{ margin:0; background:var(--bg); color:var(--ink); font-family:var(--serif) }
   .wrap{ max-width:72rem; margin:0 auto; padding:1.4rem 1.2rem calc(2rem + env(safe-area-inset-bottom)) }
-  h1{ font-family:var(--display); font-weight:600; font-size:2.4rem; line-height:1.05; margin:.2rem 0 .4rem; text-wrap:balance }
-  .sub{ color:var(--ink-soft); font-size:1.08rem; max-width:44rem; margin:0 0 1rem; line-height:1.5 }
-  .sub b{ color:var(--brass); font-weight:600 }
-  .legend{ display:flex; flex-wrap:wrap; gap:.3rem 1.1rem; font-family:var(--plaque); font-size:.74rem; color:var(--dim); margin:0 0 1rem; align-items:center }
+  h1{ font-family:var(--serif); font-weight:600; font-size:2.4rem; line-height:1.05; margin:.2rem 0 .4rem; text-wrap:balance }
+  .sub{ color:var(--soft); font-size:1.08rem; max-width:44rem; margin:0 0 1rem; line-height:1.5 }
+  .sub b{ color:var(--accent); font-weight:600 }
+  .legend{ display:flex; flex-wrap:wrap; gap:.3rem 1.1rem; font-family:var(--sans); font-size:.74rem; color:var(--faint); margin:0 0 1rem; align-items:center }
   .legend .sw{ display:inline-block; width:.8rem; height:.8rem; border-radius:2px; margin-right:.35em; vertical-align:-1px }
-  .note{ font-family:var(--plaque); font-size:.72rem; color:var(--dim); margin:.2rem 0 1rem }
+  .note{ font-family:var(--sans); font-size:.72rem; color:var(--faint); margin:.2rem 0 1rem }
 
-  .matrix-scroll{ overflow-x:auto; overflow-y:hidden; border:1px solid var(--brass); border-radius:3px; background:var(--panel); padding:0 }
+  .matrix-scroll{ overflow-x:auto; overflow-y:hidden; border:1px solid var(--accent); border-radius:3px; background:var(--panel); padding:0 }
   .matrix{ display:grid; width:max-content; margin:0 auto }
   .hd{ position:relative; height:84px }
   .hd span{ position:absolute; bottom:4px; left:50%; transform-origin:left bottom; transform:rotate(-60deg);
-            white-space:nowrap; font-family:var(--plaque); font-size:9.5px; letter-spacing:.02em; color:var(--ink-soft) }
-  .rl{ font-family:var(--plaque); font-size:9.5px; color:var(--ink-soft); text-align:right; padding-right:4px; line-height:var(--cell); white-space:nowrap }
+            white-space:nowrap; font-family:var(--sans); font-size:9.5px; letter-spacing:.02em; color:var(--soft) }
+  .rl{ font-family:var(--sans); font-size:9.5px; color:var(--soft); text-align:right; padding-right:4px; line-height:var(--cell); white-space:nowrap }
   .cell{ width:var(--cell); height:var(--cell); outline:.5px solid rgba(0,0,0,.03) }
   .cell.has{ cursor:pointer }
-  .cell.has:hover{ outline:1.5px solid var(--brass); outline-offset:-1px; z-index:2 }
-  .cell.sel{ outline:2px solid var(--brass-lit); outline-offset:-1px; z-index:3 }
-  .corner{ font-family:var(--plaque); font-size:9px; color:var(--dim); text-align:right; padding-right:4px; align-self:end; padding-bottom:4px }
+  .cell.has:hover{ outline:1.5px solid var(--accent); outline-offset:-1px; z-index:2 }
+  .cell.sel{ outline:2px solid var(--accent); outline-offset:-1px; z-index:3 }
+  .corner{ font-family:var(--sans); font-size:9px; color:var(--faint); text-align:right; padding-right:4px; align-self:end; padding-bottom:4px }
   /* group separators: a brass hairline on the leading edge of each group */
-  .cell.gcol{ box-shadow:inset 1px 0 0 var(--brass) }
-  .cell.grow{ box-shadow:inset 0 1px 0 var(--brass) }
-  .cell.gcol.grow{ box-shadow:inset 1px 0 0 var(--brass), inset 0 1px 0 var(--brass) }
-  .hd.gcol{ box-shadow:inset 1px 0 0 var(--brass) }
-  .rl.grow{ box-shadow:inset 0 1px 0 var(--brass) }
+  .cell.gcol{ box-shadow:inset 1px 0 0 var(--accent) }
+  .cell.grow{ box-shadow:inset 0 1px 0 var(--accent) }
+  .cell.gcol.grow{ box-shadow:inset 1px 0 0 var(--accent), inset 0 1px 0 var(--accent) }
+  .hd.gcol{ box-shadow:inset 1px 0 0 var(--accent) }
+  .rl.grow{ box-shadow:inset 0 1px 0 var(--accent) }
 
   /* group bands above the matrix */
-  .groups{ display:flex; width:max-content; margin:0 auto; font-family:var(--plaque); font-size:.64rem;
-           letter-spacing:.1em; text-transform:uppercase; color:var(--brass) }
-  .groups .gb{ text-align:center; border-bottom:1px solid var(--brass); padding:.1rem 0; overflow:hidden; white-space:nowrap }
+  .groups{ display:flex; width:max-content; margin:0 auto; font-family:var(--sans); font-size:.64rem;
+           letter-spacing:.1em; text-transform:uppercase; color:var(--accent) }
+  .groups .gb{ text-align:center; border-bottom:1px solid var(--accent); padding:.1rem 0; overflow:hidden; white-space:nowrap }
 
-  .axis-note{ font-family:var(--plaque); font-size:.72rem; color:var(--dim); margin:.6rem 0 0; display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap }
+  .axis-note{ font-family:var(--sans); font-size:.72rem; color:var(--faint); margin:.6rem 0 0; display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap }
 
   /* the drill-down panel */
-  .panel{ margin:1.4rem 0 0; border-top:1px solid var(--brass); padding-top:1rem }
-  .panel .ph{ font-family:var(--display); font-size:1.5rem; font-weight:600; margin:0 0 .2rem }
-  .panel .pmeta{ font-family:var(--plaque); font-size:.76rem; color:var(--dim); margin:0 0 .8rem }
-  .panel .link{ display:flex; gap:.6rem; align-items:baseline; padding:.3rem 0; border-bottom:1px solid var(--hair); font-size:1.02rem }
-  .panel .link .v{ color:var(--brass); font-family:var(--plaque); font-size:.72rem; min-width:2.2rem; text-align:right }
+  .panel{ margin:1.4rem 0 0; border-top:1px solid var(--accent); padding-top:1rem }
+  .panel .ph{ font-family:var(--serif); font-size:1.5rem; font-weight:600; margin:0 0 .2rem }
+  .panel .pmeta{ font-family:var(--sans); font-size:.76rem; color:var(--faint); margin:0 0 .8rem }
+  .panel .link{ display:flex; gap:.6rem; align-items:baseline; padding:.3rem 0; border-bottom:1px solid var(--line); font-size:1.02rem }
+  .panel .link .v{ color:var(--accent); font-family:var(--sans); font-size:.72rem; min-width:2.2rem; text-align:right }
   .panel .link a{ color:var(--ink); text-decoration:none; border-bottom:1px dotted var(--line) }
-  .panel .link a:hover{ color:var(--brass); border-bottom-color:var(--brass) }
-  .panel .arr{ color:var(--dim) }
-  .panel .close{ float:right; font-family:var(--plaque); font-size:.74rem; color:var(--brass); background:none; border:1px solid var(--line); border-radius:3px; padding:.2rem .6rem; cursor:pointer }
-  .msg{ color:var(--ink-soft); font-style:italic; padding:1rem 0 }
-  footer{ color:var(--dim); font-family:var(--plaque); font-size:.7rem; text-align:center; border-top:1px solid var(--hair); margin-top:1.6rem; padding-top:.9rem }
-  a.home{ color:var(--brass); text-decoration:none }
+  .panel .link a:hover{ color:var(--accent); border-bottom-color:var(--accent) }
+  .panel .arr{ color:var(--faint) }
+  .panel .close{ float:right; font-family:var(--sans); font-size:.74rem; color:var(--accent); background:none; border:1px solid var(--line); border-radius:3px; padding:.2rem .6rem; cursor:pointer }
+  .msg{ color:var(--soft); font-style:italic; padding:1rem 0 }
+  footer{ color:var(--faint); font-family:var(--sans); font-size:.7rem; text-align:center; border-top:1px solid var(--line); margin-top:1.6rem; padding-top:.9rem }
+  a.home{ color:var(--accent); text-decoration:none }
 </style>
 </head>
 <body>

@@ -6,52 +6,45 @@
 <script src="/shell.js"></script>
 <title>The Plow — Narrow Highway</title>
 <meta name="description" content="A quiet daily companion. Name today's burdens and fruit; it sorts the chaff from the wheat and gives one small next step, with a word from Scripture. It works the field, never judges the farmer — and your walk lives on your own device.">
+<link rel="stylesheet" href="/look.css">
 <style>
-  :root{
-    --walnut:#2b1a10; --walnut-2:#170d07;
-    --paper:#f5f1e6; --paper-2:#e9e3d3; --parch:#ded3ba;
-    --brass:#c69a4a; --brass-hi:#eed69b; --brass-lo:#8a6a2f;
-    --ink:#241c12; --ink-soft:#6b5c45; --ink-faint:#9b8a6d;
-    --oxblood:#7d4a22; --lamp:rgba(255,231,176,.16);
-    --chaff:#8a6a2f; --align:#6b5c45; --fruit:#4d6b3a;
-  }
   *{box-sizing:border-box} html,body{margin:0}
-  body{background:radial-gradient(120% 60% at 50% -8%, var(--lamp), transparent 60%),
-      linear-gradient(#20130b, var(--walnut-2));
-    color:var(--paper); min-height:100vh;
-    font:18px/1.62 "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif; -webkit-font-smoothing:antialiased;}
-  a{color:var(--brass-hi); text-decoration:none} a:hover{text-decoration:underline}
+  body{background:radial-gradient(120% 60% at 50% -8%, color-mix(in srgb,var(--accent) 7%,transparent), transparent 60%),
+      var(--bg);
+    color:var(--ink); min-height:100vh;
+    font:18px/1.62 var(--serif); -webkit-font-smoothing:antialiased;}
+  a{color:var(--accent); text-decoration:none} a:hover{text-decoration:underline}
   .wrap{max-width:42rem; margin:0 auto; padding:1.1rem 1.15rem 4rem}
-  .kick{font-family:Futura,"Century Gothic","Avenir Next",Avenir,sans-serif; text-transform:uppercase;
-    letter-spacing:.28em; font-weight:600; font-size:.66rem; color:var(--brass)}
+  .kick{font-family:var(--sans); text-transform:uppercase;
+    letter-spacing:.28em; font-weight:600; font-size:.66rem; color:var(--accent)}
   h1{font-weight:400; font-size:2.05rem; margin:.5rem 0 .5rem}
-  .lede{color:var(--paper-2); font-size:1.04rem; margin:0 0 .3rem}
-  .sub{color:var(--ink-faint); font-size:.88rem; margin:.5rem 0 1.3rem} .sub b{color:var(--brass); font-weight:600}
-  .status{display:flex; flex-wrap:wrap; gap:.5rem .9rem; margin:.2rem 0 1.2rem; color:var(--ink-faint); font-size:.82rem;
-    font-family:Futura,"Avenir Next",sans-serif; letter-spacing:.04em}
-  .status b{color:var(--brass-hi); font-weight:600}
-  .group{margin:1.2rem 0 .3rem} .group h2{font-weight:400; font-size:.82rem; color:var(--brass);
+  .lede{color:var(--soft); font-size:1.04rem; margin:0 0 .3rem}
+  .sub{color:var(--faint); font-size:.88rem; margin:.5rem 0 1.3rem} .sub b{color:var(--accent); font-weight:600}
+  .status{display:flex; flex-wrap:wrap; gap:.5rem .9rem; margin:.2rem 0 1.2rem; color:var(--faint); font-size:.82rem;
+    font-family:var(--sans); letter-spacing:.04em}
+  .status b{color:var(--accent); font-weight:600}
+  .group{margin:1.2rem 0 .3rem} .group h2{font-weight:400; font-size:.82rem; color:var(--accent);
     text-transform:uppercase; letter-spacing:.14em; margin:0 0 .5rem}
   .sig{display:flex; align-items:center; gap:.8rem; padding:.32rem 0}
-  .sig label{flex:0 0 8.5rem; color:var(--paper-2); font-size:.96rem}
-  .sig input[type=range]{flex:1; accent-color:var(--brass)}
-  .sig .v{flex:0 0 1.2rem; text-align:right; color:var(--brass-hi); font-size:.9rem; font-family:Futura,sans-serif}
-  button.go{margin-top:1.1rem; background:var(--brass); color:var(--walnut-2); border:none; border-radius:5px;
+  .sig label{flex:0 0 8.5rem; color:var(--soft); font-size:.96rem}
+  .sig input[type=range]{flex:1; accent-color:var(--accent)}
+  .sig .v{flex:0 0 1.2rem; text-align:right; color:var(--accent); font-size:.9rem; font-family:var(--sans)}
+  button.go{margin-top:1.1rem; background:var(--accent); color:var(--accent-ink); border:none; border-radius:5px;
     padding:.7rem 1.3rem; font-size:1rem; font-family:inherit; cursor:pointer; font-weight:600}
-  button.go:hover{background:var(--brass-hi)}
-  .out{margin-top:1.5rem; border:1px solid var(--parch); border-radius:6px; background:var(--paper); color:var(--ink);
+  button.go:hover{background:var(--accent)}
+  .out{margin-top:1.5rem; border:1px solid var(--line); border-radius:6px; background:var(--panel); color:var(--ink);
     padding:1.1rem 1.15rem; box-shadow:0 16px 38px -26px rgba(20,12,4,.7); display:none}
   .out.show{display:block}
-  .field{font-family:Futura,"Avenir Next",sans-serif; text-transform:uppercase; letter-spacing:.16em; font-size:.68rem; font-weight:600}
-  .field.f-chaff{color:var(--chaff)} .field.f-align{color:var(--align)} .field.f-fruit{color:var(--fruit)}
+  .field{font-family:var(--sans); text-transform:uppercase; letter-spacing:.16em; font-size:.68rem; font-weight:600}
+  .field.f-chaff{color:var(--partial)} .field.f-align{color:var(--soft)} .field.f-fruit{color:var(--holds)}
   .invitation{font-size:1.18rem; color:var(--ink); margin:.35rem 0 .5rem; line-height:1.4}
-  .word{color:var(--oxblood); font-style:italic; font-size:.96rem}
-  .flow{color:var(--ink-soft); font-size:.86rem; margin-top:.5rem; border-top:1px solid rgba(123,74,34,.14); padding-top:.5rem}
-  .held{color:var(--ink-faint); font-size:.78rem; margin-top:.6rem}
-  .reset{margin-top:1.4rem; font-size:.78rem; color:var(--ink-faint); background:none; border:none; cursor:pointer; text-decoration:underline; font-family:inherit}
-  .foot{margin-top:2.2rem; border-top:1px solid rgba(198,154,74,.18); padding-top:1rem; color:var(--ink-faint); font-size:.82rem}
-  .verse{color:var(--brass); font-style:italic}
-  .err{color:#e6a; font-size:.9rem}
+  .word{color:var(--accent); font-style:italic; font-size:.96rem}
+  .flow{color:var(--soft); font-size:.86rem; margin-top:.5rem; border-top:1px solid color-mix(in srgb,var(--accent) 14%,transparent); padding-top:.5rem}
+  .held{color:var(--faint); font-size:.78rem; margin-top:.6rem}
+  .reset{margin-top:1.4rem; font-size:.78rem; color:var(--faint); background:none; border:none; cursor:pointer; text-decoration:underline; font-family:inherit}
+  .foot{margin-top:2.2rem; border-top:1px solid color-mix(in srgb,var(--accent) 18%,transparent); padding-top:1rem; color:var(--faint); font-size:.82rem}
+  .verse{color:var(--accent); font-style:italic}
+  .err{color:var(--broken); font-size:.9rem}
 </style>
 </head>
 <body>

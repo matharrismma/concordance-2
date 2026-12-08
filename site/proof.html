@@ -10,15 +10,13 @@
 <meta property="og:description" content="178 theories mapped and assayed through a deterministic engine: checkable claims sealed with receipts, the rest honestly refused as out of scope. 0 false positives in this assay. A machine that can say 'I can't seal that.'">
 <meta property="og:type" content="website">
 <link rel="canonical" href="/proof.html">
+<link rel="stylesheet" href="/look.css">
 <style>
   :root{
-    --void:#0a0b10; --ink:#e9e3d4; --dim:#8f8a7c; --gold:#c9a24a; --goldsoft:#a98a3f;
-    --line:rgba(201,162,74,.16); --pass:#8bbf8f; --broken:#c98a8a; --mid:#c9b06a;
-    --serif:Georgia,"Palatino Linotype",Palatino,"Times New Roman",serif;
-    --mono:ui-monospace,Consolas,"Cascadia Mono",Menlo,monospace;
+    --void:var(--bg); --dim:var(--soft); --gold:var(--accent); --goldsoft:var(--accent); --pass:var(--holds); --mid:var(--partial);
   }
   *{box-sizing:border-box} html,body{margin:0}
-  body{background:radial-gradient(62% 44% at 50% -10%, rgba(201,162,74,.12), rgba(201,162,74,0) 70%), var(--void);
+  body{background:radial-gradient(62% 44% at 50% -10%, color-mix(in srgb,var(--accent) 12%,transparent), transparent 70%), var(--void);
     background-attachment:fixed; color:var(--ink); font:17px/1.7 var(--serif); -webkit-font-smoothing:antialiased}
   a{color:var(--gold); text-decoration:none} a:hover{text-decoration:underline}
   a:focus-visible,button:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
@@ -49,7 +47,7 @@
   .refuse b{color:var(--mid); font-weight:400}
   ul.map{columns:2; -webkit-columns:2; column-gap:2rem; max-width:48rem; padding-left:1.1rem}
   ul.map li{margin:.2rem 0; font-size:.95rem; break-inside:avoid}
-  .chain{font-family:var(--mono); font-size:.82rem; color:var(--ink); background:rgba(201,162,74,.05); border:1px solid var(--line); border-radius:6px; padding:.5rem .8rem; margin:.4rem 0}
+  .chain{font-family:var(--mono); font-size:.82rem; color:var(--ink); background:color-mix(in srgb,var(--accent) 5%,transparent); border:1px solid var(--line); border-radius:6px; padding:.5rem .8rem; margin:.4rem 0}
   .chain .arrow{color:var(--gold)}
   .note{border:1px solid var(--line); border-radius:8px; padding:1rem 1.2rem; margin:1.4rem 0; color:var(--dim); font-size:.95rem}
   footer.site{border-top:1px solid var(--line); margin-top:3.5rem; padding-top:1.4rem; color:var(--dim); font-size:.9rem}

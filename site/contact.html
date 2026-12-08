@@ -7,15 +7,13 @@
 <title>Contact — Narrow Highway</title>
 <meta name="description" content="Reach the keeper of Narrow Highway. Send a message — we read every one.">
 <link rel="canonical" href="/contact.html">
+<link rel="stylesheet" href="/look.css">
 <style>
   :root{
-    --void:#0a0b10; --ink:#e9e3d4; --dim:#8f8a7c; --gold:#c9a24a; --goldsoft:#a98a3f;
-    --line:rgba(201,162,74,.16); --pass:#8bbf8f; --broken:#c98a8a;
-    --serif:Georgia,"Palatino Linotype",Palatino,"Times New Roman",serif;
-    --mono:ui-monospace,Consolas,"Cascadia Mono",Menlo,monospace;
+    --void:var(--bg); --dim:var(--soft); --gold:var(--accent); --goldsoft:var(--accent); --pass:var(--holds);
   }
   *{box-sizing:border-box}
-  body{margin:0; background:radial-gradient(62% 44% at 50% -10%, rgba(201,162,74,.12), rgba(201,162,74,0) 70%), var(--void);
+  body{margin:0; background:radial-gradient(62% 44% at 50% -10%, color-mix(in srgb,var(--accent) 12%,transparent), transparent 70%), var(--void);
     background-attachment:fixed; color:var(--ink); font:17px/1.75 var(--serif); -webkit-font-smoothing:antialiased}
   a{color:var(--gold); text-decoration:none} a:hover{text-decoration:underline}
   a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
@@ -34,16 +32,16 @@
   label{display:block; font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); margin:0 0 .4rem}
   label .req{color:var(--goldsoft)}
   input[type=text],input[type=email],textarea{
-    width:100%; background:rgba(201,162,74,.05); border:1px solid var(--line); border-radius:6px;
+    width:100%; background:color-mix(in srgb,var(--accent) 5%,transparent); border:1px solid var(--line); border-radius:6px;
     color:var(--ink); font:1rem/1.6 var(--serif); padding:.7rem .85rem}
-  input:hover,textarea:hover{border-color:rgba(201,162,74,.3)}
-  input:focus,textarea:focus{border-color:var(--gold); background:rgba(201,162,74,.08)}
+  input:hover,textarea:hover{border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+  input:focus,textarea:focus{border-color:var(--gold); background:color-mix(in srgb,var(--accent) 8%,transparent)}
   textarea{min-height:9rem; resize:vertical; font-family:var(--serif)}
   /* honeypot — hidden from humans, catnip to bots */
   .hp{position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden}
-  button.send{appearance:none; cursor:pointer; background:var(--gold); color:#161200; border:0; border-radius:6px;
+  button.send{appearance:none; cursor:pointer; background:var(--gold); color:var(--accent-ink); border:0; border-radius:6px;
     font:600 .78rem/1 var(--serif); letter-spacing:.1em; text-transform:uppercase; padding:.85rem 1.6rem}
-  button.send:hover{background:#d9b25c}
+  button.send:hover{background:var(--accent)}
   button.send:disabled{opacity:.55; cursor:default}
   .note{color:var(--dim); font-size:.82rem; margin:1rem 0 0}
   #status{margin:1.1rem 0 0; font-size:.98rem; min-height:1.4rem}

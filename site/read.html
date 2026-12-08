@@ -6,14 +6,13 @@
 <script src="/shell.js"></script>
 <title>Learn to Read — the K-3 reading tutor — Narrow Highway</title>
 <meta name="description" content="The K-3 reading tutor, for any age — a reading tutor that grows with the student. Lessons are found and presented one step at a time — voiced, paced, never generated and never a grade on a child. It remembers where you are, so the path never restarts.">
+<link rel="stylesheet" href="/look.css">
 <style>
   :root{
-    --void:#0a0b10; --ink:#e9e3d4; --dim:#8f8a7c; --gold:#c9a24a; --goldsoft:#a98a3f;
-    --line:rgba(201,162,74,.16); --pass:#8bbf8f;
-    --serif:Georgia,"Palatino Linotype",Palatino,"Times New Roman",serif;
+    --void:var(--bg); --dim:var(--soft); --gold:var(--accent); --goldsoft:var(--accent); --pass:var(--holds);
   }
   *{box-sizing:border-box} html,body{margin:0}
-  body{background:radial-gradient(62% 44% at 50% -10%, rgba(201,162,74,.11), rgba(201,162,74,0) 70%), var(--void);
+  body{background:radial-gradient(62% 44% at 50% -10%, color-mix(in srgb,var(--accent) 11%,transparent), transparent 70%), var(--void);
     background-attachment:fixed; color:var(--ink); font:17px/1.75 var(--serif); -webkit-font-smoothing:antialiased}
   a{color:var(--gold); text-decoration:none} a:hover{text-decoration:underline}
   .wrap{max-width:760px; margin:0 auto; padding:1rem 1.3rem 5rem}
@@ -57,7 +56,7 @@
   .journey .st .dot{width:9px; height:9px; border-radius:50%; background:var(--line); flex:0 0 auto}
   .journey .st.done .dot{background:var(--gold); opacity:.45}
   .journey .st.here{color:var(--ink); font-weight:600}
-  .journey .st.here .dot{background:var(--gold); box-shadow:0 0 0 3px rgba(198,154,74,.2)}
+  .journey .st.here .dot{background:var(--gold); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
   a.st:hover{color:var(--gold)}
   .journey .arrow{color:var(--line); font-size:.85rem}
   .ribbon .n{color:var(--gold)}

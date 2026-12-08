@@ -7,40 +7,37 @@
 <meta name="theme-color" content="#14322A">
 <title>Who we are, and what we serve — Narrow Highway</title>
 <meta name="description" content="Narrow Highway serves Jesus Christ. A deterministic verification engine — a conduit, not the source. The whole declaration, and who it is built to serve first.">
+<link rel="stylesheet" href="/look.css">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
-:root{ --paper:#F8F6F0; --card:#FFFFFF; --ink:#1A1E1A; --graphite:#5A6058; --rule:#14322A; --line:#E4E2D8;
-  --gold:#9A7B2E; --green:#2E7D4F;
-  --serif:'Fraunces','Georgia',serif; --body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif; --mono:'IBM Plex Mono',ui-monospace,Consolas,monospace; }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{font-family:var(--body); background:var(--paper); color:var(--ink); line-height:1.6; -webkit-text-size-adjust:100%}
-a{color:var(--rule)}
+body{font-family:var(--sans); background:var(--bg); color:var(--ink); line-height:1.6; -webkit-text-size-adjust:100%}
+a{color:var(--accent)}
 .wrap{max-width:680px; margin:0 auto; padding:0 20px}
-header.top{border-bottom:1px solid var(--line); background:var(--card)}
+header.top{border-bottom:1px solid var(--line); background:var(--panel)}
 header.top .in{max-width:680px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; justify-content:space-between}
 .mark{font-weight:700; font-size:15px}
-header.top nav a{font-size:13px; color:var(--graphite); text-decoration:none; margin-left:16px}
+header.top nav a{font-size:13px; color:var(--soft); text-decoration:none; margin-left:16px}
 .hero{padding:48px 0 10px}
-.kicker{font-family:var(--mono); font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold)}
+.kicker{font-family:var(--mono); font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--partial)}
 h1{font-family:var(--serif); font-weight:600; font-size:38px; line-height:1.1; margin:8px 0 0; letter-spacing:-0.01em}
 .confession{font-family:var(--serif); font-weight:500; font-size:21px; line-height:1.45; margin:22px 0 0; color:var(--ink)}
-.lamp{font-size:17px; color:var(--ink); margin:18px 0 0; padding-left:16px; border-left:3px solid var(--gold)}
-.motto{font-family:var(--serif); font-weight:600; font-size:18px; color:var(--rule); margin:16px 0 0}
+.lamp{font-size:17px; color:var(--ink); margin:18px 0 0; padding-left:16px; border-left:3px solid var(--partial)}
+.motto{font-family:var(--serif); font-weight:600; font-size:18px; color:var(--accent); margin:16px 0 0}
 section{border-top:1px solid var(--line); margin-top:34px; padding-top:26px}
-h2{font-size:14px; font-family:var(--mono); font-weight:500; letter-spacing:.1em; text-transform:uppercase; color:var(--graphite); margin:0 0 12px}
+h2{font-size:14px; font-family:var(--mono); font-weight:500; letter-spacing:.1em; text-transform:uppercase; color:var(--soft); margin:0 0 12px}
 p{margin:0 0 12px}
 .big{font-size:17px}
 ol.kernel{counter-reset:k; list-style:none; padding:0; margin:0}
 ol.kernel li{counter-increment:k; position:relative; padding:8px 0 8px 34px; border-bottom:1px solid var(--line); font-size:16px}
 ol.kernel li:last-child{border-bottom:none}
-ol.kernel li::before{content:counter(k); position:absolute; left:0; top:8px; font-family:var(--mono); font-size:13px; color:var(--gold); font-weight:500}
+ol.kernel li::before{content:counter(k); position:absolute; left:0; top:8px; font-family:var(--mono); font-size:13px; color:var(--partial); font-weight:500}
 ul.cov{list-style:none; padding:0; margin:0; display:grid; grid-template-columns:1fr 1fr; gap:6px 18px}
 ul.cov li{font-size:14px; color:var(--ink); padding-left:16px; position:relative}
-ul.cov li::before{content:"—"; position:absolute; left:0; color:var(--gold)}
-.forgot{font-size:13.5px; color:var(--graphite)}
+ul.cov li::before{content:"—"; position:absolute; left:0; color:var(--partial)}
+.forgot{font-size:13.5px; color:var(--soft)}
 .forgot a{font-family:var(--mono)}
-footer{border-top:1px solid var(--line); margin-top:36px; padding:24px 0 46px; font-size:13.5px; color:var(--graphite)}
+footer{border-top:1px solid var(--line); margin-top:36px; padding:24px 0 46px; font-size:13.5px; color:var(--soft)}
 footer a{text-decoration:none}
 @media (max-width:560px){ h1{font-size:30px} .confession{font-size:19px} ul.cov{grid-template-columns:1fr} }
 </style>

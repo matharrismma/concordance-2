@@ -6,15 +6,13 @@
 <script src="/shell.js"></script>
 <title>The Reading Room — the tortoise source reader — Narrow Highway</title>
 <meta name="description" content="The tortoise source reader — the whole public-domain source, delivered on demand. The catalogue card is light and everywhere; the full book is fetched live from the Internet Archive the moment you open it, and nothing is stored on this device.">
+<link rel="stylesheet" href="/look.css">
 <style>
   :root{
-    --void:#0a0b10; --ink:#e9e3d4; --dim:#8f8a7c; --gold:#c9a24a; --goldsoft:#a98a3f;
-    --line:rgba(201,162,74,.16); --pass:#8bbf8f; --warn:#d89a6a;
-    --serif:Georgia,"Palatino Linotype",Palatino,"Times New Roman",serif;
-    --sans:"NHPlex",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --void:var(--bg); --dim:var(--soft); --gold:var(--accent); --goldsoft:var(--accent); --pass:var(--holds); --warn:var(--partial);
   }
   *{box-sizing:border-box} html,body{margin:0}
-  body{background:radial-gradient(62% 44% at 50% -10%, rgba(201,162,74,.11), rgba(201,162,74,0) 70%), var(--void);
+  body{background:radial-gradient(62% 44% at 50% -10%, color-mix(in srgb,var(--accent) 11%,transparent), transparent 70%), var(--void);
     background-attachment:fixed; color:var(--ink); font:18px/1.78 var(--serif); -webkit-font-smoothing:antialiased}
   a{color:var(--gold); text-decoration:none} a:hover{text-decoration:underline}
   .wrap{max-width:720px; margin:0 auto; padding:2rem 1.3rem 5rem}
@@ -31,24 +29,24 @@
 
   .bar{display:flex; align-items:center; gap:.8rem; flex-wrap:wrap; font-family:var(--sans);
     position:sticky; top:54px; z-index:20; padding:.7rem 0; margin:0 0 .4rem;
-    background:linear-gradient(var(--void) 70%, rgba(10,11,16,0)); backdrop-filter:blur(3px)}
+    background:linear-gradient(var(--void) 70%, transparent); backdrop-filter:blur(3px)}
   .btn{background:transparent; border:1px solid var(--line); color:var(--gold); font:inherit;
     letter-spacing:.08em; text-transform:uppercase; font-size:.68rem; padding:.5rem 1rem; cursor:pointer; border-radius:3px}
   .btn:hover:not(:disabled){color:var(--ink); border-color:var(--gold)}
   .btn:disabled{opacity:.32; cursor:default}
   .hearbtn{margin-left:auto}
-  .hearbtn[aria-pressed="true"]{border-color:var(--gold); color:var(--gold); background:rgba(201,162,74,.08)}
+  .hearbtn[aria-pressed="true"]{border-color:var(--gold); color:var(--gold); background:color-mix(in srgb,var(--accent) 8%,transparent)}
   .leafno{color:var(--dim); font-size:.74rem; letter-spacing:.14em; text-transform:uppercase}
   .leafno b{color:var(--gold); font-weight:600}
-  .jump{width:4.5rem; background:rgba(255,255,255,.03); border:1px solid var(--line); color:var(--ink);
+  .jump{width:4.5rem; background:color-mix(in srgb,var(--ink) 3%,transparent); border:1px solid var(--line); color:var(--ink);
     font:inherit; font-size:.8rem; padding:.35rem .5rem; border-radius:3px; text-align:center}
 
   /* Read with the Coach — the chosen text as the cube's decodable surface */
-  .coachbox{margin:0 0 1.7rem; border:1px solid var(--line); border-radius:6px; background:rgba(201,162,74,.045); font-family:var(--sans)}
+  .coachbox{margin:0 0 1.7rem; border:1px solid var(--line); border-radius:6px; background:color-mix(in srgb,var(--accent) 4.5%,transparent); font-family:var(--sans)}
   .cbhead{display:flex; flex-wrap:wrap; align-items:center; gap:.55rem; padding:.75rem .95rem}
   .cbtitle{color:var(--gold); font-size:.9rem; letter-spacing:.01em}
   .cbsub{color:var(--dim); font-size:.76rem; flex:1; min-width:11rem}
-  .cbpick{background:rgba(255,255,255,.04); border:1px solid var(--line); color:var(--ink); font:inherit; font-size:.8rem; padding:.35rem .5rem; border-radius:4px}
+  .cbpick{background:color-mix(in srgb,var(--ink) 4%,transparent); border:1px solid var(--line); color:var(--ink); font:inherit; font-size:.8rem; padding:.35rem .5rem; border-radius:4px}
   .cbgo{background:transparent; border:1px solid var(--line); color:var(--gold); font:inherit; font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; padding:.42rem .9rem; border-radius:3px; cursor:pointer}
   .cbgo:hover{border-color:var(--gold); color:var(--ink)}
   .cbody{padding:0 .95rem}
@@ -62,7 +60,7 @@
   .cblearn:hover{color:var(--gold)}
   .leaf{white-space:pre-wrap; word-break:break-word; font-size:1.06rem; line-height:1.85;
     min-height:14rem; letter-spacing:.005em}
-  .leaf mark{background:rgba(201,162,74,.30); color:var(--ink); border-radius:2px; padding:0 1px}
+  .leaf mark{background:color-mix(in srgb,var(--accent) 30%,transparent); color:var(--ink); border-radius:2px; padding:0 1px}
   .foundhint{font-family:var(--sans); font-size:.76rem; color:var(--goldsoft); margin:.2rem 0 1rem}
   .prog{height:3px; background:var(--line); border-radius:2px; margin:1.6rem 0 0; overflow:hidden}
   .prog > i{display:block; height:100%; background:var(--gold); width:0; transition:width .25s}
@@ -73,7 +71,7 @@
     font-family:var(--sans)}
   .state h2{font-family:var(--serif); font-weight:400; font-size:1.2rem; margin:0 0 .5rem; color:var(--ink)}
   .state p{color:var(--dim); font-size:.92rem; margin:.3rem 0}
-  .state.warn{border-color:rgba(216,154,106,.4)}
+  .state.warn{border-color:color-mix(in srgb,var(--partial) 40%,transparent)}
   .loading{color:var(--dim); font-family:var(--sans); margin-top:2.5rem}
   .loading .dot{animation:pulse 1.3s ease-in-out infinite}
   @keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}

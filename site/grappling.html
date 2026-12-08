@@ -8,52 +8,45 @@
 <title>Grappling — measure your rolls, find your leak</title>
 <meta name="description" content="A training tool for grappling and MMA. Measure your rolls, find your leak, filter the advice that fits. Offline, private, yours.">
 <link rel="manifest" href="/grappling.webmanifest">
+<link rel="stylesheet" href="/look.css">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
-:root{
-  --paper:#F4F5F8; --card:#FFFFFF; --rule:#2B3A57; --ruleSoft:#CBD2E0; --ink:#161B26;
-  --graphite:#5A6070; --red:#C2402A; --green:#2E7D4F; --amber:#B07A1E;
-  --disp:'Barlow Condensed','Oswald','Arial Narrow',sans-serif;
-  --body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
-}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{font-family:var(--body); background:var(--paper); color:var(--ink); min-height:100vh;
+body{font-family:var(--sans); background:var(--bg); color:var(--ink); min-height:100vh;
   -webkit-text-size-adjust:100%; padding-bottom:env(safe-area-inset-bottom);}
 input,button,select,textarea{font-family:inherit; font-size:1rem}
 button{cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--rule); outline-offset:2px}
-.disp{font-family:var(--disp); text-transform:uppercase; letter-spacing:.06em}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.disp{font-family:var(--serif); text-transform:uppercase; letter-spacing:.06em}
 .mono{font-family:var(--mono)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-header.hd{background:var(--rule); color:var(--paper); padding:18px 16px 14px}
+header.hd{background:var(--accent); color:var(--accent-ink); padding:18px 16px 14px}
 header.hd .in{max-width:680px; margin:0 auto; display:flex; align-items:baseline; justify-content:space-between}
-nav.tabs{background:var(--card); border-bottom:2px solid var(--rule); overflow-x:auto}
+nav.tabs{background:var(--panel); border-bottom:2px solid var(--accent); overflow-x:auto}
 nav.tabs .in{max-width:680px; margin:0 auto; display:flex}
 nav.tabs button{flex:1 0 auto; padding:12px 14px; border:none; background:transparent; color:var(--ink); font-weight:600; font-size:15px; white-space:nowrap}
-nav.tabs button[aria-selected="true"]{background:var(--rule); color:var(--paper)}
+nav.tabs button[aria-selected="true"]{background:var(--accent); color:var(--accent-ink)}
 main{max-width:680px; margin:0 auto; padding:12px 12px 72px}
-.pnl{background:var(--card); border:1.5px solid var(--rule); border-radius:4px; margin-bottom:14px; overflow:hidden}
-.pnl>.lab{font-family:var(--disp); text-transform:uppercase; letter-spacing:.06em; font-size:14px; font-weight:700; color:var(--paper); padding:6px 12px}
+.pnl{background:var(--panel); border:1.5px solid var(--accent); border-radius:4px; margin-bottom:14px; overflow:hidden}
+.pnl>.lab{font-family:var(--serif); text-transform:uppercase; letter-spacing:.06em; font-size:14px; font-weight:700; color:var(--accent-ink); padding:6px 12px}
 .pnl>.bd{padding:12px}
-.muted{color:var(--graphite); font-size:14px}
-.tg{display:flex; border:1.5px solid var(--rule); border-radius:3px; overflow:hidden}
-.tg button{flex:1; padding:10px 0; border:none; background:var(--card); color:var(--ink); font-weight:600; font-size:14px}
-.tg button[aria-pressed="true"]{background:var(--rule); color:var(--paper)}
-.field{width:100%; padding:10px 12px; font-size:16px; border:1.5px solid var(--rule); border-radius:3px; background:var(--card)}
-.field.soft{border:1px solid var(--ruleSoft); font-size:14px}
+.muted{color:var(--soft); font-size:14px}
+.tg{display:flex; border:1.5px solid var(--accent); border-radius:3px; overflow:hidden}
+.tg button{flex:1; padding:10px 0; border:none; background:var(--panel); color:var(--ink); font-weight:600; font-size:14px}
+.tg button[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink)}
+.field{width:100%; padding:10px 12px; font-size:16px; border:1.5px solid var(--accent); border-radius:3px; background:var(--panel)}
+.field.soft{border:1px solid var(--line); font-size:14px}
 .grid2{display:grid; grid-template-columns:1fr 1fr; gap:8px}
-.numblk label{font-size:11px; color:var(--graphite)}
-.chip{display:inline-flex; align-items:center; gap:5px; background:#EAEEF6; border:1px solid var(--ruleSoft); border-radius:14px; padding:3px 6px 3px 10px; margin:3px 4px 0 0; font-size:13px}
-.chip button{border:none; background:none; color:var(--red); font-size:13px; padding:0 2px; line-height:1}
-.cta{font-family:var(--disp); text-transform:uppercase; letter-spacing:.06em; font-size:17px; font-weight:600; width:100%; padding:13px 0; background:var(--rule); color:var(--paper); border:none; border-radius:3px}
-.cta[disabled]{background:var(--ruleSoft); cursor:default}
-.findbtn{font-family:var(--disp); text-transform:uppercase; letter-spacing:.05em; font-size:12px; font-weight:600; padding:8px 12px; border:1.5px solid var(--rule); border-radius:3px; background:var(--card); color:var(--rule)}
-.leaflet-container{font-family:var(--body)!important}
-.badge{font-family:var(--mono); font-size:9px; font-weight:600; color:var(--paper); border-radius:2px; padding:2px 5px; margin-left:6px; vertical-align:middle}
-.logitem{background:var(--card); border:1px solid var(--ruleSoft); border-radius:4px; padding:10px 12px; margin-bottom:8px}
-.del{border:none; background:none; color:var(--red); font-size:12px}
+.numblk label{font-size:11px; color:var(--soft)}
+.chip{display:inline-flex; align-items:center; gap:5px; background:color-mix(in srgb,var(--accent) 8%,transparent); border:1px solid var(--line); border-radius:14px; padding:3px 6px 3px 10px; margin:3px 4px 0 0; font-size:13px}
+.chip button{border:none; background:none; color:var(--broken); font-size:13px; padding:0 2px; line-height:1}
+.cta{font-family:var(--serif); text-transform:uppercase; letter-spacing:.06em; font-size:17px; font-weight:600; width:100%; padding:13px 0; background:var(--accent); color:var(--accent-ink); border:none; border-radius:3px}
+.cta[disabled]{background:var(--line); cursor:default}
+.findbtn{font-family:var(--serif); text-transform:uppercase; letter-spacing:.05em; font-size:12px; font-weight:600; padding:8px 12px; border:1.5px solid var(--accent); border-radius:3px; background:var(--panel); color:var(--accent)}
+.leaflet-container{font-family:var(--sans)!important}
+.badge{font-family:var(--mono); font-size:9px; font-weight:600; color:var(--accent-ink); border-radius:2px; padding:2px 5px; margin-left:6px; vertical-align:middle}
+.logitem{background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:10px 12px; margin-bottom:8px}
+.del{border:none; background:none; color:var(--broken); font-size:12px}
 </style>
 </head>
 <body>
@@ -72,8 +65,8 @@ main{max-width:680px; margin:0 auto; padding:12px 12px 72px}
    combinations, defense%) — not measured here yet; grappling never pretends to score a stand-up fight.
    ============================================================ */
 var STORAGE_KEY = "grappling-v1";
-var T = { paper:"#F4F5F8", card:"#FFFFFF", rule:"#2B3A57", ruleSoft:"#CBD2E0", ink:"#161B26",
-          graphite:"#5A6070", red:"#C2402A", green:"#2E7D4F", amber:"#B07A1E" };
+var T = { paper:"var(--bg)", card:"var(--panel)", rule:"var(--accent)", ruleSoft:"var(--line)", ink:"var(--ink)",
+          graphite:"var(--soft)", red:"var(--broken)", green:"var(--holds)", amber:"var(--partial)" };
 
 function norm(s){ return (s||"").trim().toLowerCase(); }
 function avg(a){ return a.length ? a.reduce(function(x,y){return x+y;},0)/a.length : null; }
@@ -327,7 +320,7 @@ function classify(p){
     focus:"Sharpen your A-game and your pace. You improve by inches now — tighten your best positions and your conditioning."};
   return {tag:top.tag, tone:top.cost>1.0?T.red:T.amber, why:top.why, focus:top.focus};
 }
-function pill(label,val){ return '<span style="background:#EAEEF6;border:1px solid '+T.ruleSoft+';border-radius:12px;padding:3px 9px;white-space:nowrap"><span class="mono" style="font-size:9px;color:'+T.graphite+'">'+label+'</span> <span class="mono" style="font-size:13px;font-weight:600">'+val+'</span></span>'; }
+function pill(label,val){ return '<span style="background:color-mix(in srgb,var(--accent) 8%,transparent);border:1px solid '+T.ruleSoft+';border-radius:12px;padding:3px 9px;white-space:nowrap"><span class="mono" style="font-size:9px;color:'+T.graphite+'">'+label+'</span> <span class="mono" style="font-size:13px;font-weight:600">'+val+'</span></span>'; }
 function profileView(){
   var p=profile(), c=classify(p), facts="";
   if(p.avgControl!==null) facts+=pill("Control", sgn(p.avgControl));
@@ -338,7 +331,7 @@ function profileView(){
     (facts?'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">'+facts+'</div>':"")+
     '<div class="disp" style="font-size:18px;font-weight:700;color:'+c.tone+'">'+c.tag+'</div>'+
     (c.why?'<div style="font-size:14px;margin-top:2px">'+c.why+'</div>':"")+
-    (c.focus?'<div style="margin-top:8px;padding:8px 10px;background:#EEF1F7;border-left:3px solid '+c.tone+';border-radius:2px"><span class="mono" style="font-size:10px;color:'+T.graphite+'">PROBABLE BEST FOCUS</span><div style="font-size:14px;margin-top:2px">'+c.focus+'</div></div>':"")+
+    (c.focus?'<div style="margin-top:8px;padding:8px 10px;background:color-mix(in srgb,var(--accent) 5%,transparent);border-left:3px solid '+c.tone+';border-radius:2px"><span class="mono" style="font-size:10px;color:'+T.graphite+'">PROBABLE BEST FOCUS</span><div style="font-size:14px;margin-top:2px">'+c.focus+'</div></div>':"")+
     '<div class="mono" style="font-size:10px;color:'+T.graphite+';margin-top:8px">Measured, not guessed — every line is a number you can check. As more grapplers are measured, “focus” becomes “what actually worked for players like you.”</div>');
 }
 
@@ -394,7 +387,7 @@ function instrumentsView(){
   else if(a.streak>=2) verdict={tone:T.red,head:"Change the game",text:"Two readings without progress. Change what you drill — the current focus isn’t moving the number."};
   else verdict={tone:T.amber,head:"Change the drill",text:"Reading flat ("+sgn(a.last.delta)+"). Drill changes are cheap; a bigger change needs a second flat reading."};
   var lab = bigPair(["CONTROL 3",sgn(a.homeCur3)],["PREVIOUS 3",sgn(a.homePrev3)])+
-    '<div style="margin-top:10px;padding:10px 12px;background:#EEF1F7;border-left:3px solid '+verdict.tone+';border-radius:2px">'+
+    '<div style="margin-top:10px;padding:10px 12px;background:color-mix(in srgb,var(--accent) 5%,transparent);border-left:3px solid '+verdict.tone+';border-radius:2px">'+
       '<div class="disp" style="font-size:15px;font-weight:700;color:'+verdict.tone+'">'+verdict.head+'</div>'+
       '<div style="font-size:14px;margin-top:2px">'+verdict.text+'</div></div>'+
     (a.home.length>=3 ? spark(a.home.map(control)) : "")+
@@ -424,9 +417,9 @@ function spark(series){
   var w=260,h=44,pad=3, min=Math.min.apply(null,series), max=Math.max.apply(null,series), span=(max-min)||1;
   function pt(v,i){ var x=pad+(i*(w-2*pad))/Math.max(1,series.length-1); var y=pad+(1-(v-min)/span)*(h-2*pad); return [x,y]; }  // higher control = higher on the chart
   var poly=series.map(function(v,i){var p=pt(v,i);return p[0]+","+p[1];}).join(" ");
-  var dots=series.map(function(v,i){var p=pt(v,i);return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.2" fill="'+T.rule+'"/>';}).join("");
+  var dots=series.map(function(v,i){var p=pt(v,i);return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.2" style="fill:'+T.rule+'"/>';}).join("");
   return '<svg width="'+w+'" height="'+h+'" style="margin-top:10px;display:block" aria-label="home control trend">'+
-    '<polyline points="'+poly+'" fill="none" stroke="'+T.rule+'" stroke-width="1.5"/>'+dots+'</svg>';
+    '<polyline points="'+poly+'" fill="none" style="stroke:'+T.rule+'" stroke-width="1.5"/>'+dots+'</svg>';
 }
 function badge(text,color){ return '<span class="badge" style="background:'+color+'">'+text+'</span>'; }
 
@@ -455,7 +448,7 @@ function gameView(){
         return '<div style="margin-bottom:11px"><div style="display:flex;justify-content:space-between;align-items:baseline">'+
           '<span class="disp" style="font-size:14px;font-weight:600">'+esc(r.name)+flag+'</span>'+
           '<span class="mono" style="font-size:13px">'+pct+'% <span style="color:'+T.graphite+';font-size:11px">('+r.f+'/'+r.n+')</span></span></div>'+
-          '<div style="position:relative;height:14px;background:#EAEEF6;border-radius:7px;margin-top:3px">'+
+          '<div style="position:relative;height:14px;background:color-mix(in srgb,var(--accent) 8%,transparent);border-radius:7px;margin-top:3px">'+
             '<div style="position:absolute;left:0;width:'+barW+'%;top:0;bottom:0;background:'+tone+';border-radius:7px;opacity:.85"></div>'+
           '</div></div>';
       }).join("")+
@@ -493,8 +486,8 @@ function adviceView(){
       (link?'<div style="margin-top:6px">'+link+'</div>':"")+
       '<div style="display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap">'+
         '<span class="mono" style="font-size:10px;color:'+T.graphite+'">DID IT WORK FOR YOU?</span>'+
-        '<button class="findbtn" data-act="helped" data-id="'+x.id+'" data-v="yes" style="padding:4px 10px'+(yes?';background:'+T.green+';color:#fff;border-color:'+T.green:'')+'">helped ✓</button>'+
-        '<button class="findbtn" data-act="helped" data-id="'+x.id+'" data-v="no" style="padding:4px 10px'+(no?';background:'+T.red+';color:#fff;border-color:'+T.red:'')+'">didn’t ✗</button>'+
+        '<button class="findbtn" data-act="helped" data-id="'+x.id+'" data-v="yes" style="padding:4px 10px'+(yes?';background:'+T.green+';color:var(--accent-ink);border-color:'+T.green:'')+'">helped ✓</button>'+
+        '<button class="findbtn" data-act="helped" data-id="'+x.id+'" data-v="no" style="padding:4px 10px'+(no?';background:'+T.red+';color:var(--accent-ink);border-color:'+T.red:'')+'">didn’t ✗</button>'+
         '<button class="del" data-act="delAdvice" data-id="'+x.id+'" style="margin-left:auto">delete</button>'+
       '</div></div></div>';
   }).join("") : '<div class="muted">No advice gathered yet. When a coach, an instructional, or a training partner hands you something worth trying, put it here — tagged to the leak it fixes — and let your rolls be the judge.</div>';

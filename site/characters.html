@@ -6,20 +6,20 @@
 <script src="/shell.js"></script>
 <title>Bible Dictionary — Narrow Highway</title>
 <meta name="description" content="Every figure of Scripture — people, places, and terms — from Easton's Bible Dictionary (1897, public domain). Look up any name and see its summary and every verse that speaks of it. Found and cited, never generated.">
+<link rel="stylesheet" href="/look.css">
 <style>
   :root{
-    --void:#0a0b10; --ink:#e9e3d4; --dim:#8f8a7c; --gold:#c9a24a; --goldsoft:#a98a3f;
-    --line:rgba(201,162,74,.16); --serif:Georgia,"Palatino Linotype",Palatino,"Times New Roman",serif;
+    --void:var(--bg); --dim:var(--soft); --gold:var(--accent); --goldsoft:var(--accent);
   }
   *{box-sizing:border-box} html,body{margin:0}
-  body{background:radial-gradient(62% 44% at 50% -10%, rgba(201,162,74,.11), rgba(201,162,74,0) 70%), var(--void);
+  body{background:radial-gradient(62% 44% at 50% -10%, color-mix(in srgb,var(--accent) 11%,transparent), transparent 70%), var(--void);
     background-attachment:fixed; color:var(--ink); font:17px/1.7 var(--serif); -webkit-font-smoothing:antialiased}
   a{color:var(--gold); text-decoration:none} a:hover{text-decoration:underline}
   .wrap{max-width:760px; margin:0 auto; padding:1rem 1.3rem 5rem}
   .kicker{color:var(--gold); letter-spacing:.34em; text-transform:uppercase; font-size:.66rem; margin-top:2.4rem}
   h1{font-weight:400; letter-spacing:.02em; font-size:2rem; margin:.5rem 0 .4rem}
   .lede{color:var(--dim); font-size:1.02rem; max-width:40rem}
-  .searchrow{display:flex; gap:.4rem; border:1px solid var(--line); background:rgba(255,255,255,.02); padding:.15rem; margin-top:1.5rem}
+  .searchrow{display:flex; gap:.4rem; border:1px solid var(--line); background:color-mix(in srgb,var(--ink) 2%,transparent); padding:.15rem; margin-top:1.5rem}
   .searchrow input{flex:1; background:transparent; border:0; color:var(--ink); font:inherit; padding:.6rem .8rem; outline:none}
   .searchrow input::placeholder{color:var(--dim)}
   .searchrow button{background:transparent; border:0; color:var(--gold); font:inherit; letter-spacing:.14em; text-transform:uppercase; font-size:.7rem; padding:0 1rem; cursor:pointer}
