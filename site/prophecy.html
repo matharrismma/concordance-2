@@ -6,48 +6,44 @@
 <script src="/shell.js"></script>
 <title>Prophecy &amp; Fulfillment — Narrow Highway</title>
 <meta name="description" content="The Old Testament spoke of the Messiah; the New Testament names where it was met. Every pairing here is one the New Testament itself declares fulfilled — Scripture's own witness, not ours. A signpost to Jesus Christ, never a proof. Read the verses and discern.">
+<link rel="stylesheet" href="/look.css">
 <style>
-  :root{ --bg:#f7f4ec; --panel:#fffdf7; --ink:#241f18; --soft:#5c5344; --dim:#857a68;
-         --line:#e4ddcd; --gold:#9a6b2f; --ot:#5a4a2a; --nt:#3d5a6c; --accent:#7d4a22; }
-  :root[data-theme="dark"], :root:not([data-theme="light"]){ }
-  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-    --bg:#141210; --panel:#1c1915; --ink:#ece7dc; --soft:#c4bba9; --dim:#8f8674;
-    --line:#2c2822; --gold:#d0a05a; --ot:#cbb68a; --nt:#9db8c9; --accent:#e0a06a; } }
-  :root[data-theme="dark"]{ --bg:#141210; --panel:#1c1915; --ink:#ece7dc; --soft:#c4bba9;
-    --dim:#8f8674; --line:#2c2822; --gold:#d0a05a; --ot:#cbb68a; --nt:#9db8c9; --accent:#e0a06a; }
+  :root{ --ot:#5a4a2a; --nt:#3d5a6c; }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --ot:#cbb68a; --nt:#9db8c9; } }
+  :root[data-theme="dark"]{ --ot:#cbb68a; --nt:#9db8c9; }
   *{box-sizing:border-box}
   body{margin:0; background:var(--bg); color:var(--ink);
-       font:16px/1.6 -apple-system,"Segoe UI",Roboto,sans-serif}
+       font:16px/1.6 var(--sans)}
   a{color:inherit}
   .wrap{max-width:52rem; margin:0 auto; padding:2rem 1.3rem 4rem}
-  h1{font:600 2rem/1.15 Georgia,"Times New Roman",serif; margin:.2rem 0 .6rem}
+  h1{font:600 2rem/1.15 var(--serif); margin:.2rem 0 .6rem}
   .lede{color:var(--soft); font-size:1.05rem; max-width:44rem}
   .lede b{color:var(--ink)}
   .find{display:flex; gap:.5rem; margin:1.6rem 0 .4rem}
   .find input{flex:1; padding:.7rem .9rem; font-size:1rem; color:var(--ink); background:var(--panel);
               border:1px solid var(--line); border-radius:8px}
-  .find button{padding:.7rem 1.1rem; font-size:1rem; border:1px solid var(--gold); border-radius:8px;
-               background:transparent; color:var(--gold); cursor:pointer}
-  .hint{color:var(--dim); font-size:.86rem; margin:.1rem 0 1.2rem}
+  .find button{padding:.7rem 1.1rem; font-size:1rem; border:1px solid var(--accent); border-radius:8px;
+               background:transparent; color:var(--accent); cursor:pointer}
+  .hint{color:var(--faint); font-size:.86rem; margin:.1rem 0 1.2rem}
   .theme{margin-top:2.2rem}
-  .theme > h2{font:600 .82rem/1 ui-monospace,monospace; letter-spacing:.14em; text-transform:uppercase;
-              color:var(--gold); border-bottom:1px solid var(--line); padding-bottom:.5rem; margin:0 0 1rem}
+  .theme > h2{font:600 .82rem/1 var(--mono); letter-spacing:.14em; text-transform:uppercase;
+              color:var(--accent); border-bottom:1px solid var(--line); padding-bottom:.5rem; margin:0 0 1rem}
   .card{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:1rem 1.1rem;
         margin:.8rem 0}
   .card .t{font-weight:600; font-size:1.05rem; margin-bottom:.5rem}
   .pair{display:grid; grid-template-columns:1fr 1fr; gap:.9rem}
   @media (max-width:620px){ .pair{grid-template-columns:1fr} }
-  .v .tag{font:600 10px/1 ui-monospace,monospace; letter-spacing:.1em; text-transform:uppercase}
+  .v .tag{font:600 10px/1 var(--mono); letter-spacing:.1em; text-transform:uppercase}
   .v.ot .tag{color:var(--ot)} .v.nt .tag{color:var(--nt)}
   .v .ref{font-weight:600; margin:.15rem 0 .2rem; font-size:.94rem}
   .v .txt{color:var(--soft); font-size:.95rem}
-  .src{color:var(--dim); font-size:.84rem; margin-top:.7rem; border-top:1px dashed var(--line); padding-top:.5rem}
-  .src .verdict{color:var(--gold); font-weight:600}
-  .note{background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--gold);
+  .src{color:var(--faint); font-size:.84rem; margin-top:.7rem; border-top:1px dashed var(--line); padding-top:.5rem}
+  .src .verdict{color:var(--accent); font-weight:600}
+  .note{background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--accent);
         border-radius:8px; padding:1rem 1.1rem; margin:1.6rem 0; color:var(--soft); font-size:.95rem}
-  footer{border-top:1px solid var(--line); margin-top:3rem; padding-top:1.3rem; color:var(--dim);
+  footer{border-top:1px solid var(--line); margin-top:3rem; padding-top:1.3rem; color:var(--faint);
          font-size:.86rem}
-  .msg{color:var(--dim); padding:1rem 0}
+  .msg{color:var(--faint); padding:1rem 0}
 </style>
 </head>
 <body>

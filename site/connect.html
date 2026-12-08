@@ -10,15 +10,13 @@
 <meta property="og:description" content="A verification engine for agents: verdict + worked trail + a re-checkable receipt. Dozens of domains, 0 false positives on the published benchmark. Add one MCP URL.">
 <meta property="og:type" content="website">
 <link rel="canonical" href="/connect.html">
+<link rel="stylesheet" href="/look.css">
 <style>
   :root{
-    --void:#0a0b10; --ink:#e9e3d4; --dim:#8f8a7c; --gold:#c9a24a; --goldsoft:#a98a3f;
-    --line:rgba(201,162,74,.16); --pass:#8bbf8f; --broken:#c98a8a;
-    --serif:Georgia,"Palatino Linotype",Palatino,"Times New Roman",serif;
-    --mono:ui-monospace,Consolas,"Cascadia Mono",Menlo,monospace;
+    --void:var(--bg); --dim:var(--soft); --gold:var(--accent); --goldsoft:var(--accent); --pass:var(--holds);
   }
   *{box-sizing:border-box} html,body{margin:0}
-  body{background:radial-gradient(62% 44% at 50% -10%, rgba(201,162,74,.12), rgba(201,162,74,0) 70%), var(--void);
+  body{background:radial-gradient(62% 44% at 50% -10%, color-mix(in srgb,var(--accent) 12%,transparent), transparent 70%), var(--void);
     background-attachment:fixed; color:var(--ink); font:17px/1.75 var(--serif); -webkit-font-smoothing:antialiased}
   a{color:var(--gold); text-decoration:none} a:hover{text-decoration:underline}
   a:focus-visible,button:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
@@ -34,7 +32,7 @@
   .lede{color:var(--dim); font-size:1.06rem; max-width:46rem}
   h2{font-weight:400; font-size:1.4rem; margin:2.8rem 0 .3rem; border-top:1px solid var(--line); padding-top:1.5rem}
   .sub{color:var(--dim); font-size:.95rem; margin:0 0 1.1rem; max-width:46rem}
-  pre{background:rgba(201,162,74,.06); border:1px solid var(--line); border-radius:6px;
+  pre{background:color-mix(in srgb,var(--accent) 6%,transparent); border:1px solid var(--line); border-radius:6px;
     padding:.9rem 1rem; overflow-x:auto; font:.82rem/1.6 var(--mono); color:var(--ink)}
   code{font-family:var(--mono); font-size:.88em; color:var(--gold)}
   .step{border-left:2px solid var(--line); padding:.2rem 0 .2rem 1.1rem; margin:1.2rem 0}

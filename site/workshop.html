@@ -8,47 +8,41 @@
 <title>Workshop — help build it</title>
 <meta name="description" content="Help build Narrow Highway. The library is honest about its gaps — see what it needs, name what's missing, add to the keeping, or improve the engine. Easy for you because nothing bypasses the gate; safe for everyone for the same reason. Everything enters quarantined and has to pass.">
 <link rel="manifest" href="/workshop.webmanifest">
+<link rel="stylesheet" href="/look.css">
 <style>
-:root{
-  --paper:#EFF1F3; --card:#FFFFFF; --rule:#3D4B57; --ruleSoft:#C6CED6; --ink:#161C22;
-  --graphite:#54606B; --green:#2E7D4F; --amber:#A9781A; --red:#B23A2A; --gold:#8A6D1F;
-  --disp:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
-  --body:system-ui,-apple-system,'Segoe UI',sans-serif;
-  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
-}
 *{box-sizing:border-box} html,body{margin:0}
-body{font-family:var(--body); background:var(--paper); color:var(--ink); min-height:100vh;
+body{font-family:var(--sans); background:var(--bg); color:var(--ink); min-height:100vh;
   -webkit-text-size-adjust:100%; padding-bottom:env(safe-area-inset-bottom); line-height:1.5;}
 input,button,textarea,select{font-family:inherit; font-size:1rem}
 button{cursor:pointer}
-button:focus-visible,input:focus-visible{outline:2px solid var(--rule); outline-offset:2px}
-.disp{font-family:var(--disp)} .mono{font-family:var(--mono)}
-header.hd{background:var(--rule); color:var(--paper); padding:20px 16px 16px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.disp{font-family:var(--serif)} .mono{font-family:var(--mono)}
+header.hd{background:var(--accent); color:var(--accent-ink); padding:20px 16px 16px}
 header.hd .in{max-width:720px; margin:0 auto}
-header.hd h1{font-family:var(--disp); font-size:30px; margin:0}
+header.hd h1{font-family:var(--serif); font-size:30px; margin:0}
 header.hd p{margin:6px 0 0; font-size:14.5px; opacity:.9}
 main{max-width:720px; margin:0 auto; padding:16px 14px 80px}
-.pnl{background:var(--card); border:1.5px solid var(--rule); border-radius:8px; margin-bottom:16px; overflow:hidden}
-.pnl>.lab{font-family:var(--mono); text-transform:uppercase; letter-spacing:.06em; font-size:12px; font-weight:700; color:var(--paper); background:var(--rule); padding:7px 13px}
+.pnl{background:var(--panel); border:1.5px solid var(--accent); border-radius:8px; margin-bottom:16px; overflow:hidden}
+.pnl>.lab{font-family:var(--mono); text-transform:uppercase; letter-spacing:.06em; font-size:12px; font-weight:700; color:var(--accent-ink); background:var(--accent); padding:7px 13px}
 .pnl>.bd{padding:14px}
-.muted{color:var(--graphite); font-size:14px}
-.field{width:100%; padding:11px 13px; font-size:16px; border:1.5px solid var(--rule); border-radius:6px; background:var(--card); color:var(--ink)}
-.btn{font-family:var(--mono); text-transform:uppercase; letter-spacing:.05em; font-size:12px; font-weight:600; padding:9px 14px; border:1.5px solid var(--rule); border-radius:6px; background:var(--rule); color:var(--paper)}
-.btn.ghost{background:var(--card); color:var(--rule)}
+.muted{color:var(--soft); font-size:14px}
+.field{width:100%; padding:11px 13px; font-size:16px; border:1.5px solid var(--accent); border-radius:6px; background:var(--panel); color:var(--ink)}
+.btn{font-family:var(--mono); text-transform:uppercase; letter-spacing:.05em; font-size:12px; font-weight:600; padding:9px 14px; border:1.5px solid var(--accent); border-radius:6px; background:var(--accent); color:var(--accent-ink)}
+.btn.ghost{background:var(--panel); color:var(--accent)}
 .btn[disabled]{opacity:.5; cursor:default}
-.want{border:1px solid var(--ruleSoft); border-radius:7px; padding:10px 12px; margin-bottom:8px}
+.want{border:1px solid var(--line); border-radius:7px; padding:10px 12px; margin-bottom:8px}
 .want .q{font-size:16px; font-weight:600}
-.want .m{font-family:var(--mono); font-size:11px; color:var(--graphite); margin-top:3px}
+.want .m{font-family:var(--mono); font-size:11px; color:var(--soft); margin-top:3px}
 .two{display:grid; grid-template-columns:1fr 1fr; gap:12px}
 @media(max-width:560px){.two{grid-template-columns:1fr}}
-.how{border:1px solid var(--ruleSoft); border-radius:8px; padding:12px}
-.how h3{font-family:var(--disp); font-size:18px; margin:0 0 4px}
-.how .easy{color:var(--green); font-weight:600} .how .safe{color:var(--rule); font-weight:600}
+.how{border:1px solid var(--line); border-radius:8px; padding:12px}
+.how h3{font-family:var(--serif); font-size:18px; margin:0 0 4px}
+.how .easy{color:var(--holds); font-weight:600} .how .safe{color:var(--accent); font-weight:600}
 .step{font-size:14px; margin:6px 0}
-a{color:var(--rule)}
-.note{font-family:var(--mono); font-size:11px; color:var(--graphite); margin-top:8px}
-.ok{color:var(--green); font-family:var(--mono); font-size:12px; margin-top:6px}
-.err{color:var(--amber); font-family:var(--mono); font-size:12px; margin-top:6px}
+a{color:var(--accent)}
+.note{font-family:var(--mono); font-size:11px; color:var(--soft); margin-top:8px}
+.ok{color:var(--holds); font-family:var(--mono); font-size:12px; margin-top:6px}
+.err{color:var(--partial); font-family:var(--mono); font-size:12px; margin-top:6px}
 </style>
 </head>
 <body>

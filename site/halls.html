@@ -7,31 +7,29 @@
 <meta name="theme-color" content="#161B26">
 <title>The Halls — Narrow Highway</title>
 <meta name="description" content="Small communities on one path. Each hall measures you against your own past and raises the floor — offline, private, free.">
+<link rel="stylesheet" href="/look.css">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
-:root{ --paper:#F4F5F3; --ink:#161B26; --graphite:#5A6070; --line:#DDE1E8;
-  --disp:'Barlow Condensed','Arial Narrow',sans-serif; --body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif; --mono:'IBM Plex Mono',ui-monospace,Consolas,monospace; }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{font-family:var(--body); background:var(--paper); color:var(--ink); min-height:100vh; padding:0 16px env(safe-area-inset-bottom); -webkit-text-size-adjust:100%}
+body{font-family:var(--sans); background:var(--bg); color:var(--ink); min-height:100vh; padding:0 16px env(safe-area-inset-bottom); -webkit-text-size-adjust:100%}
 .wrap{max-width:640px; margin:0 auto; padding:44px 0 64px}
-.disp{font-family:var(--disp); text-transform:uppercase; letter-spacing:.05em}
+.disp{font-family:var(--serif); text-transform:uppercase; letter-spacing:.05em}
 .mono{font-family:var(--mono)}
-.kicker{font-family:var(--mono); font-size:12px; letter-spacing:.16em; color:var(--graphite); text-transform:uppercase}
-h1{font-family:var(--disp); font-weight:700; font-size:40px; line-height:1; margin:6px 0 0; text-transform:uppercase; letter-spacing:.03em}
-.lede{color:var(--graphite); font-size:15px; line-height:1.55; margin:14px 0 0; max-width:52ch}
-.sec{font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--graphite); margin:34px 0 10px}
-.hall{display:block; text-decoration:none; color:inherit; background:#fff; border:1px solid var(--line); border-left:5px solid var(--acc,#161B26); border-radius:8px; padding:16px 18px; margin-bottom:12px; transition:transform .12s ease, box-shadow .12s ease}
+.kicker{font-family:var(--mono); font-size:12px; letter-spacing:.16em; color:var(--soft); text-transform:uppercase}
+h1{font-family:var(--serif); font-weight:700; font-size:40px; line-height:1; margin:6px 0 0; text-transform:uppercase; letter-spacing:.03em}
+.lede{color:var(--soft); font-size:15px; line-height:1.55; margin:14px 0 0; max-width:52ch}
+.sec{font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--soft); margin:34px 0 10px}
+.hall{display:block; text-decoration:none; color:inherit; background:var(--panel); border:1px solid var(--line); border-left:5px solid var(--accent); border-radius:8px; padding:16px 18px; margin-bottom:12px; transition:transform .12s ease, box-shadow .12s ease}
 .hall:hover{transform:translateY(-1px); box-shadow:0 6px 20px rgba(22,27,38,.08)}
 .hall .top{display:flex; align-items:baseline; justify-content:space-between; gap:10px}
-.hall .nm{font-family:var(--disp); font-weight:700; font-size:22px; letter-spacing:.02em}
-.hall .kind{font-family:var(--mono); font-size:11px; color:var(--acc,#161B26); font-weight:500; white-space:nowrap}
-.hall .tag{color:var(--graphite); font-size:14px; margin-top:4px}
-.hall .go{font-family:var(--mono); font-size:12px; color:var(--acc,#161B26); font-weight:500; margin-top:10px; display:inline-block}
+.hall .nm{font-family:var(--serif); font-weight:700; font-size:22px; letter-spacing:.02em}
+.hall .kind{font-family:var(--mono); font-size:11px; color:var(--accent); font-weight:500; white-space:nowrap}
+.hall .tag{color:var(--soft); font-size:14px; margin-top:4px}
+.hall .go{font-family:var(--mono); font-size:12px; color:var(--accent); font-weight:500; margin-top:10px; display:inline-block}
 .soon{display:flex; flex-wrap:wrap; gap:8px}
-.soon .s{background:#fff; border:1px dashed var(--line); border-radius:20px; padding:7px 14px; font-size:13px; color:var(--graphite)}
+.soon .s{background:var(--panel); border:1px dashed var(--line); border-radius:20px; padding:7px 14px; font-size:13px; color:var(--soft)}
 .soon .s b{color:var(--ink); font-weight:600}
-.foot{margin-top:40px; padding-top:16px; border-top:1px solid var(--line); font-size:13px; color:var(--graphite)}
+.foot{margin-top:40px; padding-top:16px; border-top:1px solid var(--line); font-size:13px; color:var(--soft)}
 .foot a{color:var(--ink); text-decoration:none; border-bottom:1px solid var(--line)}
 @media (max-width:520px){ h1{font-size:32px} }
 </style>
@@ -44,37 +42,37 @@ h1{font-family:var(--disp); font-weight:700; font-size:40px; line-height:1; marg
 
   <div class="sec">Open now</div>
 
-  <a class="hall" href="/wisdom.html" style="--acc:#3E3A6E">
+  <a class="hall" href="/wisdom.html">
     <div class="top"><span class="nm">Wisdom</span><span class="kind">SCRIPTURE</span></div>
     <div class="tag">Treasure the Word, understand it — cross-references, the original tongue — and live it. The fear of the LORD is the beginning of wisdom; not a meter on your soul.</div>
     <span class="go">Enter the hall →</span>
   </a>
 
-  <a class="hall" href="/golf.html" style="--acc:#1E4D3B">
+  <a class="hall" href="/golf.html">
     <div class="top"><span class="nm">NarrowFairway</span><span class="kind">GOLF</span></div>
     <div class="tag">Your scorecard is the lab. Log your rounds, find your leak, chart your clubs, get the advice that fits your game.</div>
     <span class="go">Enter the hall →</span>
   </a>
 
-  <a class="hall" href="/grappling.html" style="--acc:#2B3A57">
+  <a class="hall" href="/grappling.html">
     <div class="top"><span class="nm">Grappling</span><span class="kind">GRAPPLING &amp; MMA</span></div>
     <div class="tag">Measure your rolls, find your leak, chart your A-game, filter what works — offline, private, yours.</div>
     <span class="go">Enter the hall →</span>
   </a>
 
-  <a class="hall" href="/music.html" style="--acc:#6B4423">
+  <a class="hall" href="/music.html">
     <div class="top"><span class="nm">Music</span><span class="kind">INSTRUMENTS</span></div>
     <div class="tag">Measure your practice, find your leak, drill the fault that keeps tripping you, chart your set list — mandolin, guitar, fiddle, and more.</div>
     <span class="go">Enter the hall →</span>
   </a>
 
-  <a class="hall" href="/provision.html" style="--acc:#0E5A5A">
+  <a class="hall" href="/provision.html">
     <div class="top"><span class="nm">Provision</span><span class="kind">WORK &amp; LIVELIHOOD</span></div>
     <div class="tag">Measure what you actually ship, find the stall that keeps costing you, chart your track record — and gather the masters who built what you’re building.</div>
     <span class="go">Enter the hall →</span>
   </a>
 
-  <a class="hall" href="/workshop" style="--acc:#3D4B57">
+  <a class="hall" href="/workshop">
     <div class="top"><span class="nm">Workshop</span><span class="kind">HELP BUILD IT</span></div>
     <div class="tag">See what the library needs, name what’s missing, add to the keeping, or improve the engine. Easy for you and safe for everyone — nothing bypasses the gate.</div>
     <span class="go">Enter the hall →</span>

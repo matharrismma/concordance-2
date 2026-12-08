@@ -11,16 +11,13 @@
 <meta property="og:description" content="Verdict, worked trail, and a permanent receipt a stranger can re-check. 80 verifier modules, 0 false positives on the published benchmark. One URL, no SDK, no key.">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://narrowhighway.com/">
+<link rel="stylesheet" href="/look.css">
 <style>
   :root{
-    --void:#0a0b10; --panel:rgba(201,162,74,.045); --ink:#e9e3d4; --dim:#8f8a7c; --faint:#6a665c;
-    --gold:#c9a24a; --goldsoft:#a98a3f; --line:rgba(201,162,74,.16); --line2:rgba(201,162,74,.28);
-    --pass:#8bbf8f; --broken:#c98a8a; --idle:#7f8794;
-    --serif:Georgia,"Palatino Linotype",Palatino,"Times New Roman",serif;
-    --mono:ui-monospace,Consolas,"Cascadia Mono",Menlo,monospace;
+    --void:var(--bg); --dim:var(--soft); --gold:var(--accent); --goldsoft:var(--accent); --line2:color-mix(in srgb,var(--accent) 28%,transparent); --pass:var(--holds); --idle:var(--incomplete);
   }
   *{box-sizing:border-box} html,body{margin:0}
-  body{background:radial-gradient(60% 42% at 50% -8%, rgba(201,162,74,.13), rgba(201,162,74,0) 70%), var(--void);
+  body{background:radial-gradient(60% 42% at 50% -8%, color-mix(in srgb,var(--accent) 13%,transparent), transparent 70%), var(--void);
     background-attachment:fixed; color:var(--ink); font:17px/1.7 var(--serif); -webkit-font-smoothing:antialiased;
     -webkit-text-size-adjust:100%}
   a{color:var(--gold); text-decoration:none} a:hover{text-decoration:underline}
@@ -38,13 +35,13 @@
 
   /* ── the live check ─────────────────────────────────────────────────────── */
   .tool{border:1px solid var(--line); border-radius:10px; background:var(--panel); padding:1rem}
-  textarea{width:100%; min-height:92px; resize:vertical; background:rgba(10,11,16,.55); color:var(--ink);
+  textarea{width:100%; min-height:92px; resize:vertical; background:color-mix(in srgb,var(--bg) 55%,transparent); color:var(--ink);
     border:1px solid var(--line); border-radius:7px; padding:.75rem .85rem; font:.9rem/1.6 var(--mono)}
   textarea::placeholder{color:var(--faint)}
   .bar{display:flex; gap:.8rem; align-items:center; flex-wrap:wrap; margin-top:.75rem}
   .btn{font:500 .9rem/1 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--void);
     background:var(--gold); border:none; border-radius:7px; padding:.75rem 1.3rem; cursor:pointer}
-  .btn:hover{background:#d8b25c} .btn:disabled{opacity:.45; cursor:default}
+  .btn:hover{background:var(--accent)} .btn:disabled{opacity:.45; cursor:default}
   .egs{display:flex; gap:.5rem; flex-wrap:wrap; margin-left:auto}
   .eg{font:.72rem/1 var(--mono); color:var(--dim); background:transparent; border:1px solid var(--line);
     border-radius:999px; padding:.42rem .7rem; cursor:pointer}
@@ -61,7 +58,7 @@
   .chk .d{font-size:.86rem; color:var(--dim); margin-top:.3rem}
   .chk .dom{font:.64rem/1 var(--mono); letter-spacing:.12em; text-transform:uppercase; color:var(--faint); margin-top:.35rem}
   .receipt{margin-top:.8rem; padding:.7rem .9rem; border:1px solid var(--line2); border-radius:7px;
-    background:rgba(201,162,74,.07); font-size:.9rem}
+    background:color-mix(in srgb,var(--accent) 7%,transparent); font-size:.9rem}
   .muted{color:var(--dim); font-size:.84rem; margin-top:.7rem}
   .err{color:var(--broken); font-size:.9rem; margin-top:.6rem}
 
@@ -69,7 +66,7 @@
   section{border-top:1px solid var(--line); margin-top:3.4rem; padding-top:1.7rem}
   h2{font-weight:400; font-size:1.35rem; margin:0 0 .3rem}
   .sub{color:var(--dim); font-size:.95rem; margin:0 0 1.2rem; max-width:52ch}
-  pre{background:rgba(201,162,74,.06); border:1px solid var(--line); border-radius:7px;
+  pre{background:color-mix(in srgb,var(--accent) 6%,transparent); border:1px solid var(--line); border-radius:7px;
     padding:.85rem .95rem; overflow-x:auto; font:.8rem/1.65 var(--mono); color:var(--ink); margin:.5rem 0 0}
   pre .k{color:var(--gold)}
   code{font-family:var(--mono); font-size:.88em; color:var(--gold)}

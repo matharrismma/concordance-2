@@ -7,64 +7,61 @@
 <meta name="theme-color" content="#14322A">
 <title>Check every number in your quote — Narrow Highway</title>
 <meta name="description" content="Paste a quote, invoice, or spec. Deterministic verification checks every number and hands you a sealed report you can send. No AI guessing. No account. Free.">
+<link rel="stylesheet" href="/look.css">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
-:root{ --paper:#F7F8F6; --card:#FFFFFF; --ink:#141C18; --graphite:#586158; --rule:#14322A; --line:#E2E6E0;
-  --green:#2E7D4F; --red:#C2402A; --amber:#B07A1E;
-  --body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif; --mono:'IBM Plex Mono',ui-monospace,Consolas,monospace; }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{font-family:var(--body); background:var(--paper); color:var(--ink); line-height:1.55; -webkit-text-size-adjust:100%}
-a{color:var(--rule)}
+body{font-family:var(--sans); background:var(--bg); color:var(--ink); line-height:1.55; -webkit-text-size-adjust:100%}
+a{color:var(--accent)}
 .wrap{max-width:760px; margin:0 auto; padding:0 18px}
-header.top{border-bottom:1px solid var(--line); background:var(--card)}
+header.top{border-bottom:1px solid var(--line); background:var(--panel)}
 header.top .in{max-width:760px; margin:0 auto; padding:12px 18px; display:flex; align-items:center; justify-content:space-between}
 .mark{font-weight:700; letter-spacing:.02em; font-size:15px}
-.mark span{color:var(--graphite); font-weight:500}
-header.top nav a{font-size:13px; color:var(--graphite); text-decoration:none; margin-left:16px}
+.mark span{color:var(--soft); font-weight:500}
+header.top nav a{font-size:13px; color:var(--soft); text-decoration:none; margin-left:16px}
 header.top nav a:hover{color:var(--ink)}
 .hero{padding:44px 0 8px}
 h1{font-size:33px; line-height:1.12; font-weight:700; margin:0 0 12px; letter-spacing:-0.01em}
-h1 .free{color:var(--green)}
-.lede{font-size:16px; color:var(--graphite); margin:0 0 20px; max-width:60ch}
-.tool{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; box-shadow:0 1px 2px rgba(20,50,42,.04)}
+h1 .free{color:var(--holds)}
+.lede{font-size:16px; color:var(--soft); margin:0 0 20px; max-width:60ch}
+.tool{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; box-shadow:0 1px 2px rgba(20,50,42,.04)}
 textarea{width:100%; min-height:132px; resize:vertical; border:1px solid var(--line); border-radius:8px; padding:12px 14px;
-  font-family:var(--mono); font-size:14px; color:var(--ink); background:#FCFDFC}
-textarea:focus{outline:2px solid var(--rule); outline-offset:1px}
+  font-family:var(--mono); font-size:14px; color:var(--ink); background:var(--panel)}
+textarea:focus{outline:2px solid var(--accent); outline-offset:1px}
 .toolbar{display:flex; gap:10px; align-items:center; margin-top:12px; flex-wrap:wrap}
-.btn{font-weight:600; font-size:16px; padding:12px 22px; border:none; border-radius:8px; background:var(--rule); color:#fff; cursor:pointer}
+.btn{font-weight:600; font-size:16px; padding:12px 22px; border:none; border-radius:8px; background:var(--accent); color:var(--accent-ink); cursor:pointer}
 .btn:disabled{opacity:.5; cursor:default}
-.uplabel{font-size:13px; color:var(--graphite); cursor:pointer; text-decoration:underline}
+.uplabel{font-size:13px; color:var(--soft); cursor:pointer; text-decoration:underline}
 .uplabel input{display:none}
-.hint{font-size:12px; color:var(--graphite); margin-left:auto}
+.hint{font-size:12px; color:var(--soft); margin-left:auto}
 .result{margin-top:16px}
 .verdict{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px}
 .verdict .big{font-size:20px; font-weight:700}
-.count{font-family:var(--mono); font-size:13px; color:var(--graphite)}
-.claim{border:1px solid var(--line); border-left-width:4px; border-radius:8px; padding:11px 13px; margin:8px 0; background:var(--card)}
-.claim.holds{border-left-color:var(--green)}
-.claim.broken{border-left-color:var(--red)}
-.claim.unchecked{border-left-color:var(--graphite)}
+.count{font-family:var(--mono); font-size:13px; color:var(--soft)}
+.claim{border:1px solid var(--line); border-left-width:4px; border-radius:8px; padding:11px 13px; margin:8px 0; background:var(--panel)}
+.claim.holds{border-left-color:var(--holds)}
+.claim.broken{border-left-color:var(--broken)}
+.claim.unchecked{border-left-color:var(--soft)}
 .claim .q{font-family:var(--mono); font-size:13.5px; font-weight:500}
-.claim .d{font-size:13px; color:var(--graphite); margin-top:4px}
+.claim .d{font-size:13px; color:var(--soft); margin-top:4px}
 .tag{font-family:var(--mono); font-size:10px; font-weight:600; padding:2px 7px; border-radius:10px; margin-left:8px; vertical-align:1px}
-.tag.holds{background:#E7F1EA; color:var(--green)}
-.tag.broken{background:#F7E7E2; color:var(--red)}
-.tag.unchecked{background:#EDEFEB; color:var(--graphite)}
-.sealbox{margin-top:12px; padding:12px 14px; background:#EAF1EC; border:1px solid #CFE0D5; border-radius:8px; font-size:14px}
+.tag.holds{background:color-mix(in srgb,var(--holds) 10%,transparent); color:var(--holds)}
+.tag.broken{background:color-mix(in srgb,var(--broken) 10%,transparent); color:var(--broken)}
+.tag.unchecked{background:var(--chip); color:var(--soft)}
+.sealbox{margin-top:12px; padding:12px 14px; background:color-mix(in srgb,var(--holds) 10%,transparent); border:1px solid color-mix(in srgb,var(--holds) 25%,transparent); border-radius:8px; font-size:14px}
 .sealbox a{font-weight:600}
-.note{font-size:12.5px; color:var(--graphite); margin-top:8px}
-.err{color:var(--red); font-size:14px; margin-top:10px}
+.note{font-size:12.5px; color:var(--soft); margin-top:8px}
+.err{color:var(--broken); font-size:14px; margin-top:10px}
 section.band{border-top:1px solid var(--line); margin-top:40px; padding:34px 0}
 h2{font-size:22px; font-weight:700; margin:0 0 8px}
-.sub{color:var(--graphite); margin:0 0 18px; max-width:62ch}
+.sub{color:var(--soft); margin:0 0 18px; max-width:62ch}
 .three{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px}
-.three .c{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:15px}
+.three .c{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:15px}
 .three .c h3{font-size:16px; margin:0 0 6px}
-.three .c p{font-size:13.5px; color:var(--graphite); margin:0}
+.three .c p{font-size:13.5px; color:var(--soft); margin:0}
 .price{display:flex; gap:26px; flex-wrap:wrap; font-size:15px}
-.price div span{display:block; font-size:12px; color:var(--graphite); text-transform:uppercase; letter-spacing:.05em}
-footer{border-top:1px solid var(--line); padding:26px 0 44px; font-size:13.5px; color:var(--graphite)}
+.price div span{display:block; font-size:12px; color:var(--soft); text-transform:uppercase; letter-spacing:.05em}
+footer{border-top:1px solid var(--line); padding:26px 0 44px; font-size:13.5px; color:var(--soft)}
 footer a{text-decoration:none}
 footer .lead{color:var(--ink); font-weight:500}
 @media (max-width:620px){ h1{font-size:27px} .three{grid-template-columns:1fr} .hint{margin-left:0; width:100%} }

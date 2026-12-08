@@ -2,6 +2,16 @@
 
 ## 2026-12-08
 
+- One look, for 32 pages. The desk's tokens (Spectral to read, Plex to work, Plex Mono for labels, the teal accent,
+  its verdict colours, light and dark) now live once, in `site/look.css`. A page takes the look by linking it and
+  naming its tokens: where a page had names of its own (`--void`, `--gold`, `--walnut`, `--rule`, `--brass`), they
+  point at the tokens or their uses are written as the tokens, so each page's layout is untouched and its colours
+  come from one place. The Word's pages, the walk's, the keeping's, the halls, checking, the console's family and
+  the coach now follow the reader's light or dark (most were fixed to one). Five pages stop asking Google for fonts.
+  The palette and its button take the page's tokens, keeping their brass where a page has none. The shell no longer
+  reads a gradient-only page as dark. Fourteen pages are not on the look yet, each named with why in
+  `tests/test_one_look.py` (the drawings coloured in script, the pages with palettes of their own, `.tv`, the helm);
+  a test holds the desk and `look.css` to the same values, and a page on the look to no token of its own.
 - One bar. Eleven pages (the Word's pages, the walk's and the keeping's) drew a menu of their own under the shell bar,
   and the menus disagreed: one page was "Signposts" on three and "Prophecy" on three others, "Verify" opened the home
   (`/#verify`, an anchor the desk does not have), and "The daily walk" opened the plow's JSON (`/plow`). Their links

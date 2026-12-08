@@ -8,54 +8,47 @@
 <meta name="description" content="Canon commands, Playbook remembers. The Body's testimony of faithful obedience — what was done in faith, what came of it, what was corrected. Not Scripture; it binds no conscience.">
 <meta property="og:title" content="The Playbook — Narrow Highway">
 <meta property="og:description" content="The Body's testimony of faithful obedience. Confirmed by two witnesses and a wait — never doctrine.">
+<link rel="stylesheet" href="/look.css">
 <style>
-  :root{
-    --walnut:#2b1a10; --walnut-2:#170d07;
-    --paper:#f5f1e6; --paper-2:#e9e3d3; --parch:#ded3ba;
-    --brass:#c69a4a; --brass-hi:#eed69b; --brass-lo:#8a6a2f;
-    --ink:#241c12; --ink-soft:#6b5c45; --ink-faint:#9b8a6d;
-    --oxblood:#7d4a22; --lamp:rgba(255,231,176,.16);
-    --confirmed:#4d6b3a; --quarantine:#8a6a2f; --pruned:#7a5230; --fruit:#4d6b3a; --failed:#8a4a3a;
-  }
   *{box-sizing:border-box}
   html,body{margin:0}
   body{
-    background:radial-gradient(120% 60% at 50% -8%, var(--lamp), transparent 60%),
-      linear-gradient(#20130b, var(--walnut-2));
-    color:var(--paper); min-height:100vh;
-    font:18px/1.62 "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    background:radial-gradient(120% 60% at 50% -8%, color-mix(in srgb,var(--accent) 7%,transparent), transparent 60%),
+      var(--bg);
+    color:var(--ink); min-height:100vh;
+    font:18px/1.62 var(--serif);
     -webkit-font-smoothing:antialiased;
   }
-  a{color:var(--brass-hi); text-decoration:none} a:hover{text-decoration:underline}
+  a{color:var(--accent); text-decoration:none} a:hover{text-decoration:underline}
   .wrap{max-width:46rem; margin:0 auto; padding:1.1rem 1.15rem 4rem}
-  .kick{font-family:Futura,"Century Gothic","Avenir Next",Avenir,"Trebuchet MS",sans-serif;
-    text-transform:uppercase; letter-spacing:.28em; font-weight:600; font-size:.66rem; color:var(--brass)}
+  .kick{font-family:var(--sans);
+    text-transform:uppercase; letter-spacing:.28em; font-weight:600; font-size:.66rem; color:var(--accent)}
   h1{font-weight:400; font-size:2.05rem; line-height:1.15; margin:.5rem 0 .5rem}
-  .lede{color:var(--paper-2); font-size:1.06rem; margin:0 0 .3rem}
-  .sub{color:var(--ink-faint); font-size:.9rem; margin:.5rem 0 1.4rem} .sub b{color:var(--brass); font-weight:600}
+  .lede{color:var(--soft); font-size:1.06rem; margin:0 0 .3rem}
+  .sub{color:var(--faint); font-size:.9rem; margin:.5rem 0 1.4rem} .sub b{color:var(--accent); font-weight:600}
   .filters{display:flex; flex-wrap:wrap; gap:.4rem; margin:.2rem 0 1.4rem}
-  .filters button{background:transparent; border:1px solid rgba(198,154,74,.3); color:var(--paper-2);
+  .filters button{background:transparent; border:1px solid color-mix(in srgb,var(--accent) 30%,transparent); color:var(--soft);
     border-radius:20px; padding:.28rem .8rem; font-size:.8rem; cursor:pointer; font-family:inherit}
-  .filters button.on{background:var(--brass); color:var(--walnut-2); border-color:var(--brass)}
-  .entry{border:1px solid var(--parch); border-radius:5px; background:var(--paper); color:var(--ink);
+  .filters button.on{background:var(--accent); color:var(--accent-ink); border-color:var(--accent)}
+  .entry{border:1px solid var(--line); border-radius:5px; background:var(--panel); color:var(--ink);
     margin:.7rem 0; padding:.9rem 1rem; box-shadow:0 14px 34px -26px rgba(20,12,4,.7)}
   .entry .top{display:flex; justify-content:space-between; align-items:baseline; gap:.6rem}
   .entry .sit{font-size:1.1rem; color:var(--ink)}
   .badge{font-size:.64rem; text-transform:uppercase; letter-spacing:.12em; padding:.16rem .5rem;
-    border-radius:12px; white-space:nowrap; font-family:Futura,"Avenir Next",sans-serif}
-  .b-action{background:var(--parch); color:var(--ink-soft)}
-  .b-confirmed{background:var(--confirmed); color:#eaf3e0} .b-quarantine{background:var(--quarantine); color:#f6ecd0}
-  .b-pruned{background:var(--pruned); color:#f0e2d3} .b-rejected{background:var(--failed); color:#f6ddd6}
-  .confession{color:var(--ink-soft); font-style:italic; margin:.45rem 0 .3rem; font-size:.96rem}
-  .meta{color:var(--ink-faint); font-size:.8rem; display:flex; flex-wrap:wrap; gap:.2rem .9rem; margin-top:.3rem}
-  .meta .anchor{color:var(--oxblood)}
-  .fruit-fruit{color:var(--fruit)} .fruit-mixed{color:var(--quarantine)} .fruit-failed{color:var(--failed)}
-  .empty{color:var(--ink-faint); font-size:.95rem; padding:1rem 0}
-  .boundary{margin-top:1.4rem; border:1px solid rgba(198,154,74,.3); border-left:3px solid var(--brass);
-    border-radius:4px; background:rgba(198,154,74,.06); padding:.8rem 1rem; color:var(--paper-2); font-size:.9rem}
-  .foot{margin-top:2.4rem; border-top:1px solid rgba(198,154,74,.18); padding-top:1.1rem; color:var(--ink-faint); font-size:.84rem}
-  .foot a{color:var(--brass)} .verse{color:var(--brass); font-style:italic}
-  .err{color:#e6a; font-size:.9rem}
+    border-radius:12px; white-space:nowrap; font-family:var(--sans)}
+  .b-action{background:var(--line); color:var(--soft)}
+  .b-confirmed{background:var(--holds); color:color-mix(in srgb,var(--holds) 12%,transparent)} .b-quarantine{background:var(--partial); color:color-mix(in srgb,var(--partial) 12%,transparent)}
+  .b-pruned{background:var(--incomplete); color:color-mix(in srgb,var(--accent) 12%,transparent)} .b-rejected{background:var(--broken); color:color-mix(in srgb,var(--broken) 12%,transparent)}
+  .confession{color:var(--soft); font-style:italic; margin:.45rem 0 .3rem; font-size:.96rem}
+  .meta{color:var(--faint); font-size:.8rem; display:flex; flex-wrap:wrap; gap:.2rem .9rem; margin-top:.3rem}
+  .meta .anchor{color:var(--accent)}
+  .fruit-fruit{color:var(--holds)} .fruit-mixed{color:var(--partial)} .fruit-failed{color:var(--broken)}
+  .empty{color:var(--faint); font-size:.95rem; padding:1rem 0}
+  .boundary{margin-top:1.4rem; border:1px solid color-mix(in srgb,var(--accent) 30%,transparent); border-left:3px solid var(--accent);
+    border-radius:4px; background:color-mix(in srgb,var(--accent) 6%,transparent); padding:.8rem 1rem; color:var(--soft); font-size:.9rem}
+  .foot{margin-top:2.4rem; border-top:1px solid color-mix(in srgb,var(--accent) 18%,transparent); padding-top:1.1rem; color:var(--faint); font-size:.84rem}
+  .foot a{color:var(--accent)} .verse{color:var(--accent); font-style:italic}
+  .err{color:var(--broken); font-size:.9rem}
 </style>
 </head>
 <body>

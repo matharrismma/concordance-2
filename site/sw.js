@@ -22,6 +22,7 @@ const CACHE = 'nh-offline-v6';  // v6: precache coach.html + situations.html (th
 const CORE = [
   '/', '/index.html', '/read.html', '/bible.html', // one entry for the Corpus, not one per section: the sections are views of a single document,
   // so `?section=` would precache the same bytes three times under three cache keys
+  '/look.css', // the one look (2026-12-08): every page on it reads its colours and type here
   '/kinds.js', '/nh-tools.js', '/nh-home.js', '/speak.js', '/gate.js', '/redact.js', '/nh-search.js',
   '/manifest.webmanifest', '/icon.svg',
   '/coach.html', '/situations.html', // the audio-native front door + the urgent-need triage — offline-ready, with the static crisis floor

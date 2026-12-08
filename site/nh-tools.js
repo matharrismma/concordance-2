@@ -30,27 +30,30 @@
     { h: '/gates.html',      n: 'The Four Gates',   k: 'gates decision decide choice action red floor brothers god witness walk discern' },
   ];
 
+  /* the one look (2026-12-08): the palette and its button take the page's tokens (look.css), and keep the
+     brass they had where a page has none */
   var css = document.createElement('style');
   css.textContent =
     '#nh-pal{position:fixed;inset:0;z-index:2147482000;display:none;align-items:flex-start;' +
       'justify-content:center;background:rgba(20,13,7,.55);padding:14vh 1rem 1rem}' +
     '#nh-pal[data-open="1"]{display:flex}' +
-    '#nh-pal .box{width:min(34rem,100%);background:linear-gradient(180deg,#f5f1e6,#e9e3d3);' +
+    '#nh-pal .box{width:min(34rem,100%);background:var(--panel,linear-gradient(180deg,#f5f1e6,#e9e3d3));' +
       'border-radius:3px;box-shadow:0 30px 70px -20px #000;overflow:hidden;' +
-      'font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:#241f18}' +
-    '#nh-pal input{width:100%;border:0;border-bottom:1px solid rgba(138,106,47,.35);outline:0;' +
+      'font-family:var(--serif,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif);color:var(--ink,#241f18)}' +
+    '#nh-pal input{width:100%;border:0;border-bottom:1px solid var(--line,rgba(138,106,47,.35));outline:0;' +
       'background:transparent;font:inherit;font-size:1.05rem;padding:.9rem 1rem;color:inherit}' +
     '#nh-pal ul{list-style:none;margin:0;padding:.3rem 0;max-height:46vh;overflow-y:auto}' +
     '#nh-pal li{padding:.5rem 1rem;cursor:pointer;display:flex;justify-content:space-between;gap:1rem}' +
-    '#nh-pal li[aria-selected="true"]{background:rgba(198,154,74,.24)}' +
-    '#nh-pal li span{color:#9b8a6d;font-size:.78rem}' +
-    '#nh-pal .hint{padding:.45rem 1rem;font-size:.72rem;color:#9b8a6d;' +
-      'border-top:1px solid rgba(138,106,47,.2)}' +
+    '#nh-pal li[aria-selected="true"]{background:rgba(198,154,74,.24);' +
+      'background:color-mix(in srgb,var(--accent,#c69a4a) 22%,transparent)}' +
+    '#nh-pal li span{color:var(--faint,#9b8a6d);font-size:.78rem}' +
+    '#nh-pal .hint{padding:.45rem 1rem;font-size:.72rem;color:var(--faint,#9b8a6d);' +
+      'border-top:1px solid var(--line,rgba(138,106,47,.2))}' +
     /* the always-there, thumb-sized way in — so every tool is reachable from every page without a
        keyboard. Injected only where the page has no visible trigger of its own. */
     '#nh-fab{position:fixed;right:14px;bottom:14px;z-index:2147481500;width:48px;height:48px;' +
-      'border-radius:50%;border:0;cursor:pointer;background:linear-gradient(180deg,#c69a4a,#8a6a2f);' +
-      'color:#fff;font-size:1.4rem;line-height:1;box-shadow:0 3px 10px -2px rgba(0,0,0,.5);' +
+      'border-radius:50%;border:0;cursor:pointer;background:var(--accent,linear-gradient(180deg,#c69a4a,#8a6a2f));' +
+      'color:var(--accent-ink,#fff);font-size:1.4rem;line-height:1;box-shadow:0 3px 10px -2px rgba(0,0,0,.5);' +
       'opacity:.62;transition:opacity .15s ease,transform .15s ease;' +
       'display:flex;align-items:center;justify-content:center;font-family:inherit;padding:0}' +
     '#nh-fab:hover,#nh-fab:focus{opacity:1;transform:scale(1.06);outline:0}' +

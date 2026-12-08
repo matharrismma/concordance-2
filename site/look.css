@@ -1,0 +1,35 @@
+/* THE ONE LOOK (2026-12-08: the owner agreed to the UX review's decision 5, the desk's tokens on every page, page
+   by page). The review counted at least five visual systems (dark serif gold for the Word, brown for the walk and
+   the keeping, light Barlow for checking, light Inter, a dark atlas), and pages that disagreed on light and dark.
+
+   This file is the desk's tokens, once: its type (Spectral for reading, Plex for working, Plex Mono for labels), its
+   teal accent, its verdict colours, and its light and dark, which follow the reader's system setting until the
+   shell's toggle sets data-theme on <html>. It declares values only, no layout. A page takes the look by linking
+   this file before its own <style> and naming these tokens; where a page had its own names (--void, --gold, ...),
+   its :root now points them here, so the page's layout is untouched and its colours come from one place.
+   desk.html reads the same values; tests/test_one_look.py holds them equal. */
+@font-face{font-family:"NHSpectral";font-weight:400;font-display:swap;src:url(/fonts/spectral-400.woff2) format("woff2")}
+@font-face{font-family:"NHSpectral";font-weight:500;font-display:swap;src:url(/fonts/spectral-500.woff2) format("woff2")}
+@font-face{font-family:"NHSpectral";font-weight:600;font-display:swap;src:url(/fonts/spectral-600.woff2) format("woff2")}
+@font-face{font-family:"NHSpectral";font-style:italic;font-weight:400;font-display:swap;src:url(/fonts/spectral-400i.woff2) format("woff2")}
+@font-face{font-family:"NHPlex";font-weight:400;font-display:swap;src:url(/fonts/plexsans-400.woff2) format("woff2")}
+@font-face{font-family:"NHPlex";font-weight:500;font-display:swap;src:url(/fonts/plexsans-500.woff2) format("woff2")}
+@font-face{font-family:"NHPlex";font-weight:600;font-display:swap;src:url(/fonts/plexsans-600.woff2) format("woff2")}
+@font-face{font-family:"NHMono";font-weight:400;font-display:swap;src:url(/fonts/plexmono-400.woff2) format("woff2")}
+@font-face{font-family:"NHMono";font-weight:500;font-display:swap;src:url(/fonts/plexmono-500.woff2) format("woff2")}
+
+:root{
+  --bg:#f7f9fb;--panel:#ffffff;--ink:#16202a;--soft:#55616d;--faint:#8a96a2;--line:rgba(16,22,28,.12);
+  --accent:#0c6b5f;--accent-ink:#ffffff;--chip:rgba(16,22,28,.04);
+  --holds:#1f7a46;--broken:#b4352b;--partial:#a3670c;--incomplete:#5f6b77;--help:#b4352b;
+  --serif:"NHSpectral",Georgia,"Iowan Old Style",serif;--sans:"NHPlex",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"NHMono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0b0e13;--panel:#11161d;--ink:#e3e8ee;--soft:#9aa7b4;--faint:#6d7a87;--line:rgba(255,255,255,.1);
+  --accent:#3bb6a3;--accent-ink:#06120f;--chip:rgba(255,255,255,.05);
+  --holds:#4cc386;--broken:#f07a6f;--partial:#e3a948;--incomplete:#97a4b1;--help:#f07a6f;color-scheme:dark}}
+:root[data-theme=dark]{
+  --bg:#0b0e13;--panel:#11161d;--ink:#e3e8ee;--soft:#9aa7b4;--faint:#6d7a87;--line:rgba(255,255,255,.1);
+  --accent:#3bb6a3;--accent-ink:#06120f;--chip:rgba(255,255,255,.05);
+  --holds:#4cc386;--broken:#f07a6f;--partial:#e3a948;--incomplete:#97a4b1;--help:#f07a6f;color-scheme:dark}
