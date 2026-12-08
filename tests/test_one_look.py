@@ -15,11 +15,6 @@ TOKENS = {"bg", "panel", "ink", "soft", "faint", "line", "accent", "accent-ink",
 # Pages that do not link look.css yet, each with why. A page leaves this list when it takes the look.
 NOT_YET = {
     "desk.html": "the source of the tokens: it carries them inline, and test_the_desk_and_look_css_agree holds them equal",
-    "com.html": "already the desk's teal and Plex, with seven token blocks of its own to fold in",
-    "concordance.html": "eight token blocks of its own (Spectral, Inter, green) and Google Fonts",
-    "systems.html": "its own status palette (good, warn, crit) in light and dark, and Google Fonts",
-    "steward.html": "its own keep and spend colours in light and dark",
-    "live.html": "takes its colours from styles.css, which the engine's card and seal pages share; they move together",
     "explore.html": "the atlas: its drawing is coloured in script, which must read the tokens at draw time",
     "completeness.html": "an atlas page: its SVG carries fixed fills",
     "map.html": "the map: its drawing is coloured in script",
@@ -139,3 +134,24 @@ def test_the_shell_travels_offline():
     sw = (SITE / "sw.js").read_text(encoding="utf-8")
     core = sw[sw.index("const CORE"):sw.index("];", sw.index("const CORE"))]
     assert "'/shell.js'" in core, "the pages' only links are drawn by shell.js; offline they need it"
+
+
+def test_styles_css_names_the_look_and_redefines_none_of_it():
+    """styles.css was the dark gold theme of July, and it set --bg, --ink, --accent, --line, --panel and --serif to
+    gold-on-void values. It now keeps its legacy names (--gold, --dim, --pass, ...) pointed at the look's tokens,
+    so the pages that use it (live, coach, and the engine's card, seal and badge pages) take the look."""
+    css = (SITE / "styles.css").read_text(encoding="utf-8")
+    root = re.sub(r"/\*.*?\*/", "", css[css.index(":root"):css.index("}", css.index(":root"))], flags=re.S)
+    defined = set(re.findall(r"--([a-z0-9-]+)\s*:", root))
+    assert defined and not (defined & TOKENS), sorted(defined & TOKENS)
+    assert "201,162,74" not in css and "#c9a24a" not in css.lower()
+
+
+def test_the_engines_own_pages_link_the_look_before_styles_css():
+    import sys
+    sys.path.insert(0, str(ROOT / "src"))
+    from concordance.web import api
+    head = api._HEAD
+    assert head.index("/look.css") < head.index("/styles.css")
+    live = (SITE / "live.html").read_text(encoding="utf-8")
+    assert live.index("/look.css") < live.index("/styles.css")

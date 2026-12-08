@@ -1,26 +1,26 @@
 :root {
-  /* Cathedral palette — unified dark void + gold (2026-07). Every legacy var name is kept
-     (so inline var(--x) across index/seal/library/keep + the server-rendered card/seal pages
-     re-themes automatically); values point at the void/gold scheme, with aliases added. */
-  --void: #0a0b10; --bg: #0a0b10;
-  --ink: #e9e3d4;
-  --dim: #8f8a7c; --muted: #8f8a7c;
-  --gold: #c9a24a; --goldsoft: #a98a3f; --accent: #c9a24a; --mid: #c9b06a;
-  --line: rgba(201,162,74,.16); --panel: rgba(201,162,74,.05); --paper: rgba(201,162,74,.05);
-  --pass: #8bbf8f; --fail: #cf7a5a;
-  --serif: Georgia, "Palatino Linotype", Palatino, "Times New Roman", serif;
+  /* The one look (2026-12-08): the desk's tokens (--bg, --panel, --ink, --soft, --line, --accent, the verdicts,
+     --serif, --sans, --mono, light and dark) come from /look.css, linked before this file by every page that uses
+     it: live.html, coach.html and the server-rendered card, seal and badge pages. The legacy names are kept and
+     point at them, so inline var(--x) on those pages re-themes with the look. */
+  --void: var(--bg);
+  --dim: var(--soft); --muted: var(--soft);
+  --gold: var(--accent); --goldsoft: color-mix(in srgb, var(--accent) 78%, var(--bg));
+  --mid: color-mix(in srgb, var(--accent) 70%, var(--ink));
+  --paper: var(--chip);
+  --pass: var(--holds); --fail: var(--broken);
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
-  background: radial-gradient(62% 44% at 50% -10%, rgba(201,162,74,.12), rgba(201,162,74,0) 70%), var(--void);
+  background: radial-gradient(62% 44% at 50% -10%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 70%), var(--void);
   background-attachment: fixed; color: var(--ink);
   font: 17px/1.7 var(--serif); -webkit-font-smoothing: antialiased;
 }
 a { color: var(--gold); text-decoration: none; }
 a:hover { text-decoration: underline; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-input:focus, textarea:focus, select:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(201,162,74,.35); }
+input:focus, textarea:focus, select:focus { border-color: var(--gold); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
 .wrap { max-width: 760px; margin: 0 auto; padding: 2.2rem 1.2rem 4rem; }
 header.site { border-bottom: 1px solid var(--line); }
 .brand { font-weight: 400; letter-spacing: .2em; text-transform: uppercase; font-size: .92rem;
@@ -52,7 +52,7 @@ button:hover { background: var(--panel); }
 .verdict { font-weight: 700; font-size: 1.1rem; }
 .verdict.holds { color: var(--pass); }
 .verdict.broken, .verdict.error { color: var(--fail); }
-.trail { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: .82rem;
+.trail { font-family: var(--mono); font-size: .82rem;
   white-space: pre-wrap; color: var(--dim); margin-top: .5rem; }
 .result { border-top: 1px solid var(--line); padding: .6rem 0; }
 .result .t { font-weight: 600; }
@@ -62,7 +62,7 @@ footer.site { border-top: 1px solid var(--line); color: var(--dim); font-size: .
   margin-top: 3rem; padding-top: 1.2rem; }
 footer.site a { color: var(--gold); }
 .muted { color: var(--dim); }
-.mono { font-family: ui-monospace, Consolas, monospace; font-size: .85rem; }
+.mono { font-family: var(--mono); font-size: .85rem; }
 
 @media (max-width: 640px) {
   body { font-size: 16px; }

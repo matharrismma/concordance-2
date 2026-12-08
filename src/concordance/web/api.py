@@ -136,7 +136,7 @@ def _safe_url(u: Any) -> str:
 # the markup (no client-JS), so search engines and LLMs can read + cite the page.
 _HEAD = ("<!doctype html><html lang=en><head><meta charset=utf-8>"
          "<meta name=viewport content=\"width=device-width,initial-scale=1\">"
-         "<link rel=stylesheet href=/styles.css>")
+         "<link rel=stylesheet href=/look.css><link rel=stylesheet href=/styles.css>")
 
 
 def _site_header(nav_inner: str) -> str:

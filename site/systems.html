@@ -6,49 +6,43 @@
 <script src="/shell.js"></script>
 <meta name="robots" content="noindex">
 <title>Systems Handicap — Narrow Highway</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/look.css">
 <style>
   :root{
-    --bg:#eef0f3; --panel:#fff; --panel-2:#f7f8fa; --ink:#1a1d23; --ink-2:#565d6a;
-    --line:#dfe2e8; --line-2:#eaecf1; --brass:#9c7431;
-    --good:#2f9e6b; --good-bg:#e6f4ec; --warn:#c07d1f; --warn-bg:#f8efdc; --crit:#c8433f; --crit-bg:#f7e3e2;
-    --good-ink:#1f6b48; --warn-ink:#8a5910; --crit-ink:#932e2b;
+    /* the one look (2026-12-08): this page's names point at the look's tokens; its status colours are the verdicts */
+    --panel-2:color-mix(in srgb,var(--ink) 3%,var(--panel)); --ink-2:var(--soft);
+    --line-2:color-mix(in srgb,var(--ink) 6%,transparent); --brass:var(--accent);
+    --good:var(--holds); --warn:var(--partial); --crit:var(--broken);
+    --good-bg:color-mix(in srgb,var(--holds) 12%,var(--panel)); --warn-bg:color-mix(in srgb,var(--partial) 12%,var(--panel));
+    --crit-bg:color-mix(in srgb,var(--broken) 12%,var(--panel));
+    --good-ink:color-mix(in srgb,var(--holds) 72%,var(--ink)); --warn-ink:color-mix(in srgb,var(--partial) 72%,var(--ink));
+    --crit-ink:color-mix(in srgb,var(--broken) 72%,var(--ink));
     --shadow:0 1px 2px rgba(20,25,40,.05),0 8px 24px -12px rgba(20,25,40,.12);
   }
   @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-    --bg:#0f1217; --panel:#171b21; --panel-2:#1c212a; --ink:#e7ebf1; --ink-2:#9aa3b1;
-    --line:#262c36; --line-2:#20262f; --brass:#c39a52;
-    --good:#43b483; --good-bg:#132a20; --warn:#d79a3c; --warn-bg:#2c2311; --crit:#e0605b; --crit-bg:#2e1918;
-    --good-ink:#7fd3ab; --warn-ink:#e6b968; --crit-ink:#ef8f8b;
     --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.6);
   }}
   :root[data-theme="dark"]{
-    --bg:#0f1217; --panel:#171b21; --panel-2:#1c212a; --ink:#e7ebf1; --ink-2:#9aa3b1;
-    --line:#262c36; --line-2:#20262f; --brass:#c39a52;
-    --good:#43b483; --good-bg:#132a20; --warn:#d79a3c; --warn-bg:#2c2311; --crit:#e0605b; --crit-bg:#2e1918;
-    --good-ink:#7fd3ab; --warn-ink:#e6b968; --crit-ink:#ef8f8b;
     --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.6);
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);
-    font-family:"IBM Plex Sans",system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;
+    font-family:var(--sans);line-height:1.5;-webkit-font-smoothing:antialiased;
     font-variant-numeric:tabular-nums}
   .wrap{max-width:1000px;margin:0 auto;padding:2.4rem 1.4rem 4rem}
   a{color:var(--brass)}
   .top{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
-  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.18em;
+  .eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.18em;
     text-transform:uppercase;color:var(--brass);font-weight:500}
-  h1{font-family:"Spectral",Georgia,serif;font-weight:700;font-size:2.4rem;line-height:1.05;
+  h1{font-family:var(--serif);font-weight:700;font-size:2.4rem;line-height:1.05;
     margin:.35rem 0 .2rem;letter-spacing:-.01em}
   .lede{color:var(--ink-2);max-width:60ch;margin:.2rem 0 0}
   .summary{display:grid;grid-template-columns:auto 1fr;gap:1.6rem;align-items:center;background:var(--panel);
     border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:1.5rem 1.7rem;margin:1.8rem 0 1.4rem}
   .score{display:flex;flex-direction:column;align-items:center;justify-content:center;padding-right:1.6rem;
     border-right:1px solid var(--line-2);min-width:150px}
-  .score .num{font-family:"Spectral",serif;font-weight:700;font-size:4.2rem;line-height:.9;letter-spacing:-.02em}
-  .score .cap{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;
+  .score .num{font-family:var(--serif);font-weight:700;font-size:4.2rem;line-height:.9;letter-spacing:-.02em}
+  .score .cap{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;
     color:var(--ink-2);margin-top:.5rem}
   .read p{margin:0 0 .7rem;color:var(--ink-2);font-size:.95rem}
   .read p b{color:var(--ink);font-weight:600}
@@ -60,35 +54,35 @@
   .g .dot{background:var(--good)} .a .dot{background:var(--warn)} .c .dot{background:var(--crit)}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
   .cardhead{display:flex;justify-content:space-between;align-items:baseline;padding:1.1rem 1.4rem .6rem;border-bottom:1px solid var(--line-2)}
-  .cardhead h2{font-family:"Spectral",serif;font-weight:600;font-size:1.15rem;margin:0}
+  .cardhead h2{font-family:var(--serif);font-weight:600;font-size:1.15rem;margin:0}
   .cardhead .hint{font-size:.78rem;color:var(--ink-2)}
   .scroll{overflow-x:auto}
   table{width:100%;border-collapse:collapse;min-width:720px}
-  thead th{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;
+  thead th{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;
     color:var(--ink-2);font-weight:500;text-align:center;padding:.7rem .5rem;border-bottom:1px solid var(--line)}
   thead th.l{text-align:left;padding-left:1.4rem} thead th.r{text-align:right;padding-right:1.4rem}
   tbody td{padding:.6rem .5rem;border-bottom:1px solid var(--line-2);text-align:center;vertical-align:middle}
   tbody tr:last-child td{border-bottom:none} tbody tr:hover{background:var(--panel-2)}
   .sys{text-align:left;padding-left:1.4rem}
-  .sys .name{font-weight:600;font-size:.95rem} .sys .mods{font-family:"IBM Plex Mono",monospace;font-size:.7rem;color:var(--ink-2);margin-top:.1rem}
+  .sys .name{font-weight:600;font-size:.95rem} .sys .mods{font-family:var(--mono);font-size:.7rem;color:var(--ink-2);margin-top:.1rem}
   .pill{display:inline-flex;align-items:center;gap:.4rem;font-size:.75rem;font-weight:600;padding:.24rem .6rem;border-radius:999px;white-space:nowrap}
   .pill.g{background:var(--good-bg);color:var(--good-ink)} .pill.a{background:var(--warn-bg);color:var(--warn-ink)} .pill.c{background:var(--crit-bg);color:var(--crit-ink)}
   .pill .dot{width:.5rem;height:.5rem;border-radius:50%}
   .cell{display:inline-flex;flex-direction:column;align-items:center;gap:.2rem;min-width:44px}
-  .cell .v{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:.9rem}
+  .cell .v{font-family:var(--mono);font-weight:600;font-size:.9rem}
   .cell .bar{width:30px;height:4px;border-radius:2px;background:var(--line)}
   .cell.s0 .v{color:var(--good-ink)} .cell.s0 .bar{background:var(--good)}
   .cell.s1 .v{color:var(--warn-ink)} .cell.s1 .bar{background:var(--warn)}
   .cell.s2 .v{color:var(--crit-ink)} .cell.s2 .bar{background:var(--crit)}
   td.hcp{text-align:right;padding-right:1.4rem}
-  .hcp .h{font-family:"Spectral",serif;font-weight:700;font-size:1.5rem;letter-spacing:-.01em}
+  .hcp .h{font-family:var(--serif);font-weight:700;font-size:1.5rem;letter-spacing:-.01em}
   .hcp.low .h{color:var(--good-ink)} .hcp.mid .h{color:var(--warn-ink)} .hcp.high .h{color:var(--crit-ink)}
   .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;margin:1.6rem 0 0}
   .leg{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.95rem 1.1rem}
-  .leg h3{font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--brass);margin:0 0 .35rem;font-weight:500}
+  .leg h3{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--brass);margin:0 0 .35rem;font-weight:500}
   .leg p{margin:0;font-size:.85rem;color:var(--ink-2)}
   .foot{margin-top:1.8rem;padding-top:1.1rem;border-top:1px solid var(--line);font-size:.8rem;color:var(--ink-2)}
-  .foot code{font-family:"IBM Plex Mono",monospace;color:var(--brass)}
+  .foot code{font-family:var(--mono);color:var(--brass)}
   .state{color:var(--ink-2);font-size:.9rem;padding:1.4rem}
   @media (max-width:640px){h1{font-size:2rem} .summary{grid-template-columns:1fr}
     .score{border-right:none;border-bottom:1px solid var(--line-2);padding:0 0 1.2rem}}

@@ -2,6 +2,15 @@
 
 ## 2026-12-08
 
+- Six more pages on the one look. `com`, `concordance`, `systems` and `steward` had palettes of their own; their
+  names now point at the look's tokens (the seal and the green are the accent; good, warn and crit, keep and spend
+  are the verdict colours), so they follow the reader's light and dark, and two stop asking Google for fonts.
+  `com` and `concordance` set a dark button ink and the roads' dark tints outside any dark rule, so a light page
+  got them too; the buttons take the accent's own ink and the roads hold light and dark values. `styles.css`, the
+  dark gold theme of July, set the look's own names to gold on void: it now keeps its legacy names pointed at the
+  look, and `live.html` and the engine's card, seal and badge pages link `look.css` before it. The drawings (the
+  atlas, the map, completeness, the torus) are next: their renderers colour in script.
+
 - A page moved to .org is sent there in one hop: `.com/bible` answered 301 to `.org/bible`, which answered 301 to
   `.org/bible.html`. A bare address of a moved page now goes straight to the .org page's own address, query kept.
 
