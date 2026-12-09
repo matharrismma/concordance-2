@@ -336,7 +336,7 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
         they arrive; the doors' leads and the kept count follow, and are never waited on. A failed read is not kept:
         the next door, or the retry, asks again. ── */
   var CATALOG = null, CAPS = null, DOORS = {}, EFFECT = {}, BY_NAME = {}, KEPT = "", TOOLS_N = 0;
-  ORDER.forEach(function (k) { DOORS[k] = {key: k, lead: "", page: null, tools: []}; });
+  ORDER.forEach(function (k) { DOORS[k] = {key: k, lead: "", page: null, views: [], tools: []}; });
   function doorOf(t) {
     var m = /^\[([A-Z]+)\s*·\s*([a-z ]+)\]\s*/.exec(t.description || "");
     return m ? {door: m[1], role: m[2].trim(), text: (t.description || "").slice(m[0].length)} : {door: "", role: "", text: t.description || ""};
@@ -392,12 +392,16 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
       var leads = (caps && caps.doors) || {};
       ORDER.forEach(function (k) {
         DOORS[k].lead = (leads[k] && leads[k].lead) || ""; DOORS[k].page = leads[k] && leads[k].page;
+        DOORS[k].views = (leads[k] && Array.isArray(leads[k].views)) ? leads[k].views : [];
         var d = doorsEl.querySelector('[data-door="' + k + '"]');
         if (d) d.querySelector(".l").textContent = DOORS[k].lead;
       });
       if (caps && caps.substrate && caps.substrate.cards && caps.substrate.cards.count) KEPT = nice(caps.substrate.cards.count) + " kept";
       engineLine();
-      if (openDoor) { var rl = room.querySelector(".room-lead"); if (rl) rl.textContent = DOORS[openDoor].lead; }
+      if (openDoor) {
+        var rl = room.querySelector(".room-lead"); if (rl) rl.textContent = DOORS[openDoor].lead;
+        var rk = room.querySelector(".room-links"); if (rk) roomLinks(rk, DOORS[openDoor]);
+      }
       return caps;
     });
     return CAPS;
@@ -828,6 +832,7 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
     var primary = info.tools.filter(function (t) { return t._role === "door"; });
     var rest = info.tools.filter(function (t) { return t._role !== "door"; });
     var grid = el("div", "tools"); primary.forEach(function (t) { grid.appendChild(toolCard(t, true)); }); room.appendChild(grid);
+    var links = el("div", "room-links"); room.appendChild(links); roomLinks(links, info);   /* under the door's own tools */
     if (rest.length) {
       room.appendChild(el("div", "more", "Every other tool of this door · " + rest.length));
       var f = el("input", "filter"); f.type = "search"; f.placeholder = "filter by name or purpose"; f.setAttribute("aria-label", "Filter tools");
@@ -837,7 +842,21 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
       f.oninput = function () { var w = f.value.toLowerCase().trim(); grid2.childNodes.forEach(function (c) { c.hidden = w && c.dataset.find.indexOf(w) < 0; }); };
       room.appendChild(grid2);
     }
-    if (info.page) { var p = el("p", "soft"); var a = linkTo(info.page, "The " + NAMES[info.key] + " room, in full →"); if (a) { p.appendChild(a); room.appendChild(p); } }
+  }
+  /* the door's page and the views inside it, as /capabilities names them. That answer is read once the tools are
+     listed and is never waited on, so a room opened first is drawn without them and they are drawn again when it
+     arrives. A door whose page is this desk (Find, since the UX review's finding 5) links no page; it names the
+     views the engine keeps inside it instead, so the Atlas is one step from the search. */
+  function roomLinks(box, info) {
+    box.textContent = "";
+    var pu = null; try { pu = info.page ? new URL(info.page, location.href) : null; } catch (e) {}
+    if (pu && !deskDoor(pu)) { var p = el("p", "soft"); var a = linkTo(info.page, "The " + NAMES[info.key] + " room, in full →"); if (a) { p.appendChild(a); box.appendChild(p); } }
+    var vs = (info.views || []).map(function (v) { return obj(v) ? linkTo(v.href, str(v.label)) : null; }).filter(Boolean);
+    if (vs.length) {
+      var vp = el("p", "soft views", "Also in this door: ");
+      vs.forEach(function (a, i) { if (i) vp.appendChild(document.createTextNode(" · ")); vp.appendChild(a); });
+      box.appendChild(vp);
+    }
   }
 
   function toolCard(t, primary) {

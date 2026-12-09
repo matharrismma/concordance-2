@@ -2,6 +2,14 @@
 
 ## 2026-12-08
 
+- The Find door opens a search of what is kept. Every Find link, the bar's on both faces and the engine's own door list
+  (`doors.DOOR_PAGE`, which `/capabilities` and the desk read), opened the formula Atlas: the UX review's finding 5.
+  Find's page is now the desk's Find room, where `search`, `card_get`, `lookup` and `define` run. The Atlas, the map
+  and the reading room stay inside Find: `/capabilities` names them as the door's `views`, and the desk draws them
+  under the door's own tools where it would have linked to itself. The room's links are drawn again when `/capabilities`
+  arrives, since it is read after the tools and a room opened first was drawn without them. The bar no longer marks
+  Check on the .org home, which is the desk and holds every door.
+
 - The atlas, completeness and the torus on the one look. Each is written on demand by a generator in `tools/`, so the
   generator took the edit and the committed page took the same difference (made before and after from the same
   seeds), leaving the snapshots' data as it was. The panels, tabs, headings and text follow the reader's light or

@@ -32,9 +32,12 @@
      the spine shows the same five verbs on every page: Check · Find · Walk · Keep · Word.
      Everything else is a view inside one of them (docs/FIVE_DOORS_MAP.md, src/concordance/doors.py).
      domains/map/torus/… are the Atlas's own views, reachable inside Find, never siblings here. */
+  /* Find opens the desk's Find room, the search of what is kept (the UX review's finding 5, 2026-12-08: it opened
+     the formula Atlas). The Atlas and its drawings are still inside Find: the room links them, and on their pages
+     this door is marked. */
   var NAV_REACH = [
     { k: "check", label: "Check", href: "/" },
-    { k: "find",  label: "Find",  href: "/explore.html" },
+    { k: "find",  label: "Find",  href: "/desk.html#find" },
     { k: "walk",  label: "Walk",  href: "/situations.html" },
     { k: "keep",  label: "Keep",  href: "/profile.html" },
     { k: "word",  label: "Word",  href: "https://narrowhighway.org/bible.html" }
@@ -45,7 +48,7 @@
     { k: "word",  label: "Word",  href: "/bible.html" },
     { k: "walk",  label: "Walk",  href: "/situations.html" },
     { k: "check", label: "Check", href: "/checkit.html" },
-    { k: "find",  label: "Find",  href: "/explore.html" },
+    { k: "find",  label: "Find",  href: "/desk.html#find" },
     { k: "keep",  label: "Keep",  href: "/profile.html" }
   ];
   var NAV = activeFace() === "witness" ? NAV_WITNESS : NAV_REACH;
@@ -88,7 +91,8 @@
     var override = document.documentElement.getAttribute("data-nh-section");
     if (override) return override;
     var p = location.pathname.replace(/\/+$/, "") || "/";
-    if (p === "/" || p === "/index.html") return "check";
+    /* the .com home is Check's front; the .org home is the desk, which holds every door, so no one door is marked */
+    if (p === "/" || p === "/index.html") return activeFace() === "reach" ? "check" : "";
     var map = {
       "/concordance.html": "check", "/checkit.html": "check", "/proof.html": "check", "/com.html": "check",
       "/connect.html": "check", "/gateway.html": "check", "/live.html": "check", "/completeness.html": "check",
