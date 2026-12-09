@@ -2,6 +2,11 @@
 
 ## 2026-12-09
 
+- Words sent to the home are asked again. The cross-references, the reading room, the Check page's "More on ..."
+  and the retired `/hymns.html` send their reader to `/?q=...`, as they did when the home searched the keeping; since
+  the desk became the home those words were dropped. The desk now asks them once, through its own box and privacy
+  filter, and takes them out of the address so a reload does not ask again.
+
 - The Floor on the one look. `tools/theory_map.py`, which the box runs daily to write `theories.html` (a box-owned
   file, never deployed), now writes the page on the look's tokens, following the reader's light or dark; its two
   drawings keep the night plate they paint for themselves, with rounded corners. The page changes on the box's next

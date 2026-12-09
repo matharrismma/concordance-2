@@ -188,3 +188,20 @@ def test_every_page_is_reached_or_named_with_why():
     # the contact page folds into a line on about.html (the five doors audit), and the desk's footer names both
     assert 'href="/contact.html"' in texts["about.html"]
     assert 'href="/about.html"' in texts["desk.html"] and 'href="/contact.html"' in texts["desk.html"]
+
+def test_words_sent_to_the_home_are_asked_by_the_desk():
+    """Pages send their reader to the home with words to look up (/?q=Genesis 1:1, /?q=hymns from the retired
+    /hymns.html), as they did when the home searched the keeping. Since the desk became the home (2026-12-08) those
+    words were dropped. The desk asks them once, through its own box and privacy filter, and lets the address go."""
+    import sys
+    sys.path.insert(0, str(ROOT / "src"))
+    from concordance.web import api
+    assert api._RETIRED["/hymns.html"] == "/?q=hymns"
+    senders = [p.name for p in SITE.glob("*.html") if "/?q=" in p.read_text(encoding="utf-8")]
+    assert {"crossrefs.html", "reader.html", "concordance.html"} <= set(senders), senders
+    desk = (SITE / "desk.html").read_text(encoding="utf-8")
+    body = desk[desk.index("function broughtInTheAddress()"):]
+    body = body[:body.index("})();")]
+    assert 'u.searchParams.get("q")' in body and 'u.searchParams.delete("q")' in body
+    assert body.index("history.replaceState") < body.index("box.requestSubmit()")   # gone from the bar before it is asked
+    assert desk.index("drawDoors();") < desk.index("function broughtInTheAddress()")  # asked once the page is ready

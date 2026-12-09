@@ -984,6 +984,20 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
   }
 
   drawDoors();
+
+  /* ── words brought in the address: /?q=… The cross-references, the reading room, the Check page's "More on …" and
+        retired pages (/hymns.html) send their reader to the home with what to look up, as they did before the desk was
+        the home; the desk dropped those words. They are asked once, as if typed (the privacy filter included), and the
+        address then lets them go, so a reload does not ask again and the words do not stay in the bar. ── */
+  (function broughtInTheAddress() {
+    var u; try { u = new URL(location.href); } catch (e) { return; }
+    var w = (u.searchParams.get("q") || "").trim().slice(0, 500);
+    if (!w) return;
+    u.searchParams.delete("q");
+    history.replaceState(null, "", u.pathname + u.search + u.hash);
+    q.value = w;
+    box.requestSubmit();
+  })();
 })();
 </script>
 </body>
