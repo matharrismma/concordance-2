@@ -670,26 +670,29 @@ def page(th, edges, g):
     return f"""<!doctype html><html lang=en><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
 <script src="/shell.js"></script>
+<link rel="stylesheet" href="/look.css">
 <title>The Floor &#8212; the assembled theories, and where they are thin</title>
 <meta name=description content="Every theory the sciences run on, joined by what it rests on,
 what limits it, and what shares its form &#8212; drawn so the gaps are visible.">
 <style>
- body{{margin:0;background:#12100c;color:#e8dfc9;font-family:Georgia,'Iowan Old Style',serif}}
+ /* THE ONE LOOK (2026-12-09, the UX review's decision 5): the page names the look's tokens and follows the reader's
+    light or dark; the two drawings keep the night plate they paint for themselves, as the atlas does. */
+ body{{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif)}}
  /* top padding clears the FIXED home control injected by nh-home.js (it sits at top:.75rem and
     is ~29px tall, so it occupies y 12-41). Pages with their own top nav get this for free; this
     one has no nav, so it must make the room itself -- measured, not guessed: at 1.4rem the h1
     overlapped the Home button by 15px and "The Floor" rendered clipped. */
  .wrap{{max-width:1180px;margin:0 auto;padding:3.2rem 1.1rem 3rem}}
- h1{{font-weight:400;font-size:1.7rem;color:#c69a4a;margin:.2rem 0 .3rem}}
- p.lede{{color:#a99c82;max-width:44rem;line-height:1.6;margin:.2rem 0 1.2rem}}
- svg{{width:100%;height:auto;display:block}}
- .legend{{display:flex;flex-wrap:wrap;gap:1.1rem;margin:.6rem 0 1.4rem;font-size:.82rem;color:#a99c82}}
+ h1{{font-weight:400;font-size:1.7rem;color:var(--accent);margin:.2rem 0 .3rem}}
+ p.lede{{color:var(--soft);max-width:44rem;line-height:1.6;margin:.2rem 0 1.2rem}}
+ svg{{width:100%;height:auto;display:block;border-radius:12px;overflow:hidden}}
+ .legend{{display:flex;flex-wrap:wrap;gap:1.1rem;margin:.6rem 0 1.4rem;font-size:.82rem;color:var(--soft)}}
  .k{{display:inline-block;width:26px;height:3px;vertical-align:middle;margin-right:.35rem}}
- .panel{{border:1px solid #2e2a22;border-radius:8px;padding:.9rem 1.1rem;margin:1rem 0;
-        background:#171410}}
- .panel h2{{font-size:1rem;font-weight:400;color:#c69a4a;margin:.1rem 0 .5rem}}
+ .panel{{border:1px solid var(--line);border-radius:8px;padding:.9rem 1.1rem;margin:1rem 0;
+        background:var(--panel)}}
+ .panel h2{{font-size:1rem;font-weight:400;color:var(--accent);margin:.1rem 0 .5rem}}
  ul{{margin:.3rem 0;padding-left:1.1rem;line-height:1.65}} li{{font-size:.9rem}}
- .dim{{color:#7d745f}} .num{{color:#e8dfc9}}
+ .dim{{color:var(--faint)}} .num{{color:var(--ink)}}
  table{{border-collapse:collapse;font-size:.9rem}} td{{padding:.15rem .9rem .15rem 0}}
  /* ── the enhancement layer. Every rule below styles a control that only appears once the
     script has run; with scripting off none of these elements exist and nothing shifts. ── */
@@ -700,15 +703,15 @@ what limits it, and what shares its form &#8212; drawn so the gaps are visible."
     .ifjs sentence in the lede. The script adds .ready; nothing else does. */
  .controls,.ifjs{{display:none}}
  .controls.ready{{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:.7rem 0 .5rem;
-        font-family:Georgia,serif;font-size:.85rem}}
+        font-family:var(--sans);font-size:.85rem}}
  .ifjs.ready{{display:inline}}
- .ctl-label{{color:#7d745f;margin-right:.15rem}}
- .ctl-sep{{width:1px;height:18px;background:#2e2a22;margin:0 .5rem}}
- .controls button{{background:#171410;color:#a99c82;border:1px solid #2e2a22;border-radius:5px;
-        padding:.24rem .6rem;font-family:Georgia,serif;font-size:.85rem;cursor:pointer}}
- .controls button:hover{{border-color:#5d564a;color:#e8dfc9}}
- .controls button.on{{background:#c69a4a;border-color:#c69a4a;color:#12100c}}
- .hint{{color:#5d564a;font-size:.78rem;margin-left:.3rem}}
+ .ctl-label{{color:var(--faint);margin-right:.15rem}}
+ .ctl-sep{{width:1px;height:18px;background:var(--line);margin:0 .5rem}}
+ .controls button{{background:var(--panel);color:var(--soft);border:1px solid var(--line);border-radius:5px;
+        padding:.24rem .6rem;font-family:var(--sans);font-size:.85rem;cursor:pointer}}
+ .controls button:hover{{border-color:var(--faint);color:var(--ink)}}
+ .controls button.on{{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}}
+ .hint{{color:var(--faint);font-size:.78rem;margin-left:.3rem}}
  /* touch-action so a finger drag pans the map instead of scrolling the page; user-select so a
     drag does not paint the cell labels blue on the way past. */
  #vortex{{touch-action:none;-webkit-user-select:none;user-select:none}}
@@ -719,19 +722,19 @@ what limits it, and what shares its form &#8212; drawn so the gaps are visible."
  .cell.sel{{stroke:#c69a4a;stroke-width:2.5}}
  .cell,.thinring{{transition:transform .55s cubic-bezier(.4,0,.2,1)}}
  .cardpane{{position:fixed;right:1rem;bottom:1rem;width:min(27rem,calc(100vw - 2rem));
-        max-height:min(30rem,72vh);overflow:auto;background:#171410;border:1px solid #3a3427;
-        border-radius:9px;padding:1rem 1.1rem 1.1rem;box-shadow:0 8px 34px rgba(0,0,0,.62);z-index:40}}
+        max-height:min(30rem,72vh);overflow:auto;background:var(--panel);border:1px solid var(--line);
+        border-radius:9px;padding:1rem 1.1rem 1.1rem;box-shadow:0 8px 34px rgba(0,0,0,.3);z-index:40}}
  .cardpane[hidden]{{display:none}}
- .cardclose{{float:right;background:none;border:0;color:#7d745f;font-size:1.3rem;line-height:1;
+ .cardclose{{float:right;background:none;border:0;color:var(--faint);font-size:1.3rem;line-height:1;
         cursor:pointer;padding:0 0 0 .5rem}}
- .cardclose:hover{{color:#e8dfc9}}
- .cardpane h3{{margin:0 0 .3rem;font-weight:400;font-size:1.08rem;color:#c69a4a}}
- .cardmeta{{color:#7d745f;font-size:.79rem;margin-bottom:.6rem}}
- .cardmeta b{{color:#a99c82;font-weight:400}}
- .cardbody{{color:#cbbfa4;font-size:.87rem;line-height:1.6;white-space:pre-wrap}}
- .cardrels h4{{margin:.9rem 0 .35rem;font-weight:400;font-size:.83rem;color:#7d745f}}
- .rel{{font-size:.84rem;color:#a99c82;line-height:1.5}}
- .relk{{color:#5d564a}}
+ .cardclose:hover{{color:var(--ink)}}
+ .cardpane h3{{margin:0 0 .3rem;font-weight:400;font-size:1.08rem;color:var(--accent)}}
+ .cardmeta{{color:var(--faint);font-size:.79rem;margin-bottom:.6rem}}
+ .cardmeta b{{color:var(--soft);font-weight:400}}
+ .cardbody{{color:var(--ink);font-size:.87rem;line-height:1.6;white-space:pre-wrap}}
+ .cardrels h4{{margin:.9rem 0 .35rem;font-weight:400;font-size:.83rem;color:var(--faint)}}
+ .rel{{font-size:.84rem;color:var(--soft);line-height:1.5}}
+ .relk{{color:var(--faint)}}
  @media(max-width:640px){{.cardpane{{right:.5rem;left:.5rem;width:auto;max-height:58vh}}}}
 </style></head><body><div class=wrap>
 <h1>The Floor</h1>
@@ -740,10 +743,10 @@ what limits it, and what shares its form &#8212; drawn so the gaps are visible."
 from any theory to the ones holding it up. Drawn rather than listed, because a list cannot show
 you what is missing &#8212; you would have to already know.</p>
 <p class=lede style="font-size:.92rem">The same floor, read the other way, is
-<a href="/floor.html" style="color:#c69a4a">The Floor of Discovery</a> &#8212; Scripture and the
+<a href="/floor.html" style="color:var(--accent)">The Floor of Discovery</a> &#8212; Scripture and the
 created order as one design. That page is for seeing it; this one is for walking it.</p>
 
-<h2 style="font-weight:400;font-size:1.15rem;color:#c69a4a;margin:1.6rem 0 .2rem">
+<h2 style="font-weight:400;font-size:1.15rem;color:var(--accent);margin:1.6rem 0 .2rem">
 Where the floor is missing</h2>
 <p class=lede style="font-size:.92rem;margin:.2rem 0 .8rem">A lattice, because a lattice has
 sites that can be <b>empty</b>. Eight dimensions down, the catalogue's sections across; each
@@ -753,7 +756,7 @@ question, not automatically a gap &#8212; some combinations need not exist &#821
 row of them is a thin place worth walking to.</p>
 {lattice(th)}
 
-<h2 style="font-weight:400;font-size:1.15rem;color:#c69a4a;margin:2rem 0 .2rem">
+<h2 style="font-weight:400;font-size:1.15rem;color:var(--accent);margin:2rem 0 .2rem">
 How well each theory is joined</h2>
 <p class=lede style="font-size:.92rem;margin:.2rem 0 .8rem">The same {g['theories']}, arranged by
 how many relations each holds &#8212; most aligned at the centre, spiralling out at the golden

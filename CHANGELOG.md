@@ -2,6 +2,11 @@
 
 ## 2026-12-09
 
+- The Floor on the one look. `tools/theory_map.py`, which the box runs daily to write `theories.html` (a box-owned
+  file, never deployed), now writes the page on the look's tokens, following the reader's light or dark; its two
+  drawings keep the night plate they paint for themselves, with rounded corners. The page changes on the box's next
+  daily run after the generator is deployed. The committed `theories.html` is an older snapshot and is left as it is.
+
 - Every page is reached. The UX review's finding 6 named ten pages linked from nowhere; seven still were, and on .com,
   whose bar carries no menu, every room beyond a door's own page was out of reach. The engine now names each door's
   rooms (`doors.DOOR_VIEWS`, in `/capabilities`), the desk draws them in each door's room, and the bar's rooms row on
