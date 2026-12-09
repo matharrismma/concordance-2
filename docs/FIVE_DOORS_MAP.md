@@ -7,7 +7,7 @@ This is the map, not the change: every page, agent tool and route assigned to ON
 ## The five
 
 - **CHECK** — concordance.html — one box: bring any claim, get the verdict, the worked trail and the seal
-- **FIND** — explore.html + search — the keeping (872k PD cards), the Atlas as ONE map with views, one lookup
+- **FIND** — desk.html#find (search, card_get, lookup, define; the UX review's finding 5, 2026-12-08) + explore.html — the keeping (872k PD cards), the Atlas as ONE map with views, one lookup
 - **WALK** — situations.html — a situation in, ONE next step out: path · pattern · the figures' words · the anchor that fits
 - **KEEP** — profile.html — your deck, your receipts, your node; shared keeping (fellowship) behind it
 - **WORD** — bible.html — Scripture at depth for families: passage · cross-refs · original words · commentary · harmony · timeline

@@ -15,7 +15,14 @@ from . import tool_registry as _registry  # the single source of truth for routi
 VERBS: List[str] = ['CHECK', 'FIND', 'WALK', 'KEEP', 'WORD']
 
 # the door page of each verb (the human front), and the one-line lead
-DOOR_PAGE: Dict[str, str] = {'CHECK': '/concordance.html', 'FIND': '/explore.html', 'WALK': '/situations.html', 'KEEP': '/profile.html', 'WORD': '/bible.html'}
+DOOR_PAGE: Dict[str, str] = {'CHECK': '/concordance.html', 'FIND': '/desk.html#find', 'WALK': '/situations.html', 'KEEP': '/profile.html', 'WORD': '/bible.html'}
+# the pages that live inside a door beside its door page, as {label, href}. FIND's door page was the formula
+# Atlas, not a search of what is kept (the UX review's finding 5, 2026-12-08); it is now the desk's Find room,
+# where search, card_get, lookup and define run, and the Atlas and its drawings stay inside Find, named here.
+DOOR_VIEWS: Dict[str, List[Dict[str, str]]] = {'FIND': [
+    {'label': 'The Atlas: how it all connects', 'href': '/explore.html'},
+    {'label': 'The map', 'href': '/map.html'},
+    {'label': 'The reading room', 'href': '/reader.html'}]}
 LEAD: Dict[str, str] = {'CHECK': 'bring any claim — the verdict, the worked trail, the seal', 'FIND': 'find it in the keeping — one map, one lookup, the source itself', 'WALK': "a situation in, one next step out — path, pattern, the figures' words, the anchor that fits", 'KEEP': 'yours, kept — your deck, your receipts, your node; the shared keeping behind it', 'WORD': 'Scripture at depth — passage, cross-references, original words, commentary'}
 
 # the agent doors — what a new agent is shown first; everything else is an internal of its verb
@@ -49,7 +56,8 @@ def tag(tool: str) -> str:
 
 def doors() -> Dict[str, dict]:
     """The five doors as /capabilities reports them."""
-    return {v: {"page": DOOR_PAGE[v], "lead": LEAD[v], "tools": TOOL_DOORS[v]} for v in VERBS}
+    return {v: {"page": DOOR_PAGE[v], "lead": LEAD[v], "tools": TOOL_DOORS[v],
+                "views": [dict(x) for x in DOOR_VIEWS.get(v, [])]} for v in VERBS}
 
 
 # ── THE HOUSE ENDING — every door's answer ends the same way ────────────────────────────────────

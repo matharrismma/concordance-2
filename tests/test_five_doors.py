@@ -22,7 +22,7 @@ def test_five_verbs_each_with_a_door_page_that_exists():
     assert doors.VERBS == ["CHECK", "FIND", "WALK", "KEEP", "WORD"]
     for v in doors.VERBS:
         page = doors.DOOR_PAGE[v]
-        assert (SITE / page.lstrip("/")).exists(), f"{v}'s door page is missing: {page}"
+        assert (SITE / page.split("#")[0].lstrip("/")).exists(), f"{v}'s door page is missing: {page}"
         assert doors.LEAD[v] and doors.TOOL_DOORS[v]
 
 
@@ -81,8 +81,41 @@ def test_the_spine_shows_the_same_five_verbs_on_every_face():
     assert len(re.findall(r"<a href=", grid)) == 6                  # five doors + about
     # the .com front door carries no spine (it IS Check): its creed line names the other four verbs
     front = (SITE / "concordance.html").read_text(encoding="utf-8")
-    for href in ("/explore.html", "/situations.html", "/profile.html", "https://narrowhighway.org/bible.html"):
+    for href in ("/desk.html#find", "/situations.html", "/profile.html", "https://narrowhighway.org/bible.html"):
         assert f'href="{href}"' in front, href
+
+
+def test_the_find_door_opens_the_search_of_what_is_kept():
+    """The UX review's finding 5 (2026-12-08): every Find link opened the formula Atlas, not a search of what is
+    kept. Find's door page is the desk's Find room (search, card_get, lookup, define); the Atlas and its drawings
+    stay inside Find as views the engine names, and the desk draws them where it would have linked itself."""
+    assert doors.DOOR_PAGE["FIND"] == "/desk.html#find"
+    assert doors.TOOL_DOORS["FIND"] == ["search", "card_get", "lookup", "define"]
+    views = doors.doors()["FIND"]["views"]
+    assert [v["href"] for v in views][0] == "/explore.html", views
+    shell = (SITE / "shell.js").read_text(encoding="utf-8")
+    body = shell[shell.index("function activeSection()"):]
+    section = dict(re.findall(r'"(/[a-z0-9_-]+\.html)": "(\w+)"', body[:body.index("return map[p]")]))
+    for v in views:
+        assert v["label"] and (SITE / v["href"].lstrip("/")).exists(), v
+        assert section.get(v["href"]) == "find", f"{v['href']} is named in Find but the bar puts it elsewhere"
+    assert all(d["views"] == [] for k, d in doors.doors().items() if k != "FIND")
+    # the bar's Find goes there on both faces, and no page labels the Atlas "Find"
+    for nav in ("var NAV_REACH", "var NAV_WITNESS"):
+        block = shell.split(nav, 1)[1].split("];", 1)[0]
+        assert '{ k: "find",  label: "Find",  href: "/desk.html#find" }' in block, nav
+    for p in SITE.glob("*.html"):
+        s = p.read_text(encoding="utf-8")
+        assert not re.search(r'<a href="/explore\.html">(?:<b>)?Find\b', s), p.name
+    # the desk: a door whose page is the desk itself links no page and draws its views
+    desk = (SITE / "desk.html").read_text(encoding="utf-8")
+    assert "if (pu && !deskDoor(pu))" in desk and "Also in this door: " in desk
+    assert "Array.isArray(leads[k].views)" in desk
+    # /capabilities is read after the tools and never waited on: a room opened first draws its links again then
+    assert 'var rk = room.querySelector(".room-links"); if (rk) roomLinks(rk, DOORS[openDoor]);' in desk
+    # the .org home is the desk, which holds every door: the bar marks none there (it marked Check, whose link
+    # opens /checkit.html); the .com home is Check's front
+    assert 'if (p === "/" || p === "/index.html") return activeFace() === "reach" ? "check" : "";' in shell
 
 
 def test_the_manifesto_keeps_its_prose_and_loses_its_lobby():
