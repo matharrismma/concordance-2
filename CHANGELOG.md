@@ -2,6 +2,10 @@
 
 ## 2026-12-09
 
+- The desk's "Who we are" opens the page itself on both faces. On .com, Caddy sends `/about.html` on to the proof
+  (a 1.0 retirement in `deploy/Caddyfile`), so the footer added earlier today landed on "What we prove" there. The
+  page is the witness face's own, so the desk links `https://narrowhighway.org/about.html`.
+
 - One box (the UX review's finding 2; the owner's choice). The Check page (`concordance.html`) read what was brought
   for itself, a claim, a verse, a question or a word, and called a route of its own for each, so the same words could
   be read one way there and another at the desk. Its box, typed or spoken, now hands the words to the desk by this
