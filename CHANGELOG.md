@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-09
+
+- Every page is reached. The UX review's finding 6 named ten pages linked from nowhere; seven still were, and on .com,
+  whose bar carries no menu, every room beyond a door's own page was out of reach. The engine now names each door's
+  rooms (`doors.DOOR_VIEWS`, in `/capabilities`), the desk draws them in each door's room, and the bar's rooms row on
+  .org is the same list behind the door's page, now on all five doors (Check and Find had none). The four gates and
+  the agent builders' page joined Walk and Check; the Floor, the torus and the channels joined Find. The desk's footer
+  names who we are and how to write to us, and the about page carries the contact line the five doors audit gave it.
+  `tests/test_one_bar.py` holds every page reached, or named with why (the helm, the steward, the fallback index).
+
 ## 2026-12-08
 
 - The Find door opens a search of what is kept. Every Find link, the bar's on both faces and the engine's own door list

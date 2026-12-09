@@ -99,7 +99,21 @@ def test_the_find_door_opens_the_search_of_what_is_kept():
     for v in views:
         assert v["label"] and (SITE / v["href"].lstrip("/")).exists(), v
         assert section.get(v["href"]) == "find", f"{v['href']} is named in Find but the bar puts it elsewhere"
-    assert all(d["views"] == [] for k, d in doors.doors().items() if k != "FIND")
+    # ONE list of each door's rooms: the bar's row on .org is the door's page, then the views the desk draws
+    block = shell[shell.index("var ROOMS = {"):]
+    block, rooms, door = block[:block.index("\n  };")], {}, None
+    for line in block.splitlines():
+        m = re.match(r'\s*(\w+): \[', line)
+        if m:
+            door = m.group(1).upper()
+            rooms[door] = []
+        m = re.search(r'label: "([^"]+)",\s*href: "([^"]+)"', line)
+        if m:
+            rooms[door].append((m.group(1), m.group(2)))
+    assert set(rooms) == set(doors.VERBS), rooms.keys()
+    for v, d in doors.doors().items():
+        assert rooms[v][0][1] == d["page"], (v, rooms[v][0])
+        assert rooms[v][1:] == [(x["label"], x["href"]) for x in d["views"]], v
     # the bar's Find goes there on both faces, and no page labels the Atlas "Find"
     for nav in ("var NAV_REACH", "var NAV_WITNESS"):
         block = shell.split(nav, 1)[1].split("];", 1)[0]
