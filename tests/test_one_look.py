@@ -15,7 +15,8 @@ TOKENS = {"bg", "panel", "ink", "soft", "faint", "line", "accent", "accent-ink",
 # Pages that do not link look.css yet, each with why. A page leaves this list when it takes the look.
 NOT_YET = {
     "desk.html": "the source of the tokens: it carries them inline, and test_the_desk_and_look_css_agree holds them equal",
-    "theories.html": "a drawing coloured in script",
+    "theories.html": "box-owned (tools/harness.py): the hive rewrites it daily from tools/theory_map.py, which carries"
+                     " the look (test_the_drawings_keep_their_plate...); this committed copy is an older snapshot",
     "tv.html": "the .tv face (family and entertainment): the review keeps it apart from the desk",
     "helm.html": "the operator's panel, not a reader's page",
     "index.html": "the last landing home_for falls back to, served only with no console.html and no desk",
@@ -165,10 +166,11 @@ def test_the_graph_draws_in_the_pages_own_light_or_dark():
 
 
 def test_the_drawings_keep_their_plate_and_their_generators_carry_the_look():
-    """The atlas, completeness and the torus are written by tools/ generators, on demand. Their pages took the look by
+    """The atlas, completeness, the torus and the Floor are written by tools/ generators (the Floor daily, on the box). Their pages took the look by
     the same edit as their generators (made before and after from the same seeds, the difference applied to the
     page), so the next regeneration keeps it. The drawings stay on their own night plate: the figure is not the page."""
-    gens = {"explore.html": "atlas_explore.py", "completeness.html": "completeness_view.py", "torus.html": "torus_map.py"}
+    gens = {"explore.html": "atlas_explore.py", "completeness.html": "completeness_view.py", "torus.html": "torus_map.py",
+            "theories.html": "theory_map.py"}   # theories.html itself is box-owned: its generator is what carries the look
     for page, gen in gens.items():
         src = (SITE.parent / "tools" / gen).read_text(encoding="utf-8")
         assert '<link rel="stylesheet" href="/look.css">' in src, gen
@@ -176,3 +178,5 @@ def test_the_drawings_keep_their_plate_and_their_generators_carry_the_look():
     assert "fill:'#0f0d09'" in (SITE / "explore.html").read_text(encoding="utf-8")
     assert 'fill="#0f0d09"' in (SITE / "completeness.html").read_text(encoding="utf-8")
     assert "radial-gradient(120% 120% at 50% 35%,#151209" in (SITE / "torus.html").read_text(encoding="utf-8")
+    floor = (SITE.parent / "tools" / "theory_map.py").read_text(encoding="utf-8")
+    assert floor.count('<rect width="100%" height="100%" fill="#12100c"/>') == 2 and "background:#12100c" not in floor
