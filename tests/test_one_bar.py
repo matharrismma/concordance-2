@@ -60,9 +60,9 @@ def test_no_page_carries_a_menu_of_its_own():
                        + "; ".join(menus))
 
 
-# the room that opens the desk: Find's door page is the desk's Find room (the UX review's finding 5). The desk holds
-# every door, so it is in no door's section and draws no row of its own.
-DESK_ROOM = "/desk.html#find"
+# the rooms that open the desk: Find's and Check's door pages are the desk's own rooms (the UX review's findings 5
+# and 2). The desk holds every door, so it is in no door's section and draws no row of its own.
+DESK_ROOMS = {"find": ("Search the keeping", "/desk.html#find"), "check": ("Bring a claim", "/desk.html#check")}
 
 
 def test_every_room_is_a_page_that_ships_and_lives_behind_its_door():
@@ -75,9 +75,10 @@ def test_every_room_is_a_page_that_ships_and_lives_behind_its_door():
             assert (SITE / page.lstrip("/")).exists(), f"{door}: {label} -> {href} does not ship"
             # a room is drawn on the pages of its door, so it must open a page of that door, or the row
             # would vanish under the reader's hand (The patterns is the one view of a find page, named here)
-            if href not in ("/explore.html?view=strategy", DESK_ROOM):
+            if href != "/explore.html?view=strategy" and not href.startswith("/desk.html#"):
                 assert section.get(page) == door, f"{label} ({page}) is not inside the {door} door"
-    assert rooms["find"][0] == ("Search the keeping", DESK_ROOM)
+    for door, first in DESK_ROOMS.items():
+        assert rooms[door][0] == first, (door, rooms[door][0])
 
 
 def test_each_page_of_a_door_with_rooms_is_one_of_its_rooms():
@@ -87,7 +88,9 @@ def test_each_page_of_a_door_with_rooms_is_one_of_its_rooms():
     rooms, section = _rooms(), _section_map()
     named = {href.split("?")[0] for items in rooms.values() for _, href in items}
     halls = {"/golf.html", "/grappling.html", "/music.html", "/provision.html", "/systems.html"}
-    loose = sorted(p for p, door in section.items() if door in rooms and p not in named and p not in halls)
+    kept_apart = {"/" + n for n in UNLINKED}      # linked from nowhere on purpose, each named with why (below)
+    loose = sorted(p for p, door in section.items()
+                   if door in rooms and p not in named and p not in halls and p not in kept_apart)
     assert not loose, loose
 
 
@@ -159,6 +162,8 @@ UNLINKED = {
     "helm.html": "the operator's panel (PLUMBING in docs/FIVE_DOORS_MAP.md), not a reader's page",
     "steward.html": "an operator instrument (PLUMBING in the five doors audit); an ask answer about a budget opens it",
     "index.html": "the last landing home_for falls back to; with the desk, / is the desk",
+    "concordance.html": "the Check page's own address, kept for links that hold it and for its voice entry; its box "
+                        "hands what is brought to the desk, the one box (the UX review's finding 2)",
 }
 
 
@@ -191,17 +196,38 @@ def test_every_page_is_reached_or_named_with_why():
 
 def test_words_sent_to_the_home_are_asked_by_the_desk():
     """Pages send their reader to the home with words to look up (/?q=Genesis 1:1, /?q=hymns from the retired
-    /hymns.html), as they did when the home searched the keeping. Since the desk became the home (2026-12-08) those
+    /hymns.html), as they did when the home searched the keeping (the Check page's "More on ..." did too, until its
+    box went to the desk). Since the desk became the home (2026-12-08) those
     words were dropped. The desk asks them once, through its own box and privacy filter, and lets the address go."""
     import sys
     sys.path.insert(0, str(ROOT / "src"))
     from concordance.web import api
     assert api._RETIRED["/hymns.html"] == "/?q=hymns"
     senders = [p.name for p in SITE.glob("*.html") if "/?q=" in p.read_text(encoding="utf-8")]
-    assert {"crossrefs.html", "reader.html", "concordance.html"} <= set(senders), senders
+    assert {"crossrefs.html", "reader.html"} <= set(senders), senders
     desk = (SITE / "desk.html").read_text(encoding="utf-8")
     body = desk[desk.index("function broughtInTheAddress()"):]
     body = body[:body.index("})();")]
     assert 'u.searchParams.get("q")' in body and 'u.searchParams.delete("q")' in body
     assert body.index("history.replaceState") < body.index("box.requestSubmit()")   # gone from the bar before it is asked
     assert desk.index("drawDoors();") < desk.index("function broughtInTheAddress()")  # asked once the page is ready
+
+
+def test_the_check_page_hands_its_box_to_the_desk():
+    """The UX review's finding 2: the Check page (concordance.html) read what was brought for itself, a claim, a verse,
+    a question or a word, and called a route of its own for each, so the same words could be read one way there and
+    another at the desk. The owner chose one box (2026-12-09): the page hands what is typed or spoken to the desk,
+    which asks the engine's own router through its privacy filter. The words go by session storage, not the address;
+    a ?q= deep link goes straight on."""
+    page = (SITE / "concordance.html").read_text(encoding="utf-8")
+    for gone in ("function discern(", "async function doClaim(", "async function doVerse(", "async function doWord(",
+                 "async function doQuestion(", "async function doLearn(", 'api("/verify"', 'api("/ask"', "/search?q="):
+        assert gone not in page, gone
+    assert 'sessionStorage.setItem(HAND,raw);location.href="/desk.html";' in page and 'const HAND="nh-desk-bring";' in page
+    assert 'location.replace("/desk.html?q="+encodeURIComponent(urlq))' in page
+    assert "onFinal:function(t){document.getElementById(\"q\").value=t;open(t);}" in page    # the voice entry hands off too
+    desk = (SITE / "desk.html").read_text(encoding="utf-8")
+    body = desk[desk.index("function broughtInTheAddress()"):]
+    body = body[:body.index("})();")]
+    assert 'sessionStorage.getItem("nh-desk-bring")' in body and 'sessionStorage.removeItem("nh-desk-bring")' in body
+    assert body.index('removeItem("nh-desk-bring")') < body.index("box.requestSubmit()")   # let go before it is asked

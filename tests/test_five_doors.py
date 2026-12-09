@@ -90,6 +90,7 @@ def test_the_find_door_opens_the_search_of_what_is_kept():
     kept. Find's door page is the desk's Find room (search, card_get, lookup, define); the Atlas and its drawings
     stay inside Find as views the engine names, and the desk draws them where it would have linked itself."""
     assert doors.DOOR_PAGE["FIND"] == "/desk.html#find"
+    assert doors.DOOR_PAGE["CHECK"] == "/desk.html#check"      # finding 2: one box (test_one_bar holds the hand-off)
     assert doors.TOOL_DOORS["FIND"] == ["search", "card_get", "lookup", "define"]
     views = doors.doors()["FIND"]["views"]
     assert [v["href"] for v in views][0] == "/explore.html", views

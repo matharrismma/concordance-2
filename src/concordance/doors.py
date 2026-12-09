@@ -15,12 +15,14 @@ from . import tool_registry as _registry  # the single source of truth for routi
 VERBS: List[str] = ['CHECK', 'FIND', 'WALK', 'KEEP', 'WORD']
 
 # the door page of each verb (the human front), and the one-line lead
-DOOR_PAGE: Dict[str, str] = {'CHECK': '/concordance.html', 'FIND': '/desk.html#find', 'WALK': '/situations.html', 'KEEP': '/profile.html', 'WORD': '/bible.html'}
+DOOR_PAGE: Dict[str, str] = {'CHECK': '/desk.html#check', 'FIND': '/desk.html#find', 'WALK': '/situations.html', 'KEEP': '/profile.html', 'WORD': '/bible.html'}
 # the pages that live inside a door beside its door page, as {label, href}: the rooms of each door, ONE list.
 # The desk draws them in each door's room, which is how a page is reached on .com, whose bar carries no menu; the
 # bar's rooms row on .org (shell.js ROOMS) is this list behind the door page, and tests/test_five_doors.py holds the
 # two equal. FIND's door page was the formula Atlas, not a search of what is kept (the UX review's finding 5,
-# 2026-12-08); it is the desk's Find room now, and the Atlas and its drawings stay inside Find, named here. Pages
+# 2026-12-08); it is the desk's Find room now, and the Atlas and its drawings stay inside Find, named here. CHECK's
+# was the Check page, whose box read words its own way (finding 2); the owner chose one box (2026-12-09), so it is
+# the desk's Check room, and the Check page hands its box to the desk. Pages
 # no door names were reached from nowhere (finding 6); tests/test_one_bar.py names the few kept so with why.
 DOOR_VIEWS: Dict[str, List[Dict[str, str]]] = {
     'CHECK': [

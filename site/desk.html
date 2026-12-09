@@ -985,13 +985,18 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
 
   drawDoors();
 
-  /* ── words brought in the address: /?q=… The cross-references, the reading room, the Check page's "More on …" and
-        retired pages (/hymns.html) send their reader to the home with what to look up, as they did before the desk was
-        the home; the desk dropped those words. They are asked once, as if typed (the privacy filter included), and the
-        address then lets them go, so a reload does not ask again and the words do not stay in the bar. ── */
+  /* ── words brought from another page. In the address, /?q=…: the cross-references, the reading room and retired
+        pages (/hymns.html) send their reader to the home with what to look up, as they did before the desk was the
+        home. Or handed over in this tab's session storage: the Check page (concordance.html) hands what is typed or
+        spoken into its box to this one box (the UX review's finding 2), so those words reach no address. Either way
+        they are asked once, as if typed (the privacy filter included), and let go first, so a reload does not ask
+        again and the words do not stay in the bar. ── */
   (function broughtInTheAddress() {
     var u; try { u = new URL(location.href); } catch (e) { return; }
     var w = (u.searchParams.get("q") || "").trim().slice(0, 500);
+    if (!w) {
+      try { w = (sessionStorage.getItem("nh-desk-bring") || "").trim().slice(0, 500); sessionStorage.removeItem("nh-desk-bring"); } catch (e) {}
+    }
     if (!w) return;
     u.searchParams.delete("q");
     history.replaceState(null, "", u.pathname + u.search + u.hash);

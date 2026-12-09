@@ -61,6 +61,9 @@ AGENT_ONLY = {
     # THE TICK STICK (2026-10-05): read by agents and the operator's tool; a page comes with the first stick
     "/sticks", "/stick", "/tick",
     # THE STATUS DOOR (2026-11-25): an agent/API read - the verify door carries the same answer for a page
+    # The verse a word appears in: the Check page's own word view called it until that page handed its box to the
+    # desk (2026-12-09, the UX review's finding 2); a reader now reaches the substance through the desk's ask.
+    "/scripture_for",
     "/status",
     # THE STICK RE-CHECK (2026-11-25): read by the nightly live assay and the deploy gate, not by a page
     "/sticks/recheck",
