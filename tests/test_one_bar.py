@@ -192,7 +192,7 @@ def test_every_page_is_reached_or_named_with_why():
     assert not stale, f"UNLINKED names pages that no longer ship: {stale}"
     # the contact page folds into a line on about.html (the five doors audit), and the desk's footer names both
     assert 'href="/contact.html"' in texts["about.html"]
-    assert 'href="/about.html"' in texts["desk.html"] and 'href="/contact.html"' in texts["desk.html"]
+    assert 'href="https://narrowhighway.org/about.html"' in texts["desk.html"] and 'href="/contact.html"' in texts["desk.html"]
 
 def test_words_sent_to_the_home_are_asked_by_the_desk():
     """Pages send their reader to the home with words to look up (/?q=Genesis 1:1, /?q=hymns from the retired
@@ -231,3 +231,16 @@ def test_the_check_page_hands_its_box_to_the_desk():
     body = body[:body.index("})();")]
     assert 'sessionStorage.getItem("nh-desk-bring")' in body and 'sessionStorage.removeItem("nh-desk-bring")' in body
     assert body.index('removeItem("nh-desk-bring")') < body.index("box.requestSubmit()")   # let go before it is asked
+
+
+def test_who_we_are_is_the_page_itself_on_both_faces():
+    """The desk's footer names who we are (2026-12-09). On .com, Caddy sends /about.html to /guarantees.html and on
+    to /proof.html (a 1.0 retirement, deploy/Caddyfile), so a bare /about.html on the .com desk landed on "What we
+    prove". The page is the witness face's own, so the desk links it there; it is the same page on .org."""
+    caddy = (ROOT / "deploy" / "Caddyfile").read_text(encoding="utf-8")
+    com = caddy[caddy.index("narrowhighway.com {"):]
+    com = com[:com.index("\n}")]
+    desk = (SITE / "desk.html").read_text(encoding="utf-8")
+    if "redir /about.html " in com:
+        assert 'href="/about.html"' not in desk
+    assert '<a href="https://narrowhighway.org/about.html">Who we are</a>' in desk
