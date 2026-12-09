@@ -2,6 +2,13 @@
 
 ## 2026-12-09
 
+- One box (the UX review's finding 2; the owner's choice). The Check page (`concordance.html`) read what was brought
+  for itself, a claim, a verse, a question or a word, and called a route of its own for each, so the same words could
+  be read one way there and another at the desk. Its box, typed or spoken, now hands the words to the desk by this
+  tab's session storage (not the address), and the desk asks the engine's own router through its privacy filter. A
+  `?q=` link to the Check page goes straight on to the desk. The Check door's page is the desk's Check room
+  (`/desk.html#check`), as Find's is; `/scripture_for`, which only that page's word view called, is declared agent-only.
+
 - Words sent to the home are asked again. The cross-references, the reading room, the Check page's "More on ..."
   and the retired `/hymns.html` send their reader to `/?q=...`, as they did when the home searched the keeping; since
   the desk became the home those words were dropped. The desk now asks them once, through its own box and privacy

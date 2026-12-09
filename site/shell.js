@@ -61,7 +61,7 @@
      which the desk draws in the door's room); tests/test_five_doors.py holds the two equal. */
   var ROOMS = {
     check: [
-      { label: "Bring a claim", href: "/concordance.html" },
+      { label: "Bring a claim", href: "/desk.html#check" },
       { label: "Every number in a quote", href: "/checkit.html" },
       { label: "What we prove", href: "/proof.html" },
       { label: "Under the hood", href: "/live.html" },
