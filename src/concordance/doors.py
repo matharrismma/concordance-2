@@ -16,13 +16,46 @@ VERBS: List[str] = ['CHECK', 'FIND', 'WALK', 'KEEP', 'WORD']
 
 # the door page of each verb (the human front), and the one-line lead
 DOOR_PAGE: Dict[str, str] = {'CHECK': '/concordance.html', 'FIND': '/desk.html#find', 'WALK': '/situations.html', 'KEEP': '/profile.html', 'WORD': '/bible.html'}
-# the pages that live inside a door beside its door page, as {label, href}. FIND's door page was the formula
-# Atlas, not a search of what is kept (the UX review's finding 5, 2026-12-08); it is now the desk's Find room,
-# where search, card_get, lookup and define run, and the Atlas and its drawings stay inside Find, named here.
-DOOR_VIEWS: Dict[str, List[Dict[str, str]]] = {'FIND': [
-    {'label': 'The Atlas: how it all connects', 'href': '/explore.html'},
-    {'label': 'The map', 'href': '/map.html'},
-    {'label': 'The reading room', 'href': '/reader.html'}]}
+# the pages that live inside a door beside its door page, as {label, href}: the rooms of each door, ONE list.
+# The desk draws them in each door's room, which is how a page is reached on .com, whose bar carries no menu; the
+# bar's rooms row on .org (shell.js ROOMS) is this list behind the door page, and tests/test_five_doors.py holds the
+# two equal. FIND's door page was the formula Atlas, not a search of what is kept (the UX review's finding 5,
+# 2026-12-08); it is the desk's Find room now, and the Atlas and its drawings stay inside Find, named here. Pages
+# no door names were reached from nowhere (finding 6); tests/test_one_bar.py names the few kept so with why.
+DOOR_VIEWS: Dict[str, List[Dict[str, str]]] = {
+    'CHECK': [
+        {'label': 'Every number in a quote', 'href': '/checkit.html'},
+        {'label': 'What we prove', 'href': '/proof.html'},
+        {'label': 'Under the hood', 'href': '/live.html'},
+        {'label': 'For agent builders', 'href': '/verifier.html'},
+        {'label': 'Connect your agent', 'href': '/connect.html'},
+        {'label': 'The gateway', 'href': '/gateway.html'},
+        {'label': 'The engine', 'href': '/com.html'},
+        {'label': 'Completeness', 'href': '/completeness.html'}],
+    'FIND': [
+        {'label': 'The Atlas', 'href': '/explore.html'},
+        {'label': 'The map', 'href': '/map.html'},
+        {'label': 'The reading room', 'href': '/reader.html'},
+        {'label': 'The Floor', 'href': '/theories.html'},
+        {'label': 'The torus', 'href': '/torus.html'},
+        {'label': 'The channels', 'href': '/tv.html'}],
+    'WALK': [
+        {'label': 'The coach', 'href': '/coach.html'},
+        {'label': 'The halls', 'href': '/halls.html'},
+        {'label': 'The patterns', 'href': '/explore.html?view=strategy'},
+        {'label': 'The Playbook', 'href': '/playbook.html'},
+        {'label': 'The four gates', 'href': '/gates.html'}],
+    'KEEP': [
+        {'label': 'Gather', 'href': '/fellowship.html'},
+        {'label': 'The daily walk', 'href': '/plow.html'},
+        {'label': 'Help build it', 'href': '/workshop.html'}],
+    'WORD': [
+        {'label': 'Dictionary', 'href': '/characters.html'},
+        {'label': 'Wisdom', 'href': '/wisdom.html'},
+        {'label': 'Prophecy', 'href': '/prophecy.html'},
+        {'label': 'Harmony', 'href': '/harmony.html'},
+        {'label': 'Timeline', 'href': '/timeline.html'},
+        {'label': 'Learn to read', 'href': '/read.html'}]}
 LEAD: Dict[str, str] = {'CHECK': 'bring any claim — the verdict, the worked trail, the seal', 'FIND': 'find it in the keeping — one map, one lookup, the source itself', 'WALK': "a situation in, one next step out — path, pattern, the figures' words, the anchor that fits", 'KEEP': 'yours, kept — your deck, your receipts, your node; the shared keeping behind it', 'WORD': 'Scripture at depth — passage, cross-references, original words, commentary'}
 
 # the agent doors — what a new agent is shown first; everything else is an internal of its verb

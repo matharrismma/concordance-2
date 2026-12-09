@@ -60,18 +60,24 @@ def test_no_page_carries_a_menu_of_its_own():
                        + "; ".join(menus))
 
 
+# the room that opens the desk: Find's door page is the desk's Find room (the UX review's finding 5). The desk holds
+# every door, so it is in no door's section and draws no row of its own.
+DESK_ROOM = "/desk.html#find"
+
+
 def test_every_room_is_a_page_that_ships_and_lives_behind_its_door():
     rooms, section = _rooms(), _section_map()
-    assert set(rooms) == {"word", "walk", "keep"}, rooms.keys()
+    assert set(rooms) == {"check", "find", "walk", "keep", "word"}, rooms.keys()
     for door, items in rooms.items():
         assert items, door
         for label, href in items:
-            page = href.split("?")[0]
+            page = href.split("?")[0].split("#")[0]
             assert (SITE / page.lstrip("/")).exists(), f"{door}: {label} -> {href} does not ship"
             # a room is drawn on the pages of its door, so it must open a page of that door, or the row
             # would vanish under the reader's hand (The patterns is the one view of a find page, named here)
-            if href != "/explore.html?view=strategy":
+            if href not in ("/explore.html?view=strategy", DESK_ROOM):
                 assert section.get(page) == door, f"{label} ({page}) is not inside the {door} door"
+    assert rooms["find"][0] == ("Search the keeping", DESK_ROOM)
 
 
 def test_each_page_of_a_door_with_rooms_is_one_of_its_rooms():
@@ -89,7 +95,7 @@ def test_no_room_takes_a_hop_or_opens_json():
     """The two broken links the old menus carried, pinned shut: /#verify (the home, not a verifier) and
     /plow (the plow's JSON door, not its page)."""
     for _, href in [it for items in _rooms().values() for it in items]:
-        assert href.startswith("/") and href.split("?")[0].endswith(".html"), href
+        assert href.startswith("/") and href.split("?")[0].split("#")[0].endswith(".html"), href
     assert 'href: "/#verify"' not in SHELL
     assert 'href: "/plow"' not in SHELL
     for p in SITE.glob("*.html"):
@@ -146,3 +152,39 @@ def test_the_walk_page_shows_no_raw_counts():
     page = (SITE / "situations.html").read_text(encoding="utf-8")
     assert " cards</span>" not in page and "d.cards||0)+'" not in page
     assert "(b.cards||0)-(a.cards||0)" in page
+
+
+# Pages that are linked from nowhere on purpose, each named with why. Everything else must be reached.
+UNLINKED = {
+    "helm.html": "the operator's panel (PLUMBING in docs/FIVE_DOORS_MAP.md), not a reader's page",
+    "steward.html": "an operator instrument (PLUMBING in the five doors audit); an ask answer about a budget opens it",
+    "index.html": "the last landing home_for falls back to; with the desk, / is the desk",
+}
+
+
+def test_every_page_is_reached_or_named_with_why():
+    """The UX review's finding 6: console, contact, gates, helm, live, reader, steward, theories, verifier and index were
+    linked from nowhere. A page is reached when another page links it, when the bar names it (shell.js NAV or ROOMS,
+    on .org), or when the engine names it as a door's page or view, which the desk draws in that door's room (the one
+    way in on .com, whose bar carries no menu)."""
+    import sys
+    sys.path.insert(0, str(ROOT / "src"))
+    from concordance import doors
+    named = {item["href"] for d in doors.doors().values() for item in d["views"]}
+    named |= {d["page"] for d in doors.doors().values()}
+    named |= set(re.findall(r'href: "([^"]+)"', SHELL))
+    named = {h.split("?")[0].split("#")[0] for h in named}
+    texts = {p.name: p.read_text(encoding="utf-8", errors="replace") for p in SITE.glob("*.html")}
+    loose = []
+    for name in sorted(texts):
+        link = re.compile(r'href="(?:(?:https://narrowhighway\.(?:com|org))?/)?' + re.escape(name) + r'[?#"]')
+        if "/" + name in named or any(link.search(t) for other, t in texts.items() if other != name):
+            continue
+        if name not in UNLINKED:
+            loose.append(name)
+    assert not loose, f"pages linked from nowhere; link them or name them in UNLINKED with why: {loose}"
+    stale = sorted(n for n in UNLINKED if n not in texts)
+    assert not stale, f"UNLINKED names pages that no longer ship: {stale}"
+    # the contact page folds into a line on about.html (the five doors audit), and the desk's footer names both
+    assert 'href="/contact.html"' in texts["about.html"]
+    assert 'href="/about.html"' in texts["desk.html"] and 'href="/contact.html"' in texts["desk.html"]

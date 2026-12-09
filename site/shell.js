@@ -56,8 +56,30 @@
      menu and keep only this bar). Eleven pages carried a menu of their own under this bar, with names that
      disagreed (Signposts and Prophecy for one page) and links that broke (/#verify opened the home; /plow is
      JSON). Their links live here now, one list per door, drawn as a second row on the pages inside that door
-     (activeSection decides which). A closed face draws no row, as it draws no nav (see CLOSED_STYLE). */
+     (activeSection decides which). A closed face draws no row, as it draws no nav (see CLOSED_STYLE).
+     Each row is its door's page, then the views the engine names for that door (concordance/doors.py DOOR_VIEWS,
+     which the desk draws in the door's room); tests/test_five_doors.py holds the two equal. */
   var ROOMS = {
+    check: [
+      { label: "Bring a claim", href: "/concordance.html" },
+      { label: "Every number in a quote", href: "/checkit.html" },
+      { label: "What we prove", href: "/proof.html" },
+      { label: "Under the hood", href: "/live.html" },
+      { label: "For agent builders", href: "/verifier.html" },
+      { label: "Connect your agent", href: "/connect.html" },
+      { label: "The gateway", href: "/gateway.html" },
+      { label: "The engine", href: "/com.html" },
+      { label: "Completeness", href: "/completeness.html" }
+    ],
+    find: [
+      { label: "Search the keeping", href: "/desk.html#find" },
+      { label: "The Atlas",     href: "/explore.html" },
+      { label: "The map",       href: "/map.html" },
+      { label: "The reading room", href: "/reader.html" },
+      { label: "The Floor",     href: "/theories.html" },
+      { label: "The torus",     href: "/torus.html" },
+      { label: "The channels",  href: "/tv.html" }
+    ],
     word: [
       { label: "The Word",      href: "/bible.html" },
       { label: "Dictionary",    href: "/characters.html" },
@@ -72,7 +94,8 @@
       { label: "The coach",     href: "/coach.html" },
       { label: "The halls",     href: "/halls.html" },
       { label: "The patterns",  href: "/explore.html?view=strategy" },
-      { label: "The Playbook",  href: "/playbook.html" }
+      { label: "The Playbook",  href: "/playbook.html" },
+      { label: "The four gates", href: "/gates.html" }
     ],
     keep: [
       { label: "Your keeping",  href: "/profile.html" },
@@ -96,6 +119,7 @@
     var map = {
       "/concordance.html": "check", "/checkit.html": "check", "/proof.html": "check", "/com.html": "check",
       "/connect.html": "check", "/gateway.html": "check", "/live.html": "check", "/completeness.html": "check",
+      "/verifier.html": "check", "/gates.html": "walk",
       "/explore.html": "find", "/reader.html": "find", "/map.html": "find", "/theories.html": "find",
       "/torus.html": "find", "/tv.html": "find",
       "/situations.html": "walk", "/coach.html": "walk", "/halls.html": "walk", "/golf.html": "walk",
