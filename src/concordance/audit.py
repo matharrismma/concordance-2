@@ -23,6 +23,49 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 MAX_TEXT = 20_000     # characters of input scanned (DoS bound; each claim is pool-bounded anyway)
 MAX_CLAIMS = 40       # claims verified per report
+MAX_DIGITS = 40       # longest digit run any real claim carries; longer runs are a ReDoS, not a number
+MAX_BLANKS = 8        # longest run of blank characters the readers are given as written; see _clamp_blanks
+
+_OVERLONG_DIGITS = re.compile(r"\d{%d,}" % (MAX_DIGITS + 1))
+
+
+def _clamp_digits(text: str) -> str:
+    """Collapse any digit run longer than MAX_DIGITS to a non-numeric marker before extraction.
+
+    Several extractor patterns embed an unbounded number (``\\d[\\d,]*``) among optional groups and
+    backtrack catastrophically on a long digit run — a crafted 5000-digit input is ~60 s of CPU
+    across the pass, every extractor returning no claim (a ReDoS the per-verify timeout can't shed,
+    since the cost is in recognition). No real claim carries a 40-digit number, and the number-theory
+    recognisers already cap their operands well below that, so clamping removes only numbers the
+    engine would never check: it can never turn a false claim into a true one (no new HOLDS), so the
+    zero-false-positive guarantee is untouched. Fixes the path, not each pattern."""
+    return _OVERLONG_DIGITS.sub(" (large number) ", text)
+
+
+_OVERLONG_BLANKS = re.compile(r"\s{%d,}" % (MAX_BLANKS + 1))
+
+
+def _clamp_blanks(text: str) -> str:
+    """Shorten any run of blank characters longer than MAX_BLANKS before extraction.
+
+    Extractor patterns let blanks stand between the parts of a claim (``\\s*``, ``\\s+``), often two or
+    three such gaps in a row, and each pattern is tried from every character of the text. On a long run of
+    blanks that costs the square of the run's length or worse: 3,000 blanks after one small claim took about
+    5 s on every text route, and a text may be 20,000 characters. A run longer than MAX_BLANKS is given to
+    the readers as its first and last MAX_BLANKS // 2 characters, with one of each kind of blank that stood
+    only between them: the same start, the same end and the same kinds (a line break stays a line break, a
+    tab stays a tab). No pattern here counts blanks, so the readers can tell the two runs apart only where a
+    bounded window (``[^.\\n]{0,40}``) now reaches across the shorter one, and then a padded sentence reads as
+    the same sentence with less padding. Only the readers' copy is shortened: quotes are whitespace-normalised
+    and are found in the text as it was sent. Fixes the path, not each pattern."""
+    half = MAX_BLANKS // 2
+
+    def shorter(m: "re.Match") -> str:
+        run = m.group(0)
+        head, tail = run[:half], run[-half:]
+        return head + "".join(dict.fromkeys(c for c in run if c not in head + tail)) + tail
+
+    return _OVERLONG_BLANKS.sub(shorter, text)
 
 _MONTHS = {"january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6,
            "july": 7, "august": 8, "september": 9, "october": 10, "november": 11, "december": 12}
@@ -42,8 +85,43 @@ def _f(s: str) -> float:
     return float(lit.replace(",", "").replace("$", "").strip()) * factor
 
 
+# A PIECE OF A NUMBER IS NOT THE NUMBER (2026-12-10). "√16 + 2 = 18" was read as 16 + 2 = 18, ".5 + 4 = 9" as
+# 5 + 4 = 9, "1,022 hours at $10/hr = $220" as 22 hours, and each came back HOLDS. A number may open a claim only
+# where a number can open: after a blank, or after one of _OPENS. A word that does something to the number it
+# stands before ("half of 8 + 1", "the square root of 16 * 2") leaves two readings, and neither is taken.
+_OPENS = frozenset("$€£¥\"'“”‘’«([{:;=|>#~≈—•·")
+_MARKS = frozenset("*_+`")                                            # emphasis and list marks, where one opens its word
+_AFTER_AN_OPERATOR = re.compile(                                      # "3 + 5% of 100 = 8"; "Tip - 5% of 100 = 5" is a label
+    r"(?:[\w)%]\s*[+*/×÷^]|[\d)%]\s*[-−–x]|\b(?:plus|times|multiplied\s+by|divided\s+by|over))\s*$", re.I)
+_ACTS_ON_WHAT_FOLLOWS = re.compile(
+    r"(?:%|\b(?:(?:square|cube|\w+th)\s+)?roots?|\b(?:squares?|cubes?|logs?|logarithm|ln|log10|log2|sine?|cosine|cos|"
+    r"tangent|tan|exp|exponential|factorial|half|double|twice|triple|thrice|quadruple|(?:third|quarter|fifth|tenth)s?|"
+    r"average|mean|median|absolute\s+value|magnitude|reciprocal|inverse|opposite|negative|minus|percent|pct))"
+    r"(?:\s+of)?\s+(?:the\s+)?$", re.I)
+_GOES_ON = re.compile(r"[\^⁰¹²³⁴-⁹]|\*\*\d|[eE][+-]?\d|[.,]\d|\s*\(?\s*(?:mod(?:ulo)?\b|in\s+(?:binary|octal|hex\w*|base)\b)")
+
+
+def _opens_mid_number(text: str, at: int) -> bool:
+    """Does the number at text[at] belong to something longer that began before it?"""
+    while at < len(text) and text[at].isspace():
+        at += 1
+    if not (text[at:at + 1].isdigit() or text[at:at + 1] == "$"):
+        return False
+    before = text[at - 1:at]
+    if before in _MARKS and before:                                   # "_5 + 4 = 9_" is emphasis, "x_5" a name
+        if at >= 2 and not (text[at - 2].isspace() or text[at - 2] in _MARKS):
+            return True
+    elif before and not before.isspace() and before not in _OPENS and text[max(0, at - 2):at] != "..":
+        return True                                                   # ".5" is a half; "so...5 + 4 = 9" trails off
+    lead = text[max(0, at - 48):at].rpartition("\n")[2]                # its own line only: "= 9\n- 2 + 2" is a list
+    return bool(_ACTS_ON_WHAT_FOLLOWS.search(lead) or _AFTER_AN_OPERATOR.search(lead))
+
+
 def _q(text: str, m: re.Match) -> str:
-    """The source quote for a match — the matched span, trimmed, capped."""
+    """The source quote for a match — the matched span, trimmed, capped. Empty where the match is a piece of a longer
+    number at either end; `_extract_run` takes no claim without its quote."""
+    if _opens_mid_number(text, m.start()) or (text[m.end() - 1:m.end()].isdigit() and _GOES_ON.match(text, m.end())):
+        return ""
     return re.sub(r"\s+", " ", m.group(0)).strip()[:160]
 
 
@@ -64,6 +142,25 @@ def _q(text: str, m: re.Match) -> str:
 #   * division by a literal zero is left unextracted — a gap, never a verdict.
 # The whole expression goes to the mathematics equality verifier, which honours precedence; the label
 # keeps the names the pins know — sum / product / quotient / arith_words — and "expression" for a mix.
+#
+# EACH SIDE WHOLE, OR NOTHING (2026-12-04). The claim was "<expr> <verb> <number>": right of the verb one number
+# was taken and the rest dropped, so "2 + 2 = 1 + 3" was checked as "2 + 2 = 1" and called BROKEN. Now the right
+# side is an expression too, "<expr> <verb> <expr>", read to its end and sent to the same verifier. One signed
+# number on the right is the claimed value exactly as before. And a piece of an equation is not the equation:
+#   * where a side goes on with something this grammar does not read, nothing is taken — a power ("2^3"), a
+#     percent ("25%"), "1e3", a product written without a sign ("2(3 + 1)"), a minus written tight ("4-1"), a
+#     mixed number ("1 1/2"), an operator before a letter ("4 + x") — and so with the left side, when what was
+#     read is the tail of something longer ("x + 2 + 2 = 5", "sqrt(16) + 1 = 5", "5-2 + 2 = 5");
+#   * the right side stays on its line, so a list mark that opens the next line is not an operator;
+#   * "a = b + c = d" is a chain to one writer and a running calculation to another ("2 x 3 = 6 + 4 = 10"),
+#     so the first equality is not taken; "b + c = d" is, unless a spaced dash in it may be a separator;
+#   * what was read before stays read: a dash in prose ("= 4 - obviously"), a rate ("= $740/week"),
+#     "= 60 times a year", a note in brackets ("= 4 (see note 3)"), emphasis marks ("**2 + 2 = 4**");
+#   * a pair of bold marks is taken out of the text before this grammar sees it (BOLD MARKS, further down), so
+#     two stars met here have no partner on their line: before a digit they are a power sign, and the side
+#     goes on ("5 + 3 = 2 **3");
+#   * a run that nests brackets deeper than MAX_NESTING is left unread whole (_too_deep): the parser calls itself
+#     once for each bracket it enters, and the inner part of a deep equation is not the equation.
 _T_NUM = r"\$?\s?\d[\d,]*(?:\.\d+)?"
 _T_WORD_OP = r"(?i:plus|minus|times|multiplied\s+by|divided\s+by|modulo|mod)(?![A-Za-z])"
 _T_EQ = r"(?:=|(?i:equals|comes\s+to|totals?|is)(?![A-Za-z]))"
@@ -72,14 +169,15 @@ _TOKEN = re.compile(
     r"|(?P<wop>" + _T_WORD_OP + r")"
     r"|(?P<eq>" + _T_EQ + r")"
     r"|(?P<x>(?<=[\d\s])[xX×*](?=\s*\$?\d|\s*\())"
-    r"|(?P<bminus>(?<=\s)-(?=\s))"
-    r"|(?P<uminus>-(?=\s*\$?\d|\s*\())"
+    r"|(?P<bminus>(?<=\s)[-−](?=\s))"
+    r"|(?P<uminus>[-−](?=\s*\$?\d|\s*\())"
     r"|(?P<op>[+/÷])"
     r"|(?P<lp>\()|(?P<rp>\))"
     r"|(?P<junk>[^\s])"
 )
+_GROUPED = re.compile(r"\d+(?:\.\d+)?|\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d{1,2}(?:,\d{2})+,\d{3}(?:\.\d+)?")   # 1,234,567 or 12,34,567
 _WORD_TO_OP = {"plus": "+", "minus": "-", "times": "*", "multipliedby": "*", "dividedby": "/", "mod": "%", "modulo": "%"}
-_SYM_TO_OP = {"+": "+", "-": "-", "*": "*", "x": "*", "X": "*", "×": "*", "/": "/", "÷": "/"}
+_SYM_TO_OP = {"+": "+", "-": "-", "−": "-", "*": "*", "x": "*", "X": "*", "×": "*", "/": "/", "÷": "/"}
 
 
 def _tokens(text: str):
@@ -89,7 +187,10 @@ def _tokens(text: str):
         kind = m.lastgroup
         v = m.group(0)
         if kind == "num":
-            out.append(("num", v.replace("$", "").replace(",", "").strip(), m.start(), m.end()))
+            v = v.replace("$", "").rstrip(",").strip()                # the comma of "= 9, which" is the sentence's
+            # "1,5 + 1,5 = 3" writes a decimal with a comma, and "1,2,3" is a list: 15 and 123 are neither
+            kind = "num" if _GROUPED.fullmatch(v) else "junk"
+            out.append((kind, v.replace(",", ""), m.start(), m.end()))
         elif kind == "wop":
             out.append(("op", _WORD_TO_OP[re.sub(r"\s+", "", v.lower())], m.start(), m.end(), "word"))
         elif kind in ("x", "op", "bminus"):
@@ -111,43 +212,81 @@ def _adjacent(text: str, a_end: int, b_start: int) -> bool:
     return text[a_end:b_start].strip() == ""
 
 
-def _parse_expr(toks, i, text):
-    """Greedy expr starting at toks[i]; returns (next_index, parts, n_ops, kinds) or None."""
-    r = _parse_term(toks, i, text)
+MAX_NESTING = 64      # a run that nests brackets deeper than this is left unread by the grammar; see _too_deep
+
+
+def _too_deep(toks) -> list:
+    """For each token, whether the run it stands in nests brackets deeper than MAX_NESTING. A run is a stretch of
+    tokens with no junk among them: the parser never reads past junk, so a claim that starts in a run is read
+    inside it, both of its sides.
+
+    The parser calls itself once for each bracket it enters, and a few hundred nested brackets ran the
+    interpreter out of stack: RecursionError, from a text of nothing but "(" and digits. It leaves a bracket
+    when the bracket closes, and leaves them all where a side ends, so the count rises on "(", falls on ")",
+    never below nothing, and starts again after the claim verb. A run that goes deeper is left unread whole:
+    a piece of an equation is not the equation. The runs beside it are read as they always were."""
+    out, start, depth, deepest = [False] * len(toks), 0, 0, 0
+    for n in range(len(toks) + 1):
+        kind = toks[n][0] if n < len(toks) else "junk"
+        if kind == "lp":
+            depth += 1
+            deepest = max(deepest, depth)
+        elif kind == "rp":
+            depth = max(depth - 1, 0)
+        elif kind == "eq":
+            depth = 0
+        elif kind == "junk":
+            if deepest > MAX_NESTING:
+                out[start:n] = [True] * (n - start)
+            start, depth, deepest = n + 1, 0, 0
+    return out
+
+
+def _parse_expr(toks, i, text, end=None, dead=None):
+    """Greedy expr starting at toks[i], read no further than toks[end]; returns (next_index, parts, n_ops, kinds)
+    or None. `dead` is _parse_term's."""
+    end = len(toks) if end is None else end
+    r = _parse_term(toks, i, text, end, dead)
     if r is None:
         return None
     j, parts, n_ops, kinds = r
-    while j < len(toks) and toks[j][0] == "op" and _adjacent(text, toks[j - 1][3], toks[j][2]):
-        t = _parse_term(toks, j + 1, text) if j + 1 < len(toks) and _adjacent(text, toks[j][3], toks[j + 1][2]) else None
+    while j < end and toks[j][0] == "op" and _adjacent(text, toks[j - 1][3], toks[j][2]):
+        t = _parse_term(toks, j + 1, text, end, dead) if j + 1 < end and _adjacent(text, toks[j][3], toks[j + 1][2]) else None
         if t is None:
             break
         k, tparts, tn, tk = t
-        parts = parts + [toks[j][1]] + tparts
+        parts.append(toks[j][1])                                      # in place: a copy for every term made one
+        parts.extend(tparts)                                          # long chain cost the square of its length
         n_ops += 1 + tn
         kinds |= {toks[j][4]} | tk
         j = k
     return j, parts, n_ops, kinds
 
 
-def _parse_term(toks, i, text):
-    if i >= len(toks):
+def _parse_term(toks, i, text, end=None, dead=None):
+    """One term starting at toks[i]: a number, a signed term, or an expression in brackets. `dead`, where the
+    caller keeps one, is the set of places where no term was found, and nothing is looked for there twice: a
+    bracket that never closes fails only after everything inside it is read, and each bracket inside it then
+    failed the same way, reading the same text again. A `dead` is good for one `end` only."""
+    end = len(toks) if end is None else end
+    if i >= end or (dead is not None and i in dead):
         return None
     k, v = toks[i][0], toks[i][1]
     if k == "num":
         return i + 1, [v], 0, set()
-    if k == "neg" and i + 1 < len(toks) and _adjacent(text, toks[i][3], toks[i + 1][2]):
-        r = _parse_term(toks, i + 1, text)
-        if r is None:
-            return None
-        j, parts, n, kinds = r
-        return j, ["-"] + parts, n, kinds
-    if k == "lp" and i + 1 < len(toks) and _adjacent(text, toks[i][3], toks[i + 1][2]):
-        r = _parse_expr(toks, i + 1, text)
-        if r is None:
-            return None
-        j, parts, n, kinds = r
-        if j < len(toks) and toks[j][0] == "rp" and _adjacent(text, toks[j - 1][3], toks[j][2]):
-            return j + 1, ["("] + parts + [")"], n, kinds
+    if k == "neg" and i + 1 < end and _adjacent(text, toks[i][3], toks[i + 1][2]):
+        r = _parse_term(toks, i + 1, text, end, dead)
+        if r is not None:
+            j, parts, n, kinds = r
+            return j, ["-"] + parts, n, kinds
+    if k == "lp" and i + 1 < end and _adjacent(text, toks[i][3], toks[i + 1][2]):
+        r = _parse_expr(toks, i + 1, text, end, dead)
+        if r is not None:
+            j, parts, n, kinds = r
+            if j < end and toks[j][0] == "rp" and _adjacent(text, toks[j - 1][3], toks[j][2]):
+                return j + 1, ["("] + parts + [")"], n, kinds
+    if dead is not None:
+        dead.add(i)
     return None
 
 
@@ -164,43 +303,219 @@ def _label(parts, kinds) -> str:
     return "expression"
 
 
+_E_NOTATION = re.compile(r"[eE][+-]?\d")
+_SCALE_WORD = re.compile(r"\s*(?i:hundred|thousand|million|billion|trillion|dozen)\b")
+_PERCENT_WORD = re.compile(r"(?i:percent|pct)(?![A-Za-z])")
+_RATE_UNIT = re.compile(r"[A-Za-z]{2}")
+
+
+def _line_ends(toks, text):
+    """For each token, the index one past the last token on its line. (A number token may open with one
+    whitespace character, so the break is looked for up to the next token's second character.)"""
+    out, stop = [0] * len(toks), len(toks)
+    for t in range(len(toks) - 1, -1, -1):
+        if t + 1 < len(toks) and "\n" in text[toks[t][3]:toks[t + 1][2] + 1]:
+            stop = t + 1
+        out[t] = stop
+    return out
+
+
+def _minus_not_sign(toks, n, text) -> bool:
+    """The attached dash at toks[n] is a minus between two values, not the sign of the number after it: "5-2",
+    "4 -1", "x -2"."""
+    st = toks[n][2]
+    before = text[st - 1] if st >= 1 else ""
+    return (before.isalnum() or (n >= 1 and toks[n - 1][0] in ("num", "rp"))
+            or (n >= 1 and _lone_letter(toks, n - 1, n, text)))
+
+
+def _tail_of_longer(toks, i, text) -> bool:
+    """Is toks[i] the tail of something longer that this grammar did not read? An expression seeded there would
+    be a piece of the left side, and a piece of an equation is not the equation."""
+    kind, st = toks[i][0], toks[i][2]
+    before = text[st - 1] if st >= 1 else ""
+    after_value = i >= 1 and toks[i - 1][0] in ("num", "rp")
+    if kind != "neg" and i >= 1 and toks[i - 1][0] == "neg" and _minus_not_sign(toks, i - 1, text):
+        return True                                                   # the 2 of "5-2 + 2"
+    if kind == "num":
+        # An exponent operand — the digit in "x^3" or "x**3" — belongs to the power the grammar
+        # disclaims ("^ ends an expression"); it must not seed a fresh expression, or a polynomial like
+        # "x^3 - 8 = 0" is misread as the false arithmetic "3 - 8 = 0". ^ precedes it, or ** (two stars —
+        # a single * is multiplication, e.g. "2*3", and must still start an expression). The exponent of
+        # "1e3" is one too.
+        if before == "^" or (before == "*" and st >= 2 and text[st - 2] == "*"):
+            return True
+        if _opens_mid_number(text, st):
+            return True
+    elif kind == "lp":
+        if before.isalnum() or after_value:
+            return True                                               # "sqrt(16)", "2(3 + 1)", "2 (3 + 1)"
+    elif kind == "neg":
+        return _minus_not_sign(toks, i, text) or (st == 0 and text[1:2].isspace())   # or a list dash opening the text
+    if i >= 1 and toks[i - 1][0] == "op" and toks[i - 1][1] != "-":
+        if toks[i - 1][4] == "word":
+            return True                                               # "five times 2 + 2": its left side was not read
+        if text[toks[i - 1][2]] not in "+*":
+            return True                                               # so with a sign, "x + 2 + 2", "x5 + 4", unless
+        p = toks[i - 1][2] - 1                                        # it is a list mark: a + or * that opens its line
+        while p >= 0 and text[p] in " \t":
+            p -= 1
+        return p >= 0 and text[p] != "\n"
+    return False
+
+
+def _lone_letter(toks, k, end, text) -> bool:
+    """toks[k] is a letter standing by itself — the unknown of an equation — and not the word a, A or I."""
+    if k >= end or toks[k][0] != "junk" or not toks[k][1].isalpha() or toks[k][1] in "aAI":
+        return False
+    st, en = toks[k][2], toks[k][3]
+    return not (text[en:en + 1].isalpha() or (st >= 1 and text[st - 1].isalpha()))
+
+
+def _carries_on(toks, k, end, text) -> bool:
+    """Does the side that ended before toks[k] go on, within toks[k:end], with something this grammar does not
+    read?"""
+    if k >= end:
+        return False
+    kind, v, st, en = toks[k][0], toks[k][1], toks[k][2], toks[k][3]
+    if _GOES_ON.match(text, toks[k - 1][3]) or _SCALE_WORD.match(text, toks[k - 1][3]):
+        return True                                                   # "9²", "2 (mod 12)", "10 in binary", "9 million"
+    tight = st == toks[k - 1][3]                                      # nothing between the side and this
+    if kind == "op":                                                  # an operator whose operand was not read
+        if toks[k][4] == "word":
+            return text[st:en].lower() != "times"                     # "60 times a year" counts occurrences
+        if v == "-":
+            return _lone_letter(toks, k + 1, end, text)               # "5 - x"; "4 - obviously" is a dash in prose
+        if v == "/" and _RATE_UNIT.match(text, en):
+            return False                                              # "$740/week" is a rate
+        if text[st] == "*" and tight and text[en:en + 1].isspace():
+            return False                                              # "12* (estimated)": a note mark
+        return True
+    if kind == "neg":
+        return True                                                   # "4-1", "4 -1": a difference or a range
+    if kind == "lp":
+        t = _parse_term(toks, k, text, end)
+        return t is not None and (tight or t[2] >= 1)                 # "2(4)", "2 (3 + 1)": a product
+    if kind == "num":                                                 # "1 1/2": a mixed number
+        return k + 1 < end and toks[k + 1][0] == "op" and toks[k + 1][1] == "/" and toks[k + 1][2] == en
+    if kind == "junk":
+        if v in ("^", "%"):
+            return True                                               # a power; a percent is not the bare number
+        if v == "*":
+            e = en
+            while e < len(text) and text[e] == "*":
+                e += 1
+            after = text[e:e + 1]
+            if tight:
+                return after.isalnum() or after in ("(", "$")         # "4*z", "2**3"; "4**" closes emphasis
+            if after.isdigit():
+                return True                                               # "2 **3": no partner on the line, a power
+            return after.isspace() and k + 1 < end                    # "4 * z"; "4 *so*" opens emphasis
+        return bool((tight and _E_NOTATION.match(text, st)) or _PERCENT_WORD.match(text, st))   # "1e3"; "25 percent"
+    return False
+
+
+def _spaced_dash(toks, a, b) -> bool:
+    """A spaced dash at the top level of toks[a:b]: a minus, or the dash between two statements."""
+    depth = 0
+    for t in toks[a:b]:
+        if t[0] == "lp":
+            depth += 1
+        elif t[0] == "rp":
+            depth -= 1
+        elif depth == 0 and t[0] == "op" and t[1] == "-" and t[4] == "sym":
+            return True
+    return False
+
+
+def _right_side(toks, s, text, end, left):
+    """What stands right of the claim verb, from toks[s] to the end of its line (toks[end]): (next_index, parts,
+    reading), or None when nothing there is read. The reading is
+      "number"  one signed number, and nothing carries it on: the claimed value;
+      "whole"   an expression, read to its end;
+      "chain"   an expression that the next equality hangs on: the reader starts again there;
+      "gap"     the side goes on with something this grammar does not read, or it has two readings."""
+    r = _parse_expr(toks, s, text, end)
+    if r is None:
+        return None
+    k, parts, _n_ops, _kinds = r
+    if _carries_on(toks, k, end, text):
+        return k + 1, parts, "gap"
+    if len(parts) <= 2:                                               # a number, or a sign and a number
+        return k, parts, "number"
+    if "%" in parts and "%" not in left:
+        return k, parts, "gap"                                        # "10 + 4 = 2 mod 12" is a congruence to most
+    m = k
+    while m < end and toks[m][0] == "junk" and toks[m][1].isalpha():
+        m += 1                                                        # a label on the value: "$0.56 tax = $7.56"
+    if m < end and toks[m][0] == "eq" and m + 1 < len(toks) and toks[m + 1][0] in ("num", "neg", "lp"):
+        # "a = b + c = d": a chain to one writer, a running calculation to another. "a = ..." is not taken, and
+        # "b + c = d" is looked for from b: it is there unless a label stands before the second verb.
+        return k, parts, "gap" if _spaced_dash(toks, s, k) else "chain"
+    return k, parts, "whole"
+
+
+def _divides_by_literal_zero(parts) -> bool:
+    for q, p in enumerate(parts):
+        if p == "/":
+            d = q + 1
+            while d < len(parts) and parts[d] == "-":
+                d += 1
+            if d < len(parts) and parts[d] not in ("(", ")") and _f(parts[d]) == 0:
+                return True
+    return False
+
+
 def _x_grammar(text: str, want: str):
-    """Every arithmetic claim "<expr> <verb> <number>" in the text whose label is `want`."""
+    """Every arithmetic claim "<expr> <verb> <number>" or "<expr> <verb> <expr>" in the text whose label is
+    `want`. The label is the left side's."""
     out = []
-    toks = _tokens(text or "")
+    text = text or ""
+    toks = _tokens(text)
+    deep = _too_deep(toks)
+    ends = _line_ends(toks, text)
+    dead = set()                                                      # where no left side starts: see _parse_term
     i = 0
     while i < len(toks):
-        if toks[i][0] not in ("num", "lp", "neg"):
-            i += 1
+        if toks[i][0] not in ("num", "lp", "neg") or deep[i] or _tail_of_longer(toks, i, text):
+            i += 1                                                    # deep[i]: deeper than any claim nests
             continue
-        r = _parse_expr(toks, i, text)
+        r = _parse_expr(toks, i, text, dead=dead)
         if r is None:
             i += 1
             continue
         j, parts, n_ops, kinds = r
-        if n_ops == 0 or j >= len(toks) or toks[j][0] != "eq" or not _adjacent(text, toks[j - 1][3], toks[j][2]):
-            i += 1
+        # Where no claim starts at toks[i], none starts anywhere else in toks[i:j] either: a later term of this
+        # expression reads on to the same toks[j], so it meets the same verb (or none) and the same right side,
+        # and a start inside one of its brackets ends inside them. So the reader goes on from toks[j]. Starting
+        # again at every term made a long chain with no claim in it ("12 - 12 - 12 ...") cost the square of its
+        # length: 376 s for one text at the size bound.
+        if n_ops == 0 or j + 1 >= len(toks) or toks[j][0] != "eq" or not _adjacent(text, toks[j - 1][3], toks[j][2]):
+            i = j
             continue
-        # the claimed value: an optional sign and a number, adjacent to the verb
-        k = j + 1
-        sign = ""
-        if k < len(toks) and toks[k][0] == "neg" and _adjacent(text, toks[j][3], toks[k][2]):
-            sign, k = "-", k + 1
-        if not (k < len(toks) and toks[k][0] == "num" and _adjacent(text, toks[k - 1][3], toks[k][2])):
-            i += 1
+        side = _right_side(toks, j + 1, text, ends[j + 1], parts)
+        if side is None:
+            i = j
             continue
-        claimed = sign + toks[k][1]
-        if any(parts[q] == "/" and q + 1 < len(parts) and _f(parts[q + 1]) == 0 for q in range(len(parts)) if parts[q] == "/"):
-            i = k + 1
-            continue                                                  # division by zero: a gap, never a verdict
-        label = _label(parts, kinds)
-        if label == want:
-            span = text[toks[i][2]:toks[k][3]]
-            quote = re.sub(r"\s+", " ", span).strip()[:160]
-            out.append((quote, "mathematics",
-                        {"mode": "equality", "params": {"expr_a": " ".join(parts), "expr_b": claimed,
-                                                        "claimed_literal": claimed}}))
-        i = k + 1
+        k, right, reading = side
+        if reading == "chain":
+            i = j + 1                                                 # the right side is the next claim's left side
+            continue
+        if reading == "gap" or _divides_by_literal_zero(parts) or _divides_by_literal_zero(right):
+            i = k
+            continue                                                  # a gap, never a verdict
+        if _label(parts, kinds) == want:
+            # The claim whole, however long. The report finds what was checked by this quote (_material_fragments,
+            # _governor), so a quote cut short left the rest of a long sum listed as text nobody checked, and a
+            # true column of forty numbers came back PARTIAL. The cut also dropped the value claimed.
+            quote = re.sub(r"\s+", " ", text[toks[i][2]:toks[k - 1][3]]).strip()
+            if reading == "number":
+                claimed = "".join(right)
+                params = {"expr_a": " ".join(parts), "expr_b": claimed, "claimed_literal": claimed}
+            else:
+                params = {"expr_a": " ".join(parts), "expr_b": " ".join(right)}
+            out.append((quote, "mathematics", {"mode": "equality", "params": params}))
+        i = k
     return out
 
 
@@ -261,10 +576,15 @@ def _x_each(text: str):
     return out
 
 
+_PERCENT_SIGN = re.compile(r"\s*(?:%|percent\b|pct\b)", re.I)
+
+
 def _x_percent(text: str):
     out = []
     for m in re.finditer(r"(\d+(?:\.\d+)?)\s*(?:%|percent|pct)\s*(?:of|tip on|tax on|discount on|off(?: of)?|on)\s*"
                          + _NUM + r"\s*" + _EQ + r"\s*" + _HEDGE + _NUM, text, re.I):
+        if _PERCENT_SIGN.match(text, m.end()):
+            continue                                                  # "20% of 50 = 10%": 10% is not 10
         pct, base, claimed = _f(m.group(1)), _f(m.group(2)), _f(m.group(3))
         out.append((_q(text, m), "mathematics",
                     {"mode": "equality", "params": {"expr_a": f"({pct}/100)*{base}",
@@ -345,6 +665,108 @@ def _x_compound(text: str):
                                     "years": _f(m.group(4)), "claimed_future_value": _f(m.group(3)),
                                     "claimed_future_value_as_written": m.group(3)}}))
     return out
+
+
+_LOAN_PAY = re.compile(
+    r"\$?\s*(\d[\d,]*(?:\.\d+)?)\s*(?:k\b|thousand\b|million\b)?\s*(?:dollar\s+)?(?:loan|mortgage)\b"   # 1 principal
+    r"[^.\n]{0,40}?(?:at|@|of)\s*(\d+(?:\.\d+)?)\s*%\s*"                                                 # 2 annual rate %
+    r"(?:apr|a\.?p\.?r\.?|annual(?:ly)?|a\s+year|per\s+year|/\s*yr|nominal|interest)?"
+    r"[^.\n]{0,40}?(?:over|for|across|with\s+a\s+(?:term|life)\s+of|repaid\s+over)\s+"
+    r"(\d+(?:\.\d+)?)\s*(months?|mos?\b|years?|yrs?\b)"                                                  # 3 term, 4 unit
+    r"[^.\n]{0,40}?(?:is|=|costs?|comes?\s+to|of|means|works?\s+out\s+to)\s*\$?\s*"
+    r"(\d[\d,]*(?:\.\d+)?)\s*(?:a|per|/|each)\s*month", re.I)                                            # 5 payment
+
+
+def _x_loan_payment(text: str):
+    """"a 12,000 loan at 6% annual over 12 months is 1032.80 a month" — a monthly amortization payment,
+    M = P·r(1+r)^n / ((1+r)^n − 1), routed to the real_estate monthly-mortgage verifier. Four slots
+    anchor it — a principal on a 'loan'/'mortgage', an annual rate %, a term in months or years, and a
+    claimed monthly payment — so a wrong payment breaks honestly (it recomputes). The % is read as the
+    ANNUAL rate (standard), and a term in years is ×12."""
+    out = []
+    for m in _LOAN_PAY.finditer(text):
+        term = _f(m.group(3))
+        months = term * 12 if m.group(4).lower().startswith(("year", "yr")) else term
+        out.append((_q(text, m), "real_estate",
+                    {"RE_VERIFY": {"loan_principal": _f(m.group(1)), "annual_rate": _f(m.group(2)) / 100.0,
+                                   "loan_term_months": months, "claimed_monthly_payment": _f(m.group(5))}}))
+    return out
+
+
+_LTV = re.compile(
+    r"\$?\s*(?P<loan>\d[\d,]*(?:\.\d+)?)\s*(?:k\b|thousand\b|million\b)?\s*(?:dollar\s+)?loan\b"
+    r"[^.\n]{0,45}?(?:on|against|for|with|versus|vs\.?)\s+(?:a\s+|an\s+|the\s+)?"
+    r"\$?\s*(?P<value>\d[\d,]*(?:\.\d+)?)\s*(?:k\b|thousand\b|million\b)?\s*(?:dollar\s+)?"
+    r"(?:property|home|hous\w*|place|building|appraisal|appraised\s+value|value|asset|collateral|car|vehicle)\b"
+    r"[^.\n]{0,45}?(?:is|=|of|at|gives?|means)\s*(?:an?\s+)?"
+    r"(?:(?:ltv|loan.to.value)\s*(?:of|=|is|:|at)?\s*(?P<r1>\d+(?:\.\d+)?)\s*(?P<p1>%|percent)?"   # LTV of 80%
+    r"|(?P<r2>\d+(?:\.\d+)?)\s*(?P<p2>%|percent)?\s*(?:ltv|loan.to.value))\b", re.I)                # 80% LTV
+
+
+def _x_ltv(text: str):
+    """"a 240,000 loan on a 300,000 property is 80% LTV" — real_estate loan-to-value (LTV = loan/value),
+    the core lending and DeFi-collateral ratio. A loan amount, a value (property/home/collateral/…), and
+    a claimed LTV with the words 'LTV' or 'loan-to-value' present on either side of the number — the
+    keyword anchors it so an ordinary loan+price sentence is never read as a ratio. A wrong LTV breaks
+    honestly. '80%' -> 0.8; a bare 0.8 reads as the decimal."""
+    out = []
+    for m in _LTV.finditer(text):
+        raw = _f(m.group("r1") or m.group("r2"))
+        pct = m.group("p1") or m.group("p2")
+        ltv = raw / 100.0 if (pct or raw > 1.5) else raw
+        out.append((_q(text, m), "real_estate",
+                    {"RE_VERIFY": {"loan_amount": _f(m.group("loan")), "appraised_value": _f(m.group("value")),
+                                   "claimed_ltv": ltv}}))
+    return out
+
+
+_DSCR = re.compile(
+    r"\$?\s*(?P<noi>\d[\d,]*(?:\.\d+)?)\s*(?:k\b|thousand\b|million\b)?\s*(?:in\s+|of\s+)?"
+    r"(?:noi|net\s+operating\s+income)\b"                                                          # NOI, number-first
+    r"[^.\n]{0,55}?\$?\s*(?P<ads>\d[\d,]*(?:\.\d+)?)\s*(?:k\b|thousand\b|million\b)?\s*(?:in\s+|of\s+)?"
+    r"(?:annual\s+)?debt\s+service\b"                                                              # annual debt service
+    r"[^.\n]{0,55}?(?:is|=|of|gives?|means|has|at)\s*(?:an?\s+)?"
+    r"(?:(?:dscr|debt.service.coverage(?:\s+ratio)?)\s*(?:of|=|is|:)?\s*(?P<d1>\d+(?:\.\d+)?)"      # DSCR of 1.055
+    r"|(?P<d2>\d+(?:\.\d+)?)\s*(?:dscr|debt.service.coverage(?:\s+ratio)?))\b", re.I)               # 1.055 DSCR
+
+
+def _x_dscr(text: str):
+    """"24,000 NOI and 22,755 in annual debt service is a DSCR of 1.055" — real_estate debt-service
+    coverage (DSCR = NOI / annual debt service), the ratio a lender underwrites on. Net operating income,
+    annual debt service, and a claimed DSCR all labelled, with 'DSCR' or 'debt service coverage' on either
+    side of the number — the labels anchor it, so a wrong DSCR breaks honestly and a non-claim fires
+    nothing. Amounts are stated number-first (the memo form)."""
+    out = []
+    for m in _DSCR.finditer(text):
+        out.append((_q(text, m), "real_estate",
+                    {"RE_VERIFY": {"net_operating_income": _f(m.group("noi")),
+                                   "annual_debt_service": _f(m.group("ads")),
+                                   "claimed_dscr": _f(m.group("d1") or m.group("d2"))}}))
+    return out
+
+
+def _x_balance_sheet(text: str):
+    """"assets of 1,000, liabilities of 600, and equity of 400" — the balance-sheet identity
+    (assets = liabilities + equity), GAAP/IFRS, which is also the proof-of-reserves check ('reserves'
+    reads as assets). Three labelled amounts — assets/reserves, liabilities, equity — each appearing
+    exactly once, in any order, with the label on either side of the number; a set that does not
+    balance breaks honestly, and a sentence missing any of the three extracts nothing (a miss stays a
+    miss). This is label-anchored, like a slot-filler, so word order does not matter."""
+    def _amt(label: str):
+        num = r"\d(?:[\d,]*\d)?(?:\.\d+)?"   # starts and ends in a digit: never eats a trailing comma
+        rx = (r"(?:" + label + r")\s*(?:of|=|:|at|are|is|totall?ing|worth|holds?)?\s*\$?\s*(" + num + r")"
+              r"|\$?\s*(" + num + r")\s*(?:k\b|thousand\b|million\b|billion\b)?\s*(?:in\s+|of\s+)?(?:" + label + r")")
+        hits = [(m.start(), m.end(), m.group(1) or m.group(2)) for m in re.finditer(rx, text, re.I)]
+        return hits[0] if len(hits) == 1 else None
+    a = _amt(r"assets?|reserves?")
+    li = _amt(r"liabilit(?:y|ies)|debts?\s+owed")
+    eq = _amt(r"equity|net\s+worth")
+    if not (a and li and eq):
+        return []
+    lo, hi = min(a[0], li[0], eq[0]), max(a[1], li[1], eq[1])
+    quote = re.sub(r"\s+", " ", text[lo:hi]).strip()[:160]
+    return [(quote, "finance",
+             {"FIN_VERIFY": {"assets": _f(a[2]), "liabilities": _f(li[2]), "equity": _f(eq[2])}})]
 
 
 def _x_rule72(text: str):
@@ -431,7 +853,7 @@ def _x_nutrition(text: str):
 #     as "8.314 J/K/mol" — is served just as well by declining: neither a false HOLDS nor a false
 #     BROKEN, because _normalize_unit cannot yet tell "wrong unit" from "same unit, other format"
 #     (refinement: a real unit normalizer would let formatting variants confirm and wrong units
-#     MISMATCH honestly). A claim with NO unit stated still checks the value; the structured door
+#     MISMATCH honestly). A claim with NO unit stated still checks the value; the structured form
 #     checks units deliberately. Scientific "e" notation is read; "x 10^n" is left to miss.
 _PC_SAFE_SINGLE = frozenset({"planck", "boltzmann", "avogadro", "faraday"})
 _PC_PAT: Optional[re.Pattern] = None
@@ -844,6 +1266,12 @@ def _x_rectangle(text: str):
         out.append((_q(text, m), "geometry",
                     {"GEOM_VERIFY": {"rect_length": _f(m.group(1)), "rect_width": _f(m.group(2)),
                                      "claimed_rect_area": _f(m.group(3)), "claimed_rect_area_as_written": m.group(3)}}))
+    area_first = (r"area\s+of\s+(?:a|an|the)\s+" + n + unit + r"\s*(?:by|×|x)\s*" + n + unit +
+                  r"\s+rectangle\s+(?:is|=|equals?|comes\s+(?:out\s+)?to)\s+" + approx + n)
+    for m in re.finditer(area_first, text, re.I):                     # "the area of a 4 by 6 rectangle is 24" (area stated first)
+        out.append((_q(text, m), "geometry",
+                    {"GEOM_VERIFY": {"rect_length": _f(m.group(1)), "rect_width": _f(m.group(2)),
+                                     "claimed_rect_area": _f(m.group(3)), "claimed_rect_area_as_written": m.group(3)}}))
     for m in re.finditer(dims + r"perimeter\s+(?:of\s+)?" + approx + n, text, re.I):
         out.append((_q(text, m), "geometry",
                     {"GEOM_VERIFY": {"rect_length": _f(m.group(1)), "rect_width": _f(m.group(2)),
@@ -905,6 +1333,51 @@ def _x_triangle_inequality(text: str):
                             {"GEOM_VERIFY": {"tri_a": _f(m.group(1)), "tri_b": _f(m.group(2)),
                                              "tri_c": _f(m.group(3)),
                                              "claimed_valid_triangle": claimed}}))
+    return out
+
+
+_QUAD_UNIT = r"(?:mm|cm|km|meters?|metres?|m|feet|foot|ft|inches|inch|in|yards?|yd|units?)(?![A-Za-z])"
+_QUAD_SIDE = _TRI_D[1:-1] + r"(?:\s*" + _QUAD_UNIT + r")?"
+_QUAD_LIST = (r"(?P<list>" + _QUAD_SIDE + r"\s*,\s*" + _QUAD_SIDE + r"\s*,\s*" + _QUAD_SIDE +
+              r"(?:\s*,?\s+and\s+|\s*,\s*)" + _QUAD_SIDE + r")")
+# "cyclic" is read only as the whole word in front of "quadrilateral": "non-cyclic", "noncyclic" and "not cyclic"
+# leave the figure a plain quadrilateral, which is judged by the limit alone.
+_QUAD_HEAD = (r"(?:(?P<kind>(?<![\w-])(?<!non\s)(?<!not\s)cyclic|(?<![\w-])(?<!non\s)(?<!not\s)convex)\s+)?(?<![\w-])quadrilateral\s+"
+              r"(?:with\s+(?:side\s+lengths?|sides?)(?:\s+of)?|whose\s+sides\s+are)\s+" + _QUAD_LIST)
+_QUAD_CLAIM = (r"(?:about|approximately|roughly|around|~|≈)?\s*(?P<claim>\d+(?:,\d{3})*(?:\.\d+)?)"
+               r"(?:\s*(?:square\s+|sq\.?\s*)?(?P<au>" + _QUAD_UNIT + r")(?:\s*\^\s*2|2|²|\s+squared)?)?")
+_QUAD_UNIT_NAMES = {"meter": "m", "meters": "m", "metre": "m", "metres": "m", "feet": "ft", "foot": "ft",
+                    "inch": "in", "inches": "in", "yard": "yd", "yards": "yd", "units": "unit"}
+
+
+def _x_quadrilateral(text: str):
+    """"a cyclic quadrilateral with sides 7, 24, 20 and 15 has area 234" / "a quadrilateral with sides 7, 24, 20 and
+    15 has area 240" — routes to geometry.quadrilateral_area. Only what a sentence can state without a drawing is
+    read: the four sides, and the word cyclic or convex in front of "quadrilateral". Corners on one circle fix the
+    area whatever order the sides come in (Brahmagupta), so that claim is judged. Four sides alone do not: a claim
+    above the limit breaks, false whatever the shape, and any other is left open with the missing fact named. A
+    diagonal is never read from prose, because which corners it joins depends on the order of the sides, and a
+    sentence does not promise one. Sides in two different units, or an area in another unit than the sides, extract
+    nothing (a miss stays a miss)."""
+    out = []
+    pats = (_QUAD_HEAD + r"\s*,?\s+(?:has|have|is|with)\s+(?:an?\s+)?area\s+(?:of\s+|=\s*|equal\s+to\s+)?" + _QUAD_CLAIM,
+            r"area\s+of\s+(?:a|an|the)\s+" + _QUAD_HEAD + r"\s*,?\s+(?:is|=|equals?|comes\s+(?:out\s+)?to)\s+" + _QUAD_CLAIM)
+    for pat in pats:
+        for m in re.finditer(pat, text, re.I):
+            sides = re.findall(_TRI_D + r"(?:\s*(" + _QUAD_UNIT + r"))?", m.group("list"))
+            if len(sides) != 4:
+                continue
+            units = {_QUAD_UNIT_NAMES.get(u.lower(), u.lower()) for _, u in sides if u}
+            area_unit = (m.group("au") or "").lower()
+            if len(units) > 1 or (units and area_unit and _QUAD_UNIT_NAMES.get(area_unit, area_unit) not in units):
+                continue
+            spec = {"quad_a": _f(sides[0][0]), "quad_b": _f(sides[1][0]), "quad_c": _f(sides[2][0]),
+                    "quad_d": _f(sides[3][0]), "claimed_quad_area": _f(m.group("claim")),
+                    "claimed_quad_area_as_written": m.group("claim")}
+            kind = (m.group("kind") or "").lower()
+            if kind:
+                spec["quad_cyclic" if kind == "cyclic" else "quad_convex"] = True
+            out.append((_q(text, m), "geometry", {"GEOM_VERIFY": spec}))
     return out
 
 
@@ -1069,6 +1542,58 @@ _LOGIC_VERDICT = re.compile(
     r"(?P<kind>tautolog(?:y|ical)|contradiction|contradictory|(?P<un>un)?satisfiable)\b", re.I)
 
 
+# ── THE WHOLE CLAUSE (2026-12-03) ─────────────────────────────────────────────────────────────────
+# _LOGIC_TRAIL and _LOGIC_HEAD take the longest run of tokens this reader KNOWS beside the verdict or relation
+# word. When the clause holds a connective it does not know ("P xor Q", "P ∨ ¬P", "P iff Q") that run is only a
+# PIECE of the clause, and the piece was checked as if it were the whole: "P xor Q is equivalent to Q" was read
+# as 'q' === 'q' and held. A sort is right only when its output holds every item it was given, so a claim is kept
+# only when the piece that was read IS the clause:
+#   left   between the start of the sentence and the piece stands nothing, or a lead-in from a short closed list,
+#          or words that govern the claim and hold nothing of a formula ("it is not the case that": the audit
+#          declines such a claim as governed, exactly as before, so it is never checked as asserted);
+#   right  a piece that ends in a formula is followed by the end of the sentence, a comma, a colon, or "in
+#          classical logic";
+#   rest   what remains of the sentence holds no letter or symbol that could belong to a formula.
+# A sentence ends at . ! ? ; (and, to the left of the piece, at a colon), at a blank line, or at a new list item.
+# A line break alone ends nothing: pasted text wraps. A full stop beside a formula that stands alone ("P . Q")
+# is a connective in some notations, so it ends nothing either. Anything else is not extracted: a miss stays a
+# miss, and two logic claims in one sentence are both left unread.
+_CLAUSE_ITEM = r"\r?\n[ \t]*(?:[-*•–]|\(?[0-9a-z]{1,3}[.)])[ \t]+"
+_CLAUSE_PARA = r"\r?\n[ \t]*\r?\n"
+_CLAUSE_OPEN = re.compile(r"[.!?;:]|" + _CLAUSE_PARA + "|" + _CLAUSE_ITEM)      # where a sentence may begin
+_CLAUSE_SHUT = re.compile(r"[.!?;]|" + _CLAUSE_PARA + "|" + _CLAUSE_ITEM)       # where it may end
+_CLAUSE_LEAD = re.compile(
+    r"(?:[-*•–]\s*|\(?[0-9a-z]{1,3}\)\s*)?"
+    r"(?:(?:so|thus|hence|therefore|clearly|obviously|note\s+that|recall\s+that|"
+    r"in\s+(?:classical|propositional)\s+logic|"
+    r"(?:the|this)\s+(?:formula|statement|proposition|sentence|expression|claim))\s*,?\s*)*", re.I)
+_CLAUSE_TAIL = re.compile(r"\s*(?:$|[,:]|in\s+(?:classical|propositional)\s+logic\b)", re.I)
+_FORMULA_ONLY = re.compile(r"(?:(?:(?i:\b(?:and|or|not|implies|then)\b)|\b[B-HJ-Z]\b|[()])\s*)+")
+_FORMULA_MATERIAL = re.compile(r"\b[B-HJ-Z]\b|[¬∧∨→↔⊕≡⊢⊨⊃⊻∀∃□◇]|<->|->|<=>|=>")
+
+
+def _clause_is_whole(text: str, start: int, end: int, ends_in_formula: bool) -> bool:
+    """True when text[start:end], the piece that was read, is the whole of its clause (THE WHOLE CLAUSE above)."""
+    before, cut, prev = text[:start], 0, 0
+    for b in _CLAUSE_OPEN.finditer(before):
+        if not _FORMULA_ONLY.fullmatch(before[prev:b.start()].strip()):
+            cut = b.end()
+        prev = b.end()
+    lead = before[cut:].strip()
+    if not _CLAUSE_LEAD.fullmatch(lead) and not (_GOV_BEFORE.search(lead) and not _FORMULA_MATERIAL.search(lead)):
+        return False
+    after, rest = text[end:], None
+    for b in _CLAUSE_SHUT.finditer(after):
+        nxt = _CLAUSE_SHUT.search(after, b.end())
+        if not _FORMULA_ONLY.fullmatch(after[b.end():nxt.start() if nxt else len(after)].strip()):
+            rest = after[:b.start()]
+            break
+    rest = after if rest is None else rest
+    if ends_in_formula and not _CLAUSE_TAIL.match(rest):
+        return False
+    return not _FORMULA_MATERIAL.search(rest)
+
+
 def _prop_tokens(clause: str):
     """Tokenize a propositional clause; None if any non-propositional text sits between tokens."""
     toks: List[str] = []
@@ -1176,7 +1701,7 @@ def _x_propositional_logic(text: str):
         if not tm:
             continue
         parsed = _parse_prop(tm.group(0).strip())
-        if not parsed:
+        if not parsed or not _clause_is_whole(text, tm.start(), vm.end(), False):
             continue
         formula, variables = parsed
         negated = bool(vm.group("neg"))
@@ -1276,7 +1801,7 @@ def _x_logic_relations(text: str):
         if not tm or not hm:
             continue
         pa, pb = _parse_prop(tm.group(0).strip()), _parse_prop(hm.group(0).strip())
-        if not pa or not pb:
+        if not pa or not pb or not _clause_is_whole(text, tm.start(), m.end() + hm.end(), True):
             continue
         quote = re.sub(r"\s+", " ", tm.group(0).strip() + " " + text[m.start():m.end()].strip() + " " + hm.group(0).strip())[:160]
         out.append((quote, "formal_logic",
@@ -1288,12 +1813,45 @@ def _x_logic_relations(text: str):
         if not tm or not hm:
             continue
         pa, pb = _parse_prop(tm.group(0).strip()), _parse_prop(hm.group(0).strip())
-        if not pa or not pb:
+        if not pa or not pb or not _clause_is_whole(text, tm.start(), m.end() + hm.end(), True):
             continue
         quote = re.sub(r"\s+", " ", tm.group(0).strip() + " " + text[m.start():m.end()].strip() + " " + hm.group(0).strip())[:160]
         out.append((quote, "formal_logic",
                     {"LOGIC_VERIFY": {"variables": sorted(set(pa[1]) | set(pb[1])), "premises": [pa[0]], "conclusion": pb[0],
                                       "claimed_entailment": not bool(m.group("neg"))}}))
+    return out
+
+
+_LOGIC_UNREAD_NOTE = ("Seen and not read as logic: {}. A clause is read only when it is whole: single capital "
+                      "letters (not A or I) joined by not, and, or, implies, then, with parentheses, one claim to "
+                      "a sentence. Send any other formula as a packet to formal_logic (find_verifier gives its shape).")
+
+
+def _logic_unread(text: str) -> List[str]:
+    """The sentences where a logic claim was seen and not read, because the piece that parses is not the whole
+    clause (THE WHOLE CLAUSE). Only where the part left out holds formula material, so an ordinary sentence
+    ("plan B is a contradiction in terms") is never called logic. It feeds the audit's note and changes no verdict."""
+    spans = []
+    for vm in _LOGIC_VERDICT.finditer(text):
+        tm = _LOGIC_TRAIL.search(text[:vm.start()])
+        if tm and _parse_prop(tm.group(0).strip()):
+            spans.append((tm.start(), vm.end(), False))
+    for rel in (_LOGIC_EQUIV, _LOGIC_ENTAIL):
+        for m in rel.finditer(text):
+            tm, hm = _LOGIC_TRAIL.search(text[:m.start()]), _LOGIC_HEAD.match(text[m.end():])
+            if tm and hm and _parse_prop(tm.group(0).strip()) and _parse_prop(hm.group(0).strip()):
+                spans.append((tm.start(), m.end() + hm.end(), True))
+    out: List[str] = []
+    for start, end, formula_end in sorted(spans):
+        if _clause_is_whole(text, start, end, formula_end):
+            continue
+        lo = max((b.end() for b in _CLAUSE_SHUT.finditer(text, 0, start)), default=0)
+        shut = _CLAUSE_SHUT.search(text, end)
+        hi = shut.start() if shut else len(text)
+        if _FORMULA_MATERIAL.search(text[lo:start]) or _FORMULA_MATERIAL.search(text[end:hi]):
+            sentence = re.sub(r"\s+", " ", text[lo:hi]).strip()[:160]
+            if sentence and sentence not in out:
+                out.append(sentence)
     return out
 
 
@@ -1438,7 +1996,7 @@ def _x_fallacy_kind(text: str):
 # What a word's letters say is arithmetic: letters, vowels, consonants, syllables and phonemes (the pronunciation
 # shelf), anagrams, palindromes, edit distance, an alphabet's size, a noun's plural, a letter's rank in English.
 # Routed to verifiers/wordcraft.py, which names its convention in every detail. Meaning stays with the lexicon's
-# doors (define, word_study); etymology is not in the keeping and is not pretended.
+# doors (define, word_study); etymology is not in the corpus and is not pretended.
 _W = r"[A-Za-z][A-Za-z'\-]*"
 _WQ = r"[\"'\u2018\u2019\u201c\u201d]?"
 _COUNT = r"(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|no)"
@@ -1525,7 +2083,7 @@ def _x_letter_rank(text: str):
 
 
 # ── PHONICS + ETYMOLOGY (Matt, 2026-10-08: "Etymology and phonics") ─────────────────────────────────
-# Sound, read off the keeping's pronunciation shelf (CMU, ARPABET): rhymes, homophones, the stressed syllable,
+# Sound, read off the corpus's pronunciation shelf (CMU, ARPABET): rhymes, homophones, the stressed syllable,
 # silent letters, the long/short vowel names of phonics, the first and last sounds. Origin, read off the
 # etymology shelf (Webster 1913, public domain): "X comes from Latin", "the Latin word salarium", "the Latin
 # word for little mouse", "of Greek origin". Routed to verifiers/wordcraft.py, which names its convention and
@@ -1839,6 +2397,543 @@ def _x_rational_roots(text: str):
         if coeffs:
             out.append((_q(text, m), "polynomial",
                         {"POLY_VERIFY": {"coeffs": coeffs, "claimed_root": m.group(1)}}))
+    return out
+
+
+# ── NONLINEAR-ALGEBRA SOLUTION CHECK (2026-10-27) ────────────────────────────────────────────────
+# "x^2 = 2 has solution x = 1.41421356", "x^3 - 8 = 0 has root x = 2", and the small system
+# "x^2 + y^2 = 25 and y = x has solution (3.5355, 3.5355)" all returned INCOMPLETE: the mathematics
+# domain is modes, not a fillable packet (schema.schema_for's mathematics branch), so the edge
+# translator could not reach it and no extractor built the packet. These extractors VERIFY BY
+# SUBSTITUTION — never by solving. A claimed value is put into the equation's residual field
+# R = LHS - RHS; a true root is where that field vanishes, R(value) == 0 (harmony); a wrong value
+# leaves R(value) != 0 (dissonance) -> MISMATCH.
+#
+# THE WINDOW is the claim's OWN stated precision, propagated through the equation. A value V written
+# to its last place is accurate to +/- half a unit there (base.stated_window); substituting it leaves
+# a residual of about |R'(V)| * (that half-unit), because the equation amplifies V's error by its local
+# slope (the divergence of the residual field at V). So the residual is divided by the local slope
+# |R'(V)| (a pure constant computed here, in plain Python, from the parsed polynomial) BEFORE it is
+# compared to the half-unit window: R(V)/|R'(V)| is, to first order, V's own distance from the true
+# root (one Newton step), judged against the precision V was written to. A value wrong beyond that place
+# lands past the window. The division is only the window's scale; the verifier still RECOMPUTES the
+# substitution R(V) itself (verify_numeric reads numeric_expr). When the slope is ~0 — a flat or
+# degenerate point (a double root) where first-order propagation is meaningless — nothing is extracted:
+# a miss stays a miss, never a guessed verdict. A one-significant-figure value earns no window (too
+# coarse to judge an irrational either way, cf. _x_sqrt) and is skipped UNLESS it is an exact root. The
+# expression must parse as a strict polynomial (the parser below rejects anything else, so another
+# letter from a surrounding word can never be read as a variable), which makes the substituted string
+# handed to the verifier always valid, guarded sympy input.
+
+def _parse_poly(expr: str, varlist):
+    """A polynomial over the given single-letter variables -> {exponent-tuple: coefficient} (exponents
+    in varlist order), or None when `expr` is not a clean sum of monomials over EXACTLY those variables.
+    Conservative (0-FP): an optional numeric coefficient (with or without '*'), variables with optional
+    integer powers (<=12), terms joined by + / -, no parentheses, no division, and NO other letter —
+    anything else returns None, so a word's letters are never mistaken for a variable."""
+    t = (expr or "").strip().replace("**", "^").replace(" ", "")
+    if not t:
+        return None
+    varalt = "|".join(re.escape(v) for v in varlist)
+    vp = r"(?:" + varalt + r")(?:\^\d+)?(?:\*(?:" + varalt + r")(?:\^\d+)?)*"   # a product of var^power factors
+    mono = re.compile(r"^(\d+(?:\.\d+)?)?(" + vp + r")?$")                      # [coeff] [vars]
+    mono_star = re.compile(r"^(\d+(?:\.\d+)?)\*(" + vp + r")$")                 # coeff * vars
+    fac = re.compile(r"(" + varalt + r")(?:\^(\d+))?")
+    terms: Dict[tuple, float] = {}
+    for raw in re.findall(r"[+-]?[^+-]+", t):
+        if raw in ("+", "-"):
+            return None
+        sign = -1.0 if raw[0] == "-" else 1.0
+        body = raw.lstrip("+-")
+        if not body:
+            return None
+        m = mono.match(body) or mono_star.match(body)
+        if not m:
+            return None
+        if m.group(1) is None and not m.group(2):
+            return None
+        coeff = (float(m.group(1)) if m.group(1) else 1.0) * sign
+        exps = [0] * len(varlist)
+        for fm in fac.finditer(m.group(2) or ""):
+            p = int(fm.group(2)) if fm.group(2) else 1
+            if p > 12:                              # cap the degree: never emit an expression bomb
+                return None
+            exps[varlist.index(fm.group(1))] += p
+        key = tuple(exps)
+        terms[key] = terms.get(key, 0.0) + coeff
+    return terms or None
+
+
+def _poly_add(a, b):
+    r = dict(a)
+    for k, v in b.items():
+        r[k] = r.get(k, 0.0) + v
+    return r
+
+
+def _poly_scale(a, f):
+    return {k: v * f for k, v in a.items()}
+
+
+def _poly_value(terms, point):
+    """R evaluated at `point` — pure Python float arithmetic (for the exactness/slope guards here; the
+    verifier recomputes the authoritative value from numeric_expr)."""
+    s = 0.0
+    for exps, c in terms.items():
+        p = c
+        for xi, e in zip(point, exps):
+            p *= xi ** e
+        s += p
+    return s
+
+
+def _poly_sensitivity(terms, point):
+    """Sum over the variables of |dR/dvar_i| at `point` — the residual field's local slope. Division by
+    this scales the raw residual to V's own distance from the root, so the stated-precision window applies
+    in the natural unit (and a flat point, slope ~0, is declined upstream)."""
+    total = 0.0
+    for i in range(len(point)):
+        d = 0.0
+        for exps, c in terms.items():
+            if exps[i] == 0:
+                continue
+            p = c * exps[i]
+            for j, (xj, e) in enumerate(zip(point, exps)):
+                p *= xj ** (e - 1 if j == i else e)
+            d += p
+        total += abs(d)
+    return total
+
+
+def _poly_sub_expr(terms, var_strs):
+    """Reconstruct the polynomial as a sympy-valid string with each variable replaced by its claimed
+    value string — the substitution the verifier recomputes. Deterministic from the parse, so it is
+    always valid guarded input (no implicit multiplication to mishandle)."""
+    parts = []
+    for exps, c in sorted(terms.items()):
+        fac = [repr(c)]
+        for vs, e in zip(var_strs, exps):
+            if e:
+                fac.append(vs + "**" + str(e))
+        parts.append("*".join(fac))
+    return " + ".join(parts) if parts else "0"
+
+
+_SOL_TAIL = re.compile(
+    r"\bhas\s+(?:an?\s+|the\s+)?(?:solution|root)\s+(?:of\s+)?"
+    r"(?P<var>[A-Za-z])\s*=\s*(?P<val>-?\d+(?:\.\d+)?)(?![A-Za-z0-9])", re.I)
+
+_SYS_TAIL = re.compile(
+    r"\bhas\s+(?:an?\s+|the\s+)?solutions?\s+(?:of\s+)?"
+    r"\(\s*(?P<v1>-?\d+(?:\.\d+)?)\s*,\s*(?P<v2>-?\d+(?:\.\d+)?)\s*\)", re.I)
+
+_SYS_EQS = re.compile(
+    r"(?P<e1l>[-+0-9A-Za-z*/^.\s]{1,80}?)=(?P<e1r>[-+0-9A-Za-z*/^.\s]{1,80}?)"
+    r"\s+and\s+"
+    r"(?P<e2l>[-+0-9A-Za-z*/^.\s]{1,80}?)=(?P<e2r>[-+0-9A-Za-z*/^.\s]{1,80}?)\s*$", re.I)
+
+
+def _residual_params(value: str, residual: str, window: Optional[float]) -> Dict[str, Any]:
+    """The `numeric` params for a stated value and `residual`, its distance from the root (R over the slope), to be
+    within `window`, or within float noise when the value earns none. The claim is the value, so it is stated as value +
+    residual against the value itself, and the literal is the number claimed. That sum rounds to the value's own float
+    and would swallow any residual below it (a value off by 2 at 1e20 would hold), and one figure's exact window grows
+    with the value, so the sum is used only where it resolves the window to a part in a million. Everywhere else the
+    residual stands alone with no literal, written in millionths of the window so that numeric mode's own 1e-6 is that
+    window: the same comparison, at the sympy precision the residual is worked in. It is sent as "1 + r" against 1
+    rather than "r" against 0 (2026-11-27) - the identical question, asked about a quantity of order one, because a
+    claim of zero cannot be judged by a relative window at all."""
+    import math
+    claimed = float(value)
+    if window is not None and window >= 2 ** 20 * math.ulp(claimed):
+        return {"numeric_expr": "(" + value + ") + (" + residual + ")", "claimed_value": claimed,
+                "claimed_literal": value}
+    # OFF ZERO (2026-11-27): "1 + r" against "1", not "r" against "0". The question is identical -
+    # |r| <= 1e-6 * max(|1 + r|, 1), which is 1e-6 to thirteen figures - but it is asked about a
+    # quantity of order one, where a relative window means something. A claim of zero cannot be judged
+    # relatively ("no value is small relative to zero", PEP 485), and the flat absolute floor this line
+    # used to lean on is the same floor that confirmed "the Planck constant is 0".
+    return {"numeric_expr": "1 + (" + residual + ") / (" + repr((window if window is not None else 1e-9) * 1e6) + ")",
+            "claimed_value": 1}
+
+
+def _x_equation_solution(text: str):
+    """"<poly in v> = <number> has (a/the)? (solution|root) (of)? v = <value>" -> a mathematics `numeric`
+    packet that substitutes the value into the residual R = LHS - RHS and checks R(value) == 0 within
+    the value's stated precision (propagated through |R'(value)|; _residual_params builds the comparison).
+    Single variable, strict polynomial, unambiguous "has (solution|root) v = value" connective; anything else
+    extracts nothing (0-FP)."""
+    import math
+    from .verifiers.base import stated_window, hedged_before
+    out = []
+    for tm in _SOL_TAIL.finditer(text):
+        var, val = tm.group("var"), tm.group("val")
+        pre = text[:tm.start()]
+        VARE = re.escape(var)
+        term = r"(?:\d+(?:\.\d+)?\s*\*?\s*)?" + VARE + r"(?:\s*(?:\^|\*\*)\s*\d+)?|\d+(?:\.\d+)?"
+        poly = r"(?:[+\-]?\s*(?:" + term + r"))(?:\s*[+\-]\s*(?:" + term + r"))*"
+        em = re.search(r"(?P<expr>" + poly + r")\s*=\s*(?P<rhs>-?\d+(?:\.\d+)?)\s*$", pre)
+        if not em:
+            continue
+        expr, rhs = em.group("expr").strip(), em.group("rhs").strip()
+        if var not in expr or len(expr) > 120:
+            continue
+        lhs = _parse_poly(expr, [var])
+        rside = _parse_poly(rhs, [var])
+        if lhs is None or rside is None:
+            continue
+        resid = _poly_add(lhs, _poly_scale(rside, -1.0))
+        try:
+            point = [float(val)]
+        except ValueError:
+            continue
+        rval, s = _poly_value(resid, point), _poly_sensitivity(resid, point)
+        if not (math.isfinite(s) and math.isfinite(rval)) or abs(s) < 1e-12:
+            continue                                   # flat/degenerate: cannot propagate, a miss stays a miss
+        exact = abs(rval) <= 1e-9
+        window = stated_window(val, hedged_before(text[:tm.start("val")]))
+        if window is None and not exact:
+            continue                                   # one figure and not an exact root: too coarse to judge
+        vstr = ["(" + val + ")"]
+        numerator = "(" + _poly_sub_expr(lhs, vstr) + ") - (" + _poly_sub_expr(rside, vstr) + ")"
+        residual = "(" + numerator + ") / (" + repr(abs(s)) + ")"
+        quote = re.sub(r"\s+", " ", text[em.start("expr"):tm.end("val")]).strip()[:160]
+        out.append((quote, "mathematics", {"mode": "numeric", "params": _residual_params(val, residual, window)}))
+    return out
+
+
+def _x_equation_system(text: str):
+    """"<eq1> and <eq2> has solution (a, b)" -> one residual-substitution check per equation, collapsed
+    into Max(|R_j(point)|/|slope_j|) so ALL must hold, judged at the (shared) stated precision, the first value
+    standing for the claim (_residual_params builds the comparison). The two
+    single-letter variables are read off the equations (any multi-letter word -> decline, so a sentence's
+    words are never mistaken for variables) and the tuple is mapped to them in alphabetical order (the
+    standard "(x, y)"; a wrong order fails a non-symmetric system honestly). Values must share one stated
+    precision, or decline — one window cannot weight two. 0-FP: a wrong solution leaves a residual past
+    the window; any unparsed side, degenerate slope, or ambiguous form extracts nothing."""
+    import math
+    from .verifiers.base import stated_window, stated_precision, hedged_before
+    out = []
+    for tm in _SYS_TAIL.finditer(text):
+        vals = [tm.group("v1"), tm.group("v2")]
+        em = _SYS_EQS.search(text[:tm.start()])
+        if not em:
+            continue
+        sides = [em.group(g).strip() for g in ("e1l", "e1r", "e2l", "e2r")]
+        if any(len(s) > 120 for s in sides):
+            continue
+        letters, ok = [], True
+        for s in sides:
+            for run in re.findall(r"[A-Za-z]+", s):
+                if len(run) != 1:                       # a word (not a one-letter variable) -> not an equation
+                    ok = False
+                    break
+                letters.append(run)
+            if not ok:
+                break
+        varset = sorted(set(letters))
+        if not ok or len(varset) != 2:
+            continue
+        if stated_precision(vals[0]) != stated_precision(vals[1]):
+            continue                                    # mixed precision: one window cannot weight two -> decline
+        try:
+            point = [float(v) for v in vals]            # tuple -> variables in alphabetical order
+        except ValueError:
+            continue
+        vstr = ["(" + v + ")" for v in vals]
+        checks, all_exact, bad = [], True, False
+        for lstr, rstr in ((sides[0], sides[1]), (sides[2], sides[3])):
+            lhs, rside = _parse_poly(lstr, varset), _parse_poly(rstr, varset)
+            if lhs is None or rside is None:
+                bad = True
+                break
+            resid = _poly_add(lhs, _poly_scale(rside, -1.0))
+            rval, s = _poly_value(resid, point), _poly_sensitivity(resid, point)
+            if not (math.isfinite(s) and math.isfinite(rval)) or abs(s) < 1e-12:
+                bad = True
+                break
+            if abs(rval) > 1e-9:
+                all_exact = False
+            num = "(" + _poly_sub_expr(lhs, vstr) + ") - (" + _poly_sub_expr(rside, vstr) + ")"
+            checks.append("Abs((" + num + ") / (" + repr(abs(s)) + "))")
+        if bad or len(checks) != 2:
+            continue
+        window = stated_window(vals[0], hedged_before(text[:tm.start()]))
+        if window is None and not all_exact:
+            continue                                    # one figure and not exact: too coarse to judge
+        residual = "Max(" + ", ".join(checks) + ")"
+        quote = re.sub(r"\s+", " ", text[em.start("e1l"):tm.end()]).strip()[:160]
+        out.append((quote, "mathematics", {"mode": "numeric", "params": _residual_params(vals[0], residual, window)}))
+    return out
+
+
+# ── CALCULUS & ODE SOLUTION CHECK (2026-10-27) ───────────────────────────────────────────────────
+# "the derivative of x^2 is 2x", "the integral of 2x is x^2 + C", "the limit of sin(x)/x as x
+# approaches 0 is 1", and "y = e^x satisfies dy/dx = y" all returned INCOMPLETE for the same reason the
+# nonlinear-algebra forms did: the mathematics domain is modes, not a fillable packet, so no extractor
+# built the packet. These four extractors route the UNAMBIGUOUS phrasings to the existing symbolic
+# verifiers — derivative, integral, limit — and do the ODE check BY SUBSTITUTION through the equality
+# verifier (substitute the claimed solution for y, write each derivative as diff(...), and ask whether
+# the two sides reduce to the same thing). Nothing is solved; the claim is checked against itself.
+#
+# THE EXPRESSION NORMALIZER (_calc_normalize) is the piece the guarded _parse needs and does not have:
+# _parse runs plain sympify, which has NO implicit multiplication (so "2x" is a SyntaxError) and reads a
+# bare "e" as a free symbol, not Euler's number. The normalizer is a strict allowlist TOKENIZER, not a
+# regex rewrite: it emits "*" ONLY between unambiguously adjacent factors (2x, 2(x+1), (x+1)(x-1), )x),
+# maps "^"->"**", Euler's "e"->"E" and "inf"->"oo", keeps a known function as name(...) (so sin(x) is
+# never split into s*i*n*(x)), and DECLINES (returns None) on anything else — an unknown multi-letter run
+# ("xy", an unlisted function), a single letter applied like a function ("y(x+1)": product or call?), or
+# implicit multiplication right after a divided number ("1/2x": (1/2)x or 1/(2x)?). A normalization that
+# silently changed meaning would be worse than a miss, so every ambiguous case is a miss. The verifier
+# still owns the authoritative parse; the normalizer only produces a string its guard will accept.
+
+_CALC_FUNCS = frozenset({
+    "sin", "cos", "tan", "cot", "sec", "csc", "sinc", "asin", "acos", "atan", "acot", "asec", "acsc",
+    "sinh", "cosh", "tanh", "coth", "sech", "csch", "asinh", "acosh", "atanh",
+    "exp", "log", "ln", "sqrt", "cbrt", "Abs",
+})  # a subset of mathematics._ALLOWED_FUNCS; the verifier's AST guard owns the authoritative list
+_CALC_CONST = {"pi": "pi", "oo": "oo", "inf": "oo"}
+_CALC_TOKRE = re.compile(r"\d+(?:\.\d+)?|[A-Za-z]+|\*\*|''|'|[-+*/^()]|\s+")
+_CALC_SINGLE = re.compile(r"(?<![A-Za-z])[A-Za-z](?![A-Za-z])")
+
+
+def _calc_tokenize(src: str):
+    """A math-expression string -> a flat token list, or None if it holds any character that is not part
+    of an expression (so a stray '=', ',', or word punctuation fails closed)."""
+    s = (src or "").strip()
+    if not s:
+        return None
+    toks, pos = [], 0
+    for m in _CALC_TOKRE.finditer(s):
+        if m.start() != pos:                 # a gap means an unrecognized character sat between tokens
+            return None
+        pos = m.end()
+        g = m.group()
+        if not g.isspace():
+            toks.append(g)
+    return toks if pos == len(s) else None
+
+
+def _calc_assemble(toks, dep: str = None, X: str = None, Gf: str = None):
+    """Token list -> a sympy-parseable string, inserting '*' only at unambiguous factor adjacencies, or
+    None on any ambiguity. With dep/X/Gf set (the ODE case), the dependent letter is substituted by the
+    claimed solution Gf and its primes become diff(...): y -> (Gf), y' -> (diff(Gf, X)), y'' ->
+    (diff(diff(Gf, X), X)) — so the equality verifier recomputes the derivatives itself."""
+    if not toks:
+        return None
+    out, prev, num_after_div, i, n = [], None, False, 0, len(toks)
+    while i < n:
+        t = toks[i]
+        if t[0].isdigit():
+            kind, emit = "num", t
+        elif t[0].isalpha():
+            if dep is not None and t == dep:
+                order = 0
+                if i + 1 < n and toks[i + 1] == "''":
+                    order, i = 2, i + 1
+                elif i + 1 < n and toks[i + 1] == "'":
+                    order, i = 1, i + 1
+                emit = ("(" + Gf + ")" if order == 0
+                        else "(diff(" + Gf + ", " + X + "))" if order == 1
+                        else "(diff(diff(" + Gf + ", " + X + "), " + X + "))")
+                kind = "fac"
+            elif t in _CALC_FUNCS:
+                if i + 1 >= n or toks[i + 1] != "(":      # a known function must be applied: name(...)
+                    return None
+                kind, emit = "func", t
+            elif t.lower() in _CALC_CONST:
+                kind, emit = "fac", _CALC_CONST[t.lower()]
+            elif len(t) == 1:
+                kind, emit = "fac", ("E" if t == "e" else t)
+            else:
+                return None                                # an unknown multi-letter run is not a product
+        elif t in ("**", "^"):
+            kind, emit = "pow", "**"
+        elif t == "/":
+            kind, emit = "div", "/"
+        elif t in ("+", "-", "*"):
+            kind, emit = "op", t
+        elif t == "(":
+            kind, emit = "lparen", "("
+        elif t == ")":
+            kind, emit = "rparen", ")"
+        else:
+            return None                                    # a stray prime, comma, or other character
+        if prev in ("num", "rparen", "fac") and kind in ("num", "lparen", "fac", "func"):
+            if kind == "lparen" and prev == "fac":
+                return None                                # a single letter applied like a function: ambiguous
+            if prev == "num" and num_after_div:
+                return None                                # "1/2x": implicit mult after a divided number
+            out.append("*")
+        out.append(emit)
+        num_after_div = (prev == "div") if kind == "num" else False
+        prev = kind
+        i += 1
+    if prev in (None, "op", "div", "pow", "func", "lparen"):
+        return None                                        # dangling operator / open paren / bare function
+    return "".join(out)
+
+
+def _calc_normalize(src: str):
+    toks = _calc_tokenize(src)
+    return _calc_assemble(toks) if toks else None
+
+
+def _calc_lower_vars(s: str):
+    """the lowercase single-letter symbols in a normalized expression — used to pick the variable when the
+    phrasing does not name one (Euler's E is uppercase and multi-letter names are skipped by construction)."""
+    return {c for c in _CALC_SINGLE.findall(s) if c.islower()}
+
+
+_CALC_IS = r"(?:\bis\b|\bequals?\b|=)"
+_CALC_EXPR = r"[0-9A-Za-z+\-*/^().\s]"
+_CALC_PT = r"[0-9A-Za-z+\-*/^().\s]"
+_CALC_INF = re.compile(r"\binfinity\b", re.I)
+
+_DERIV = re.compile(
+    r"\b(?:the\s+)?derivative\s+of\s+(?P<f>" + _CALC_EXPR + r"{1,80}?)"
+    r"(?:\s+with\s+respect\s+to\s+(?P<wrt>[A-Za-z]))?"
+    r"\s+" + _CALC_IS + r"\s+(?P<g>" + _CALC_EXPR + r"{1,80}?)\s*[.?!]?\s*$", re.I)
+_DERIV_OP = re.compile(
+    r"\bd\s*/\s*d(?P<wrt>[A-Za-z])\s*\(\s*(?P<f>[0-9A-Za-z+\-*/^.\s]{1,80}?)\s*\)\s*"
+    r"" + _CALC_IS + r"\s+(?P<g>" + _CALC_EXPR + r"{1,80}?)\s*[.?!]?\s*$", re.I)
+_INTEG = re.compile(
+    r"\b(?:the\s+)?(?:integral|antiderivative)\s+of\s+(?P<f>" + _CALC_EXPR + r"{1,80}?)"
+    r"(?:\s+with\s+respect\s+to\s+(?P<wrt>[A-Za-z]))?"
+    r"\s+" + _CALC_IS + r"\s+(?P<g>" + _CALC_EXPR + r"{1,80}?)\s*[.?!]?\s*$", re.I)
+_LIMIT = re.compile(
+    r"\b(?:the\s+)?limit\s+of\s+(?P<f>" + _CALC_EXPR + r"{1,80}?)\s+as\s+(?P<v>[A-Za-z])"
+    r"(?:\s+approaches\s+|\s+goes\s+to\s+|\s+tends\s+to\s+|\s*->\s*|\s*→\s*)(?P<p>" + _CALC_PT + r"{1,30}?)"
+    r"\s+" + _CALC_IS + r"\s+(?P<g>" + _CALC_PT + r"{1,30}?)\s*[.?!]?\s*$", re.I)
+_ODE = re.compile(
+    r"\b(?:the\s+function\s+)?(?P<dep>[A-Za-z])\s*(?:\(\s*[A-Za-z]\s*\))?\s*=\s*"
+    r"(?P<sol>[0-9A-Za-z+\-*/^().\s]{1,80}?)\s+"
+    r"(?:satisfies|solves|is\s+(?:a\s+)?solutions?\s+(?:of|to))\s+"
+    r"(?P<ode>[0-9A-Za-z+\-*/^()'=.\s]{1,100}?)\s*[.?!]?\s*$", re.I)
+
+
+def _calc_quote(m):
+    return re.sub(r"\s+", " ", m.group(0)).strip()[:160]
+
+
+def _x_derivative(text: str):
+    """"the derivative of x^2 is 2x" / "d/dx(x^2) = 2x" -> mathematics.derivative. The variable is the one
+    named ("with respect to x", or the d/dx operator); otherwise the single variable in the function, or
+    nothing extracts. Both sides must normalize to a clean expression (0-FP)."""
+    out = []
+    for rx in (_DERIV, _DERIV_OP):
+        for m in rx.finditer(text):
+            f, g = _calc_normalize(m.group("f")), _calc_normalize(m.group("g"))
+            if f is None or g is None:
+                continue
+            var = m.group("wrt")
+            if not var:
+                vs = _calc_lower_vars(f)
+                if len(vs) != 1:
+                    continue                 # zero or many variables and none named: decline
+                var = next(iter(vs))
+            out.append((_calc_quote(m), "mathematics",
+                        {"mode": "derivative",
+                         "params": {"function": f, "variable": var, "claimed_derivative": g}}))
+    return out
+
+
+def _x_integral(text: str):
+    """"the integral of 2x is x^2 + C" -> mathematics.integral (the verifier differentiates the claimed
+    antiderivative and compares, so the "+ C" falls away correctly). Variable named, else the single
+    variable of the integrand, else nothing."""
+    out = []
+    for m in _INTEG.finditer(text):
+        f, g = _calc_normalize(m.group("f")), _calc_normalize(m.group("g"))
+        if f is None or g is None:
+            continue
+        var = m.group("wrt")
+        if not var:
+            vs = _calc_lower_vars(f)
+            if len(vs) != 1:
+                continue
+            var = next(iter(vs))
+        out.append((_calc_quote(m), "mathematics",
+                    {"mode": "integral",
+                     "params": {"integrand": f, "variable": var, "claimed_antiderivative": g}}))
+    return out
+
+
+def _x_limit(text: str):
+    """"the limit of sin(x)/x as x approaches 0 is 1" -> mathematics.limit. The variable, the point, and
+    the claimed value are all read from the phrasing ("infinity" -> oo); any side that will not normalize
+    extracts nothing. HEAD: "right-hand" or "left-hand", with or without "side" after it, "right side" or "left side", and
+    "two-sided", are read only at the head of a claim, directly before "limit of" with at most "the" or "a" before them, so
+    nothing stands before them to change what they mean. The head is the start of the text the caller gave: extract hands over
+    all of it, a whole document if that is what it was given, so a side at the start of a later sentence or paragraph is not at
+    the head. A side read stays in the quote. Between those words stands any run of spaces, line breaks or dashes, so a side word
+    with any dash reads as its hyphen form. Any other word naming a side directly before "limit of", wherever it stands, extracts
+    nothing: "one-sided" names no side, and "right-sided", "right-handed" or "right" are not read as one. Nothing else is read as
+    a side, since prose can state one in words no list reaches. So where no side was read and no "two-sided" stands at the head,
+    direction is "unstated", and verify_limit reads a claim equal to one of two sides that disagree as not checkable."""
+    gap = "[\\-\u2010-\u2015\u2212\ufe58\ufe63\uff0d\\s]+"
+    head = r"\s*(?:(?:the|a)\s+)?"
+    out = []
+    for m in _LIMIT.finditer(text):
+        earlier = text[:m.start()]
+        side = re.fullmatch(rf"{head}((right|left)(?:{gap}hand(?:{gap}side)?|{gap}side))\s+", earlier, re.I)
+        if not side and re.search(rf"\b(?:one{gap}sided?|(?:right|left){gap}(?:hand{gap})?sided|(?:right|left){gap}handed|right|left)\s+$",
+                                  earlier, re.I):
+            continue
+        f = _calc_normalize(m.group("f"))
+        p = _calc_normalize(_CALC_INF.sub("oo", m.group("p")))
+        g = _calc_normalize(_CALC_INF.sub("oo", m.group("g")))
+        if f is None or p is None or g is None:
+            continue
+        params = {"function": f, "variable": m.group("v"), "point": p, "claimed_limit": g}
+        if side:
+            params["direction"] = "+" if side.group(2).lower() == "right" else "-"
+        elif not re.fullmatch(rf"{head}two{gap}sided\s+", earlier, re.I):
+            params["direction"] = "unstated"
+        out.append((f"{side.group(1)} {_calc_quote(m)}"[:160] if side else _calc_quote(m), "mathematics",
+                    {"mode": "limit", "params": params}))
+    return out
+
+
+def _x_ode(text: str):
+    """"y = e^x satisfies dy/dx = y", "y = C*exp(2x) is a solution of y' = 2y" -> a mathematics `equality`
+    packet that SUBSTITUTES the claimed solution for y and writes each derivative as diff(...), so the
+    verifier reduces both sides and checks they agree (never solving the ODE). The independent variable is
+    read from the Leibniz form when present, else it is the single variable of the solution. The ODE must
+    actually contain a derivative of y, or nothing extracts (0-FP)."""
+    out = []
+    for m in _ODE.finditer(text):
+        dep = m.group("dep")
+        Gf = _calc_normalize(m.group("sol"))
+        ode = m.group("ode")
+        if Gf is None or ode.count("=") != 1:
+            continue
+        leib = re.search(r"\bd\s*" + re.escape(dep) + r"\s*/\s*d\s*([A-Za-z])", ode)
+        if leib:
+            X = leib.group(1)
+        else:
+            cands = _calc_lower_vars(Gf) - {dep}
+            if len(cands) != 1:
+                continue                      # cannot tell the independent variable: decline
+            X = next(iter(cands))
+        subs, saw_deriv, ok = [], False, True
+        for side in ode.split("="):
+            s = re.sub(r"\bd\s*\^?\s*2\s*" + re.escape(dep) + r"\s*/\s*d\s*" + re.escape(X) + r"\s*\^?\s*2",
+                       dep + "''", side)
+            s = re.sub(r"\bd\s*" + re.escape(dep) + r"\s*/\s*d\s*" + re.escape(X), dep + "'", s)
+            if dep + "'" in s.replace(" ", ""):
+                saw_deriv = True
+            toks = _calc_tokenize(s)
+            asm = _calc_assemble(toks, dep=dep, X=X, Gf=Gf) if toks else None
+            if asm is None:
+                ok = False
+                break
+            subs.append(asm)
+        if not ok or len(subs) != 2 or not saw_deriv:
+            continue
+        out.append((_calc_quote(m), "mathematics",
+                    {"mode": "equality",
+                     "params": {"expr_a": subs[0], "expr_b": subs[1], "variables": [X]}}))
     return out
 
 
@@ -2457,6 +3552,8 @@ def _x_archaeology(text: str):
 _EXTRACTORS: Tuple[Tuple[str, Callable], ...] = (
     ("sum", _x_sum), ("product", _x_product), ("quotient", _x_quotient), ("arith_words", _x_arith_words),
     ("rational_roots", _x_rational_roots), ("substance", _x_substance),
+    ("equation_solution", _x_equation_solution), ("equation_system", _x_equation_system),
+    ("derivative", _x_derivative), ("integral", _x_integral), ("limit", _x_limit), ("ode", _x_ode),
     ("expression", _x_expression),      # THE CLAIM GRAMMAR (Gen 3 · 3): a mixed/parenthesised expression
     ("power", _x_power), ("factorial", _x_factorial), ("sqrt", _x_sqrt),
     ("combinations", _x_combinations), ("permutations", _x_permutations),
@@ -2473,7 +3570,7 @@ _EXTRACTORS: Tuple[Tuple[str, Callable], ...] = (
     ("rhyme", _x_rhyme), ("homophone", _x_homophone), ("stress", _x_stress), ("silent_letter", _x_silent_letter),
     ("vowel_sound", _x_vowel_sound), ("edge_sound", _x_edge_sound), ("etymology", _x_etymology),
     ("circle", _x_circle), ("pythagorean", _x_pythagorean), ("polygon_angles", _x_polygon_angles),
-    ("rectangle", _x_rectangle), ("triangle_inequality", _x_triangle_inequality),
+    ("rectangle", _x_rectangle), ("triangle_inequality", _x_triangle_inequality), ("quadrilateral", _x_quadrilateral),
     ("sphere", _x_sphere), ("cube", _x_cube), ("cylinder", _x_cylinder),
     ("physics_force", _x_physics_force), ("kinetic_energy", _x_kinetic_energy),
     ("kinematics", _x_kinematics),
@@ -2481,6 +3578,8 @@ _EXTRACTORS: Tuple[Tuple[str, Callable], ...] = (
     ("sequence_fact", _x_sequence_fact), ("primality", _x_primality), ("divisor_count", _x_divisor_count),
     ("units_each", _x_each), ("percent", _x_percent),
     ("gross_pay", _x_gross_pay), ("annual_hourly", _x_annual_hourly),
+    ("loan_payment", _x_loan_payment), ("ltv", _x_ltv), ("dscr", _x_dscr),
+    ("balance_sheet", _x_balance_sheet),
     ("compound_interest", _x_compound), ("rule_of_72", _x_rule72),
     ("hourly_annual", _x_hourly_annual), ("math_constant", _x_math_constant),
     ("elapsed_years", _x_elapsed_years), ("day_of_week", _x_day_of_week),
@@ -2529,6 +3628,73 @@ def _mark_hedge(quote: str, spec: Dict[str, Any]) -> None:
         holder["hedged"] = True
 
 
+# ── BOLD MARKS ARE NOT PART OF THE CLAIM (2026-12-04) ────────────────────────────────────────────
+# A caller that writes markdown puts a value in bold: "15% of 200 is **30**". Every reader here is a pattern over
+# the words, the two stars stood where the pattern wanted the number, and the claim got no verdict; in the
+# arithmetic grammar a number after two stars was taken for a power's operand, so "**Total:** 2 + 2 = 4" got none
+# either. Now a PAIR of star runs that wraps something on one line is taken out before any reader runs, so a
+# sentence in bold is read as exactly the same sentence without it. A run is a mark only by what stands outside
+# it: an opening run has a non-space after it and no letter, digit, ")" or "]" before it; a closing run has a
+# non-space before it and no operand after it. So a power sign is never a mark, however it is spaced: "2**3",
+# "x**2", "(1 + 1)**2", "2 ** 3", "10**-3". A run with no partner on its line stays where it is.
+# The quote of a claim is then cut from the text AS IT WAS WRITTEN, marks and all, so it can be found in what
+# was sent. Two underscores ("__4__") are not treated so: an underscore is a letter in a name ("__init__").
+_STAR_RUN = re.compile(r"\*{2,}")
+_OPERAND = re.compile(r"[-+]?(?:\(|\.\d|\w)")
+
+
+def _bold_pairs(text: str) -> List[Tuple[int, int, int, int]]:
+    """Each pair of bold marks as (opening run start, end, closing run start, end), in the order of the text."""
+    pairs: List[Tuple[int, int, int, int]] = []
+    opener = None
+    for m in _STAR_RUN.finditer(text):
+        a, b = m.span()
+        before = text[a - 1:a]
+        if opener is not None and "\n" in text[opener[1]:a]:
+            opener = None                                                 # a pair stays on one line
+        if opener is not None and not before.isspace() and not _OPERAND.match(text, b):
+            pairs.append((opener[0], opener[1], a, b))
+            opener = None
+        elif text[b:b + 1].strip() and not (before.isalnum() or before in (")", "]")):
+            opener = (a, b)                                               # the nearest opener is the one paired
+    return pairs
+
+
+def _without_bold(text: str) -> Tuple[str, List[Tuple[int, int, int, int]]]:
+    """(the text with its paired bold marks taken out, the pairs)."""
+    pairs = _bold_pairs(text)
+    out, at = [], 0
+    for oa, ob, ca, cb in pairs:
+        out += [text[at:oa], text[ob:ca]]
+        at = cb
+    out.append(text[at:])
+    return "".join(out), pairs
+
+
+def _as_written(quote: str, plain: str, text: str, pairs) -> str:
+    """The quote as the text wrote it. `quote` was cut from `plain`, the text without its bold marks. The same
+    span of the text itself comes back, with the marks that stand inside it, and with a mark that touches it when
+    that mark's partner is inside. A quote that is not found in `plain` comes back as it is."""
+    m = re.search(r"\s+".join(re.escape(w) for w in quote.split()), plain)
+    if m is None:
+        return quote
+
+    def written(i: int) -> int:                                           # where plain's character i stands in text
+        for oa, ob, ca, cb in pairs:
+            for a, b in ((oa, ob), (ca, cb)):
+                if a <= i:
+                    i += b - a
+        return i
+
+    a, b = written(m.start()), written(m.end() - 1) + 1
+    for oa, ob, ca, cb in pairs:
+        if a <= oa and ca == b:
+            b = cb                                                        # "2 + 2 = **4**": the closing mark too
+        elif ob == a and cb <= b:
+            a = oa                                                        # "**2 + 2** = 4": the opening mark too
+    return re.sub(r"\s+", " ", text[a:b])
+
+
 def _extract_run(text: str) -> List[Dict[str, Any]]:
     """The actual recognition pass — run every extractor over the text. Pure and deterministic
     (plain regex, no model), so its result is memoized by extract() below."""
@@ -2538,7 +3704,7 @@ def _extract_run(text: str) -> List[Dict[str, Any]]:
         for quote, domain, spec in fn(text):
             _mark_hedge(quote, spec)
             key = (domain, repr(sorted(spec.items())))
-            if key in seen:
+            if key in seen or not quote:
                 continue
             seen.add(key)
             steps.append({"id": f"a{len(steps) + 1}", "domain": domain, "spec": spec,
@@ -2553,6 +3719,12 @@ def _extract_memo(text: str) -> Tuple[Dict[str, Any], ...]:
     return tuple(_extract_run(text))
 
 
+def _read(text: str) -> List[Dict[str, Any]]:
+    """Fresh copies of the claims in a text whose bold marks are already out. The readers are given the text
+    with its overlong digit runs and blank runs clamped."""
+    return [copy.deepcopy(s) for s in _extract_memo(_clamp_blanks(_clamp_digits(text)))]
+
+
 def extract(text: str) -> List[Dict[str, Any]]:
     """All certain claims in the text, as verify_derivation steps (id, domain, spec, claim).
     Deduped on (domain, spec); order = extractor order, then position.
@@ -2560,8 +3732,16 @@ def extract(text: str) -> List[Dict[str, Any]]:
     RECOGNIZE ONCE (2026-10-12): the ~N-extractor pass is deterministic, so it is MEMOIZED per text —
     a request extracts a claim once in from_prose and again in the blind route() (which reads only
     raw_text, by design), and both now share the one computed recognition. Callers get fresh deep copies
-    so the cache is read-only and can never be corrupted; the key is bounded by MAX_TEXT."""
-    return [copy.deepcopy(s) for s in _extract_memo((text or "")[:MAX_TEXT])]
+    so the cache is read-only and can never be corrupted; the key is bounded by MAX_TEXT.
+
+    Paired bold marks are taken out before the pass, and each quote is then cut from the text as it was written
+    (BOLD MARKS ARE NOT PART OF THE CLAIM, above)."""
+    text = (text or "")[:MAX_TEXT]
+    plain, bold = _without_bold(text)
+    steps = _read(plain)
+    for s in steps if bold else ():
+        s["claim"] = _as_written(s["claim"], plain, text, bold)
+    return steps
 
 
 # ── THE STRUCTURED HINT (2026-10-08, the failure report H7) ──────────────────────────────────────
@@ -2602,8 +3782,8 @@ def looks_arithmetic(text: str) -> bool:
 
 
 def structured_hint(text: str) -> Optional[Dict[str, Any]]:
-    """The template for the structured door, built from the words — or None when they carry no number."""
-    t = re.sub(r"\s+", " ", (text or "")).strip()
+    """The template for the structured form, built from the words — or None when they carry no number."""
+    t = re.sub(r"\s+", " ", _clamp_digits(text or "")).strip()
     nums = _HINT_NUM.findall(t)
     if not nums:
         return None
@@ -2761,14 +3941,11 @@ def _material(frag: str) -> bool:
     toks = re.findall(r"[A-Za-z][A-Za-z'’\-]*|\d[\d,.]*", frag)
     if any(ch.isdigit() for t in toks for ch in t):
         return True
-    run = best = 0
-    for t in toks:
-        if t.lower().strip("'’-") in _STOP:
-            run = 0
-        else:
-            run += 1
-            best = max(best, run)
-    return best >= 3
+    # P2 (2026-10-23): a clause that asserts something ("the moon is made of cheese") is material even when
+    # its content words are separated by function words — count content words in the fragment, not only
+    # consecutive runs. Three content words, or a number, and the fragment is something we did NOT check.
+    content = [t for t in toks if t.lower().strip("'’-") not in _STOP]
+    return len(content) >= 3
 
 
 def _material_fragments(norm: str, quotes: List[str], locate) -> List[str]:
@@ -2803,22 +3980,27 @@ def audit(text: str, config, seal: bool = True, index: bool = True, card: bool =
     Composition (2026-09-25): after extraction, `compose_uses` sets a `uses` edge wherever the author
     chained two claims ("A, so B" reusing A's number). The moat then checks the LINK as well as each
     step, so a conclusion that rests on a false premise no longer stands on its own — the reasoning is
-    verified, not just the isolated facts. The derivation runs in TEXT order so a `uses` ref (always an
-    earlier claim) is processed first; the report keeps extraction order.
+    verified, not just the isolated facts. The derivation is listed in TEXT order, so its trail and seal read
+    as the text does; a `uses` ref is always an earlier claim, but the closure resolves it wherever it is
+    listed. The report keeps extraction order.
 
     Governed claims and coverage (2026-10-08, the failure report): see _GOV_BEFORE / _material_fragments above.
     Verdicts: HOLDS (every checked claim held AND the checked claims cover the text), PARTIAL (the checked
     fragment held; material text was not checked — named in `coverage.unchecked_text`), BROKEN, INCOMPLETE
     (nothing could be checked, or every claim found is governed and was declined), NOTHING_TO_CHECK."""
     text = (text or "")[:MAX_TEXT]
-    steps = extract(text)
+    plain, bold = _without_bold(text)
+    steps = _read(plain)
+    unread = _logic_unread(plain)
+    unread_note = _LOGIC_UNREAD_NOTE.format("; ".join(f"'{x}'" for x in unread[:3])) if unread else ""
     if not steps:
         return {"claims_found": 0, "results": [], "verdict": "NOTHING_TO_CHECK",
                 "note": ("No unambiguously checkable claim was found. The auditor extracts only "
                          "certain patterns (sums, percentages, pay, interest, dates, labels) — "
-                         "it would rather miss a claim than check the wrong one.")}
-    compose_uses(steps, text)
-    norm, locate = _norm_pos(text)
+                         "it would rather miss a claim than check the wrong one."
+                         + (" " + unread_note if unread_note else ""))}
+    compose_uses(steps, plain)
+    norm, locate = _norm_pos(plain)
     governed = []
     for s_ in steps:
         p = locate(s_.get("claim") or "")
@@ -2831,12 +4013,21 @@ def audit(text: str, config, seal: bool = True, index: bool = True, card: bool =
     checked = [s_ for s_ in steps if not s_.get("governed")]
     gov_ids = {s_["id"] for s_ in governed}
     from .derivation import verify_derivation
-    # The derivation must process a used step before the step that uses it. `uses` edges always point
-    # from a later claim back to an earlier one, so text order satisfies that; an unlocatable claim
+    # The closure resolves a used claim wherever it is listed, so this order is not needed for the verdict.
+    # It is kept so the trail and its seal read in the order the text states the claims, and so where trust
+    # stopped (broken_at / gap_at / error_at, each the first originator in listed order) names the first one
+    # in the text. `uses` edges always point from a later claim back to an earlier one. An unlocatable claim
     # sorts to the end (stable). The report below still comes back in extraction order.
     order = sorted(range(len(checked)),
                    key=lambda i: (locate(checked[i].get("claim") or "") if locate(checked[i].get("claim") or "") >= 0
                                   else 10 ** 9, i))
+    if bold:
+        # which claims there are, what chains them and what governs them were settled above on the text without
+        # its bold marks; from here every quote is the text's own wording, so the trail, the seal and the coverage
+        # cite what was sent
+        for s_ in steps:
+            s_["claim"] = _as_written(s_["claim"], plain, text, bold)
+        norm, locate = _norm_pos(text)
     dsteps = []
     for i in order:
         s_ = checked[i]
@@ -2874,6 +4065,9 @@ def audit(text: str, config, seal: bool = True, index: bool = True, card: bool =
         if t.get("builds_on_unconfirmed"):
             # raw-checked here, but it rests on a premise that did NOT hold — so it does not stand alone
             r["builds_on_unconfirmed"] = t["builds_on_unconfirmed"]
+        if t.get("guidance"):
+            # the check asked for something the text did not state: the missing fact, and the limit it could prove
+            r["guidance"] = t["guidance"]
         results.append(r)
     leftover = _material_fragments(norm, [s_["claim"] for s_ in steps], locate)
     complete = not leftover and not governed
@@ -2887,6 +4081,8 @@ def audit(text: str, config, seal: bool = True, index: bool = True, card: bool =
         note += "Not checked: " + "; ".join(f"'{x}'" for x in leftover[:4]) + ". "
     if governed:
         note += "Declined (governed, not asserted plainly): " + "; ".join(f"'{s_['claim']}'" for s_ in governed[:4]) + ". "
+    if unread_note:
+        note += unread_note + " "
     note += "Every claim shows its source quote; nothing was generated."
     out: Dict[str, Any] = {
         "claims_found": len(steps), "held": held,
@@ -2902,6 +4098,13 @@ def audit(text: str, config, seal: bool = True, index: bool = True, card: bool =
                      "governed": [{"claim": s_["claim"], "by": s_["governed"]} for s_ in governed]},
         "note": note,
     }
+    # the questions at the top: each fact a check asked for and the text did not state, once, with the claim it
+    # was asked at (the source quote) and the domain whose packet takes the answer, so a caller learns what to
+    # send without reading every result
+    asked_at = {s_["id"]: s_ for s_ in checked}
+    out["asks"] = [{"step": a["step"], "claim": asked_at[a["step"]]["claim"], "domain": asked_at[a["step"]]["domain"],
+                    **{kk: vv for kk, vv in a.items() if kk != "step"}}
+                   for a in (dres.get("asks") or [])]
     if seal and dsteps:
         from . import receipts
         dom = checked[0]["domain"]
