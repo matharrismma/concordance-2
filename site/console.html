@@ -143,6 +143,7 @@
   .act svg{ width:.95em; height:.95em }
   .act[aria-pressed="true"], .act:hover{ color:var(--accent); border-color:var(--accent) }
   .dim{ color:var(--faint) }
+  #forget [hidden]{ display:none }
   .kept{ color:var(--accent); font-size:.78rem; letter-spacing:.06em; font-family:var(--sans) }
   /* the colophon */
   footer{ color:var(--faint); font-family:var(--sans); font-size:.7rem; letter-spacing:.03em; text-align:center;
@@ -200,6 +201,7 @@
     <button id="go" title="Consult the keeping">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4C13.5 5.5 8.5 10.5 6.5 17L5 20.5"/><path d="M6.5 17c2.5 0 4-.8 5.2-2"/><path d="M13.5 7.2l3.3 3.3"/></svg>Ask</button>
   </div>
+  <p class="dim" id="forget" hidden><span>This conversation is kept on our server, at an address only this browser holds.</span> <button type="button" class="act">Forget it</button></p>
   <footer><span class="fleur" aria-hidden="true">&#10070;</span>Found, verified, and cited — never generated. A window to Him, not a wall. <a href="/books.html" style="color:var(--brass,#9a7623);text-decoration:none;border-bottom:1px solid currentColor;white-space:nowrap">Read the library &rarr;</a> · <a href="/parable.html" style="color:var(--brass,#9a7623);text-decoration:none;border-bottom:1px solid currentColor;white-space:nowrap">Find the parable &rarr;</a></footer>
 </div>
 
@@ -482,9 +484,11 @@ async function ask(text){
   qEl.value='';
   pageEl.innerHTML = '<p class="dim">finding, checking, citing…</p>';
   try{
-    const resp = await fetch(API+'/console', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:text})});
+    const resp = await fetch(API+'/console', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(DECK ? {text:text, thread_id:DECK} : {text:text})});
     if(!resp.ok) throw new Error('offline');
-    render(await resp.json());
+    const r = await resp.json();
+    hold(r.thread_id);
+    render(r);
   }catch(e){
     render(SAMPLE(text));   // preview / offline: a baked answer so the one experience always renders
   }
@@ -492,10 +496,31 @@ async function ask(text){
 document.getElementById('go').onclick = ()=>ask();
 qEl.addEventListener('keydown', e=>{ if(e.key==='Enter') ask(); });
 
-function keep(r){
-  const k=document.getElementById('kept'); if(k){ k.hidden=false; }
-  try{ fetch(API+'/console',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:'note that: '+(r.caption||r.headline||'')})}); }catch(e){}
+async function keep(r){
+  const k=document.getElementById('kept'), said={text:'note that: '+(r.caption||r.headline||'')};
+  if(DECK) said.thread_id=DECK;
+  let ok=false;
+  try{ const resp=await fetch(API+'/console',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(said)});
+       ok=resp.ok; if(ok) hold((await resp.json()).thread_id); }catch(e){}
+  if(k){ k.textContent = ok ? 'kept' : 'not kept — the keeping could not be reached'; k.hidden=false; }
 }
+
+// The conversation is kept on the server under an id only this browser holds: the Coach's id, so it is one conversation.
+let DECK=null; try{ DECK=localStorage.getItem('nh_tid')||null; }catch(e){}
+const forgetEl=document.getElementById('forget'), SAID_KEPT=forgetEl.firstChild.textContent;
+function hold(id){
+  if(id){ DECK=id; try{ localStorage.setItem('nh_tid',id); }catch(e){} }
+  forgetEl.hidden=!DECK;
+  forgetEl.firstChild.textContent=SAID_KEPT;
+  forgetEl.lastChild.hidden=false; forgetEl.lastChild.textContent='Forget it';
+}
+forgetEl.lastChild.onclick=async function(){
+  let ok=false; try{ ok=(await fetch(API+'/thread?id='+encodeURIComponent(DECK),{method:'DELETE'})).ok; }catch(e){}
+  if(!ok){ this.textContent='Could not be reached. Try again'; return; }
+  DECK=null; try{ localStorage.removeItem('nh_tid'); }catch(e){}
+  this.hidden=true; forgetEl.firstChild.textContent='That conversation is forgotten.';
+};
+hold();
 
 // voice input — the ears (Web Speech API), sovereign and optional; hidden where unsupported
 (function(){
@@ -674,7 +699,7 @@ function runDemo(){
   const d = DEMOS[_demoIx], box = document.getElementById('demo');
   if(!box) return;
   box.innerHTML = '<span class="tag">'+esc(d.tag)+'</span><div class="dim" style="padding:.3rem 0">checking “'+esc(d.q)+'” …</div>';
-  fetch(API+'/console',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:d.q})})
+  fetch(API+'/console',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:d.q, keep:false})})
     .then(r=> r.ok ? r.json() : Promise.reject())
     .then(a=> renderDemoInto(box, d, a))
     .catch(()=> renderDemoInto(box, d, SAMPLE(d.q)));

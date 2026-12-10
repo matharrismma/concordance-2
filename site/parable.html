@@ -193,7 +193,7 @@ async function ask(){
   if(!text) return;
   $('page').innerHTML = `<p class="busy">Looking for the story he told…</p>`;
   try{
-    const resp = await fetch(API+'/console', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text})});
+    const resp = await fetch(API+'/console', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text, keep:false})});
     if(!resp.ok) throw 0;
     const r = await resp.json();
     if(r && r.parable) renderParable(r.parable);

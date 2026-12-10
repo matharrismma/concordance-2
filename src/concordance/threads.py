@@ -27,6 +27,7 @@ Storage layout:
 Environment:
     CONCORDANCE_THREADS_DIR — override the store path
     CONCORDANCE_DATA_DIR    — parent for the default path (<data>/threads)
+    CONCORDANCE_THREADS_KEEP_DAYS — forget a deck this many days after its last exchange (unset: never)
 """
 from __future__ import annotations
 
@@ -39,7 +40,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from . import validate
+from . import cas, validate
 
 SCHEMA = "concordance/thread/v1"
 
@@ -51,6 +52,9 @@ _ID_RE = re.compile(r"[a-f0-9]{8,64}\Z")
 # it within the process so concurrent /ask requests cannot fork a thread's chain — exactly the
 # hazard receipts._LEDGER_LOCK guards for the seal ledger (ThreadingHTTPServer is one process).
 _THREADS_LOCK = threading.Lock()
+_FORGOTTEN: Dict[str, float] = {}      # id -> when it was forgotten: an answer still on its way must not bring it back
+_FORGOTTEN_FOR_S = 600.0
+_retained_at = 0.0
 
 
 def _valid_id(thread_id: Any) -> bool:
@@ -92,13 +96,12 @@ def _exchange_hash(ex: Dict[str, Any]) -> str:
 
 def _write(rec: Dict[str, Any]) -> None:
     base = _threads_dir()
-    p = _path(base, rec["thread_id"])
-    p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_bytes(validate.canonical_json_bytes(rec))  # same canonical form as the seal floor
+    cas.write_whole(_path(base, rec["thread_id"]), validate.canonical_json_bytes(rec))  # the seal floor's own form
 
 
 def new_thread(surface: str = "secular", title: str = "") -> Dict[str, Any]:
     """Mint a fresh, empty deck and persist it. Returns the record (with its thread_id)."""
+    _retain()
     rec = _new_record(secrets.token_hex(16), surface)
     if title:
         rec["title"] = str(title)[:80]
@@ -126,10 +129,13 @@ def append(thread_id: str, user_text: str, response: Any, *,
 
     The exchange is the VERBATIM user text + the EXACT response dict — the note, not a summary.
     gate_open is STICKY: once the door is opened it stays open on this deck.
-    Raises ValueError on an invalid thread_id (never touches the filesystem with it)."""
+    Raises ValueError on an invalid thread_id (never touches the filesystem with it), and Forgotten on one that was
+    forgotten while this exchange was being answered."""
     if not _valid_id(thread_id):
         raise ValueError("invalid thread_id")
     with _THREADS_LOCK:
+        if forgotten(thread_id):
+            raise Forgotten(thread_id)
         rec = get(thread_id) or _new_record(thread_id, surface)
         if gate_open:
             rec["gate_open"] = True
@@ -201,15 +207,43 @@ def verify_thread(thread_id: str) -> Tuple[bool, str]:
     return True, f"ok ({len(exchanges)} exchanges)"
 
 
+class Forgotten(Exception):
+    """This deck was forgotten while its exchange was being answered. The words are not kept."""
+
+
+def forgotten(thread_id: str) -> bool:
+    return time.monotonic() - _FORGOTTEN.get(thread_id, -_FORGOTTEN_FOR_S) < _FORGOTTEN_FOR_S
+
+
 def delete(thread_id: str) -> bool:
-    """Forget a deck entirely (right-to-be-forgotten). Returns True if it existed."""
+    """Forget a deck entirely (right-to-be-forgotten): its exchanges and what was pinned from them. Returns True if it
+    existed. The pins were left behind until 2026-12-10, each one holding the person's own words."""
     if not _valid_id(thread_id):
         return False
-    p = _path(_threads_dir(), thread_id)
-    if not p.exists():
-        return False
-    p.unlink()
-    return True
+    from . import pins
+    with _THREADS_LOCK:
+        for old in [t for t in _FORGOTTEN if not forgotten(t)]:
+            del _FORGOTTEN[old]
+        _FORGOTTEN[thread_id] = time.monotonic()
+        pins.forget(thread_id)
+        p = _path(_threads_dir(), thread_id)
+        if not p.exists():
+            return False
+        p.unlink()
+        return True
+
+
+def _retain() -> None:
+    """CONCORDANCE_THREADS_KEEP_DAYS=90 forgets every deck nobody has added to for 90 days, looked for once a day beside a
+    new conversation. Unset, a deck is kept until whoever holds its id forgets it."""
+    global _retained_at
+    try:
+        days = float(os.environ.get("CONCORDANCE_THREADS_KEEP_DAYS") or 0)
+    except ValueError:
+        return
+    if days > 0 and time.time() - _retained_at > 86400:
+        _retained_at = time.time()
+        threading.Thread(target=prune, kwargs={"max_age_days": days}, daemon=True).start()
 
 
 def prune(max_age_days: Optional[float] = None, keep_per_surface: Optional[int] = None) -> int:

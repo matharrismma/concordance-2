@@ -21,7 +21,7 @@ import uuid
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
-from . import threads as _threads
+from . import cas, threads as _threads
 
 # ── discernment: what kind of writing is this? ──────────────────────────────────────────────
 
@@ -108,8 +108,7 @@ def _load(thread_id: str) -> List[Dict[str, Any]]:
 
 
 def _save(thread_id: str, items: List[Dict[str, Any]]) -> None:
-    _dir().mkdir(parents=True, exist_ok=True)
-    _path(thread_id).write_text(json.dumps(items, ensure_ascii=False), encoding="utf-8")
+    cas.write_whole(_path(thread_id), json.dumps(items, ensure_ascii=False).encode("utf-8"))
 
 
 def add(thread_id: str, kind: str, text: str, *, due: Optional[float] = None) -> Dict[str, Any]:
@@ -121,10 +120,17 @@ def add(thread_id: str, kind: str, text: str, *, due: Optional[float] = None) ->
         return {"ok": False, "error": "nothing to pin"}
     item = {"id": uuid.uuid4().hex[:12], "kind": kind, "text": body[:2000],
             "due": due, "done": False, "at": time.time()}
-    items = _load(thread_id)
-    items.append(item)
-    _save(thread_id, items)
+    with _threads._THREADS_LOCK:
+        if _threads.forgotten(thread_id):
+            return {"ok": False, "error": "that conversation was forgotten"}
+        _save(thread_id, _load(thread_id) + [item])
     return {"ok": True, "pin": item}
+
+
+def forget(thread_id: str) -> None:
+    """Everything pinned from one conversation, gone with it."""
+    if _threads._valid_id(thread_id):
+        _path(thread_id).unlink(missing_ok=True)
 
 
 def done(thread_id: str, pin_id: str) -> Dict[str, Any]:

@@ -96,6 +96,7 @@
   <h3 class="turned">The pages you’ve turned</h3>
   <ul id="book" aria-label="Transcript and your notes"></ul>
 
+  <p class="foot" id="forget" hidden><span>This conversation is kept on our server, at an address only this browser holds.</span> <button type="button">Forget it</button></p>
   <p class="foot">Conduit, not source — it speaks found and verified words and keeps yours verbatim; it never makes up the facts it answers with. Works offline on your device’s own voice; richer in the operator’s voice when wired. <a href="/">Narrow Highway</a>.</p>
 </div>
 
@@ -112,6 +113,14 @@ if('serviceWorker' in navigator){ window.addEventListener('load', function(){ na
   // to the Coach and types to the chat on this device gets ONE continuous conversation, never two
   // silos of the same relationship ("we pick up whatever thread you pull" — threads.py's keystone).
   var TID='nh_tid', threadId=null; try{ threadId=localStorage.getItem(TID)||null; }catch(e){}
+  var forget=document.getElementById('forget'), saidKept=forget.firstChild.textContent;
+  function hold(id){ if(id){ threadId=id; try{ localStorage.setItem(TID,id); }catch(e){} }
+    forget.hidden=!threadId; forget.firstChild.textContent=saidKept; forget.lastChild.hidden=false; forget.lastChild.textContent='Forget it'; }
+  forget.lastChild.onclick=function(){ var b=this;
+    fetch(API+'/thread?id='+encodeURIComponent(threadId),{method:'DELETE'}).then(function(r){ if(!r.ok) throw 0;
+      threadId=null; try{ localStorage.removeItem(TID); }catch(e){} book.textContent=''; b.hidden=true; forget.firstChild.textContent='That conversation is forgotten.';
+    }).catch(function(){ b.textContent='Could not be reached. Try again'; }); };
+  hold();
 
   function el(tag, cls, txt){ var e=document.createElement(tag); if(cls)e.className=cls; if(txt!=null)e.textContent=txt; return e; }
 
@@ -162,7 +171,7 @@ if('serviceWorker' in navigator){ window.addEventListener('load', function(){ na
       payload.source_text=_ownCopy.text; payload.source_title=_ownCopy.title||''; }
     fetch(API+'/console',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)})
       .then(function(r){ return r.json(); })
-      .then(function(r){ r=(r&&r.data!==undefined)?r.data:r; if(r.thread_id){ threadId=r.thread_id; try{ localStorage.setItem(TID,threadId); }catch(e){} } _pending=(r&&r.ask)||null; render(r); })
+      .then(function(r){ r=(r&&r.data!==undefined)?r.data:r; hold(r.thread_id); _pending=(r&&r.ask)||null; render(r); })
       .catch(function(){ render({kind:'offline', headline:'Off the wire',
         spoken:'I could not reach the station. Your words are kept here; the answer will follow. If you need help right now, reach a real person.',
         caption:'I could not reach the station. Your words are kept here; the answer will follow. If you need help right now, reach a real person.',

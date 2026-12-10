@@ -71,8 +71,8 @@
   <p class="lede">Put Narrow Highway's two distinctives in front of <b>any AI you already use</b>.
   <b>Strip</b> personal context to stable placeholders before the model sees it — this runs on your
   device, so that data never reaches us. <b>Verify</b> any claim into a permanent, re-checkable
-  receipt — a verdict and the worked reasoning, not "trust me." Verifying sends only the claim, checked
-  transiently and stored nowhere (and redacted before it is sealed) — or run the whole engine locally
+  receipt — a verdict and the worked reasoning, not "trust me." Verifying sends what you type to
+  our server; only the receipt is kept, personal details taken out — or run the whole engine locally
   and nothing leaves at all. Try them right here.</p>
 
   <div class="cols">
@@ -94,11 +94,11 @@
 
     <!-- VERIFIED — calls the engine -->
     <div class="card">
-      <span class="where">Sent to the engine · store-nothing · sealed</span>
+      <span class="where">Sent to the engine · only the receipt is kept</span>
       <h2>Verified</h2>
       <div class="sub">A claim in — a verdict, the worked reasoning, and a receipt you can re-check.
-      Unlike the strip on the left, this <b>sends your claim to the engine</b>: checked transiently,
-      stored nowhere, redacted before it is sealed.</div>
+      Unlike the strip on the left, this <b>sends your claim to the engine</b>. The receipt is
+      public to anyone with its link: the claims found and what each check said, personal details taken out.</div>
       <textarea id="vin" aria-label="Text to check">The speed of light is 299792458 m/s and 2 + 2 = 5.</textarea>
       <button class="btn" id="vbtn" type="button">Verify it →</button>
       <div class="out" id="vout" hidden></div>
@@ -152,7 +152,7 @@ safe_llm = guard(my_llm)                          <span class="c"># …or wrap i
 </div>
 
 <footer>
-  <span>A conduit, not a source · the engine finds and verifies · nothing is generated · nothing is stored</span>
+  <span>A conduit, not a source · the engine finds and verifies · nothing is generated · only receipts are kept</span>
   <span class="sp"></span>
   <a href="/capabilities">capabilities</a><a href="/llms.txt">for agents</a><a href="https://narrowhighway.org">the witness ›</a>
 </footer>

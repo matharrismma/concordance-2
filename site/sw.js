@@ -7,7 +7,9 @@
  * Strategy is deliberately conservative, because a bad service worker is worse than none:
  *   - navigations + data  -> NETWORK FIRST, cache as fallback.  Online users always get
  *     fresh content; offline users get the last good copy. No sticky staleness.
- *   - static assets       -> stale-while-revalidate (fast, self-healing).
+ *   - static files        -> stale-while-revalidate (fast, self-healing).
+ *   - anything else       -> the network's alone. An engine address not named below was answered from the last copy
+ *     first until 2026-12-10: a conversation the person had just forgotten came back from this cache.
  *   - GET + same-origin only. Never caches errors, opaque responses, or the seal/verify path.
  * Bump CACHE to purge every old cache on activate.
  */
@@ -33,7 +35,8 @@ const CORE = [
 /* Never cache: anything that must be live-verified or is per-request. (/speak is the exception —
    handled cache-first below, because the operator's voice for a line is content-addressed and never
    changes, so caching it is memory, not staleness.) */
-const NEVER = [/^\/verify/, /^\/seal/, /^\/s\//, /^\/audit/];
+const NEVER = [/^\/verify/, /^\/seal/, /^\/s\//, /^\/audit/, /^\/thread/];
+const STATIC = /\.(css|js|svg|png|jpe?g|webp|gif|ico|woff2?|json|webmanifest|txt|xml|mp3)$/;
 
 /* THE SHELL — the scripts that decide what a page DOES, network-first like the pages themselves.
  *
@@ -74,6 +77,9 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => caches.open(CACHE))       // and what an earlier worker kept that this one never would
+      .then((c) => c.keys().then((kept) => Promise.all(
+        kept.filter((r) => NEVER.some((re) => re.test(new URL(r.url).pathname))).map((r) => c.delete(r)))))
       .then(() => self.clients.claim())
   );
 });
@@ -110,7 +116,7 @@ self.addEventListener('fetch', (e) => {
   // the read-only KEEPING — network-first (fresh when there is a network, the last good copy when
   // there is not). The whole keeping travels with you: the floor, the coach, the apothecary, the
   // almanac, Scripture and its helps, the dictionary, the map, the codex.
-  const isData = ['/graph', '/search', '/card', '/threads', '/floor', '/coach', '/apothecary',
+  const isData = ['/graph', '/search', '/card', '/floor', '/coach', '/apothecary',
                   '/passage', '/commentary', '/cross_refs', '/original', '/canon', '/almanac',
                   '/character', '/prophecy', '/seeds', '/codex', '/works', '/locate', '/library/health',
                   '/daily', '/resolve', '/word_study'].some((p) => url.pathname.startsWith(p));
@@ -138,6 +144,8 @@ self.addEventListener('fetch', (e) => {
     );
     return;
   }
+
+  if (!STATIC.test(url.pathname)) return;                   // live, or not at all
 
   // STATIC — stale-while-revalidate.
   e.respondWith(

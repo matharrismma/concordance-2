@@ -38,6 +38,39 @@ def post_lead(req):
     return ok(res)
 
 
+def _in_the_deck(req, text: str, r: dict, gate_open: bool) -> dict:
+    """Keep this exchange, the person's words and the exact answer, in the deck whose id the client holds (a new one when
+    it sends none), and say what it landed on. {"keep": false} keeps nothing: a page that will not hold the id sends it,
+    or the words would lie where nobody could find or forget them (2026-12-10: the parable page and the Console's own
+    demonstration did that). The answer never waits on the deck and never fails with it."""
+    if req.body.get("keep") is False:
+        return r
+    from ... import pins as _pins, recall as _recall, threads as _threads
+    tid = req.body.get("thread_id") if isinstance(req.body.get("thread_id"), str) else None
+    try:
+        tid = tid or _threads.new_thread(req.surface)["thread_id"]
+        try:
+            _threads.append(tid, text, r, surface=req.surface, gate_open=gate_open)
+        except ValueError:                        # a malformed client-held id: a fresh deck, never a failure
+            tid = _threads.new_thread(req.surface)["thread_id"]
+            _threads.append(tid, text, r, surface=req.surface, gate_open=gate_open)
+    except Exception:  # noqa: BLE001
+        return r
+    r = {**r, "thread_id": tid}
+    try:
+        if r.get("pin"):                          # a list or a reminder greets the person at the next open
+            _pins.add(tid, r["pin"]["kind"], r["pin"]["text"], due=r["pin"].get("due"))
+        landed = _recall.land(text, thread_id=tid)    # a card already held for what this names comes back first
+        if landed.get("landed"):
+            r["landed"] = landed["cards"]
+        kept = _recall.remember(tid)              # what is worth recalling (a receipt, a verse, a word) becomes a card
+        if kept.get("ok") and kept.get("count"):
+            r["recalled"] = kept["kept"]
+    except Exception:  # noqa: BLE001
+        pass
+    return r
+
+
 @route("POST", "/console")
 def post_console(req):
     # THE CONSOLE — audio-native coach & scribe. Crisis-first, then route (ask · dictate · schedule
@@ -72,43 +105,19 @@ def post_console(req):
     from ... import ask as _ask
     gate_open = (req.surface == "witness") or req.session_gate_open or _ask.gate_signal(text)
     # THEIR OWN COPY — a book the reader dropped in (its extracted text, held EDGE-SIDE by the
-    # client, sent along here). Store-nothing: we locate and read within it, keep nothing. Capped so
+    # client, sent along here). The copy is read and not kept; the passage read from it is in the deck. Capped so
     # one request stays light; a whole library belongs on their drive, not in a request body.
     src_text = req.body.get("source_text")
     src_text = str(src_text)[:2_000_000] if isinstance(src_text, str) and src_text.strip() else None
     src_title = str(req.body.get("source_title") or "")[:200] or None
     # a pending Socratic check the learner is answering: {unit, subject}, held client-side
     answering = req.body.get("answering") if isinstance(req.body.get("answering"), dict) else None
-    # v1: dictation is kept edge-side (store-nothing, no account); the signed-write owner arrives
-    # with the covenant flow. A proven owner may be threaded here later.
+    # A dictated note goes back to the client to keep; here it is one more exchange in the deck. No account:
+    # a proven owner may be threaded here later.
     r = _console.dispatch(text, req.config, owner=None, gate_open=gate_open,
                           source_text=src_text, source_title=src_title, answering=answering)
-    # THE SAME DECK the typed chat keeps (2026-09-02): the Console spoke every utterance and
-    # forgot it the instant the response was sent — no thread_id in or out, so "It's one
-    # conversation, we pick up whatever thread you pull" (threads.py's own keystone) never
-    # reached the voice door at all. Mirrors /ask exactly, off to the side: never alters or
-    # breaks the spoken answer. A client that sends the SAME thread_id it uses for the typed
-    # chat gets ONE continuous relationship whether they type or speak.
-    try:
-        from ... import threads as _threads
-        tid = req.body.get("thread_id") if isinstance(req.body.get("thread_id"), str) else None
-        if not tid:
-            tid = _threads.new_thread(req.surface)["thread_id"]
-        try:
-            _threads.append(tid, text, r, surface=req.surface, gate_open=gate_open)
-        except ValueError:  # a malformed client-held id — start a fresh deck instead of failing
-            tid = _threads.new_thread(req.surface)["thread_id"]
-            _threads.append(tid, text, r, surface=req.surface, gate_open=gate_open)
-        r["thread_id"] = tid
-        from ... import recall as _recall
-        landed = _recall.land(text, thread_id=tid)
-        if landed.get("landed"):
-            r["landed"] = landed["cards"]
-        kept = _recall.remember(tid)
-        if kept.get("ok") and kept.get("count"):
-            r["recalled"] = kept["kept"]
-    except Exception:  # noqa: BLE001 — the spoken answer stands even if the deck write fails
-        pass
+    # The same deck /ask keeps: a client that sends one thread_id gets one conversation, typed or spoken.
+    r = _in_the_deck(req, text, r, gate_open)
     return ok(r)
 
 
@@ -202,45 +211,7 @@ def post_ask(req):
             r["next"] = _nxt
     except Exception:  # noqa: BLE001
         pass
-    # The Deck: append this exchange (verbatim user text + the exact response) so the
-    # conversation is one continuous, resumable chain, carrying the sticky gate state. Nothing
-    # generated. Best-effort, OFF TO THE SIDE — never alters the answer, never breaks it.
-    try:
-        if not tid:
-            tid = _threads.new_thread(req.surface)["thread_id"]
-        try:
-            _threads.append(tid, text, r, surface=req.surface, gate_open=gate_open)
-        except ValueError:  # a malformed client-held id — start a fresh deck instead of failing
-            tid = _threads.new_thread(req.surface)["thread_id"]
-            _threads.append(tid, text, r, surface=req.surface, gate_open=gate_open)
-        r = {**r, "thread_id": tid}
-        # the organizing book: a list or reminder the responder discerned is pinned to
-        # THIS page, so it greets the person at the next open. Off to the side — a pin
-        # failure never breaks the answer.
-        if r.get("pin"):
-            try:
-                from ... import pins as _pins
-                _pins.add(tid, r["pin"]["kind"], r["pin"]["text"], due=r["pin"].get("due"))
-            except Exception:  # noqa: BLE001
-                pass
-        # Recall: promote what this exchange left behind — a sealed receipt, a verse
-        # reached for, a word studied — into cards. We cannot recall everything; we
-        # recall what is worth recalling. The chain keeps every word regardless.
-        # Off to the side, like the deck write: never alters or breaks the answer.
-        try:
-            from ... import recall as _recall
-            # We search once. If a card is already held for what this names, land on it —
-            # it comes back first, and the use is counted toward what the card has earned.
-            landed = _recall.land(text, thread_id=tid)
-            if landed.get("landed"):
-                r["landed"] = landed["cards"]
-            kept = _recall.remember(tid)
-            if kept.get("ok") and kept.get("count"):
-                r["recalled"] = kept["kept"]
-        except Exception:  # noqa: BLE001
-            pass
-    except Exception:  # noqa: BLE001 — the conduit answer stands even if the deck write fails
-        pass
+    r = _in_the_deck(req, text, r, gate_open)
     # Fellowship: if others are already studying this, point to them — the conversation opens into
     # real community (John 3:30). FOUND, never generated; off to the side; never breaks the answer;
     # never for crisis (help-first stays clean). Only when the door is open (they're seeking).
@@ -252,7 +223,7 @@ def post_ask(req):
                 r["fellowship"] = fs
         except Exception:  # noqa: BLE001 — a pointer to community is a bonus, never load-bearing
             pass
-    telemetry.record("ask", surface=req.surface, kind=r.get("kind"), thread=tid, gate=gate_open)
+    telemetry.record("ask", surface=req.surface, kind=r.get("kind"), thread=r.get("thread_id"), gate=gate_open)
     return ok(r)
 
 
