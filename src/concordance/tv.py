@@ -18,7 +18,7 @@ comes later, and usefulness dictates which halls earn it first.
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 from . import corpus
 from . import field_canon as _canon

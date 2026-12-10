@@ -28,7 +28,7 @@ RHET_VERIFY packet shape (any subset):
 from __future__ import annotations
 from typing import Any, Dict, List, Optional, Tuple
 
-from .base import VerifierResult, na, confirm, mismatch, error
+from .base import VerifierResult, na, confirm, mismatch
 from .base import dispatch  # declarative run() driver
 
 # ---------------------------------------------------------------------------
@@ -174,8 +174,6 @@ def _infer_figure(major_s, major_p, minor_s, minor_p) -> Optional[int]:
       3: M is subject of major, subject of minor
       4: M is predicate of major, subject of minor
     """
-    # Collect all four terms (lower-case comparison)
-    terms = {major_s.lower(), major_p.lower(), minor_s.lower(), minor_p.lower()}
     # The middle term appears in both premises (not in conclusion); because we
     # don't have the conclusion terms here, find terms common to both premises.
     major_terms = {major_s.lower(), major_p.lower()}

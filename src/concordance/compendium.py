@@ -908,7 +908,7 @@ def _emit_cards(published: List[Dict[str, Any]]) -> None:
                            key=lambda m: len(wtoks[cid] & wtoks[m]), reverse=True)
             for mate in mates[:2]:
                 _edge(cid, mate, "adjacent",
-                      f"Neighbouring worked demonstrations in the same part of the volume.", wtitle[cid])
+                      "Neighbouring worked demonstrations in the same part of the volume.", wtitle[cid])
 
     d = _data_dir()
     d.mkdir(parents=True, exist_ok=True)

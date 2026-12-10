@@ -60,7 +60,7 @@ _CATENA_NOTE = ("The Fathers' and later writers' own words as the English editio
 
 _REF_RE = re.compile(r"^\s*([1-3]?\s*[A-Za-z. ]+?)\s+(\d+)(?::(\d+))?\s*$")
 
-# source reaches _books_index()/_load_chapter() straight from api.py's GET /commentary?source=
+# source reaches _books_index()/_load_chapter() straight from GET /commentary?source=
 # query param, unauthenticated and unvalidated, and was used to build _dir()/source/... — a
 # caller could read files outside the commentary directory (e.g. source="../other_place").
 # Every real source directory name matches this shape (SOURCE_META's own keys do too).

@@ -19,7 +19,7 @@ import ast
 import math
 import os
 import time
-from typing import Any, Callable, Dict, List, Tuple
+from typing import Any, Callable, Dict, List
 
 from .base import VerifierResult, na, confirm, mismatch, error, clamp_tol
 

@@ -18,7 +18,6 @@ from __future__ import annotations
 
 import argparse
 import json
-from collections import defaultdict
 from pathlib import Path
 
 STORE = Path("data/strategy_cards.jsonl")

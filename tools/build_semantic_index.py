@@ -18,7 +18,6 @@ import base64
 import json
 import math
 import os
-import random
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path

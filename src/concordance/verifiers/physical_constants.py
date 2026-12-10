@@ -22,7 +22,7 @@ from __future__ import annotations
 import math
 from typing import Any, Dict, List
 
-from .base import VerifierResult, na, confirm, mismatch, error, clamp_tol, stated_precision, stated_tolerance_abs, window_for
+from .base import VerifierResult, na, confirm, mismatch, error, clamp_tol, window_for
 
 
 # Each entry: (canonical_value, unit, is_exact, source_note)

@@ -21,7 +21,7 @@ from __future__ import annotations
 from typing import Dict, List
 
 # verdict -> [headline, tone]. Every verdict any verify door can return (audit.py, derivation.py, the
-# plain-claim door in web/api.py). PARTIAL is NOT a pass: what was checked held; the rest was not checked.
+# plain-claim door in web/routes/check.py). PARTIAL is NOT a pass: what was checked held; the rest was not checked.
 VERDICTS: Dict[str, List[str]] = {
     "HOLDS": ["HOLDS", "pass"],
     "PARTIAL": ["PARTIAL", "idle"],

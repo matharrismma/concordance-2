@@ -29,7 +29,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -201,7 +200,7 @@ def main() -> int:
     print()
     print(f"  macro precision      : {macro_p:.3f}   of what we showed, how much belonged")
     print(f"  macro recall@{args.limit:<2d}      : {macro_r:.3f}   raw — bounded by the ceiling below")
-    print(f"  macro recall ceiling : capped at min(k,|held|)/|held| — you cannot show more than k")
+    print("  macro recall ceiling : capped at min(k,|held|)/|held| — you cannot show more than k")
     print(f"  RECALL EFFICIENCY    : {macro_e:.3f}   <- the honest one: achieved / achievable")
     print(f"  MRR                  : {mrr:.3f}   how near the top the first true answer landed")
     print(f"  false silences       : {len(silences)}" + (f"  {silences}" if silences else ""))

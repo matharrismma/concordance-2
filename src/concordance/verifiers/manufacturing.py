@@ -102,7 +102,7 @@ def verify_sigma_level(spec: Dict[str, Any]) -> VerifierResult:
         d = float(dpmo)
         c = float(claimed)
     except (TypeError, ValueError):
-        return error(name, f"dpmo and claimed_sigma must be numeric")
+        return error(name, "dpmo and claimed_sigma must be numeric")
     if d < 0:
         return error(name, f"DPMO must be non-negative, got {d}")
     actual = _dpmo_to_sigma(d)

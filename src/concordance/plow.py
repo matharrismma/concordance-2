@@ -23,7 +23,7 @@ THE PATTERN (Ps 1 · Mt 3:12 · Heb 5:12-14 · 1 Thess 5:23 · Gal 5:22-23):
 """
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 SIGNALS_BURDEN = ("rumination", "grudge", "replay", "shame")   # chaff — Ps 1:4, Mt 3:12
 SIGNALS_FRUIT = ("peace", "obedience", "clarity")              # the Spirit's evidence — Gal 5:22-23

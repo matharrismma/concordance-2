@@ -29,7 +29,7 @@ from __future__ import annotations
 import re
 from typing import Any, Dict, List
 
-from .base import VerifierResult, na, confirm, mismatch, error
+from .base import VerifierResult, na, confirm, mismatch
 from .base import dispatch  # declarative run() driver
 
 

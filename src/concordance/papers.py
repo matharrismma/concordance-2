@@ -15,7 +15,7 @@ import os
 import urllib.parse
 import urllib.request
 from collections import Counter
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 _UA = "NarrowHighway/1.0 (+https://narrowhighway.org; forage for open wants)"
 _BASE = "https://api.openalex.org/works"

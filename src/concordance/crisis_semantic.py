@@ -26,7 +26,7 @@ import os
 import re
 import threading
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import List, Optional
 
 # ── tokenization: identical to the model the artifact was built with (build tool imports THESE) ──────
 _STOP = set(("the a an of to and but in on for is are was were be his her my your their our its he she "

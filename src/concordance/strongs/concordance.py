@@ -146,7 +146,6 @@ class Concordance:
             return {"status": "source_missing", "detail": "Run fetch_sources.py first"}
 
         if whole_word:
-            pattern = f"% {word} %"
             rows = db.execute(
                 "SELECT b,c,v,t FROM t_web WHERE ' '||lower(t)||' ' LIKE ?  LIMIT ?",
                 (f"% {word.lower()} %", limit)
@@ -396,8 +395,6 @@ def main():
         print("  python -m triangulation.concordance --study G142    # airo — lift/take away")
         print("  python -m triangulation.concordance --status")
 
-
-import json
 
 if __name__ == "__main__":
     main()

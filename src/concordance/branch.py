@@ -32,7 +32,7 @@ _HANDABLE = {"steward", "coach", "shepherd", "teachings", "scripture", "word_stu
              "verify", "almanac", "characters", "prophecy", "cross_refs", "commentary",
              "search", "self"}
 
-# owner is always identity.fingerprint(public_key) at every real call site (api.py's /defer and
+# owner is always identity.fingerprint(public_key) at every real call site (/defer and
 # /returns routes, both via binding.prove()), never a raw caller string — safe by construction
 # TODAY. Validated here anyway so _path()/_load()/_save() defend their own contract regardless
 # of the caller, matching bookofdays.py's identical shape.

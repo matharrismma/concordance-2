@@ -141,7 +141,7 @@ def _v(name, dates, tradition, reckoning, gift, honest, resolves, ref, pd_status
             {"to_card_id": SPINE, "relationship": "member_of",
              "evidence": "a voice of the one Church, carried with its waybill"},
             {"to_card_id": f"card_church_{_sk(tradition)}", "relationship": "figure_of",
-             "evidence": f"the voice this tradition itself holds up"},
+             "evidence": "the voice this tradition itself holds up"},
         ],
         "author": "engine", "created_at": 0.0, "updated_at": 0.0, "visibility": "public",
         "lifecycle_stage": "public", "volatility": "permanent", "surface": "secular", "generated": False,

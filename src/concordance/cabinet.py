@@ -47,7 +47,7 @@ import json
 import os
 import sqlite3
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 # ── THE DRAWERS ────────────────────────────────────────────────────────────────────────────────
 # `canonical` says whether a repair must REACH this drawer, or whether it is rebuilt from another.

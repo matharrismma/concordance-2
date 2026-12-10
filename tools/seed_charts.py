@@ -16,7 +16,6 @@ stick, verified before this was written (its first witness is quoted in the seed
 """
 from __future__ import annotations
 
-import json
 import os
 import sys
 from pathlib import Path

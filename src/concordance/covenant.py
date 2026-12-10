@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import hashlib
 import re
-from typing import List, Optional
+from typing import List
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import serialization

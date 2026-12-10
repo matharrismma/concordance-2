@@ -34,7 +34,7 @@ import os
 import re
 import ssl
 import urllib.request
-from datetime import date, datetime, timezone, timedelta
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 # ── Config: read ONLY from the local environment. Never a request body, never our server. ──

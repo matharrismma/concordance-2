@@ -19,7 +19,6 @@ from __future__ import annotations
 import math
 import os
 import subprocess
-import sys
 import sysconfig
 from pathlib import Path
 from typing import List, Optional, Sequence

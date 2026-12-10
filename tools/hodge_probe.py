@@ -169,7 +169,7 @@ def main(argv=None):
     print("     commute, a true answer is a scalar invariant under the path taken to reach it.")
 
     print("\nDIVERGENCE (sourcing) - every routed step must cite its source, or it is unsourced content:")
-    r, s0, t = src["routed"], src["sourced"], src["total"]
+    r, s0 = src["routed"], src["sourced"]
     print("  routed decisions sourced (carry the matched terms): %d / %d  (%.1f%%)" %
           (s0, r, 100 * s0 / r if r else 0.0))
     print("  -> div = 0 at a node means nothing is asserted there that is not sourced or a recorded miss.")

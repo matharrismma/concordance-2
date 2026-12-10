@@ -6,9 +6,9 @@ packing factor and an elastic strain. MERGE-writes through chains.merge_seed.
     PYTHONPATH=src python tools/seed_materials_science.py [--check]
 """
 from __future__ import annotations
-import json, os, sys
+import os, sys
 from pathlib import Path
-from typing import Dict, List
+from typing import List
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))

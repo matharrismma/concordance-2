@@ -38,13 +38,11 @@ source = ["src/concordance"]
 branch = true
 
 [tool.ruff]
-# The CI lint gate (`ruff check src tools tests`, .github/workflows/ci.yml). It fails ONLY on
-# what is unambiguously broken — never on style. `select` replaces ruff's default rule set
-# wholesale, so everything not listed here is ignored.
-#   E9  syntax errors / unreadable files
-#   F63 misuse: `is` with a literal, comparing to a constant, assert on a tuple
-#   F7  misplaced statements: break/continue outside a loop, return/yield outside a function
-#   F82 undefined names
+# The CI lint gate (`ruff check src tools tests`, .github/workflows/ci.yml): what is broken or dead, never style.
+#   E9    syntax errors / unreadable files
+#   F     pyflakes: undefined names, unused imports and variables, repeated keys, misused comparisons
+#   B005  .strip("www.") and its kin, which strip letters and not the word
+#   B033  a set that names an item twice
 [tool.ruff.lint]
-select = ["E9", "F63", "F7", "F82"]
+select = ["E9", "F", "B005", "B033"]
 ignore = []

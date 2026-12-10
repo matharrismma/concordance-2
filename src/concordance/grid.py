@@ -404,7 +404,6 @@ ALIASES: Dict[str, str] = {
 _RETAG_V2: Dict[str, FrozenSet[str]] = {
     # Cluster: [reasoning] only — 8 domains
     "combinatorics":                       frozenset({"conservation_balance"}),
-    "statistics":                          frozenset({"conservation_balance"}),
     "statistics_pvalue":                   frozenset({"conservation_balance", "time_sequence"}),
     "statistics_multiple_comparisons":     frozenset({"conservation_balance", "authority_trust"}),
     "statistics_confidence_interval":      frozenset({"conservation_balance", "time_sequence"}),

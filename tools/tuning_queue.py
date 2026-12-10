@@ -17,7 +17,6 @@ is changed here. Run with CONCORDANCE_DECORR=off so the raw sources show.
 from __future__ import annotations
 
 import argparse
-import os
 import sys
 from pathlib import Path
 
@@ -49,7 +48,6 @@ def run(n_tris=10, show_all=False):
     from concordance import domain_resolver as DR
     DR._build()
     idx = DR._INDEX
-    ndom = len(DR._DOMAINS)
     src = _sources()
 
     pref_sum, pref_cnt, _ = HP.collect()
@@ -70,7 +68,6 @@ def run(n_tris=10, show_all=False):
 
     rows = []
     for (a, b), impact in sorted(pairs.items(), key=lambda kv: -kv[1]):
-        sa, sb = set(idx), set(idx)  # placeholder
         shared = [p for p, doms in idx.items() if a in doms and b in doms]
         for p in shared:
             doms = idx[p]

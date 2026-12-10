@@ -320,7 +320,6 @@ def checksum_of_total(*, base_dir: Optional[Path] = None) -> Dict[str, Any]:
     is sha256 over every content hash, sorted, newline-joined: it changes if any seal is added, removed, or
     (because a record's name is its own hash) altered. Recompute it anywhere and compare; the total is one
     re-checkable number. Deterministic, stdlib, no corpus."""
-    import hashlib
     hashes = sorted(list_hashes(base_dir=base_dir))
     root = hashlib.sha256("\n".join(hashes).encode("utf-8")).hexdigest()
     return {"root": root, "count": len(hashes),

@@ -182,7 +182,6 @@ def serve(dev_path: Optional[str] = None, on_message=None, channel_index: int = 
     is called with a verify_wire() result for every fully-reassembled inbound post.
     """
     try:
-        import meshtastic
         import meshtastic.serial_interface as _serial
         from pubsub import pub
     except Exception as e:  # noqa: BLE001
