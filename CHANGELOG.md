@@ -103,6 +103,13 @@ A review of both public sites and of what shipped since 2026-12-08, for gaps and
 - A card page's structured data is JSON. It was written with HTML's escapes, which a script's reader does not undo, so
   no crawler could parse it. The decks are counted again only when the library changes, not at every request.
 
+- Both engines, side by side. `tools/two_engines.py` runs this checker and Concordance-V3 in one process over 1,334
+  questions and names every difference, and `tests/test_two_engines.py` holds them together while the checker here
+  retires into V3. 47 questions about a word's sound, its origin or its Strong's number are answered here alone, and
+  have to be settled first. The `core` extra installs V3 at one exact commit. Nothing that serves calls it yet.
+
+- `/health` answers HEAD, which is how uptime monitors ask; it said 501.
+
 ## 2026-12-09
 
 - The desk's "Who we are" opens the page itself on both faces. On .com, Caddy sends `/about.html` on to the proof
