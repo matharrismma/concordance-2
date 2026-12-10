@@ -416,6 +416,7 @@ test_traveler_chain.py
 test_tree_of_life.py
 test_trust_kernel_edges.py
 test_tv.py
+test_two_engines.py
 test_unchecked.py
 test_unchecked_route.py
 test_undefined_refused.py
