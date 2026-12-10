@@ -5,7 +5,7 @@
 > living references are [`ARCHITECTURE.md`](ARCHITECTURE.md), [`WORLD.md`](WORLD.md),
 > [`REMAINING.md`](REMAINING.md) and the umbrella issue
 > (https://github.com/matharrismma/concordance-2/issues/8). Pages named below that were retired in the
-> cut of 2026-08-05 are annotated inline; `_RETIRED` in `web/api.py` is the authority.
+> cut of 2026-08-05 are annotated inline; `RETIRED` in `web/addresses.py` is the authority.
 
 Matt, 2026-07-28: "Prioritize what we build now and what we add in our master architecture
 plan. This will be our living document of every aspect of the project and our plans.

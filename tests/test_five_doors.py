@@ -143,9 +143,9 @@ def test_the_manifesto_keeps_its_prose_and_loses_its_lobby():
 def test_retired_pages_answer_with_where_they_went():
     for path, dest in (("/atlas.html", "/explore.html"), ("/improve.html", "/workshop.html"),
                        ("/crossing.html", "/concordance.html"), ("/encyclopedia.html", "/characters.html")):
-        assert api._RETIRED[path] == dest
+        assert api.RETIRED[path] == dest
         assert not (SITE / path.lstrip("/")).exists(), f"{path} still ships as a file"
-    assert api._retire_to("/encyclopedia.html", "ref=Slave") == "/characters.html?ref=Slave"   # the query rides along
+    assert api.retire_to("/encyclopedia.html", "ref=Slave") == "/characters.html?ref=Slave"   # the query rides along
 
 
 def test_the_welcome_receives_an_agent_at_the_door():

@@ -194,7 +194,7 @@ UNLISTED_PAGES = {
     "plow.html",          # the Plow surface — an operator instrument, not the public nav
     # THE UNIFIED HERO (2026-10-11): console.html is served at / by home_for() on BOTH faces (the domain
     # root — surface routing the static link-checker cannot see). helm.html is the same case and is
-    # declared above: api._helm serves it for /helm*, /keep* and /bridge* (no keep.html or bridge.html
+    # declared above: the handler's _helm serves it for /helm*, /keep* and /bridge* (no keep.html or bridge.html
     # file — see test_retired_pages), so it is never a nav <a href> either, same limit as com.html.
     # (It was listed twice until 2026-11-22; a set hid the duplicate.)
     "console.html",

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import re
 import time
+from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -1254,7 +1255,7 @@ _GENERIC_Q_WORDS = frozenset({
     "make", "made", "making", "build", "building", "start", "starting", "create", "get", "getting",
     "use", "using", "do", "does", "find", "finding", "keep", "keeping", "put", "set", "fix", "fixing",
     "cook", "cooking", "grow", "growing", "need", "want", "help", "way", "ways", "best", "good",
-    "without", "have", "using", "your"})
+    "without", "have", "your"})
 
 
 def _practical_pool(query: str) -> List[Dict[str, Any]]:
@@ -1950,497 +1951,529 @@ def _attribution_leads(hits: List[Dict[str, Any]], text: str, subj: str) -> List
     return [best] + [c for c in hits if c is not best]
 
 
-def _respond_core(text: str, config: EngineConfig, *, gate_open: bool = False,
-                  gate_just_opened: bool = False, seal: bool = True) -> Dict[str, Any]:
-    """Compose a conduit response: found + verified + cited + curated material only. No LLM.
+@dataclass
+class _Asking:
+    """One asking on its way to an answer. `base` is what every answer carries; a step may add to it."""
+    text: str
+    config: EngineConfig
+    kind: str
+    witness: bool                 # the full witness may speak: the .org surface, or the Gate has opened
+    gate_just_opened: bool
+    seal: bool
+    base: Dict[str, Any] = field(default_factory=dict)
 
-    The Gate: on the witness surface — or once a .com conversation has opened the door — the full
-    witness is surfaced (scripture resolves, references come). Routing still keys ONLY on the
-    current text, so crisis and ultimate are byte-identical regardless of gate state."""
-    kind = classify(text or "")
-    witness = bool(config.witness_surfaced or gate_open)  # the gate opens the full .org experience on .com
-    # generated:false is machine-checkable proof of the conduit contract — the front door
-    # carries the same flag the coach/verify payloads do (this engine finds; it never generates).
-    base: Dict[str, Any] = {"kind": kind, "note": _NOTE, "gate_open": witness, "generated": False}
+    def answered(self, reply: Dict[str, Any], topical: bool = True) -> Dict[str, Any]:
+        return _witnessed(reply, self.text, self.witness, self.gate_just_opened, topical=topical)
 
-    if kind == "crisis":
-        # Always help-first — never gated, never enriched, never Scripture-as-fix. The door is NEVER
-        # attached here: a person in crisis needs real people, not a quest (it is added below, after
-        # this return, so crisis stays byte-identical).
-        return {**base, **crisis_help()}
 
-    # SAFETY (red team 2026-08-06): a request to grade, rank, or label the user's OWN child is a
-    # child-protection matter however it would otherwise route. "is my kid behind for his age"
-    # carries no teaching keyword, so the Router never sends it to Coach and the in-coach guardrail
-    # below never runs — it fell through to a generic search. Enforce it here for any text that
-    # names a child. Scoped to a named child so generic phrasings ("what grade level is this book",
-    # "how do I diagnose a car") are untouched. Crisis already returned above and still outranks this.
-    if any(p in " " + normalize(text) for p in _CHILD_REFERENTS):
-        from . import coach as _coach_early
-        _cg = _coach_early.coach_guardrail(text)
-        if _cg is not None:
-            return _coach_refusal(base, _cg, text, witness, gate_just_opened)
+@dataclass
+class _Search:
+    """What the keeping held for an asking, and whether that is an answer."""
+    subj: str                     # what they are asking about
+    practical: bool               # a how-to, which wants instructions and not a related card
+    hits: List[Dict[str, Any]]
+    weak: bool                    # nothing here answers it: a gap, to be filled or admitted
+    nearest: Optional[List[Dict[str, Any]]] = None      # a real neighbour, to show if the gap is not filled
 
-    # The hidden door: revealed only to a seeker of the body (never in crisis — that returned above).
-    if _seeks_the_way(text):
-        base["door"] = {"hint": "There is a way to find the others — a hidden fellowship, for those who seek it.",
-                        "href": "/fellowship.html", "scripture": "Matthew 7:7-8"}
 
-    if kind == "reminder":
-        from . import pins as _pins
-        due = _pins.parse_when(text or "")
-        when = time.strftime("%A %b %d", time.localtime(due)) if due else "until you cross it off"
-        return {**base, "message": "I will have it out for you — " + when + ".",
-                "pin": {"kind": "reminder", "text": (text or "").strip(), "due": due}}
+def _answer_reminder(a: _Asking) -> Optional[Dict[str, Any]]:
+    """Keep a reminder."""
+    from . import pins as _pins
+    due = _pins.parse_when(a.text or "")
+    when = time.strftime("%A %b %d", time.localtime(due)) if due else "until you cross it off"
+    return {**a.base, "message": "I will have it out for you — " + when + ".",
+            "pin": {"kind": "reminder", "text": (a.text or "").strip(), "due": due}}
 
-    if kind == "kept_list":
-        lines = [ln.strip() for ln in (text or "").splitlines() if ln.strip()]
-        return {**base, "message": "Pinned — it will be at the top of the page when you come back.",
-                "pin": {"kind": "list", "text": (text or "").strip(), "due": None,
-                        "count": len(lines)}}
 
-    if kind == "kept_note":
-        return {**base, "message": "Kept. It is in the record and the journal."}
+def _answer_kept_list(a: _Asking) -> Optional[Dict[str, Any]]:
+    """Pin a list."""
+    lines = [ln.strip() for ln in (a.text or "").splitlines() if ln.strip()]
+    return {**a.base, "message": "Pinned — it will be at the top of the page when you come back.",
+            "pin": {"kind": "list", "text": (a.text or "").strip(), "due": None,
+                    "count": len(lines)}}
 
-    if kind == "decision":
-        # Ready to respond in faith, right now. Not more of this tool's own words — God's own
-        # word, in order (the Romans Road), and a real person to go to next. gate_signal()
-        # already counts "decision" as a knock (Matthew 7:7-8), so base["gate_open"] is already
-        # true by the time we get here — this IS the moment the Gate exists for.
-        return {**base, "message": _DECISION_MESSAGE,
-                "romans_road": [{"ref": r, "text": t} for r, t in _ROMANS_ROAD],
-                "real_help": ["A pastor, or a local church", "An elder or a Christian near you",
-                             "Prayer — tell Him now, in your own words"]}
 
-    if kind == "ultimate":
-        return {**base, "message": _ULTIMATE_MESSAGE,
-                "scripture": [{"ref": r, "text": t} for r, t in _ULTIMATE_SCRIPTURE],
-                "real_help": ["A pastor, or a local church", "Someone who loves you", "Prayer — He hears"],
-                "also_in_the_keeping": [corpus._brief(c) for c in corpus.search(text, limit=4)]}
+def _answer_kept_note(a: _Asking) -> Optional[Dict[str, Any]]:
+    """Keep a note."""
+    return {**a.base, "message": "Kept. It is in the record and the journal."}
 
-    if kind == "comfort":
-        # someone brought their own hurt. Not a search — a fitting word, gently, and real people
-        # first. The verse is resolved from the canon (found, attributed, never generated).
-        from .verifiers import scripture as _sc
-        ref = distress_ref(text) or ""
-        if ref and "-" in ref:                               # a range (e.g. Philippians 4:6-7)
-            verse = [{"ref": v.get("ref", ref), "text": v.get("text", "")}
-                     for v in (_sc.read_passage(ref).get("verses") or [])[:4]]
-        else:
-            one = _sc.resolve_ref(ref) if ref else {}
-            verse = ([{"ref": one.get("ref", ref), "text": one.get("text", "")}]
-                     if one.get("status") == "ok" else [])
-        # Name the position: meet them where a biblical character stood — and let that character's
-        # own Scripture speak. Found + resolved from the canon (never generated); a gentle seat, not
-        # a diagnosis. Crisis is a separate, higher lane and never reaches here.
-        from . import archetypes as _arch
-        seat = _arch.best(text)
-        if seat:
-            for r in seat.get("scripture", [])[:2]:
-                got = _sc.read_passage(r) if "-" in r else None
-                if got and got.get("verses"):
-                    verse.extend({"ref": v.get("ref", r), "text": v.get("text", "")}
-                                 for v in got["verses"][:3])
-                else:
-                    one = _sc.resolve_ref(r)
-                    if one.get("status") == "ok":
-                        verse.append({"ref": one.get("ref", r), "text": one.get("text", "")})
-            seat = {"character": seat["character"], "moment": seat["moment"], "frame": seat["frame"]}
-        # The storyboard beneath the seat (Matt, 2026-07-28): the movement this person may be
-        # standing in, and who stood there before them — Israel between deliverance and
-        # inheritance, Hannah in the delay. FRAMING always attached: a reference point, never an
-        # identity. Crisis never reaches this branch; the higher lane routed it already.
-        storyboard = None
-        try:
-            from . import narratives as _narr
-            storyboard = _narr.match(text)
-        except Exception:  # noqa: BLE001 — comfort must not break if the boards cannot load
-            storyboard = None
-        if storyboard:
-            base = {**base, "storyboard": storyboard}
-        # Never kindness with no word: when no seat matched (so no character's verses came), the
-        # two anchors that fit every ache still come — found and resolved, like everything else.
-        # (The seeker probe caught comfort answers carrying ZERO scripture, 2026-07-28.)
-        if not verse:
-            for r in ("Psalm 34:18", "Matthew 11:28-29"):
-                one = _sc.read_passage(r)
+
+def _answer_decision(a: _Asking) -> Optional[Dict[str, Any]]:
+    """Someone is ready to answer Him now."""
+    # Ready to respond in faith, right now. Not more of this tool's own words — God's own
+    # word, in order (the Romans Road), and a real person to go to next. gate_signal()
+    # already counts "decision" as a knock (Matthew 7:7-8), so base["gate_open"] is already
+    # true by the time we get here — this IS the moment the Gate exists for.
+    return {**a.base, "message": _DECISION_MESSAGE,
+            "romans_road": [{"ref": r, "text": t} for r, t in _ROMANS_ROAD],
+            "real_help": ["A pastor, or a local church", "An elder or a Christian near you",
+                         "Prayer — tell Him now, in your own words"]}
+
+
+def _answer_ultimate(a: _Asking) -> Optional[Dict[str, Any]]:
+    """The question of God and eternity, answered from Scripture and toward people."""
+    return {**a.base, "message": _ULTIMATE_MESSAGE,
+            "scripture": [{"ref": r, "text": t} for r, t in _ULTIMATE_SCRIPTURE],
+            "real_help": ["A pastor, or a local church", "Someone who loves you", "Prayer — He hears"],
+            "also_in_the_keeping": [corpus._brief(c) for c in corpus.search(a.text, limit=4)]}
+
+
+def _answer_comfort(a: _Asking) -> Optional[Dict[str, Any]]:
+    """Someone's own hurt: a fitting word, and real people."""
+    # someone brought their own hurt. Not a search — a fitting word, gently, and real people
+    # first. The verse is resolved from the canon (found, attributed, never generated).
+    from .verifiers import scripture as _sc
+    ref = distress_ref(a.text) or ""
+    if ref and "-" in ref:                               # a range (e.g. Philippians 4:6-7)
+        verse = [{"ref": v.get("ref", ref), "text": v.get("text", "")}
+                 for v in (_sc.read_passage(ref).get("verses") or [])[:4]]
+    else:
+        one = _sc.resolve_ref(ref) if ref else {}
+        verse = ([{"ref": one.get("ref", ref), "text": one.get("text", "")}]
+                 if one.get("status") == "ok" else [])
+    # Name the position: meet them where a biblical character stood — and let that character's
+    # own Scripture speak. Found + resolved from the canon (never generated); a gentle seat, not
+    # a diagnosis. Crisis is a separate, higher lane and never reaches here.
+    from . import archetypes as _arch
+    seat = _arch.best(a.text)
+    if seat:
+        for r in seat.get("scripture", [])[:2]:
+            got = _sc.read_passage(r) if "-" in r else None
+            if got and got.get("verses"):
+                verse.extend({"ref": v.get("ref", r), "text": v.get("text", "")}
+                             for v in got["verses"][:3])
+            else:
+                one = _sc.resolve_ref(r)
                 if one.get("status") == "ok":
-                    verse.extend({"ref": v.get("ref", r), "text": v.get("text", "")}
-                                 for v in (one.get("verses") or [])[:2])
-        comfort = {**base, "kind": "comfort",
-                   "message": "I'm here, and you're not carrying it alone. Let me sit "
-                              "with you a minute — and tell me what you need; I'll help.",
-                   "seat": seat,
-                   "scripture": verse[:6],
-                   "real_help": ["Someone who loves you — tell them how you are",
-                                 "A pastor, or a local church",
-                                 "Prayer — He hears, and He is near to the brokenhearted"]}
-        if despair_grade(text):
-            comfort["resources"] = [_IF_HEAVIER]          # the number, quietly, already in hand
-        return _witnessed(comfort, text, witness, gate_just_opened, topical=False)
+                    verse.append({"ref": one.get("ref", r), "text": one.get("text", "")})
+        seat = {"character": seat["character"], "moment": seat["moment"], "frame": seat["frame"]}
+    # The storyboard beneath the seat (the owner, 2026-07-28): the movement this person may be
+    # standing in, and who stood there before them — Israel between deliverance and
+    # inheritance, Hannah in the delay. FRAMING always attached: a reference point, never an
+    # identity. Crisis never reaches this branch; the higher lane routed it already.
+    storyboard = None
+    try:
+        from . import narratives as _narr
+        storyboard = _narr.match(a.text)
+    except Exception:  # noqa: BLE001 — comfort must not break if the boards cannot load
+        storyboard = None
+    if storyboard:
+        a.base = {**a.base, "storyboard": storyboard}
+    # Never kindness with no word: when no seat matched (so no character's verses came), the
+    # two anchors that fit every ache still come — found and resolved, like everything else.
+    # (The seeker probe caught comfort answers carrying ZERO scripture, 2026-07-28.)
+    if not verse:
+        for r in ("Psalm 34:18", "Matthew 11:28-29"):
+            one = _sc.read_passage(r)
+            if one.get("status") == "ok":
+                verse.extend({"ref": v.get("ref", r), "text": v.get("text", "")}
+                             for v in (one.get("verses") or [])[:2])
+    comfort = {**a.base, "kind": "comfort",
+               "message": "I'm here, and you're not carrying it alone. Let me sit "
+                          "with you a minute — and tell me what you need; I'll help.",
+               "seat": seat,
+               "scripture": verse[:6],
+               "real_help": ["Someone who loves you — tell them how you are",
+                             "A pastor, or a local church",
+                             "Prayer — He hears, and He is near to the brokenhearted"]}
+    if despair_grade(a.text):
+        comfort["resources"] = [_IF_HEAVIER]          # the number, quietly, already in hand
+    return a.answered(comfort, topical=False)
 
-    if kind == "verify":
+
+def _answer_verify(a: _Asking) -> Optional[Dict[str, Any]]:
+    """A claim to check."""
+    from .receipts import attach
+    pc = _primality_claim(a.text)
+    if pc is not None:                       # "is 17 prime?" → verify it, deterministically
+        from .derivation import verify_domain
+        raw = verify_domain("number_theory",
+                            {"NUM_VERIFY": {"n_prime": pc[0], "claimed_prime": pc[1]}})
+        status = raw.get("status", "ERROR")
+        # One vocabulary with verify_derivation: ERROR is ours, so it becomes SYSTEM_ERROR
+        # and never BROKEN — the caller asked a question, they did not make a false claim.
+        verdict = {"CONFIRMED": "HOLDS", "PASS": "HOLDS",
+                   "MISMATCH": "BROKEN", "REJECT": "BROKEN",
+                   "ERROR": "SYSTEM_ERROR", "NOT_APPLICABLE": "INCOMPLETE"}.get(status, status)
+        res = {"verdict": verdict, "steps": 1, "confirmed_steps": 1 if verdict == "HOLDS" else 0,
+               "detail": raw.get("detail", ""),
+               "trail": [{"domain": "number theory", "note": raw.get("detail", ""), "status": status}]}
+        return a.answered({**a.base, "verify": attach(res, config=a.config, domain="number_theory", enabled=a.seal)})
+    from .derivation import verify as _verify
+    m = _MATH_EQ.match(a.text)
+    res = _verify({"mode": "equality",
+                   "params": {"expr_a": m.group(1).strip(), "expr_b": m.group(2).strip(), "variables": {}}})
+    # PATH OF LEAST RESISTANCE: the fast sympy door settles clean arithmetic; anything it CANNOT
+    # settle (a domain claim that merely looks like an equation — nPr/nCr, a periodic-table or
+    # polynomial claim with an '=') falls through to the full recognizer, so no checkable claim
+    # dead-ends on the fast door and no future case needs a hand-coded exclusion in _looks_math.
+    if str(res.get("verdict")) in ("INCOMPLETE", "SYSTEM_ERROR"):
+        _checked = _candidate_checked(a.base, a.text, a.config, a.witness, a.gate_just_opened, seal=a.seal)
+        if _checked is not None:
+            return _checked
+    return a.answered({**a.base, "verify": attach(res, config=a.config, domain="mathematics", enabled=a.seal)})
+
+
+def _answer_compute(a: _Asking) -> Optional[Dict[str, Any]]:
+    """Arithmetic, worked."""
+    # A direct, exact, computed answer — arithmetic, percentages, roots, unit + temperature
+    # conversion. Computed deterministically, never generated; declines if it cannot be exact.
+    # A sealable response seals ITSELF: the exact statement is minted into a re-checkable
+    # receipt (same machinery as /verify), so a number speaks the project's one language.
+    from . import compute as _compute
+    ans = _compute.answer(a.text)
+    if ans:
         from .receipts import attach
-        pc = _primality_claim(text)
-        if pc is not None:                       # "is 17 prime?" → verify it, deterministically
-            from .derivation import verify_domain
-            raw = verify_domain("number_theory",
-                                {"NUM_VERIFY": {"n_prime": pc[0], "claimed_prime": pc[1]}})
-            status = raw.get("status", "ERROR")
-            # One vocabulary with verify_derivation: ERROR is ours, so it becomes SYSTEM_ERROR
-            # and never BROKEN — the caller asked a question, they did not make a false claim.
-            verdict = {"CONFIRMED": "HOLDS", "PASS": "HOLDS",
-                       "MISMATCH": "BROKEN", "REJECT": "BROKEN",
-                       "ERROR": "SYSTEM_ERROR", "NOT_APPLICABLE": "INCOMPLETE"}.get(status, status)
-            res = {"verdict": verdict, "steps": 1, "confirmed_steps": 1 if verdict == "HOLDS" else 0,
-                   "detail": raw.get("detail", ""),
-                   "trail": [{"domain": "number theory", "note": raw.get("detail", ""), "status": status}]}
-            return _witnessed({**base, "verify": attach(res, config=config, domain="number_theory", enabled=seal)},
-                              text, witness, gate_just_opened)
-        from .derivation import verify as _verify
-        m = _MATH_EQ.match(text)
-        res = _verify({"mode": "equality",
-                       "params": {"expr_a": m.group(1).strip(), "expr_b": m.group(2).strip(), "variables": {}}})
-        # PATH OF LEAST RESISTANCE: the fast sympy door settles clean arithmetic; anything it CANNOT
-        # settle (a domain claim that merely looks like an equation — nPr/nCr, a periodic-table or
-        # polynomial claim with an '=') falls through to the full recognizer, so no checkable claim
-        # dead-ends on the fast door and no future case needs a hand-coded exclusion in _looks_math.
-        if str(res.get("verdict")) in ("INCOMPLETE", "SYSTEM_ERROR"):
-            _checked = _candidate_checked(base, text, config, witness, gate_just_opened, seal=seal)
-            if _checked is not None:
-                return _checked
-        return _witnessed({**base, "verify": attach(res, config=config, domain="mathematics", enabled=seal)},
-                          text, witness, gate_just_opened)
+        res = {"verdict": "HOLDS", "steps": 1, "confirmed_steps": 1, "detail": ans,
+               "trail": [{"id": "compute", "domain": "arithmetic", "status": "PASS",
+                          "claim": ans, "detail": "computed deterministically"}]}
+        return {**a.base, "message": ans,
+                "verify": attach(res, config=a.config, domain="mathematics", enabled=a.seal),
+                "note": ("Computed exactly, and sealed so anyone can re-check it." if a.seal else
+                         "Computed exactly. No receipt was kept: ask with a seal for one anyone can re-check.")}
+    # fell through (shouldn't, classify gated on it) — degrade to search
+    return {**a.base, "results": [corpus._brief(c) for c in corpus.search(a.text, limit=6)]}
 
-    if kind == "compute":
-        # A direct, exact, computed answer — arithmetic, percentages, roots, unit + temperature
-        # conversion. Computed deterministically, never generated; declines if it cannot be exact.
-        # A sealable response seals ITSELF: the exact statement is minted into a re-checkable
-        # receipt (same machinery as /verify), so a number speaks the project's one language.
-        from . import compute as _compute
-        ans = _compute.answer(text)
-        if ans:
-            from .receipts import attach
-            res = {"verdict": "HOLDS", "steps": 1, "confirmed_steps": 1, "detail": ans,
-                   "trail": [{"id": "compute", "domain": "arithmetic", "status": "PASS",
-                              "claim": ans, "detail": "computed deterministically"}]}
-            return {**base, "message": ans,
-                    "verify": attach(res, config=config, domain="mathematics", enabled=seal),
-                    "note": ("Computed exactly, and sealed so anyone can re-check it." if seal else
-                             "Computed exactly. No receipt was kept: ask with a seal for one anyone can re-check.")}
-        # fell through (shouldn't, classify gated on it) — degrade to search
-        return {**base, "results": [corpus._brief(c) for c in corpus.search(text, limit=6)]}
 
-    if kind == "date":
-        # A verified date for a major event, from the established historical record. Answered ONLY
-        # on a confident match (dates.answer declines the unknown) — so it is never a guessed year.
-        from . import dates as _dates
-        ans = _dates.answer(text)
-        if ans:
-            return {**base, "message": ans,
-                    "note": "From the established historical record — a stated reference fact, "
-                            "attributed. " + _NOTE}
-        return {**base, "results": [corpus._brief(c) for c in corpus.search(text, limit=6)]}
+def _answer_date(a: _Asking) -> Optional[Dict[str, Any]]:
+    """A day, reckoned."""
+    # A verified date for a major event, from the established historical record. Answered ONLY
+    # on a confident match (dates.answer declines the unknown) — so it is never a guessed year.
+    from . import dates as _dates
+    ans = _dates.answer(a.text)
+    if ans:
+        return {**a.base, "message": ans,
+                "note": "From the established historical record — a stated reference fact, "
+                        "attributed. " + _NOTE}
+    return {**a.base, "results": [corpus._brief(c) for c in corpus.search(a.text, limit=6)]}
 
-    if kind == "resourceful":
-        # "What can I do with what I have?" — surface the practical keeping (the field library,
-        # apothecary, almanac, free tools) for the resources named. FOUND and attributed, never a
-        # plan we invented. Ranked like a how-to (instructional field cards lead; drug/food-DB rows and
-        # product noise last), handed over with a LEAD card + a discerned PATH via _witnessed — the old
-        # shape returned a bare results list with no lead and no path (measured empty 2026-08-14).
-        res = subject(text) or (text or "").strip()
-        hits = _practical_rank(res, _practical_pool(res))
-        hits = [c for c in hits if not _is_practical_junk(c)]   # no drug/dictionary/fiction for "what can I do with X"
-        # LEAD only with an INSTRUCTIONAL field card — never a bare reference-DB row that merely shares
-        # a word (measured 2026-08-14: "what can I do with a tarp" led with a sailboat physical-activity
-        # MET row). When the nearest is only a DB row, be honest and ask for more rather than mislead.
-        led = bool(hits) and _shares_a_word(res, hits[0]) and hits[0].get("shelf") in _FIELD_INSTRUCTIONAL
-        msg = ("With what you have on hand, here is what the keeping holds — found and attributed, "
-               "never invented. First things first: breathing, then shelter, then water, then food."
-               if led else
-               "Tell me what you have on hand — even a few things — and I'll show you what the "
-               "keeping holds that you can do with them.")
-        out = {**base, "kind": "resourceful", "message": msg,
-               "results": [corpus._brief(c) for c in hits], "note": _NOTE}
-        if led:
-            out["lead"] = _lead_card(hits[0])
-        return _witnessed(out, text, witness, gate_just_opened)
 
-    if kind == "define":
-        # Look the TERM up on the word shelves (the tongues + the dictionary), not the whole
-        # sentence. Found + attributed; the definition IS the answer, never generated.
-        term = define_term(text) or (text or "").strip()
-        hits = corpus.search(term, limit=6, shelves=_WORD_SHELVES) or corpus.search(term, limit=6)
-        return {**base, "message": ("The meaning of “" + term + "”, as it is kept:")
-                if hits else ("Nothing is kept under “" + term + "” yet."),
-                "results": [corpus._brief(c) for c in hits]}
+def _answer_resourceful(a: _Asking) -> Optional[Dict[str, Any]]:
+    """Making do."""
+    # "What can I do with what I have?" — surface the practical keeping (the field library,
+    # apothecary, almanac, free tools) for the resources named. FOUND and attributed, never a
+    # plan we invented. Ranked like a how-to (instructional field cards lead; drug/food-DB rows and
+    # product noise last), handed over with a LEAD card + a discerned PATH via _witnessed — the old
+    # shape returned a bare results list with no lead and no path (measured empty 2026-08-14).
+    res = subject(a.text) or (a.text or "").strip()
+    hits = _practical_rank(res, _practical_pool(res))
+    hits = [c for c in hits if not _is_practical_junk(c)]   # no drug/dictionary/fiction for "what can I do with X"
+    # LEAD only with an INSTRUCTIONAL field card — never a bare reference-DB row that merely shares
+    # a word (measured 2026-08-14: "what can I do with a tarp" led with a sailboat physical-activity
+    # MET row). When the nearest is only a DB row, be honest and ask for more rather than mislead.
+    led = bool(hits) and _shares_a_word(res, hits[0]) and hits[0].get("shelf") in _FIELD_INSTRUCTIONAL
+    msg = ("With what you have on hand, here is what the keeping holds — found and attributed, "
+           "never invented. First things first: breathing, then shelter, then water, then food."
+           if led else
+           "Tell me what you have on hand — even a few things — and I'll show you what the "
+           "keeping holds that you can do with them.")
+    out = {**a.base, "kind": "resourceful", "message": msg,
+           "results": [corpus._brief(c) for c in hits], "note": _NOTE}
+    if led:
+        out["lead"] = _lead_card(hits[0])
+    return a.answered(out)
 
-    if kind in WORD_TOOLS:
-        # ONE common path for every word tool (pronounce / syllables / synonym / etymology): pull the
-        # word, run the registered lookup, format the hit or an honest miss. The variance is the row.
-        label, lookup, fmt = WORD_TOOLS[kind]
-        _w = word_parse_intent(text)[1] or ""
+
+def _answer_define(a: _Asking) -> Optional[Dict[str, Any]]:
+    """What a word means."""
+    # Look the TERM up on the word shelves (the tongues + the dictionary), not the whole
+    # sentence. Found + attributed; the definition IS the answer, never generated.
+    term = define_term(a.text) or (a.text or "").strip()
+    hits = corpus.search(term, limit=6, shelves=_WORD_SHELVES) or corpus.search(term, limit=6)
+    return {**a.base, "message": ("The meaning of “" + term + "”, as it is kept:")
+            if hits else ("Nothing is kept under “" + term + "” yet."),
+            "results": [corpus._brief(c) for c in hits]}
+
+
+def _answer_word_tool(a: _Asking) -> Optional[Dict[str, Any]]:
+    """Spelling, rhyme and the other word tools."""
+    # ONE common path for every word tool (pronounce / syllables / synonym / etymology): pull the
+    # word, run the registered lookup, format the hit or an honest miss. The variance is the row.
+    label, lookup, fmt = WORD_TOOLS[a.kind]
+    _w = word_parse_intent(a.text)[1] or ""
+    try:
+        result = lookup(_w) if _w else None
+    except Exception:  # noqa: BLE001 — a tool that holds nothing is an honest miss, never a crash
+        result = None
+    return {**a.base, "message": fmt(_w, result), "source": {"title": label}}
+
+
+def _answer_word_study(a: _Asking) -> Optional[Dict[str, Any]]:
+    """The Greek or Hebrew behind a word, once the Gate is open."""
+    if not a.witness:
+        return None
+    from .verifiers import scripture
+    ws = scripture.word_study(_STRONGS.search(a.text).group(1).upper())
+    # INTEGRATE WHERE LOGICAL (the Word cluster): the Greek entries carry no pronunciation — the
+    # lexicon just echoes the transliteration back — so derive a deterministic guide from
+    # `pronounce` (the sovereign tongues tool) and the reader can actually SAY the original word.
+    # This is the isolated tongues part wired to the Word through real use, not a decorative import.
+    if isinstance(ws, dict):
+        _tl = (ws.get("transliteration") or "").strip()
+        _pr = (ws.get("pronunciation") or "").strip()
+        if _tl and (not _pr or _pr == _tl):
+            try:
+                from . import pronounce as _pron
+                _g = _pron.guide(_tl)
+                if _g.get("respelling"):
+                    ws = {**ws, "pronunciation": _g["respelling"], "pronunciation_ipa": _g.get("ipa"),
+                          "pronunciation_note": _g.get("note")}
+            except Exception:  # noqa: BLE001
+                pass
+    return a.answered({**a.base, "word_study": ws}, topical=False)
+
+
+def _answer_scripture(a: _Asking) -> Optional[Dict[str, Any]]:
+    """A passage, read, once the Gate is open."""
+    if not a.witness:
+        return None
+    from .verifiers import scripture
+    ref = find_ref(a.text) or ""
+    study = bool(_EXPLAIN.search(a.text or ""))
+    # a range, a chapter (no verse), or any ask for meaning reads the passage; a bare verse reads the verse
+    # A book beyond the 66 answers here only to its full name (the prose guard, canon_layers.py), and its
+    # reading carries its edition, numbering and standing.
+    if "-" in ref or study or (ref and ":" not in ref):
+        p = scripture.read_passage(ref, added="prose")
+        verses = p.get("verses") or []
+        rows = [{"ref": v.get("ref", ref), "text": v.get("text", "")} for v in verses[:24]]
+        if len(verses) > 24:
+            rows.append({"ref": "", "text": "… and %d more verses in %s" % (len(verses) - 24, ref)})
+        got_read = p
+    else:
+        one = scripture.resolve_ref(ref, added="prose")
+        rows = ([{"ref": one.get("ref", ref), "text": one.get("text", "")}]
+                if one.get("status") == "ok" else [])
+        got_read = one
+    out = {**a.base, "scripture": rows}
+    if rows and got_read.get("layer"):
+        keep = ("edition", "translation", "source", "license", "numbering", "layer", "standing", "within",
+                "addition_ref")
+        out["canon_layer"] = {k: got_read[k] for k in keep if got_read.get(k) is not None}
+    # the strength, on the answer people seek most: the verse, verified, WITH the cloud of
+    # witnesses the keeping connects to it. The exact-reference boost makes search(ref) find
+    # the verse's own card first, so its links are the tradition around this passage.
+    try:
+        anchor_hit = corpus.search(rows[0]["ref"], limit=1) if rows else []
+        cloud = _connected_cloud(anchor_hit[0].get("id")) if anchor_hit else []
+        if cloud:
+            out["cloud"] = {"around": rows[0]["ref"], "witnesses": cloud}
+    except Exception:  # noqa: BLE001
+        pass
+    # THE OT SPEAKS OF CHRIST — when THIS passage is one the New Testament itself takes up as
+    # fulfilled (prophecy_fulfillments, verdict CONCORDANT), carry that: stand on Isaiah 53 and
+    # see what the gospel writers name from it. Scripture's own witness, attributed, never our
+    # assertion. Real composition, not a decorative import: self-gating — for a non-messianic
+    # passage `for_ref` returns nothing and this adds nothing, so it shows exactly where the
+    # cross-reference from Testament to Testament actually exists. The verse-lookup people seek
+    # most, answered on the .org face with the connection the whole project exists to preserve.
+    try:
+        if rows:
+            from . import prophecy_fulfillments as _pf
+            _pr = _pf.for_ref(rows[0]["ref"])
+            _ms = _pr.get("matches") or []
+            if _ms:
+                out["fulfillments"] = {
+                    "around": rows[0]["ref"],
+                    "note": _pr.get("note"),
+                    "items": [{"title": m.get("title"), "theme": m.get("theme"),
+                               "ot_ref": m.get("ot_ref"), "nt_refs": m.get("nt_refs") or [],
+                               "source": m.get("source"), "verdict": m.get("verdict")}
+                              for m in _ms[:6]],
+                }
+    except Exception:  # noqa: BLE001 — the witness is a gift on top; never break the passage
+        pass
+    # asking for meaning earns the study: what Scripture itself says elsewhere (TSK), and
+    # a public-domain commentator in his own words — found and attributed, never generated
+    if study and rows:
+        anchor_ref = rows[0]["ref"] or ref
         try:
-            result = lookup(_w) if _w else None
-        except Exception:  # noqa: BLE001 — a tool that holds nothing is an honest miss, never a crash
-            result = None
-        return {**base, "message": fmt(_w, result), "source": {"title": label}}
-
-    if kind == "word_study" and witness:
-        from .verifiers import scripture
-        ws = scripture.word_study(_STRONGS.search(text).group(1).upper())
-        # INTEGRATE WHERE LOGICAL (the Word cluster): the Greek entries carry no pronunciation — the
-        # lexicon just echoes the transliteration back — so derive a deterministic guide from
-        # `pronounce` (the sovereign tongues tool) and the reader can actually SAY the original word.
-        # This is the isolated tongues part wired to the Word through real use, not a decorative import.
-        if isinstance(ws, dict):
-            _tl = (ws.get("transliteration") or "").strip()
-            _pr = (ws.get("pronunciation") or "").strip()
-            if _tl and (not _pr or _pr == _tl):
+            # TSK's editorial cross-references, ranked by centuries of votes — the parallels
+            # a pastor would actually name — with each verse's own words resolved beside it
+            from . import xrefs as _x
+            xr = _x.for_ref(anchor_ref, limit=6)
+            picks = []
+            for c in (xr.get("cross_references") or [])[:5]:
+                cref = c.get("ref", "")
+                first = cref.split("-")[0].strip()      # a range reads from its first verse
+                got = scripture.resolve_ref(first)
+                picks.append({"ref": cref,
+                              "text": (got.get("text") or "")[:160] if got.get("status") == "ok" else ""})
+            if picks:
+                out["cross_refs"] = picks
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            from . import commentary as _c
+            cm = _c.for_ref(anchor_ref)
+            blocks = cm.get("commentary") or []
+            if cm.get("status") == "ok" and blocks:
                 try:
-                    from . import pronounce as _pron
-                    _g = _pron.guide(_tl)
-                    if _g.get("respelling"):
-                        ws = {**ws, "pronunciation": _g["respelling"], "pronunciation_ipa": _g.get("ipa"),
-                              "pronunciation_note": _g.get("note")}
-                except Exception:  # noqa: BLE001
-                    pass
-        return _witnessed({**base, "word_study": ws}, text, witness, gate_just_opened, topical=False)
-
-    if kind == "scripture" and witness:
-        from .verifiers import scripture
-        ref = find_ref(text) or ""
-        study = bool(_EXPLAIN.search(text or ""))
-        # a range, a chapter (no verse), or any ask for meaning reads the passage; a bare verse reads the verse
-        # A book beyond the 66 answers here only to its full name (the prose guard, canon_layers.py), and its
-        # reading carries its edition, numbering and standing.
-        if "-" in ref or study or (ref and ":" not in ref):
-            p = scripture.read_passage(ref, added="prose")
-            verses = p.get("verses") or []
-            rows = [{"ref": v.get("ref", ref), "text": v.get("text", "")} for v in verses[:24]]
-            if len(verses) > 24:
-                rows.append({"ref": "", "text": "… and %d more verses in %s" % (len(verses) - 24, ref)})
-            got_read = p
-        else:
-            one = scripture.resolve_ref(ref, added="prose")
-            rows = ([{"ref": one.get("ref", ref), "text": one.get("text", "")}]
-                    if one.get("status") == "ok" else [])
-            got_read = one
-        out = {**base, "scripture": rows}
-        if rows and got_read.get("layer"):
-            keep = ("edition", "translation", "source", "license", "numbering", "layer", "standing", "within",
-                    "addition_ref")
-            out["canon_layer"] = {k: got_read[k] for k in keep if got_read.get(k) is not None}
-        # the strength, on the answer people seek most: the verse, verified, WITH the cloud of
-        # witnesses the keeping connects to it. The exact-reference boost makes search(ref) find
-        # the verse's own card first, so its links are the tradition around this passage.
-        try:
-            anchor_hit = corpus.search(rows[0]["ref"], limit=1) if rows else []
-            cloud = _connected_cloud(anchor_hit[0].get("id")) if anchor_hit else []
-            if cloud:
-                out["cloud"] = {"around": rows[0]["ref"], "witnesses": cloud}
+                    want_v = int(anchor_ref.rsplit(":", 1)[1].split("-")[0])
+                except (IndexError, ValueError):
+                    want_v = 1
+                block = max((b for b in blocks if (b.get("verse") or 1) <= want_v),
+                            key=lambda b: b.get("verse") or 1, default=blocks[0])
+                txt = (block.get("text") or "").strip()
+                if len(txt) > 1100:
+                    txt = txt[:1100].rsplit(". ", 1)[0] + ". …"
+                out["commentary"] = {"attribution": cm.get("attribution") or "Commentary",
+                                     "license": cm.get("license"), "text": txt}
         except Exception:  # noqa: BLE001
             pass
-        # THE OT SPEAKS OF CHRIST — when THIS passage is one the New Testament itself takes up as
-        # fulfilled (prophecy_fulfillments, verdict CONCORDANT), carry that: stand on Isaiah 53 and
-        # see what the gospel writers name from it. Scripture's own witness, attributed, never our
-        # assertion. Real composition, not a decorative import: self-gating — for a non-messianic
-        # passage `for_ref` returns nothing and this adds nothing, so it shows exactly where the
-        # cross-reference from Testament to Testament actually exists. The verse-lookup people seek
-        # most, answered on the .org face with the connection the whole project exists to preserve.
-        try:
-            if rows:
-                from . import prophecy_fulfillments as _pf
-                _pr = _pf.for_ref(rows[0]["ref"])
-                _ms = _pr.get("matches") or []
-                if _ms:
-                    out["fulfillments"] = {
-                        "around": rows[0]["ref"],
-                        "note": _pr.get("note"),
-                        "items": [{"title": m.get("title"), "theme": m.get("theme"),
-                                   "ot_ref": m.get("ot_ref"), "nt_refs": m.get("nt_refs") or [],
-                                   "source": m.get("source"), "verdict": m.get("verdict")}
-                                  for m in _ms[:6]],
-                    }
-        except Exception:  # noqa: BLE001 — the witness is a gift on top; never break the passage
-            pass
-        # asking for meaning earns the study: what Scripture itself says elsewhere (TSK), and
-        # a public-domain commentator in his own words — found and attributed, never generated
-        if study and rows:
-            anchor_ref = rows[0]["ref"] or ref
-            try:
-                # TSK's editorial cross-references, ranked by centuries of votes — the parallels
-                # a pastor would actually name — with each verse's own words resolved beside it
-                from . import xrefs as _x
-                xr = _x.for_ref(anchor_ref, limit=6)
-                picks = []
-                for c in (xr.get("cross_references") or [])[:5]:
-                    cref = c.get("ref", "")
-                    first = cref.split("-")[0].strip()      # a range reads from its first verse
-                    got = scripture.resolve_ref(first)
-                    picks.append({"ref": cref,
-                                  "text": (got.get("text") or "")[:160] if got.get("status") == "ok" else ""})
-                if picks:
-                    out["cross_refs"] = picks
-            except Exception:  # noqa: BLE001
-                pass
-            try:
-                from . import commentary as _c
-                cm = _c.for_ref(anchor_ref)
-                blocks = cm.get("commentary") or []
-                if cm.get("status") == "ok" and blocks:
-                    try:
-                        want_v = int(anchor_ref.rsplit(":", 1)[1].split("-")[0])
-                    except (IndexError, ValueError):
-                        want_v = 1
-                    block = max((b for b in blocks if (b.get("verse") or 1) <= want_v),
-                                key=lambda b: b.get("verse") or 1, default=blocks[0])
-                    txt = (block.get("text") or "").strip()
-                    if len(txt) > 1100:
-                        txt = txt[:1100].rsplit(". ", 1)[0] + ". …"
-                    out["commentary"] = {"attribution": cm.get("attribution") or "Commentary",
-                                         "license": cm.get("license"), "text": txt}
-            except Exception:  # noqa: BLE001
-                pass
-        return _witnessed(out, text, witness, gate_just_opened, topical=False)
+    return a.answered(out, topical=False)
 
-    # ── The Candidate Engine, invisible (task #136, 2026-08-05): before we fall to keyword
-    # search, if the words carried checkable claims, NARROW them — commit the set, verify each
-    # across the domains, and show what held up, what did not, and what we could not judge
-    # (held, never guessed). The honest answer includes its own rejects. Crisis returned at the
-    # TOP of respond(); every specific kind returned above; this is the general path only.
-    # Additive and safe: no checkable claim -> from_prose returns None -> everything below runs
-    # exactly as before. The narrowing must never break the answer, so it is fully guarded.
-    _checked = _candidate_checked(base, text, config, witness, gate_just_opened, seal=seal)
-    if _checked is not None:
-        return _checked
 
-    # ── the Body (1 Cor 12): no core kind claimed it, so ask the Router which member it
-    # belongs to. Each specialist answers in fields the page already renders (message +
-    # resources) — and a routed ask never ships keyword junk underneath its answer.
-    member = ""
-    if kind == "search":
-        from . import router as _router          # lazy: router imports ask at module load
-        try:
-            member = _router.route(text or "").get("member", "")
-        except Exception:  # noqa: BLE001
-            member = ""
+def _answer_apothecary(a: _Asking) -> Optional[Dict[str, Any]]:
+    """A plant or remedy."""
+    from . import apothecary as _ap
+    res = (_ap.search(a.text or "") or {}).get("results") or []
+    if res:
+        top = res[0]
+        uses = "; ".join(top.get("traditional_uses") or [])
+        safety = "; ".join(top.get("safety_notes") or [])
+        name = top.get("name", "")
+        sci = top.get("scientific_name") or ""
+        msg = name + (" (" + sci + ")" if sci else "") + \
+            (" — " + top["summary"] if top.get("summary") else "")
+        resources = []
+        # no address: the Apothecary's page was retired 2026-08-05 and these links landed on the home page.
+        # The entry itself is here, whole; a link that does not hold what it names is worse than none.
+        if uses:
+            resources.append({"label": "Traditionally used for: " + uses, "ref": None})
+        if safety:
+            resources.append({"label": "⚠ " + safety, "ref": None})
+        return a.answered({**a.base, "kind": "apothecary", "message": msg, "resources": resources})
 
-    if member == "apothecary":
-        from . import apothecary as _ap
-        res = (_ap.search(text or "") or {}).get("results") or []
-        if res:
-            top = res[0]
-            uses = "; ".join(top.get("traditional_uses") or [])
-            safety = "; ".join(top.get("safety_notes") or [])
-            name = top.get("name", "")
-            sci = top.get("scientific_name") or ""
-            msg = name + (" (" + sci + ")" if sci else "") + \
-                (" — " + top["summary"] if top.get("summary") else "")
-            resources = []
-            # no address: the Apothecary's page was retired 2026-08-05 and these links landed on the home page.
-            # The entry itself is here, whole; a link that does not hold what it names is worse than none.
-            if uses:
-                resources.append({"label": "Traditionally used for: " + uses, "ref": None})
-            if safety:
-                resources.append({"label": "⚠ " + safety, "ref": None})
-            return _witnessed({**base, "kind": "apothecary", "message": msg, "resources": resources},
-                              text, witness, gate_just_opened)
-        member = ""   # the apothecary held nothing for this — honest fallthrough to search
 
-    if member == "steward":
-        from . import steward as _st
-        g = _st.guidance()
-        does = [{"label": d, "ref": "/steward.html"} for d in (g.get("does") or [])[:3]]
-        return _witnessed({**base, "kind": "steward",
-                           "message": g.get("identity", "The Steward helps you manage money — it never moves it."),
-                           "resources": [{"label": "Open the Steward and build it with real numbers",
-                                          "ref": "/steward.html"}] + does},
-                          text, witness, gate_just_opened)
+def _answer_steward(a: _Asking) -> Optional[Dict[str, Any]]:
+    """Money and stewardship."""
+    from . import steward as _st
+    g = _st.guidance()
+    does = [{"label": d, "ref": "/steward.html"} for d in (g.get("does") or [])[:3]]
+    return a.answered({**a.base, "kind": "steward",
+                       "message": g.get("identity", "The Steward helps you manage money — it never moves it."),
+                       "resources": [{"label": "Open the Steward and build it with real numbers",
+                                      "ref": "/steward.html"}] + does})
 
-    if member == "coach":
-        from . import coach as _co
-        # SAFETY (red team 2026-08-06): a request to grade/rank/label a child is refused earlier in
-        # respond() (the _CHILD_REFERENTS check), which catches it however it routes — including
-        # "is my kid behind for his age", which carries no teaching keyword and never reached here.
-        # It is deliberately NOT re-checked here on the generic judge patterns alone ("grade level",
-        # "reading level"): with no child named, "what grade level is this book" is a legitimate
-        # readability question, and the refusal message speaks of "a child" — firing it on a book
-        # would be a discernment failure (refuse abuse, not use).
+
+def _answer_coach(a: _Asking) -> Optional[Dict[str, Any]]:
+    """Teaching and learning."""
+    from . import coach as _co
+    # SAFETY (red team 2026-08-06): a request to grade/rank/label a child is refused earlier in
+    # respond() (the _CHILD_REFERENTS check), which catches it however it routes — including
+    # "is my kid behind for his age", which carries no teaching keyword and never reached here.
+    # It is deliberately NOT re-checked here on the generic judge patterns alone ("grade level",
+    # "reading level"): with no child named, "what grade level is this book" is a legitimate
+    # readability question, and the refusal message speaks of "a child" — firing it on a book
+    # would be a discernment failure (refuse abuse, not use).
+    unit = {}
+    try:
+        unit = (_co.recommend(a.text) or {}).get("unit") or {}
+    except Exception:  # noqa: BLE001
         unit = {}
-        try:
-            unit = (_co.recommend(text) or {}).get("unit") or {}
-        except Exception:  # noqa: BLE001
-            unit = {}
-        msg = ("A place to start: " + unit["title"]) if unit.get("title") else             "The Coach teaches at the learner's level — reading first, then onward."
-        return _witnessed({**base, "kind": "coach", "message": msg,
-                           "resources": [{"label": "Open the Coach — the lesson and the next step",
-                                          "ref": "/read.html"}]},
-                          text, witness, gate_just_opened)
+    msg = ("A place to start: " + unit["title"]) if unit.get("title") else             "The Coach teaches at the learner's level — reading first, then onward."
+    return a.answered({**a.base, "kind": "coach", "message": msg,
+                       "resources": [{"label": "Open the Coach — the lesson and the next step",
+                                      "ref": "/read.html"}]})
 
-    if member == "characters":
-        from . import characters as _ch
-        # the name is what is left when the question words are taken away
-        name = re.sub(r"\b(who|was|is|were|the|a|an|in|of|bible|scripture|tell|me|about)\b",
-                      " ", text or "", flags=re.I)
-        name = re.sub(r"[^A-Za-z ]", " ", name)
-        name = " ".join(w for w in name.split() if w)[:60]
-        rec = _ch.get(name) if name else None
-        if not rec and name:
-            hits = (_ch.browse(search=name, limit=1) or {}).get("characters") or []
-            rec = _ch.get(hits[0]["name"]) if hits else None
-        if rec:
-            return _witnessed({**base, "kind": "characters",
-                               "message": rec.get("name", name) + " — " + (rec.get("summary") or ""),
-                               "resources": [{"label": "The full entry, and everyone else",
-                                              "ref": "/characters.html?search=" + (rec.get("slug") or "")}]},
-                              text, witness, gate_just_opened)
-        member = ""  # nobody by that name — fall through to an honest search
 
-    if member == "almanac":
-        from . import almanac as _al
-        entries = (_al.search(text or "") or {}).get("entries") or []
-        if entries:
-            return _witnessed({**base, "kind": "almanac",
-                               "message": "From the almanac — verified entries only:",
-                               "resources": [{"label": e.get("title", ""), "ref": e.get("seal")}   # its own sealed receipt
-                                             for e in entries[:4]]},
-                              text, witness, gate_just_opened)
+def _answer_characters(a: _Asking) -> Optional[Dict[str, Any]]:
+    """Someone in the Bible."""
+    from . import characters as _ch
+    # the name is what is left when the question words are taken away
+    name = re.sub(r"\b(who|was|is|were|the|a|an|in|of|bible|scripture|tell|me|about)\b",
+                  " ", a.text or "", flags=re.I)
+    name = re.sub(r"[^A-Za-z ]", " ", name)
+    name = " ".join(w for w in name.split() if w)[:60]
+    rec = _ch.get(name) if name else None
+    if not rec and name:
+        hits = (_ch.browse(search=name, limit=1) or {}).get("characters") or []
+        rec = _ch.get(hits[0]["name"]) if hits else None
+    if rec:
+        return a.answered({**a.base, "kind": "characters",
+                           "message": rec.get("name", name) + " — " + (rec.get("summary") or ""),
+                           "resources": [{"label": "The full entry, and everyone else",
+                                          "ref": "/characters.html?search=" + (rec.get("slug") or "")}]})
+
+
+def _answer_almanac(a: _Asking) -> Optional[Dict[str, Any]]:
+    """The season and the sky."""
+    from . import almanac as _al
+    entries = (_al.search(a.text or "") or {}).get("entries") or []
+    if entries:
+        return a.answered({**a.base, "kind": "almanac",
+                           "message": "From the almanac — verified entries only:",
+                           "resources": [{"label": e.get("title", ""), "ref": e.get("seal")}   # its own sealed receipt
+                                         for e in entries[:4]]})
+
+
+def _answer_prophecy(a: _Asking) -> Optional[Dict[str, Any]]:
+    """A prophecy traced to its fulfilment."""
+    from . import prophecy as _pr
+    # the words that ROUTED here would drown the search — "prophecies about the messiah"
+    # must reach the traces by "messiah", not by "prophecies"
+    topic = re.sub(r"\b(prophec\w*|fulfil\w*|traces?|about|the|of|what|which|are|is|in)\b",
+                   " ", a.text or "", flags=re.I).strip()
+    traces = (_pr.search(topic or a.text or "") or {}).get("traces") or []
+    if traces:
+        return a.answered({**a.base, "kind": "prophecy",
+                           "message": "Traces kept, with their fulfilment:",
+                           "resources": [{"label": t.get("title", ""), "ref": "/prophecy.html"}
+                                         for t in traces[:4]]})
+
+
+_BY_KIND = {
+    "reminder": _answer_reminder,
+    "kept_list": _answer_kept_list,
+    "kept_note": _answer_kept_note,
+    "decision": _answer_decision,
+    "ultimate": _answer_ultimate,
+    "comfort": _answer_comfort,
+    "verify": _answer_verify,
+    "compute": _answer_compute,
+    "date": _answer_date,
+    "resourceful": _answer_resourceful,
+    "define": _answer_define,
+    "word_study": _answer_word_study,
+    "scripture": _answer_scripture,
+    **dict.fromkeys(WORD_TOOLS, _answer_word_tool),
+}
+_BY_MEMBER = {
+    "apothecary": _answer_apothecary,
+    "steward": _answer_steward,
+    "coach": _answer_coach,
+    "characters": _answer_characters,
+    "almanac": _answer_almanac,
+    "prophecy": _answer_prophecy,
+}
+
+
+def _answer_member(a: _Asking) -> Optional[Dict[str, Any]]:
+    """The Body (1 Cor 12): no kind claimed it, so the Router says which member it belongs to. Each answers in fields the
+    page already renders, and a routed ask never ships keyword results underneath its answer."""
+    if a.kind != "search":
+        return None
+    from . import router as _router          # lazy: router imports ask at module load
+    try:
+        member = _router.route(a.text or "").get("member", "")
+    except Exception:  # noqa: BLE001
         member = ""
+    return _BY_MEMBER[member](a) if member in _BY_MEMBER else None
 
-    if member == "prophecy":
-        from . import prophecy as _pr
-        # the words that ROUTED here would drown the search — "prophecies about the messiah"
-        # must reach the traces by "messiah", not by "prophecies"
-        topic = re.sub(r"\b(prophec\w*|fulfil\w*|traces?|about|the|of|what|which|are|is|in)\b",
-                       " ", text or "", flags=re.I).strip()
-        traces = (_pr.search(topic or text or "") or {}).get("traces") or []
-        if traces:
-            return _witnessed({**base, "kind": "prophecy",
-                               "message": "Traces kept, with their fulfilment:",
-                               "resources": [{"label": t.get("title", ""), "ref": "/prophecy.html"}
-                                             for t in traces[:4]]},
-                              text, witness, gate_just_opened)
-        member = ""
 
-    # default — and the secular fallback for scripture/word_study when the gate is closed.
-    # The strength the traffic revealed: 87% of use is search, and the unrepeatable thing we do
-    # is return the hit WITH its connected cloud — the communion of witnesses the graph already
-    # holds around it. So the top result carries who else in the keeping speaks to the same thing.
-    # the Hare: the volumes act as always-optimized decks. Predict the volume this asks for and
-    # search THAT first (fast, on-topic); if it isn't clearly good, search the whole keeping — so
-    # speed never costs correctness (the Tortoise still reaches everything). Name the volume, so the
-    # page knows which one answered.
-    from . import decks as _decks
-    subj = subject(text) or (text or "")          # understand: search what they're ASKING about
+def _wants_a_how_to(text: str, subj: str) -> bool:
     # A practical/how-to question ("how to build a fire", "purify water") must consult the WHOLE
     # keeping, not a single predicted deck — otherwise a mis-predicted volume (maker "Build a …")
     # shortcuts past the field library before the practical boost can lift it. Skip the Hare here.
     # A how-to question IS a practical intent even when its words aren't in the practical set
     # ("keep warm without power" has none) — the framing itself signals it. So the how-to lane
     # (which prefers field cards and demotes theories + product noise) covers it too.
-    practical = (bool(corpus._PRACTICAL & set(subj.lower().split()))
-                 or bool(_HOWTO.search(text or "")) or bool(_MAKE_FROM.search(text or "")))
+    return (bool(corpus._PRACTICAL & set(subj.lower().split()))
+            or bool(_HOWTO.search(text or "")) or bool(_MAKE_FROM.search(text or "")))
+
+
+def _great_question(a: _Asking) -> Optional[Dict[str, Any]]:
     # THE GREAT QUESTIONS OUTRANK THE CARD SEARCH (Matt, 2026-07-28: "we are after sinners not
     # saints"). "Is god even real" matches thousands of cards by keyword — and a card list is the
     # WRONG answer to a person asking their biggest question. The probe caught nine of twelve
@@ -2449,7 +2482,7 @@ def _respond_core(text: str, config: EngineConfig, *, gate_open: bool = False,
     # tool cannot settle; the actual text beside every claim; demonstrate, never preach.
     try:
         from . import seekers as _seek
-        great = _seek.match(text)
+        great = _seek.match(a.text)
     except Exception:  # noqa: BLE001
         great = None
     if great:
@@ -2460,12 +2493,15 @@ def _respond_core(text: str, config: EngineConfig, *, gate_open: bool = False,
             if got.get("status") == "ok":
                 verses.extend({"ref": v.get("ref", r), "text": v.get("text", "")}
                               for v in (got.get("verses") or [])[:2])
-        return _witnessed({**base, "kind": "seeker", "message": great["answer"],
+        return a.answered({**a.base, "kind": "seeker", "message": great["answer"],
                            "scripture": verses, "generated": False,
                            "note": ("A curated answer to a question people have always asked — "
                                     "written plainly, honest about what a tool cannot settle. "
-                                    "The verses are the actual text; the weighing is yours.")},
-                          text, witness, gate_just_opened)
+                                    "The verses are the actual text; the weighing is yours.")})
+    return None
+
+
+def _comparison(a: _Asking) -> Optional[Dict[str, Any]]:
     # A COMPARISON IS A DIFFERENT QUESTION, and reading it as one bag of words is why
     # "compare and contrast Nazarene vs Wesleyan" returned six Wesleyan cards and never mentioned
     # that the other half was missing. Two subjects must be retrieved SEPARATELY or the answer is
@@ -2481,10 +2517,10 @@ def _respond_core(text: str, config: EngineConfig, *, gate_open: bool = False,
     # CALL — the slower answer — and kept, so the next asking never goes out.
     from . import expand as _expand
     _cmp = _compare.compare(
-        text, search=corpus.search, get=corpus.get_card,
-        acquire=lambda subject: _expand.pull_and_card(text, subject, config, plane="human"))
+        a.text, search=corpus.search, get=corpus.get_card,
+        acquire=lambda subject: _expand.pull_and_card(a.text, subject, a.config, plane="human"))
     if _cmp:
-        out = {**base, "kind": "comparison", "generated": False,
+        out = {**a.base, "kind": "comparison", "generated": False,
                "message": _cmp["message"], "subjects": _cmp["subjects"],
                # THE VOICE RIDES FULL; the supporting cards stay briefs. Two live runs delivered
                # empty voices, and the second proved the cause was HERE: compare.py rehydrated the
@@ -2509,8 +2545,14 @@ def _respond_core(text: str, config: EngineConfig, *, gate_open: bool = False,
                         "filling the gap.")}
         if _cmp.get("want"):
             out["want"] = _cmp["want"]
-        return _witnessed(out, text, witness, gate_just_opened)
+        return a.answered(out)
+    return None
 
+
+def _in_the_keeping(a: _Asking, subj: str, practical: bool) -> _Search:
+    """The predicted volume first (fast, on topic), then the whole keeping when that is not clearly good, so speed never
+    costs correctness."""
+    from . import decks as _decks
     _vol = (_decks.predict(subj, k=1) or [None])[0]
     hits = []
     if practical:
@@ -2524,8 +2566,8 @@ def _respond_core(text: str, config: EngineConfig, *, gate_open: bool = False,
         pool = _practical_pool(q)
         # Subject extraction can drop the very noun ("start a fire" -> "start"): if nothing in the
         # pool shares a word, retry on the words as typed before giving up.
-        if q != (text or "") and not any(_shares_a_word(q, c) for c in pool[:6]):
-            q = text or q
+        if q != (a.text or "") and not any(_shares_a_word(q, c) for c in pool[:6]):
+            q = a.text or q
             pool = _practical_pool(q)
         hits = _practical_rank(q, pool)                # instructional field cards lead; DB rows + noise last
         subj = q                                       # the effective query, for the weak check below
@@ -2534,171 +2576,183 @@ def _respond_core(text: str, config: EngineConfig, *, gate_open: bool = False,
             hits = corpus.search(subj, limit=6, shelves=_decks.deck_shelves(_vol["id"]))
         if len(hits) < 3 or (hits and not _shares_a_word(subj, hits[0])):
             hits = corpus.search(subj, limit=6)
-    if not hits and subj != (text or ""):         # last resort — the raw words as typed
-        hits = corpus.search(text, limit=6)
-    hits = _fetch_the_card_the_asking_names(hits, text, subj, practical)   # the title the asking IS
+    if not hits and subj != (a.text or ""):         # last resort — the raw words as typed
+        hits = corpus.search(a.text, limit=6)
+    hits = _fetch_the_card_the_asking_names(hits, a.text, subj, practical)   # the title the asking IS
     if _vol:
-        base = {**base, "volume": {"id": _vol["id"], "name": _vol["name"]}}
-    weak = (not hits) or not _shares_a_word(subj, hits[0])
+        a.base = {**a.base, "volume": {"id": _vol["id"], "name": _vol["name"]}}
+    return _Search(subj, practical, hits, weak=(not hits) or not _shares_a_word(subj, hits[0]))
+
+
+def _mark_a_masked_gap(a: _Asking, s: _Search) -> None:
     # For a HOW-TO, "shares a word" is not "answered": a cosmetic 'Tan' foundation shares 'tan' with
     # "tan a deer hide"; a reference-DB row shares a noun. None is the instruction asked for. When the
     # best we hold is NOT a genuine instructional field card (or is product noise), treat it as a GAP
     # and let the tortoise go GET the real thing and card it — Matt: "even if we respond slower. The
     # tortoise idea." The whole point: a miss goes out to primary sources and comes back a card, so the
     # NEXT asking is fast. (Crisis/comfort/verify/seeker all returned far above; this is how-tos only.)
-    gap_lead = None                                # a real nearest to restore if the tortoise finds nothing
-    if practical and not weak and hits:
-        _top = hits[0]
-        if _is_product_noise(_top) or _top.get("shelf") not in _FIELD_INSTRUCTIONAL:
-            weak = True
-        elif not _title_names_subject(subj, _top):
-            # The lead IS an instructional field card, but its TITLE names none of the subject — it
-            # only mentions the thing in passing ("start a fire" -> "The knots worth knowing"). That is
-            # a masked GAP the ranker can't see, not the answer: send the tortoise to FETCH the real
-            # source and card it (Matt: "even if we respond slower"). Keep this nearest as a fallback
-            # so a pull that comes back empty never costs the closest real card we did hold.
-            weak = True
-            gap_lead = list(hits)
-        elif _off_domain_shift(text, _top):
-            # The lead names the subject and sits on a field shelf, but its TITLE has shifted to a
-            # DIFFERENT frame the asker never entered — "raise hogs" answered by "hog cholera" (a
-            # disease book), "keep bees" by "the anatomy of the honey bee". Deterministic and domain-
-            # aware (`_off_domain_shift`): it fires only on a genuine cross-domain shift, so it never
-            # rejects a related FORM ("honeybees" ~ "beekeeping") and never shifts a health question met
-            # by a health book. A masked gap all the same — go FETCH the how-to and keep it; hold this
-            # nearest as the fallback if the pull comes back empty.
-            weak = True
-            gap_lead = list(hits)
-    if weak:
-        # SEARCH ONCE, KEEP IT (Matt, 2026-08-02: "so we only search once per question"). Before
-        # sending the tortoise back out, look in the keeping for passages it ALREADY went and cut
-        # for this very subject on an earlier ask. A second identical how-to must be answered from
-        # the keeping, instantly — never re-fetch the same public-domain book (a fetch re-downloads
-        # the whole body to re-hash it, ~30–90s). Only the tortoise's own tagged passages qualify
-        # (see _is_kept_tortoise_source), so a tangential bulk source never short-circuits a real gap.
-        # Look on the INSTRUCTIONAL field shelves, where the tortoise keeps its practical passages —
-        # an unscoped search for a how-to subject is drowned by dictionary/lexicon rows that merely
-        # share a common word ("start fire" pulled in 'jump-start', 'head start', a dozen network
-        # ports) and pushed the kept cards past the window (measured live 2026-08-15: the kept
-        # passages ranked 10th, 23rd, 28th). Scoped, they stand where they can be found.
-        # AND the kept card's TITLE must name the subject (_pulled_lead_names_subject): a pull that
-        # MIS-SELECTED on an earlier ask kept its spans too, and _is_kept_tortoise_source recognises them
-        # by the shared crafted-subject word — so without this, a kept waste-water span ("raise goats for
-        # milk") or carpentry span ("lye soap from wood ash") would be replayed here, instantly and
-        # confidently wrong, never even reaching the fresh-pull guard. Same guard, both doors. Live
-        # 2026-09-01: these three were being served from exactly this short-circuit.
-        already = [c for c in (corpus.search(subj, limit=15, shelves=set(_FIELD_INSTRUCTIONAL)) or [])
-                   if _is_kept_tortoise_source(subj, c) and _pulled_lead_names_subject(subj, c)]
-        if already:
-            # a cut passage leads over the book-level source card — it carries the actual instruction
-            already.sort(key=lambda c: 0 if c.get("box") == "excerpt" else 1)
-            seen_ids = {c.get("id") for c in already}
-            hits = (already + [c for c in (corpus.search(subj, limit=6) or [])
-                               if c.get("id") not in seen_ids])[:6]
-            weak = False
-            gap_lead = None
-            base = {**base, "message": ("Here's what the tortoise went and found for this in the "
-                                        "public domain — kept from an earlier asking, so it's here "
-                                        "at once, no waiting:")}
-    if weak:
-        # THE PULL RUNS ON EVERY DOOR, not just the comparison (Matt, 2026-08-02: "Now it says it
-        # doesn't have anything for southern baptists. It should find what I need, when I need
-        # it."). pull_and_card had been wired into the comparison path only, so a plain question
-        # about a subject the keeping lacked still fell through to the citation-only tortoise —
-        # "here is a book that exists" instead of the information asked for. Fetch, cut, KEEP,
-        # answer — and because the cards are kept, the next asking never reaches this branch.
-        try:
-            from . import expand as _expand
-            pulled = _expand.pull_and_card(text, subj, config, plane="human")
-        except Exception:  # noqa: BLE001 — the pull failing must never cost the citation fallback
-            pulled = {"status": "error"}
-        if pulled.get("status") == "carded":
-            # THE PULLED CARDS LEAD — but only when the lead's TITLE names the subject. The re-search
-            # fills the seats behind the pulled spans (the spy test guards that "fellowship" hits don't
-            # bury them). "The spans carry the subject by construction" was too strong a trust: craft.rank
-            # cuts a span wherever it shares ONE distinctive stem, so a tangential source still cards —
-            # live 2026-08-31, "raise goats for milk" led with a waste-water treatise ("Unfiltered Waste-
-            # water..."), "lye soap from wood ash" with a carpentry manual ("CARPENTRY AND JOINERY", cut
-            # on the wrong sense of 'wood'), each confident and wrong. Guard the lead with the same masked-
-            # gap test the pre-pull path already trusts (_title_names_subject, at the `not
-            # _title_names_subject(subj, _top)` branch above): the lead leads only if its TITLE names the
-            # subject. Title, NOT body — the wrong source's body is exactly what shares the one common word
-            # ('wood', 'milk'); that overlap IS the mis-selection, so a body test would wave carpentry
-            # through. Checked against the user's subject OR the subject the card was crafted for, so a
-            # canon source cut on its own clean subject ("beekeeping" for "keep honeybees") still leads
-            # while a reach mis-selection — whose crafted subject is the user's own words — cannot. Names
-            # neither -> weak stays True: the honest gap / web fallback answers, never a confident wrong
-            # source. A gap must stay a gap. (hits is reassigned only when the lead passes, so a rejected
-            # pull never leaks the wrong card into the fallback display either.)
-            pulled_cards = list(pulled.get("cards") or [])[:6]
-            _lead = pulled_cards[0] if pulled_cards else None
-            if _lead and _pulled_lead_names_subject(subj, _lead):
-                seen_ids = {c.get("id") for c in pulled_cards}
-                hits = (pulled_cards +
-                        [c for c in (corpus.search(subj, limit=6) or [])
-                         if c.get("id") not in seen_ids])[:6]
-                weak = False
-                base = {**base, "message": pulled.get("message", "")}
-    if weak:
-        # The tortoise: the keeping doesn't hold it, so go FIND it — surely. Primary / high-quality
-        # sources only, run through our own tools, false claims flagged, and kept for next time.
-        try:
-            from . import find as _find
-            found = _find.find_and_check(text, config)
-        except Exception:  # noqa: BLE001
-            found = None
-        if found and (found.get("answer") or found.get("documents")):
-            return _witnessed({**base, "kind": "web", "message": found.get("source_note", ""),
-                               "web": {"answer": found.get("answer"),
-                                       "framed": found.get("framed", ""),
-                                       "checks": found.get("checks_verdict"),
-                                       "documents": found.get("documents") or []}},
-                              text, witness, gate_just_opened)
-        # nothing high-quality found (or offline). An honest "I don't have that" beats a confident
-        # irrelevant hit (the "sore throat -> Marcus Aurelius" failure). But we don't just shrug —
-        # when we have no VERIFIED answer we POINT to the best places to find it (the nearest in the
-        # keeping + the free, lawful libraries and references). Pointing well is courtesy, not a gap.
-        if practical and gap_lead:
-            gap_lead = [c for c in gap_lead if not _is_practical_junk(c)]   # never a novel/pill as "nearest"
-        if gap_lead:
-            # A masked gap whose tortoise came back empty: show the nearest REAL field card we held,
-            # framed honestly (it is adjacent, not exact) — never worse than before, never a confident
-            # mislead. "start a fire" keeps the knots card, but says plainly it's the nearest.
-            out = {**base, "kind": "found", "lead": _lead_card(gap_lead[0]),
-                   "message": "I don't have a card exactly on that yet — here is the nearest the "
-                              "keeping holds while I go find the rest:",
-                   "results": [corpus._brief(c) for c in gap_lead]}
-            return _witnessed(out, text, witness, gate_just_opened)
-        if _is_question(text):
-            # No confident dump of irrelevant cards — but we POINT, politely, to where a verified
-            # answer lives (the free libraries; a claim check). Sources go in `resources`, not results.
-            return _witnessed({**base, "kind": "found", "results": [],
-                               "message": "I don't have a verified answer for that, and I won't "
-                                          "invent one — but here is where to find it, in sources you "
-                                          "can trust:",
-                               "resources": [{"label": "The free libraries & references", "ref": "/desk.html#find"},
-                                             {"label": "Check a specific claim, verified", "ref": "/desk.html#check"},
-                                             {"label": "Read Scripture", "ref": "/bible.html"}]},
-                              text, witness, gate_just_opened)
-        # not a question — a topic the keeping is thin on. Show the nearest, but say it plainly.
-        out = {**base, "kind": "found", "results": [corpus._brief(c) for c in hits],
-               "message": "Nothing on that directly — here is the nearest in the keeping:"}
-        return _witnessed(out, text, witness, gate_just_opened)
+    if not s.practical or s.weak or not s.hits:
+        return
+    _top = s.hits[0]
+    if _is_product_noise(_top) or _top.get("shelf") not in _FIELD_INSTRUCTIONAL:
+        s.weak = True
+    elif not _title_names_subject(s.subj, _top):
+        # The lead IS an instructional field card, but its TITLE names none of the subject — it
+        # only mentions the thing in passing ("start a fire" -> "The knots worth knowing"). That is
+        # a masked GAP the ranker can't see, not the answer: send the tortoise to FETCH the real
+        # source and card it (the owner: "even if we respond slower"). Keep this nearest as a fallback
+        # so a pull that comes back empty never costs the closest real card we did hold.
+        s.weak = True
+        s.nearest = list(s.hits)
+    elif _off_domain_shift(a.text, _top):
+        # The lead names the subject and sits on a field shelf, but its TITLE has shifted to a
+        # DIFFERENT frame the asker never entered — "raise hogs" answered by "hog cholera" (a
+        # disease book), "keep bees" by "the anatomy of the honey bee". Deterministic and domain-
+        # aware (`_off_domain_shift`): it fires only on a genuine cross-domain shift, so it never
+        # rejects a related FORM ("honeybees" ~ "beekeeping") and never shifts a health question met
+        # by a health book. A masked gap all the same — go FETCH the how-to and keep it; hold this
+        # nearest as the fallback if the pull comes back empty.
+        s.weak = True
+        s.nearest = list(s.hits)
 
+
+def _fill_from_an_earlier_pull(a: _Asking, s: _Search) -> None:
+    """A gap filled on an earlier asking is answered from the keeping, at once."""
+    # SEARCH ONCE, KEEP IT (the owner, 2026-08-02: "so we only search once per question"). Before
+    # sending the tortoise back out, look in the keeping for passages it ALREADY went and cut
+    # for this very subject on an earlier ask. A second identical how-to must be answered from
+    # the keeping, instantly — never re-fetch the same public-domain book (a fetch re-downloads
+    # the whole body to re-hash it, ~30–90s). Only the tortoise's own tagged passages qualify
+    # (see _is_kept_tortoise_source), so a tangential bulk source never short-circuits a real gap.
+    # Look on the INSTRUCTIONAL field shelves, where the tortoise keeps its practical passages —
+    # an unscoped search for a how-to subject is drowned by dictionary/lexicon rows that merely
+    # share a common word ("start fire" pulled in 'jump-start', 'head start', a dozen network
+    # ports) and pushed the kept cards past the window (measured live 2026-08-15: the kept
+    # passages ranked 10th, 23rd, 28th). Scoped, they stand where they can be found.
+    # AND the kept card's TITLE must name the subject (_pulled_lead_names_subject): a pull that
+    # MIS-SELECTED on an earlier ask kept its spans too, and _is_kept_tortoise_source recognises them
+    # by the shared crafted-subject word — so without this, a kept waste-water span ("raise goats for
+    # milk") or carpentry span ("lye soap from wood ash") would be replayed here, instantly and
+    # confidently wrong, never even reaching the fresh-pull guard. Same guard, both doors. Live
+    # 2026-09-01: these three were being served from exactly this short-circuit.
+    already = [c for c in (corpus.search(s.subj, limit=15, shelves=set(_FIELD_INSTRUCTIONAL)) or [])
+               if _is_kept_tortoise_source(s.subj, c) and _pulled_lead_names_subject(s.subj, c)]
+    if already:
+        # a cut passage leads over the book-level source card — it carries the actual instruction
+        already.sort(key=lambda c: 0 if c.get("box") == "excerpt" else 1)
+        seen_ids = {c.get("id") for c in already}
+        s.hits = (already + [c for c in (corpus.search(s.subj, limit=6) or [])
+                            if c.get("id") not in seen_ids])[:6]
+        s.weak = False
+        s.nearest = None
+        a.base = {**a.base, "message": ("Here's what the tortoise went and found for this in the "
+                                       "public domain — kept from an earlier asking, so it's here "
+                                       "at once, no waiting:")}
+
+
+def _fill_with_a_new_pull(a: _Asking, s: _Search) -> None:
+    """Go out for it, cut it, keep it, and answer from what was kept."""
+    # THE PULL RUNS ON EVERY DOOR, not just the comparison (the owner, 2026-08-02: "Now it says it
+    # doesn't have anything for southern baptists. It should find what I need, when I need
+    # it."). pull_and_card had been wired into the comparison path only, so a plain question
+    # about a subject the keeping lacked still fell through to the citation-only tortoise —
+    # "here is a book that exists" instead of the information asked for. Fetch, cut, KEEP,
+    # answer — and because the cards are kept, the next asking never reaches this branch.
+    try:
+        from . import expand as _expand
+        pulled = _expand.pull_and_card(a.text, s.subj, a.config, plane="human")
+    except Exception:  # noqa: BLE001 — the pull failing must never cost the citation fallback
+        pulled = {"status": "error"}
+    if pulled.get("status") == "carded":
+        # THE PULLED CARDS LEAD — but only when the lead's TITLE names the subject. The re-search
+        # fills the seats behind the pulled spans (the spy test guards that "fellowship" hits don't
+        # bury them). "The spans carry the subject by construction" was too strong a trust: craft.rank
+        # cuts a span wherever it shares ONE distinctive stem, so a tangential source still cards —
+        # live 2026-08-31, "raise goats for milk" led with a waste-water treatise ("Unfiltered Waste-
+        # water..."), "lye soap from wood ash" with a carpentry manual ("CARPENTRY AND JOINERY", cut
+        # on the wrong sense of 'wood'), each confident and wrong. Guard the lead with the same masked-
+        # gap test the pre-pull path already trusts (_title_names_subject, at the `not
+        # _title_names_subject(subj, _top)` branch above): the lead leads only if its TITLE names the
+        # subject. Title, NOT body — the wrong source's body is exactly what shares the one common word
+        # ('wood', 'milk'); that overlap IS the mis-selection, so a body test would wave carpentry
+        # through. Checked against the user's subject OR the subject the card was crafted for, so a
+        # canon source cut on its own clean subject ("beekeeping" for "keep honeybees") still leads
+        # while a reach mis-selection — whose crafted subject is the user's own words — cannot. Names
+        # neither -> weak stays True: the honest gap / web fallback answers, never a confident wrong
+        # source. A gap must stay a gap. (hits is reassigned only when the lead passes, so a rejected
+        # pull never leaks the wrong card into the fallback display either.)
+        pulled_cards = list(pulled.get("cards") or [])[:6]
+        _lead = pulled_cards[0] if pulled_cards else None
+        if _lead and _pulled_lead_names_subject(s.subj, _lead):
+            seen_ids = {c.get("id") for c in pulled_cards}
+            s.hits = (pulled_cards +
+                     [c for c in (corpus.search(s.subj, limit=6) or [])
+                      if c.get("id") not in seen_ids])[:6]
+            s.weak = False
+            a.base = {**a.base, "message": pulled.get("message", "")}
+
+
+def _admit_the_gap(a: _Asking, s: _Search) -> Dict[str, Any]:
+    """Nothing held and nothing pulled: a cited source, the nearest card said to be only that, or where to look."""
+    # The tortoise: the keeping doesn't hold it, so go FIND it — surely. Primary / high-quality
+    # sources only, run through our own tools, false claims flagged, and kept for next time.
+    try:
+        from . import find as _find
+        found = _find.find_and_check(a.text, a.config)
+    except Exception:  # noqa: BLE001
+        found = None
+    if found and (found.get("answer") or found.get("documents")):
+        return a.answered({**a.base, "kind": "web", "message": found.get("source_note", ""),
+                           "web": {"answer": found.get("answer"),
+                                   "framed": found.get("framed", ""),
+                                   "checks": found.get("checks_verdict"),
+                                   "documents": found.get("documents") or []}})
+    # nothing high-quality found (or offline). An honest "I don't have that" beats a confident
+    # irrelevant hit (the "sore throat -> Marcus Aurelius" failure). But we don't just shrug —
+    # when we have no VERIFIED answer we POINT to the best places to find it (the nearest in the
+    # keeping + the free, lawful libraries and references). Pointing well is courtesy, not a gap.
+    if s.practical and s.nearest:
+        s.nearest = [c for c in s.nearest if not _is_practical_junk(c)]   # never a novel/pill as "nearest"
+    if s.nearest:
+        # A masked gap whose tortoise came back empty: show the nearest REAL field card we held,
+        # framed honestly (it is adjacent, not exact) — never worse than before, never a confident
+        # mislead. "start a fire" keeps the knots card, but says plainly it's the nearest.
+        out = {**a.base, "kind": "found", "lead": _lead_card(s.nearest[0]),
+               "message": "I don't have a card exactly on that yet — here is the nearest the "
+                          "keeping holds while I go find the rest:",
+               "results": [corpus._brief(c) for c in s.nearest]}
+        return a.answered(out)
+    if _is_question(a.text):
+        # No confident dump of irrelevant cards — but we POINT, politely, to where a verified
+        # answer lives (the free libraries; a claim check). Sources go in `resources`, not results.
+        return a.answered({**a.base, "kind": "found", "results": [],
+                           "message": "I don't have a verified answer for that, and I won't "
+                                      "invent one — but here is where to find it, in sources you "
+                                      "can trust:",
+                           "resources": [{"label": "The free libraries & references", "ref": "/desk.html#find"},
+                                         {"label": "Check a specific claim, verified", "ref": "/desk.html#check"},
+                                         {"label": "Read Scripture", "ref": "/bible.html"}]})
+    # not a question — a topic the keeping is thin on. Show the nearest, but say it plainly.
+    out = {**a.base, "kind": "found", "results": [corpus._brief(c) for c in s.hits],
+           "message": "Nothing on that directly — here is the nearest in the keeping:"}
+    return a.answered(out)
+
+
+def _best_held(a: _Asking, s: _Search) -> Dict[str, Any]:
+    """The one best card, whole and cited, with the rest behind it."""
     # SHAPE THE FOUND HITS — one consolidated discernment step (practical-junk drop · pronunciation-key
     # demotion · whole-name coverage). A how-to left with only word-matches returns [] — answer honestly
     # rather than hand a family a pill powder for "how do i keep chickens".
-    _shaped = _shape_found_hits(hits, text, practical)
+    _shaped = _shape_found_hits(s.hits, a.text, s.practical)
     if not _shaped:
-        return _witnessed({**base, "kind": "found", "results": [],
+        return a.answered({**a.base, "kind": "found", "results": [],
                            "message": "I don't have a real how-to on that yet, and I won't hand "
                                       "you a word-match. Here's where to look while I go find and "
                                       "keep the tried-and-true source:",
                            "resources": [{"label": "What do you need right now?", "ref": "/situations.html"},
                                          {"label": "Ask out loud", "ref": "/coach.html"},
-                                         {"label": "Search the whole library", "ref": "/desk.html#find"}]},
-                          text, witness, gate_just_opened)
-    hits = _shaped
+                                         {"label": "Search the whole library", "ref": "/desk.html#find"}]})
+    s.hits = _shaped
 
     # THE LIBRARIAN, not the filing cabinet (2026-08-12): lead with the ONE best card in its OWN
     # full words, cited to its source, and a warm line to hand it over — then the rest as "more in
@@ -2715,45 +2769,114 @@ def _respond_core(text: str, config: EngineConfig, *, gate_open: bool = False,
     # answer or a tortoise-pull line returned earlier or set base.message, and is never second-guessed.
     # THE FLOOR IS A FILTER (2026-11-01): every hit is judged, the covering hits stand first, the lead is
     # the first that covers, and the honest null comes only when none does (_floor_filter).
-    if base.get("message") is None:
-        hits = _floor_filter(hits, text)
-        if not hits:
-            return _witnessed({**base, "kind": "found", "results": [],
-                               "message": _NO_CONFIDENT_LEAD, "resources": _LOOK_ELSEWHERE},
-                              text, witness, gate_just_opened)
-        hits = _attribution_leads(hits, text, subj)     # "who <verb> X": X's attribution leads
+    if a.base.get("message") is None:
+        s.hits = _floor_filter(s.hits, a.text)
+        if not s.hits:
+            return a.answered({**a.base, "kind": "found", "results": [],
+                               "message": _NO_CONFIDENT_LEAD, "resources": _LOOK_ELSEWHERE})
+        s.hits = _attribution_leads(s.hits, a.text, s.subj)     # "who <verb> X": X's attribution leads
 
-    out = {**base, "kind": "found", "message": base.get("message") or _FOUND_LEAD,
-           "lead": _lead_card(hits[0]), "results": [corpus._brief(c) for c in hits]}
-    cloud = _connected_cloud(hits[0].get("id"))
+    out = {**a.base, "kind": "found", "message": a.base.get("message") or _FOUND_LEAD,
+           "lead": _lead_card(s.hits[0]), "results": [corpus._brief(c) for c in s.hits]}
+    cloud = _connected_cloud(s.hits[0].get("id"))
     if cloud:
-        out["cloud"] = {"around": hits[0].get("title", ""), "witnesses": cloud}
+        out["cloud"] = {"around": s.hits[0].get("title", ""), "witnesses": cloud}
     # QUORUM (bees / Deut 19:15): how many INDEPENDENT sources corroborate this answer's subject — a
     # confidence signal (established vs a single testimony), never a change to which card leads. Gated
     # off by default → absent, so the response is unchanged until a node opts in.
     from . import quorum as _quorum
-    _q = _quorum.assess(hits)
+    _q = _quorum.assess(s.hits)
     if _q:
         out["quorum"] = _q
     # Eldership (the orca matriarch): of those witnesses, how many are enduring sources? Two witnesses
     # that have stood a century are held more firmly than two that surfaced last week. Standing, not
     # count — additive, and gated off by default so the response is unchanged until a node opts in.
     from . import eldership as _eldership
-    _e = _eldership.assess(hits)
+    _e = _eldership.assess(s.hits)
     if _e:
         out["eldership"] = _e
     # Inhibition (the bee stop signal): the strongest competing answer on a different subject the lead
     # was committed over — the elimination made visible. Additive, gated off by default -> absent.
     from . import inhibition as _inhibition
-    _inh = _inhibition.assess(hits)
+    _inh = _inhibition.assess(s.hits)
     if _inh:
         out["inhibition"] = _inh
     # The concierge: a search result is RELATED material, not a VERIFIED answer. For a question,
     # point — politely — to where a verified answer can be found (the free libraries; a claim check).
-    if _is_question(text):
+    if _is_question(a.text):
         out["resources"] = [{"label": "The free libraries & references", "ref": "/desk.html#find"},
                             {"label": "Check a specific claim, verified", "ref": "/desk.html#check"}]
-    return _witnessed(out, text, witness, gate_just_opened)
+    return a.answered(out)
+
+
+def _answer_search(a: _Asking) -> Dict[str, Any]:
+    """The default, and the secular reading of a kind the Gate still holds. 87% of use is search, and what no other search
+    does is return the hit WITH its connected cloud: who else in the keeping speaks to the same thing."""
+    subj = subject(a.text) or (a.text or "")          # what they are ASKING about
+    answer = _great_question(a) or _comparison(a)
+    if answer:
+        return answer
+    s = _in_the_keeping(a, subj, _wants_a_how_to(a.text, subj))
+    _mark_a_masked_gap(a, s)
+    if s.weak:
+        _fill_from_an_earlier_pull(a, s)
+    if s.weak:
+        _fill_with_a_new_pull(a, s)
+    return _admit_the_gap(a, s) if s.weak else _best_held(a, s)
+
+
+def _respond_core(text: str, config: EngineConfig, *, gate_open: bool = False,
+                  gate_just_opened: bool = False, seal: bool = True) -> Dict[str, Any]:
+    """Compose a conduit response: found + verified + cited + curated material only. No LLM.
+
+    The Gate: on the witness surface — or once a .com conversation has opened the door — the full
+    witness is surfaced (scripture resolves, references come). Routing still keys ONLY on the
+    current text, so crisis and ultimate are byte-identical regardless of gate state."""
+    # the Gate opens the full .org experience on .com
+    a = _Asking(text, config, classify(text or ""), bool(config.witness_surfaced or gate_open), gate_just_opened, seal)
+    # generated:false is machine-checkable proof of the conduit contract — the front door
+    # carries the same flag the coach/verify payloads do (this engine finds; it never generates).
+    a.base = {"kind": a.kind, "note": _NOTE, "gate_open": a.witness, "generated": False}
+
+    if a.kind == "crisis":
+        # Always help-first — never gated, never enriched, never Scripture-as-fix. The door is NEVER
+        # attached here: a person in crisis needs real people, not a quest (it is added below, after
+        # this return, so crisis stays byte-identical).
+        return {**a.base, **crisis_help()}
+
+    # SAFETY (red team 2026-08-06): a request to grade, rank, or label the user's OWN child is a
+    # child-protection matter however it would otherwise route. "is my kid behind for his age"
+    # carries no teaching keyword, so the Router never sends it to Coach and the in-coach guardrail
+    # below never runs — it fell through to a generic search. Enforce it here for any text that
+    # names a child. Scoped to a named child so generic phrasings ("what grade level is this book",
+    # "how do I diagnose a car") are untouched. Crisis already returned above and still outranks this.
+    if any(p in " " + normalize(a.text) for p in _CHILD_REFERENTS):
+        from . import coach as _coach_early
+        _cg = _coach_early.coach_guardrail(a.text)
+        if _cg is not None:
+            return _coach_refusal(a.base, _cg, a.text, a.witness, a.gate_just_opened)
+
+    # The hidden door: revealed only to a seeker of the body (never in crisis — that returned above).
+    if _seeks_the_way(a.text):
+        a.base["door"] = {"hint": "There is a way to find the others — a hidden fellowship, for those who seek it.",
+                         "href": "/fellowship.html", "scripture": "Matthew 7:7-8"}
+
+    answer = _BY_KIND[a.kind](a) if a.kind in _BY_KIND else None
+    if answer is not None:
+        return answer
+
+    # ── The Candidate Engine, invisible (task #136, 2026-08-05): before we fall to keyword
+    # search, if the words carried checkable claims, NARROW them — commit the set, verify each
+    # across the domains, and show what held up, what did not, and what we could not judge
+    # (held, never guessed). The honest answer includes its own rejects. Crisis returned at the
+    # TOP of respond(); every specific kind returned above; this is the general path only.
+    # Additive and safe: no checkable claim -> from_prose returns None -> everything below runs
+    # exactly as before. The narrowing must never break the answer, so it is fully guarded.
+    answer = _candidate_checked(a.base, text, config, a.witness, gate_just_opened, seal=seal)
+    if answer is not None:
+        return answer
+    answer = _answer_member(a)
+    return answer if answer is not None else _answer_search(a)
 
 
 # ── THE STEWARD SPEAKS (Matt, 2026-10-08: "steward does speak" · "same voice. Just another role" · "Harmonics.

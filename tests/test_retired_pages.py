@@ -25,7 +25,7 @@ import sys
 import tempfile
 import threading
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
@@ -153,14 +153,14 @@ def test_no_retired_page_points_at_another_retired_page(server):
     """A chain through a page that is itself gone is a hop nobody can follow twice. Every
     destination has to be the real one."""
     from concordance.web import api
-    for src, dest in api._RETIRED.items():
+    for src, dest in api.RETIRED.items():
         head = dest.split("?")[0]
-        assert head not in api._RETIRED, f"{src} -> {dest}, which is itself retired"
+        assert head not in api.RETIRED, f"{src} -> {dest}, which is itself retired"
 
 
 def test_no_retired_page_still_404s(server):
     from concordance.web import api
-    for path in api._RETIRED:
+    for path in api.RETIRED:
         status, _ = _raw_get(server, path)
         assert status in (301, 302), f"{path} answers {status} — a retired page is not a 404"
 
@@ -168,8 +168,8 @@ def test_no_retired_page_still_404s(server):
 def test_the_helm_is_served_and_every_old_door_still_opens_it(server):
     """THE HELM is the operator's panel (renamed from "the Bridge" 2026-11-22, which was renamed from
     "the keep"). Three generations of URL now open ONE page, because a rename must not break the
-    operator's own bookmark: GET /helm*, /keep* and /bridge* are all answered by api._helm BEFORE
-    _RETIRED and before static serving, with the sign-in SHELL itself (a 200, not a redirect), while
+    operator's own bookmark: GET /helm*, /keep* and /bridge* are all answered by the handler's _helm BEFORE
+    RETIRED and before static serving, with the sign-in SHELL itself (a 200, not a redirect), while
     every .json stays gated. site/keep.html and site/bridge.html are not files — the server owns
     those paths (keep.html's JS redirect was deleted 2026-10-16, issue #20).
 
@@ -209,7 +209,7 @@ def test_every_redirect_target_honours_its_query(server):
     parameter, the page there has to read it."""
     from concordance.web import api
     broken = []
-    for src, dest in api._RETIRED.items():
+    for src, dest in api.RETIRED.items():
         u = urlparse(dest)
         if not u.query:
             continue

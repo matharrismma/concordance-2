@@ -132,7 +132,7 @@ def test_every_page_offers_a_way_home():
               # reader.html (the tortoise reader) carries its own minimal home link, not the shared
               # nh-home.js; concordance.html is the LIVE .com front door served at / by home_for()
               # (2026-09-21), reached as the domain root, not via nh-home.js.
-              "reader.html", "concordance.html",
+              "concordance.html",
               # THE UNIFIED HERO (2026-10-11): console.html carries its own brand-home link (href="/"),
               # not the shared nh-home.js; it is served at / by home_for() on both faces. helm.html is
               # the operator console with its own home control. (keep.html, once listed here, is gone:

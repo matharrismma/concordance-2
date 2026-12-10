@@ -4,7 +4,7 @@ And ONE ADDRESS PER PAGE (2026-12-08).
 Every page must answer to BOTH its clean address (`/golf`) and its `.html` address (`/golf.html`):
 whichever a visitor types arrives. Since 2026-12-08 (the owner, agreeing to the UX review's decision 4)
 the clean one arrives by a 301 to the `.html` one, so each page has one address that is shared, cached
-and counted (see one_address in web/api.py for why `.html` is the one kept). And the clean-URL
+and counted (see one_address in web/addresses.py for why `.html` is the one kept). And the clean-URL
 fallback must never become a traversal or content-type hole: an escaping path returns nothing, and
 a missing *extensioned* asset (a stray `.css`) is not retried as `.html`.
 
@@ -143,11 +143,11 @@ def test_what_keeps_its_address():
 def test_no_link_on_the_site_takes_a_hop():
     """Every link to a bare /x is either an API route or served as it is; a page is linked by its one address."""
     import re
-    from concordance.web.api import _API_GET_PATHS
+    from concordance.web.api import API_GET_PATHS
     hops = []
     for f in sorted(list(SITE.glob("*.html")) + list(SITE.glob("*.js"))):
         for path in re.findall(r'href="(/[a-z0-9_-]+)["#?]', f.read_text(encoding="utf-8")):
-            if path not in _API_GET_PATHS and one_address(SITE, path) is not None:
+            if path not in API_GET_PATHS and one_address(SITE, path) is not None:
                 hops.append(f"{f.name}: {path}")
     assert not hops, hops
 

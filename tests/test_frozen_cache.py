@@ -4,7 +4,6 @@ or the format changes; a wrong key, a corrupt file or a foreign version is a mis
 roundtrip is exact; the safety valve turns it off."""
 from __future__ import annotations
 
-import os
 import sys
 import time
 from pathlib import Path

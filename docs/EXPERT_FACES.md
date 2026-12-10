@@ -1,6 +1,6 @@
 # Expert Faces — the callable life-domain composites (Phase 3 design)
 
-*Built and routed: `GET /faces` and `POST /face` ARE in `web/api.py` ROUTES (`src/concordance/faces.py`,
+*Built and routed: `GET /faces` and `POST /face` ARE in `web/addresses.py` ROUTES (`src/concordance/faces.py`,
 `tests/test_faces.py`). The Phase-3 design brief this grew from is archived at `docs/archive/SPECIALIST_LAYER.md`.*
 
 A **face** is a callable servant for a life-domain — the social worker, the tutor, the steward, the

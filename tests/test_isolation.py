@@ -34,7 +34,6 @@ Sovereign: stdlib only. Runnable with pytest OR `python tests/test_isolation.py`
 from __future__ import annotations
 
 import ast
-import importlib.util
 import subprocess
 import sys
 import textwrap

@@ -27,7 +27,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-import pytest  # noqa: E402
 
 
 def test_no_card_in_the_keeping_is_isolated():

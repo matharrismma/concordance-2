@@ -149,8 +149,6 @@ def test_hashchain_detects_corruption():
 def test_signature_seam_resists_forgery():
     """Unsigned: a writer can regenerate a self-consistent alternate history and verify_chain()
     (hash-only) accepts it. With a signer+verifier, the forgery is caught."""
-    store = {}
-
     def sign(raw: bytes) -> str:      # toy signer standing in for the engine's Ed25519
         return "SIG:" + __import__("hashlib").sha256(b"secretkey" + raw).hexdigest()
 

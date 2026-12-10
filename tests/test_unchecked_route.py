@@ -110,8 +110,7 @@ def test_both_surfaces_report_the_same_live_count():
     rather than two copies that drift.
     """
     from concordance import unchecked
-    from concordance.config import EngineConfig
-    from concordance.web import api
+    from concordance.web import api, shared
 
     card = _card()
     unchecked.answer(card["id"], "holds", by="a reader")
@@ -120,12 +119,12 @@ def test_both_surfaces_report_the_same_live_count():
     assert "Checked by 1 reader(s)" in html
     assert "No one has checked this card yet" not in html
 
-    ask = api._unchecked_live(card["id"], {"headline": "No one has checked this card yet."})
+    ask = shared.unchecked_live(card["id"], {"headline": "No one has checked this card yet."})
     assert ask["checked_by"] == 1 and ask["open"] is False
     assert "Checked by 1 reader(s)" in ask["headline"]
 
     unchecked.answer(card["id"], "wrong", by="another reader")
-    assert api._unchecked_live(card["id"], {"headline": "x"})["disputed"] is True
+    assert shared.unchecked_live(card["id"], {"headline": "x"})["disputed"] is True
 
 
 def test_the_standing_list_is_published():

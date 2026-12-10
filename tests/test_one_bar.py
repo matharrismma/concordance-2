@@ -211,7 +211,7 @@ def test_words_sent_to_the_home_are_asked_by_the_desk():
     import sys
     sys.path.insert(0, str(ROOT / "src"))
     from concordance.web import api
-    assert api._RETIRED["/hymns.html"] == "/?q=hymns"
+    assert api.RETIRED["/hymns.html"] == "/?q=hymns"
     senders = [p.name for p in SITE.glob("*.html") if "/?q=" in p.read_text(encoding="utf-8")]
     assert {"crossrefs.html", "reader.html"} <= set(senders), senders
     desk = (SITE / "desk.html").read_text(encoding="utf-8")

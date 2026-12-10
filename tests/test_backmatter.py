@@ -100,7 +100,7 @@ def test_the_gate_holds_and_opens():
     # SEEING, not understanding. Matt, 2026-07-31: "seeing them is fine — understanding the deeper
     # meaning comes after the gate" and "we don't need to refuse use, we refuse abuse". Weights,
     # measures, the names of God, the parables — these are reference tables. Refusing them refused
-    # use. Only exposition waits now (api.AFTER_THE_GATE).
+    # use.
     st, body = dispatch("GET", "/backmatter", {}, None, EngineConfig("secular"))
     assert st == 200 and body.get("gate") != "closed", \
         "the back-matter tables are reference — refusing them refuses use"

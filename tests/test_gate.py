@@ -16,7 +16,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 os.environ["CONCORDANCE_DATA_DIR"] = tempfile.mkdtemp(prefix="nh-gate-")
 
-from concordance.web import api
 from concordance.web.api import dispatch  # noqa: E402
 from concordance.config import EngineConfig  # noqa: E402
 
@@ -27,17 +26,9 @@ WIT = EngineConfig("witness")
 # The Gate holds the DEEPER READING, never the text. Matt, 2026-07-31: "seeing them is fine —
 # understanding the deeper meaning comes after the gate" and "we don't need to refuse use, we
 # refuse abuse". This list used to hold the passage, the dictionary, the canon and the original
-# tongues too; those are seeing, and refusing them refused use. The set is the one in the code,
-# so this test cannot drift from it.
-WITNESS_PATHS = tuple(sorted(api.AFTER_THE_GATE))
+# tongues too; those are seeing, and refusing them refused use.
 SEEING_PATHS = ("/passage", "/character", "/characters", "/canon", "/original", "/word_study",
                 "/resolve", "/cross_refs", "/tsk")
-
-
-def test_nothing_is_behind_the_gate():
-    """Matt, 2026-07-31: "We don't hide knowledge. We aren't a secret society. Everyone is a part
-    of the group. They experience what they want of it." The set is empty and stays empty."""
-    assert set(api.AFTER_THE_GATE) == set(),         f"knowledge went back behind the Gate: {sorted(api.AFTER_THE_GATE)}"
 
 
 def test_the_deeper_reading_is_not_refused_either():

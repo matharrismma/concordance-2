@@ -18,7 +18,6 @@ from __future__ import annotations
 import json
 import os
 import sys
-import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -251,16 +250,30 @@ def test_the_fold_heals_a_ledger_that_already_has_double_opens():
     assert w["asks"] == 3, "the fold discarded asks from a double-open ledger"
 
 
-def test_a_500_leaves_a_trace_for_the_operator_and_nothing_for_the_caller():
+def test_a_500_leaves_a_trace_for_the_operator_and_nothing_for_the_caller(monkeypatch, capfd):
     """/wants answered 500 on one process while the identical code served 200 on the other, and
     the log said NOTHING — a restart healed it and took the evidence with it. The caller still
     learns only 'internal error'; the operator now gets the path and the traceback."""
-    src = (ROOT / "src" / "concordance" / "web" / "api.py").read_text(encoding="utf-8")
-    assert '"[500] "' in src, "the catch-all still swallows the failure"
-    assert "_tb.format_exc()" in src and "_sys.stderr" in src
-    i = src.index('"[500] "')
-    tail = src[i:i + 400]
-    assert "self._json(500, {\"error\": \"internal error\"})" in tail,         "the caller must still learn nothing beyond 'internal error'"
+    import json
+    import threading
+    import urllib.error
+    import urllib.request
+    from concordance.web import api, routing
+
+    def broken(req):
+        raise RuntimeError("the ledger line is torn")
+    monkeypatch.setitem(routing.TABLE, ("GET", "/wants"), broken)
+    httpd = api.build_server(port=0, warm=False)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        with pytest.raises(urllib.error.HTTPError) as caught:
+            urllib.request.urlopen(f"http://127.0.0.1:{httpd.server_address[1]}/wants", timeout=20)
+    finally:
+        httpd.shutdown()
+    assert caught.value.code == 500
+    assert json.loads(caught.value.read()) == {"error": "internal error", "code": "SERVER_ERROR"}
+    log = capfd.readouterr().err
+    assert "[500] GET /wants" in log and "the ledger line is torn" in log
 
 
 def test_the_desk_shows_what_is_still_wanted():

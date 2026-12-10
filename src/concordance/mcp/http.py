@@ -23,7 +23,7 @@ import os
 import secrets
 from typing import Any, Dict, Tuple
 
-from .server import PROTOCOL_VERSION, handle, negotiate_protocol_version
+from .server import handle, negotiate_protocol_version
 
 # api.narrowhighway.com (2026-12-08): its home is the desk since the desk became the secular home, and the desk calls
 # its own /mcp. Left off this list, every call from that page was refused 403 and it said the engine could not be

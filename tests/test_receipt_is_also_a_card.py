@@ -100,9 +100,9 @@ def test_carding_never_fails_the_seal():
 def test_both_read_paths_use_the_two_store_fetch():
     """Server-side and invisible to the reader is this project's most repeated failure — so the
     HTML receipt page and the JSON seal endpoint are both checked, not just the module."""
-    src = (ROOT / "src" / "concordance" / "web" / "api.py").read_text(encoding="utf-8")
-    assert "render_seal_html(h, cas.fetch_anywhere(h))" in src, "/s/ still reads only the CAS"
-    assert "rec = cas.fetch_anywhere(h)" in src, "/seal still reads only the CAS"
+    web = ROOT / "src" / "concordance" / "web"
+    assert "render_seal_html(h, cas.fetch_anywhere(h))" in (web / "handler.py").read_text(encoding="utf-8"), "/s/ still reads only the CAS"
+    assert "rec = cas.fetch_anywhere(h)" in (web / "routes" / "check.py").read_text(encoding="utf-8"), "/seal still reads only the CAS"
 
 
 if __name__ == "__main__":

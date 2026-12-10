@@ -82,7 +82,7 @@ def test_every_boolean_a_handler_defaults_to_true_declares_it():
     kernel_gate.wait_satisfied were read as `args.get(name, True)` but declared no default, so an untouched form
     sent false: a witness against the entry, a decision sent to quarantine. Every such name, wherever a tool
     declares it as a boolean, now carries its default."""
-    src = (ROOT / "src" / "concordance" / "mcp" / "server.py").read_text(encoding="utf-8")
+    src = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "src" / "concordance" / "mcp" / "tools").glob("*.py"))
     true_by_default = set(re.findall(r'args\.get\("([a-z_]+)", True\)', src))
     assert {"seal", "affirms", "wait_satisfied"} <= true_by_default
     missing = []

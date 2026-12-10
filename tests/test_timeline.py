@@ -46,7 +46,6 @@ def test_disputed_events_carry_positions_and_are_flagged():
     assert g and g["event"] == "The Exodus from Egypt"
     assert g["disputed"] is True
     assert len(g["positions"]) == 2
-    views = {p["view"].split(" —")[0].split(" (")[0] for p in g["positions"]}
     dates = [p["date"] for p in g["positions"]]
     assert "1446 BC" in dates
     assert any("1250" in d or "1260" in d for d in dates)
@@ -94,8 +93,7 @@ def test_unknown_id_declines_rather_than_guessing():
 def test_endpoint_is_witness_gated():
     # SEEING, not understanding. Matt, 2026-07-31: "seeing them is fine — understanding
     # the deeper meaning comes after the gate" and "we don't need to refuse use, we refuse
-    # abuse". The text and its reference apparatus answer on both surfaces now; only
-    # exposition waits (api.AFTER_THE_GATE).
+    # abuse". The text and its reference apparatus answer on both surfaces now, and so does the exposition.
     assert dispatch("GET", "/timeline", {}, None, SEC)[0] == 200
     st, p = dispatch("GET", "/timeline", {}, None, WIT)
     assert st == 200 and p["total"] == 100

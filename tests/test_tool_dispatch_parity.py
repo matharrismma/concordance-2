@@ -1,24 +1,20 @@
-"""Tool dispatch parity — the add-a-tool-forget-the-handler guard (issue #2).
+"""Every tool the catalog lists has a function that answers it, and every one that is answered is listed (issue #2).
 
-Adding one MCP tool this session (parable) touched FOUR places: the tool list, the `_call_tool` dispatch,
-`doors.TOOL_VERB/KIND`, and a `PROFILES` entry — plus a count pin. Verb + profile parity are already pinned
-(test_five_doors, test_mcp_profiles). This pins the one still unguarded: every tool the catalog lists has a
-branch in `_call_tool`, so a call can never fall through to `raise KeyError('unknown tool')`. (A single tool
-registry, issue #2, would make all four one declarative entry; until then, these guards catch the drift.)
-
-Static — reads the dispatch source, executes no tool (no side effects). Runs under pytest OR directly.
+A tool is three entries: its schema (mcp/catalog.py), its door and profile (tool_registry.py) and its function
+(mcp/tools/). Executes no tool. Runs under pytest OR directly.
 """
 from __future__ import annotations
 
-import inspect
-import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from concordance.config import EngineConfig  # noqa: E402
+import pytest  # noqa: E402
+
 from concordance.mcp import server  # noqa: E402
+from concordance.mcp.tools import tool  # noqa: E402
 
 
 def _catalog_names() -> set:
@@ -29,18 +25,14 @@ def _catalog_names() -> set:
     return names
 
 
-def _handled_names() -> set:
-    src = inspect.getsource(server._call_tool)
-    handled = set(re.findall(r'name == "([a-z0-9_]+)"', src))
-    for grp in re.findall(r'name in \(([^)]*)\)', src):          # multi-name branches, e.g. mesh_map/inbox/door
-        handled |= set(re.findall(r'"([a-z0-9_]+)"', grp))
-    return handled
-
-
 def test_every_catalog_tool_has_a_dispatch_handler():
-    missing = sorted(_catalog_names() - _handled_names())
-    assert not missing, ("catalog tools with no branch in _call_tool (a call would raise "
-                         f"'unknown tool'): {missing} — add the dispatch, or remove the tool")
+    listed, answered = _catalog_names(), set(server.TOOLS)
+    assert listed == answered, f"listed, not answered: {sorted(listed - answered)}; answered, not listed: {sorted(answered - listed)}"
+
+
+def test_a_tool_is_answered_in_one_place():
+    with pytest.raises(ValueError, match="answered twice"):
+        tool("verify")(lambda args, call: None)
 
 
 def test_catalog_matches_the_single_registry():

@@ -8,7 +8,6 @@ counts, the 3-site theme floor, the seal/verify/drift path, and the navigational
 """
 from __future__ import annotations
 
-import json
 import sys
 import types
 from pathlib import Path

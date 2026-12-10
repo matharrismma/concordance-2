@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import sqlite3
 import sys
-import tempfile
 import threading
 from pathlib import Path
 

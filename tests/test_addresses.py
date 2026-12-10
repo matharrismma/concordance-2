@@ -83,7 +83,7 @@ def test_the_sitemap_names_the_pages_the_face_serves(face):
     for d in doors.doors().values():
         for v in d["views"]:
             p = v["href"].split("?")[0].split("#")[0]
-            assert p in pages or p in api._RETIRED or api.redirect_for(surface, p), p
+            assert p in pages or p in api.RETIRED or api.redirect_for(surface, p), p
 
 
 # ── a page that is not there ──────────────────────────────────────────────────────────────────────────────────
@@ -153,8 +153,8 @@ def test_no_page_links_a_retired_address():
     for p in files:
         text = p.read_text(encoding="utf-8", errors="replace")
         for m in re.finditer(r"""(?:href=\\?["']?|href: ?["'])(/[A-Za-z0-9_.-]+\.html)""", text):
-            if m.group(1) in api._RETIRED and m.group(1) not in STILL_NAMED:
-                bad.append((p.name, text.count("\n", 0, m.start()) + 1, m.group(1), api._RETIRED[m.group(1)]))
+            if m.group(1) in api.RETIRED and m.group(1) not in STILL_NAMED:
+                bad.append((p.name, text.count("\n", 0, m.start()) + 1, m.group(1), api.RETIRED[m.group(1)]))
     assert not bad, f"links to retired addresses (name the page itself): {bad}"
 
 
@@ -163,14 +163,14 @@ def test_no_answer_hands_out_a_retired_address():
     are the home page now; the coach's whole floor opened the agents' JSON."""
     bad = []
     for p in sorted((ROOT / "src" / "concordance").rglob("*.py")):
-        if p.name in ("api.py", "assay.py"):          # the retired list itself, and the measure of dead ends
+        if p.name in ("addresses.py", "assay.py"):          # the retired list itself, and the measure of dead ends
             continue
         tree = ast.parse(p.read_text(encoding="utf-8"))
         docs = {id(n.value) for n in ast.walk(tree) if isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant)}
         for n in ast.walk(tree):
             if isinstance(n, ast.Constant) and isinstance(n.value, str) and n.value.startswith("/") and id(n) not in docs:
                 a = _bare(n.value)
-                if a in api._RETIRED and a not in STILL_NAMED:
+                if a in api.RETIRED and a not in STILL_NAMED:
                     bad.append((p.name, n.lineno, a))
     assert not bad, f"answers that hand out retired addresses: {bad}"
 

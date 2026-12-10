@@ -28,7 +28,7 @@ VIEWS = {
 
 @pytest.mark.parametrize("path,view", sorted(VIEWS.items()))
 def test_each_retired_view_lands_on_a_page_that_ships(path, view):
-    dest = api._RETIRED[path]
+    dest = api.RETIRED[path]
     u = urlparse(dest)
     assert (SITE / u.path.lstrip("/")).is_file(), f"{path} -> {dest}: no such page in site/"
     assert parse_qs(u.query).get("view") == [view], f"{path} -> {dest}: not its own view"
@@ -54,9 +54,9 @@ def test_the_generator_and_the_page_agree():
 
 
 def test_the_query_rides_along_to_the_view():
-    assert api._retire_to("/spiral.html", "") == "/explore.html?view=spiral"
-    loc = api._retire_to("/strategy.html", "q=Lincoln&shelf=war")
+    assert api.retire_to("/spiral.html", "") == "/explore.html?view=spiral"
+    loc = api.retire_to("/strategy.html", "q=Lincoln&shelf=war")
     assert urlparse(loc).path == "/explore.html"
     assert parse_qs(urlparse(loc).query) == {"view": ["strategy"], "q": ["Lincoln"], "shelf": ["war"]}
     # the incoming side wins — a link that names a view means that view
-    assert parse_qs(urlparse(api._retire_to("/spiral.html", "view=domains")).query)["view"] == ["domains"]
+    assert parse_qs(urlparse(api.retire_to("/spiral.html", "view=domains")).query)["view"] == ["domains"]
