@@ -73,6 +73,28 @@ _NAME_TO_NUM = {re.sub(r"[^a-z0-9]", "", n.lower()): b for b, n in BOOK_NAMES.it
 _CROSSREF_RE = re.compile(r"^\s*([1-3]?\s*[A-Za-z. ]+?)\s+(\d+):(\d+)\s*$")
 
 
+# Whether the places listed for a number are all of them, so that a count of them is the word's. The Hebrew is tagged word
+# for word: the 5,977 words of 306,785 left without a number are bare prefixes (to him, in it), which have none, and the
+# list agrees with its source on 8,639 of 8,640 numbers (recounted 2026-12-10). The Greek is tagged only where a word
+# stands in its dictionary form, 59,845 of 137,554 words (2026-10-04, docs/archive/OPERATIONS_LOG.md).
+_COUNTED_IN = "the Hebrew Old Testament (the Westminster Leningrad Codex, as Open Scriptures tags it)"
+_GREEK_IN_PART = ("the Greek New Testament is tagged here only where a word stands in its dictionary form, 43.5% of its "
+                  "words, so this word may have places that are not listed")
+_ONE_MISSING = {"H5526": "Job 10:11 has this word too, and was left out when the list was built"}
+
+
+def _what_is_missing(number: str) -> str:
+    """Why the places listed for a number may not be all of them, or "" where they are."""
+    return _GREEK_IN_PART if number.startswith("G") else _ONE_MISSING.get(number, "")
+
+
+def _definition(entry: Optional[dict]) -> dict:
+    """A lexicon entry's definition as text, and the words the King James renders it by: one shape, whatever else is held."""
+    entry = entry or {}
+    strongs, kjv = ((entry.get(k) or "").strip() for k in ("strongs_def", "kjv_def"))
+    return {"definition": strongs or kjv, "kjv_def": kjv}
+
+
 class Concordance:
     """
     Strong's Concordance — word → all verses.
@@ -170,7 +192,8 @@ class Concordance:
 
     def strongs_verses(self, strongs_num: str, limit: int = 200) -> dict:
         """
-        Return every verse in scripture where this Strong's word appears.
+        The places this Strong's word is tagged, the first `limit` of them, and how many there are. `occurrence_count`
+        is given only where the whole text is tagged, so the count is the word's (_COUNTED_IN); `tagged` always is.
 
         Requires build_concordance.py to have been run after cloning
         morphhb (Hebrew) and MorphGNT (Greek) into original/hebrew and original/greek.
@@ -184,7 +207,7 @@ class Concordance:
             return {
                 "strongs": strongs_num,
                 "status": "concordance_not_built",
-                "definition": entry,
+                **_definition(entry),
                 "detail": (
                     "The Strong's concordance (word → verses) requires the "
                     "morphologically-tagged original language texts. "
@@ -202,8 +225,11 @@ class Concordance:
             (strongs_num, limit)
         ).fetchall()
 
+        missing = _what_is_missing(strongs_num)
         if not rows:
-            return {"strongs": strongs_num, "status": "not_found", "count": 0}
+            return {"strongs": strongs_num, "status": "not_found", "tagged": 0,
+                    **({"drift_note": f"No place is listed for {strongs_num}: {missing}."} if missing else {})}
+        tagged = conc.execute("SELECT COUNT(*) FROM concordance WHERE strongs=?", (strongs_num,)).fetchone()[0]
 
         web = self._get_web()
         results = []
@@ -222,14 +248,16 @@ class Concordance:
         entry = self._lex_entry(strongs_num)
         return {
             "strongs": strongs_num,
-            "definition": entry,
-            "occurrence_count": len(results),
+            **_definition(entry),
+            "tagged": tagged,
+            **({} if missing else {"occurrence_count": tagged, "counted_in": _COUNTED_IN}),
             "verses": results,
             "status": "ok",
             "drift_note": (
-                f"This word ({strongs_num}) appears in {len(results)} verses. "
-                f"Any interpretation must be consistent with how the word is used "
-                f"across ALL of these occurrences, not just one."
+                (f"Places listed for this word ({strongs_num}): {tagged}; {missing}. " if missing else
+                 f"This word ({strongs_num}) occurs {tagged} time{'' if tagged == 1 else 's'} in {_COUNTED_IN}"
+                 + (f"; the first {len(results)} are listed. " if tagged > len(results) else ". "))
+                + "Any interpretation must be consistent with how the word is used everywhere, not just in one verse."
             ),
         }
 
@@ -239,7 +267,7 @@ class Concordance:
 
     def word_study(self, strongs_num: str) -> dict:
         """
-        Complete word study: definition + all verses + drift guidance.
+        Word study: definition, the places the word is tagged, and how whole that list is.
 
         This is the primary anti-drift tool. Run this before accepting
         any interpretation of a verse that hinges on a specific word.
@@ -257,7 +285,7 @@ class Concordance:
             # guide — so use the native pron when present (Hebrew), else fall back to the translit.
             # B2 upgrades this into a clearly-labeled respelling + IPA guide.
             "pronunciation": (entry.get("pron", entry.get("pronunciation", "")) or translit) if entry else "",
-            "definition": entry.get("strongs_def", entry.get("kjv_def", "")) if entry else "",
+            **_definition(entry),
             "derivation": entry.get("derivation", "") if entry else "",
         }
 
@@ -268,7 +296,7 @@ class Concordance:
         # Add verse occurrences
         conc_result = self.strongs_verses(strongs_num)
         result.update(conc_result)
-        result["study_complete"] = conc_result.get("status") == "ok"
+        result["study_complete"] = "occurrence_count" in conc_result
 
         return result
 

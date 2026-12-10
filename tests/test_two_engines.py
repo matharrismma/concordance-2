@@ -4,9 +4,14 @@ The checker here retires into the core (docs/THE_PATH.md, run 5), so until it do
 move an answer fails here first. The core may know more. It may never lose an answer, give the opposite one, or confirm
 what a case is labelled false.
 
+Both read one small library here: the cards of the words the questions ask about (fixtures/word_cards.json, from the CMU
+Pronouncing Dictionary and Webster's of 1913) and a lexicon of a few entries. Without it every one of those questions is
+undecided in both, and two engines that know nothing agree about nothing.
+
 Continuous integration installs the core (`.[core]`), and there a missing core is a failure: a skipped file reports green.
 """
 import importlib.util
+import json
 import os
 import sys
 from pathlib import Path
@@ -14,7 +19,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools")]
+sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools"), str(ROOT / "tests" / "fixtures")]
 
 if importlib.util.find_spec("concordance_core") is None:
     if os.environ.get("CI"):
@@ -31,9 +36,19 @@ TURNED_AWAY = {"agriculture (false)", "oceanography (false)"}
 
 
 @pytest.fixture(autouse=True)
-def the_tracked_data(monkeypatch):
+def one_library_for_both(monkeypatch, tmp_path, corpus_left_as_found):
+    import cell_probe
+    from concordance import corpus
+    from concordance.strongs import concordance as lexicon
+    from concordance_core import library
     monkeypatch.setenv("CONCORDANCE_DATA_DIR", str(ROOT / "data"))
     monkeypatch.setenv("CONCORDANCE_MEMO", "0")
+    cell_probe.stub_data(str(tmp_path))
+    for name in ("WEB_DB", "STRONGS_H", "STRONGS_G", "CONC_DB"):
+        monkeypatch.setattr(lexicon, name, tmp_path / "strongs" / getattr(lexicon, name).relative_to(lexicon.ROOT))
+    corpus._DEFAULT = corpus.Corpus(json.loads((ROOT / "tests/fixtures/word_cards.json").read_text(encoding="utf-8")))
+    monkeypatch.setattr(library, "_held", None)
+    T.open_the_library()
 
 
 @pytest.mark.parametrize("name", list(T.SETS))
@@ -42,9 +57,8 @@ def test_the_core_answers_everything_this_engine_answers_and_answers_it_alike(na
     assert len(cases) >= AT_LEAST[name]
     rows = T.compare(cases)
     assert not T.faults(rows), [(r["case"], r["kind"], r["here"], r["core"], r["core_detail"]) for r in T.faults(rows)]
-    # Two engines that both know nothing also give the same verdict, and that is no agreement: every such case is named,
-    # here or in KNOWN, whose questions need the library and are undecided on a machine without one.
-    nothing = [r["case"] for r in rows if r["kind"] == "UNDECIDED" and not r["known"] and r["case"] not in TURNED_AWAY]
+    # Two engines that both know nothing also give the same verdict, and that is no agreement: every such case is named.
+    nothing = [(r["case"], r["here_detail"]) for r in rows if r["kind"] == "UNDECIDED" and r["case"] not in TURNED_AWAY]
     assert not nothing, nothing
 
 

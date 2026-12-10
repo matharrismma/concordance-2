@@ -1264,25 +1264,25 @@
   },
   "linguistics": {
     "false": {
-      "claimed_count": 79.5,
+      "claimed_count": 97.5,
       "cognate_pair": [
-        "G25",
-        "G26"
+        "H1254",
+        "H1278"
       ],
-      "gloss_claim": "love",
-      "strongs": "G26",
-      "transliteration_claim": "agape"
+      "gloss_claim": "create",
+      "strongs": "H1254",
+      "transliteration_claim": "bara"
     },
     "packet_key": "LING_VERIFY",
     "true": {
-      "claimed_count": 36,
+      "claimed_count": 54,
       "cognate_pair": [
-        "G25",
-        "G26"
+        "H1254",
+        "H1278"
       ],
-      "gloss_claim": "love",
-      "strongs": "G26",
-      "transliteration_claim": "agape"
+      "gloss_claim": "create",
+      "strongs": "H1254",
+      "transliteration_claim": "bara"
     }
   },
   "manufacturing": {

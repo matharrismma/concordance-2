@@ -48,7 +48,33 @@ def test_verse_strongs_in_word_order():
 
 def test_word_occurrences_counts_all_verses():
     r = _conc_with_fixture().word_occurrences("G2316")
-    assert r["status"] == "ok" and r["occurrence_count"] == 3
+    assert r["status"] == "ok" and r["tagged"] == len(r["verses"]) == 3
+
+
+def test_a_hebrew_count_is_the_words_and_a_greek_one_is_only_what_is_tagged():
+    """H430 was said to occur 200 times, which was the most the query would read; it occurs 2,600 times. The Greek is
+    tagged only where a word stands in its dictionary form, so a count of it is no count of the word."""
+    c = _conc_with_fixture()
+    c._conc.executemany("INSERT INTO concordance VALUES (?,?,?,?,?,?)", [(1, 1, v, 1, "God", "H430") for v in range(1, 251)])
+    hebrew, greek = c.word_occurrences("H430"), c.word_occurrences("G2316")
+    assert hebrew["occurrence_count"] == hebrew["tagged"] == 250 and len(hebrew["verses"]) == 200
+    assert "occurs 250 times in the Hebrew Old Testament" in hebrew["drift_note"] and "first 200 are listed" in hebrew["drift_note"]
+    assert "occurrence_count" not in greek and "may have places that are not listed" in greek["drift_note"]
+    c._conc.execute("INSERT INTO concordance VALUES (1,1,1,1,'cover','H5526')")          # one place short of its source
+    assert "occurrence_count" not in c.word_occurrences("H5526") and "Job 10:11" in c.word_occurrences("H5526")["drift_note"]
+    assert c.word_occurrences("G1")["status"] == "not_found" and "43.5%" in c.word_occurrences("G1")["drift_note"]
+
+
+def test_a_definition_is_text_whether_or_not_the_word_is_tagged():
+    """It was the whole entry where the word had places and a string where it had none, so each page that shows it read one
+    of the two and showed nothing, or "[object Object]", for the other."""
+    c = _conc_with_fixture()
+    both, kjv = {"strongs_def": " to love ", "kjv_def": "(be-)love(-ed)"}, {"kjv_def": "love"}
+    for entry, says, renders in ((both, "to love", "(be-)love(-ed)"), (kjv, "love", "love"), (None, "", "")):
+        c._lex_entry = lambda _number, entry=entry: entry
+        for number in ("G26", "G1"):                   # one with places, one with none
+            study = c.word_study(number)
+            assert (study["definition"], study["kjv_def"]) == (says, renders)
 
 
 def test_cross_references_ranks_by_shared_words():

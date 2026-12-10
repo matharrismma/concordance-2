@@ -136,7 +136,7 @@ equality/inequality; other claim types quarantine rather than pretend to judge.)
 - `GET /passage?ref=John 3:16` — the World English Bible text.
 - `GET /resolve?ref=John 3:16` — resolve a Scripture reference to its text.
 - `GET /original?ref=John 3:16` — the Greek/Hebrew of that verse, word by word.
-- `GET /word_study?strongs=G26` — Strong's original-language definition + every occurrence.
+- `GET /word_study?strongs=G26` — Strong's original-language definition + where the word stands.
 - `GET /characters?search=Aaron` · `GET /character?name=Aaron` — Easton's Bible Dictionary (1897,
   public domain), the entry and every verse that speaks of it.
 - `GET /canon` · `/cross_refs` · `/tsk` · `/word_occurrences` · `/commentary` · `/harmony` ·

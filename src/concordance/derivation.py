@@ -203,11 +203,15 @@ def _reduce_domain_results(results: List[Any]) -> Dict[str, str]:
     """Reduce a domain's list of VerifierResult to ONE moat status. A contradiction is the
     cardinal signal, so MISMATCH wins over ERROR wins over CONFIRMED; only an all-CONFIRMED
     applicable set is CONFIRMED. No applicable verifier -> NOT_APPLICABLE (an honest gap, an
-    INCOMPLETE composite — never a false HOLDS). Mirrors test_fp_gate._status exactly."""
+    INCOMPLETE composite — never a false HOLDS). Mirrors test_fp_gate._status exactly, but for a claim a
+    check read and could not settle (verifiers.base.not_settled): one claim of the packet is still open, so what another
+    check confirmed does not confirm the step."""
     applicable = [r for r in results if r.applicable]
+    unsettled = [r for r in results if not r.applicable and (getattr(r, "data", None) or {}).get("not_settled")]
     if not applicable:
         return {"status": "NOT_APPLICABLE",
-                "detail": "no applicable secular verifier for this domain/artifact"}
+                "detail": "; ".join(f"{r.name}: {r.detail}" for r in unsettled)[:300]
+                          or "no applicable secular verifier for this domain/artifact"}
     # merged verifier outputs, so a later step can BIND to a confirmed prior result (3b). Only ever read
     # for a CONFIRMED source (verify_derivation gates that), so merging all applicable data is harmless.
     merged: Dict[str, Any] = {}
@@ -222,6 +226,8 @@ def _reduce_domain_results(results: List[Any]) -> Dict[str, str]:
     if errs:
         return {"status": "ERROR", "detail": "; ".join(f"{r.name}: {r.detail}" for r in errs)[:300],
                 "data": merged}
+    if unsettled:
+        return {"status": "NOT_APPLICABLE", "detail": "; ".join(f"{r.name}: {r.detail}" for r in unsettled)[:300]}
     return {"status": "CONFIRMED",
             "detail": "; ".join(f"{r.name}: {r.detail}" for r in applicable if r.passed)[:300],
             "data": merged}

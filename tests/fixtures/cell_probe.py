@@ -59,9 +59,9 @@ STUB_SPEC = {"id": "spec_stub", "domain": "stub_doubling", "packet_key": "STUB_V
                          "tolerance": {"rel": 0.001, "abs": 1e-06},
                          "goldens": {"true": {"x": 2.0, "claimed_double": 4.0}, "false": {"x": 2.0, "claimed_double": 5.0}}}]}
 STUB_READS = {
-    "strongs": ("linguistics", {"LING_VERIFY": {"strongs": "G26", "transliteration_claim": "agape", "gloss_claim": "love",
-                                                "claimed_count": 36, "cognate_pair": ["G25", "G26"]}}),
-    "strongs_wrong_count": ("linguistics", {"LING_VERIFY": {"strongs": "G26", "claimed_count": 37}}),
+    "strongs": ("linguistics", {"LING_VERIFY": {"strongs": "H1254", "transliteration_claim": "bara", "gloss_claim": "create",
+                                                "claimed_count": 54, "cognate_pair": ["H1254", "H1278"]}}),
+    "strongs_wrong_count": ("linguistics", {"LING_VERIFY": {"strongs": "H1254", "claimed_count": 55}}),
     "thesaurus": ("linguistics", {"LING_VERIFY": {"relation_a": "car", "relation_b": "automobile", "claimed_relation": "synonym"}}),
     "thesaurus_is_a": ("linguistics", {"LING_VERIFY": {"relation_a": "car", "relation_b": "vehicle", "claimed_relation": "is_a"}}),
     "spec": ("stub_doubling", {"STUB_VERIFY": {"x": 3.0, "claimed_double": 6.0}}),
@@ -79,15 +79,18 @@ def stub_data(root: str) -> None:
     web.mkdir(parents=True, exist_ok=True)
     greek = {"G25": {"lemma": "ἀγαπάω", "translit": "agapáō", "strongs_def": "to love", "derivation": "perhaps from G26"},
              "G26": {"lemma": "ἀγάπη", "translit": "agápē", "strongs_def": "love, affection", "derivation": "from G25"}}
+    hebrew = {"H1254": {"lemma": "בָּרָא", "translit": "bârâʼ", "strongs_def": "to create", "derivation": "a primitive root;"},
+              "H1278": {"lemma": "בְּרִיאָה", "translit": "bᵉrîyʼâh", "strongs_def": "a creation", "derivation": "feminine from H1254;"}}
     (lexicon / "strongs_greek.json").write_text(json.dumps(greek, ensure_ascii=False), encoding="utf-8")
-    (lexicon / "strongs_hebrew.json").write_text("{}", encoding="utf-8")
+    (lexicon / "strongs_hebrew.json").write_text(json.dumps(hebrew, ensure_ascii=False), encoding="utf-8")
     with sqlite3.connect(web / "web.db") as db:
         db.execute("create table t_web (b int, c int, v int, t text)")
         db.executemany("insert into t_web values (?, ?, ?, ?)", [(43, 13, v, "stub verse") for v in range(1, 37)])
     with sqlite3.connect(web / "concordance.db") as db:
         db.execute("create table concordance (b int, c int, v int, word_pos int, word text, strongs text)")
         db.executemany("insert into concordance values (?, ?, ?, ?, ?, ?)",
-                       [(43, 13, v, 1, "stub", "G26") for v in range(1, 37)])       # the golden's own count
+                       [(43, 13, v, 1, "stub", "G26") for v in range(1, 37)]
+                       + [(1, 1, v, 1, "stub", "H1254") for v in range(1, 55)])      # the golden's own count
     with sqlite3.connect(base / "thesaurus.db") as db:
         db.execute("create table thes (word text, syn text, broader text)")
         db.executemany("insert into thes values (?, ?, ?)", [("car", '["automobile"]', '["vehicle"]'),

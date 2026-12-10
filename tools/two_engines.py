@@ -11,16 +11,16 @@ left to explain, so this is the measure of how far that is.
 
 A case is AGREED when both decide it, HOLDS or BROKEN, the same way, and OPPOSED when they decide it differently. It is
 LOST when this engine decides and the core does not, GAINED the other way round, and UNDECIDED when neither does. Exit 1 on an OPPOSED case, a LOST one, or a
-core that confirms what a case is labelled false; a difference in KNOWN is printed with its reason and passes.
+core that confirms what a case is labelled false.
 
 Nothing is sealed and nothing is written: the seal path's steps are read, not run, and the core's memo is off.
 
     python tools/two_engines.py                  # every set
     python tools/two_engines.py goldens moat     # only these
-    python tools/two_engines.py --keeping        # with the library loaded, which is how this engine runs when it serves
+    python tools/two_engines.py --keeping        # with the library open to both, which is how this engine serves
 
 Without --keeping, or on a machine that has no library, a question about a word's sound, its origin or its Strong's number
-is UNDECIDED here: this engine reads those off the library's shelves. With it, this engine decides them and the core, which has no library, cannot.
+is UNDECIDED in both: the answer is read off the library's shelves, and neither engine works it out.
 
 It needs concordance-core installed (pip install -e ".[core]"), or its src/ on PYTHONPATH.
 """
@@ -50,17 +50,14 @@ class Case(NamedTuple):
     label: Optional[bool]       # what the case is known to be, where it says; None where only the two verdicts speak
 
 
-# The differences that are understood and not yet settled, by case name without its number. The checker here cannot retire
-# while a line is left.
-_NO_LIBRARY = "read off this engine's library shelves, which the core has no way to be handed yet"
-KNOWN: Dict[str, str] = {family: _NO_LIBRARY for family in
-                         ("syllables", "rhyme", "homophone", "stress", "silent_letter", "vowel_sound", "edge_sound", "etymology",
-                          "linguistics (true)", "linguistics (false)")}
-
-
-def known(case: str) -> Optional[str]:
-    head, _, number = case.rpartition(" ")
-    return KNOWN.get(head if number.isdigit() else case)
+def open_the_library() -> int:
+    """Load this engine's library and hand it to the core, which ships no text of its own (core_library.py). How many
+    cards it holds."""
+    from concordance import core_library, corpus
+    from concordance_core import library
+    held = len(corpus.default_corpus().cards)
+    library.use(core_library.TheLibrary())
+    return held
 
 
 @contextlib.contextmanager
@@ -161,13 +158,13 @@ def compare(cases: List[Case]) -> List[Dict[str, Any]]:
         else:
             kind = "UNDECIDED"
         rows.append({"case": c.name, "label": c.label, "kind": kind, "here": mine, "core": theirs,
-                     "here_detail": a["detail"], "core_detail": b["detail"], "known": known(c.name)})
+                     "here_detail": a["detail"], "core_detail": b["detail"]})
     return rows
 
 
 def faults(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """The rows that stand between this and one checker."""
-    return [r for r in rows if r["kind"] in ("FALSE", "OPPOSED", "LOST") and not r["known"]]
+    return [r for r in rows if r["kind"] in ("FALSE", "OPPOSED", "LOST")]
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -179,9 +176,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"no such set: {unknown}; the sets are {list(SETS)}")
         return 2
     if keeping:
-        from concordance import corpus
-        print(f"the library: {len(corpus.default_corpus().cards)} cards loaded")
-    bad = waiting = 0
+        print(f"the library: {open_the_library()} cards, open to both")
+    bad = 0
     for name in names:
         started = time.time()
         rows = compare(SETS[name]())
@@ -189,15 +185,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         for r in rows:
             count[r["kind"]] = count.get(r["kind"], 0) + 1
         bad += len(faults(rows))
-        waiting += sum(r["kind"] in ("FALSE", "OPPOSED", "LOST") and bool(r["known"]) for r in rows)
         print(f"{name:11s} {len(rows):5d} cases  " + "  ".join(f"{k.lower()} {v}" for k, v in sorted(count.items()))
               + f"  ({time.time() - started:.0f}s)")
         for r in rows:
             if r["kind"] != "AGREED":
                 print(f"   {r['kind']:14s} {r['case'][:70]}: here {r['here']} | core {r['core']}"
-                      + (f"  KNOWN: {r['known']}" if r["known"] else "")
                       + f"\n        here: {r['here_detail'][:150]}\n        core: {r['core_detail'][:150]}")
-    print(f"{bad} difference(s) not accounted for; {waiting} known and still to settle")
+    print(f"{bad} difference(s) between the two")
     return 1 if bad else 0
 
 

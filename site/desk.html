@@ -606,6 +606,16 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
     card.appendChild(ul);
     if (list.length > n) card.appendChild(el("p", "soft", (list.length - n) + " more in the whole reply"));
   }
+  /* verses run together, each after its number or, where they come from many places, its reference */
+  function verses(card, list, n, by) {
+    var p = el("p", "body-text");
+    list.slice(0, n).forEach(function (v) {
+      if (list.length > 1 || str(v[by])) p.appendChild(el("span", "verse-n", str(v[by]) || str(v.ref)));
+      p.appendChild(document.createTextNode(shown(str(v.text || v.web_text)) + " "));
+    });
+    card.appendChild(p);
+    if (list.length > n) card.appendChild(el("p", "soft", (list.length - n) + " more in the whole reply"));
+  }
   /* the places to look, drawn on their own: beside results, not instead of them */
   function resources(card, b) {
     if (!Array.isArray(b.resources) || !b.resources.length) return;
@@ -643,17 +653,21 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
       resources(card, b);
       return;
     }
+    // a Hebrew or Greek word: itself, its meaning, where it stands. Its own tool sends one, and ask finds one
+    var w = obj(b.word_study) || b;
+    if (str(w.strongs) && str(w.word)) {
+      card.appendChild(el("div", "headline", [w.word, str(w.transliteration), w.strongs].filter(Boolean).join(" · ")));
+      if (str(w.definition)) card.appendChild(el("p", "body-text", str(w.definition).trim()));
+      if (str(w.kjv_def) && w.kjv_def !== w.definition) card.appendChild(el("p", "soft", "In the King James: " + w.kjv_def.trim()));
+      if (str(w.drift_note)) card.appendChild(el("p", "soft", w.drift_note));
+      var at1 = (Array.isArray(w.verses) ? w.verses : []).filter(function (v, i, all) { return !i || all[i - 1].ref !== v.ref; });
+      if (at1.length) verses(card, at1, 12, "ref");         // one line a place, and a verse can have the word twice
+      if (w === b) return;
+    }
     // Scripture: the verses, in the translation named
     if (Array.isArray(b.verses) && b.verses.length && b.verses[0] && (b.verses[0].text || b.verses[0].web_text)) {
-      card.appendChild(el("div", "headline", first(b, ["ref", "word"]) + (str(b.transliteration) ? " · " + b.transliteration : "")));
-      if (b.definition && str(b.definition.strongs_def)) card.appendChild(el("p", "body-text", b.definition.strongs_def.trim()));
-      var p = el("p", "body-text");
-      b.verses.slice(0, 40).forEach(function (v) {
-        if (b.verses.length > 1 || str(v.verse)) p.appendChild(el("span", "verse-n", str(v.verse) || str(v.ref)));
-        p.appendChild(document.createTextNode(shown(str(v.text || v.web_text)) + " "));
-      });
-      card.appendChild(p);
-      if (b.verses.length > 40) card.appendChild(el("p", "soft", (b.verses.length - 40) + " more in the whole reply"));
+      card.appendChild(el("div", "headline", first(b, ["ref", "word"])));
+      verses(card, b.verses, 40, "verse");
       var tr = [str(b.translation), str(b.translation_note)].filter(Boolean).join(" — ");
       if (tr) card.appendChild(el("p", "soft", tr));
       return;

@@ -60,6 +60,13 @@ def na(name: str, reason: str = "no artifact provided",
     return VerifierResult(name=name, status="NOT_APPLICABLE", detail=reason, data=data)
 
 
+def not_settled(name: str, why: str, data: Optional[Dict[str, Any]] = None) -> VerifierResult:
+    """NO VERDICT ON A CLAIM THAT WAS READ AND COULD NOT BE SETTLED: nothing here holds the answer, or what holds it does
+    not say it plainly. The step stays open beside another check's confirmation (derivation._reduce_domain_results): the
+    right count of a word's letters does not confirm a count of its syllables nobody could look up. Pure."""
+    return na(name, f"{why}: declined, not judged", dict(data or {}, not_settled={"why": why}))
+
+
 def confirm(name: str, detail: str = "", data: Optional[Dict[str, Any]] = None) -> VerifierResult:
     return VerifierResult(name=name, status="CONFIRMED", detail=detail, data=data)
 
