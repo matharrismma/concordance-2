@@ -22,7 +22,7 @@ CFG = EngineConfig("secular")
 
 TRUE_DOC = """
 Regular: 40 hours at $18.50/hr = $740.00. Deductions: 12.50 + 8.75 + 33.05 = 54.30.
-A 15% of 80 is 12 discount applied. Your salary of $52,000 a year is $25.00 an hour.
+A 15% of 80 is 12. Salary: $52,000 a year is $25.00 an hour.
 $1,000 at 5% compounded annually for 10 years grows to $1,628.89.
 At 6% your money doubles in 12 years. The war lasted 4 years (1914-1918).
 July 4, 1776 was a Thursday. 2024 was a leap year.
@@ -35,6 +35,13 @@ $1,000 at 5% for 10 years grows to $1,628.89.
 Calories 250 and some protein.
 """  # pay needs $rate; percent needs a base+claim; interest needs the word "compound";
 # a nutrition label needs all four figures. None of these may extract.
+
+
+def test_a_sentence_nobody_checked_is_named():
+    """"2 + 2 = 4" held, and the report said it had covered the moon being made of cheese: its content words never
+    stood three in a row (2026-12-10)."""
+    r = A.audit("2 + 2 = 4 and the moon is made of cheese.", CFG, seal=False)
+    assert r["verdict"] == "PARTIAL" and r["coverage"]["complete"] is False
 
 
 def test_true_document_all_hold():
