@@ -433,8 +433,9 @@ def rate_bucket(method: str, path: str) -> Optional[str]:
 
 
 def head_is_a_page(path: str) -> bool:
-    """Whether HEAD may stand for this address's GET: only where the GET serves something already made."""
-    return path not in API_GET_PATHS and rate_bucket("GET", path) is None
+    """Whether HEAD may stand for this address's GET: only where the GET serves something already made. /health is the one
+    engine route a monitor asks that way: its GET reads the running state and keeps nothing."""
+    return path == "/health" or (path not in API_GET_PATHS and rate_bucket("GET", path) is None)
 
 
 def resolve_mcp_profile(path: str):
