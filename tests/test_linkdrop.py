@@ -111,7 +111,7 @@ def test_a_refusal_says_which_rule_it_broke():
 def test_a_waybill_carries_facts_and_never_the_page(monkeypatch, loopback):
     """The completion test for C1d, asserted on the actual returned structure."""
     from concordance import linkdrop
-    monkeypatch.setattr(linkdrop, "_public_ip", lambda host: (True, ""))   # allow the test server
+    monkeypatch.setattr(linkdrop.outbound, "public_addresses", lambda host: (["127.0.0.1"], ""))   # allow the test server
     r = linkdrop.waybill(loopback + "/thing")
     assert r.get("ok"), r
     wb = r["waybill"]
@@ -175,7 +175,7 @@ def _drop_link(url, body="Worth your time because it shows the actual method, no
 
 def test_a_link_drop_lands_with_its_waybill(monkeypatch, loopback):
     from concordance import linkdrop, shelves
-    monkeypatch.setattr(linkdrop, "_public_ip", lambda host: (True, ""))
+    monkeypatch.setattr(linkdrop.outbound, "public_addresses", lambda host: (["127.0.0.1"], ""))
     r, pub, _ = _drop_link(loopback + "/good")
     assert r.get("ok"), r
     card = shelves.shelf_of(pub, access="owner")["cards"][0]
@@ -198,7 +198,7 @@ def test_the_url_is_inside_the_signed_bytes(monkeypatch, loopback):
     chose would stand under their name."""
     from concordance import shelves, signing
     from concordance import linkdrop
-    monkeypatch.setattr(linkdrop, "_public_ip", lambda host: (True, ""))
+    monkeypatch.setattr(linkdrop.outbound, "public_addresses", lambda host: (["127.0.0.1"], ""))
     priv, pub = _key()
     sg = shelves.signable_drop(pub, "link", "s", "why this is worth your time", "shelf",
                                url=loopback + "/one")
@@ -211,7 +211,7 @@ def test_the_url_is_inside_the_signed_bytes(monkeypatch, loopback):
 def test_our_outage_never_silences_the_member(monkeypatch):
     """An unreachable link still lands. `SYSTEM_ERROR` is a fact about US."""
     from concordance import linkdrop, shelves
-    monkeypatch.setattr(linkdrop, "_public_ip", lambda host: (True, ""))
+    monkeypatch.setattr(linkdrop.outbound, "public_addresses", lambda host: (["127.0.0.1"], ""))
     monkeypatch.setattr(linkdrop, "_open",
                         lambda t: (None, {}, "could not reach it: [simulated outage]"))
     r, pub, _ = _drop_link("https://a-real-site.example/page")

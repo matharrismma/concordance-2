@@ -1,6 +1,7 @@
 # The suite, declared. tools/check.py fails if any listed file is absent from the machine
 # being gated — the deploy target receives tests by scp, not by checkout, so 'whatever is
 # on disk' is not a suite. Add a line when you add a test file; the gate refuses unlisted ones.
+test_a_piece_of_a_number.py
 test_acoustics.py
 test_address.py
 test_addresses.py
@@ -22,8 +23,10 @@ test_atomic.py
 test_attest_witnesses.py
 test_attestation.py
 test_audit.py
+test_audit_calculus.py
 test_audit_constant_units.py
 test_audit_extract.py
+test_audit_nonlinear.py
 test_automaton.py
 test_backmatter.py
 test_badges.py
@@ -147,6 +150,7 @@ test_face_frames.py
 test_face_gathers.py
 test_face_lora.py
 test_faces.py
+test_long_chains.py
 test_voice_anchor.py
 test_four_gates.py
 test_factfind.py
@@ -486,3 +490,8 @@ test_riemann_fft.py
 test_desk_review.py
 test_one_bar.py
 test_one_look.py
+test_mcp_messages.py
+test_store_whole.py
+test_outbound.py
+test_what_is_kept.py
+test_one_request.py

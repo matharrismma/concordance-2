@@ -5,7 +5,7 @@
 # CURRENT LIVE REALITY (2026-07-02): 1.0 (nh-engine :8000) is RETIRED — everything is 2.0.
 #   narrowhighway.com      -> :8002  (2.0 secular; front door, app, engine, seals, card permalinks)
 #   api.narrowhighway.com  -> :8002  (2.0 secular; verify/derivation.verify/search/seal/mcp/identity)
-#   narrowhighway.org      -> :8001  (2.0 witness)
+#   narrowhighway.org      -> :8010  (the witness app, which asks :8001 for what it does not hold)
 #   narrowhighway.tv       -> :8002  (2.0 secular; the TV GUIDE at /tv — watch/listen/learn)
 
 api.narrowhighway.com {

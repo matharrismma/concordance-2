@@ -39,7 +39,6 @@ Stdlib only.
 from __future__ import annotations
 
 import hashlib
-import ipaddress
 import re
 import socket
 import time
@@ -48,6 +47,8 @@ import urllib.request
 from html.parser import HTMLParser
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlparse, urlunparse
+
+from . import outbound
 
 MAX_BYTES = 512 * 1024          # enough to reach a <title>; we are not archiving
 TIMEOUT_S = 8
@@ -91,28 +92,6 @@ class _TitleGrab(HTMLParser):
             self.title += data
 
 
-def _public_ip(host: str) -> Tuple[bool, str]:
-    """Every address the name resolves to must be public. One private answer refuses the whole
-    host — a round-robin that sometimes points inside is still a way inside."""
-    try:
-        infos = socket.getaddrinfo(host, None)
-    except OSError as exc:
-        return False, f"cannot resolve {host}: {exc}"
-    if not infos:
-        return False, f"cannot resolve {host}"
-    for info in infos:
-        addr = info[4][0]
-        try:
-            ip = ipaddress.ip_address(addr.split("%")[0])
-        except ValueError:
-            return False, f"unreadable address for {host}"
-        if (ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_multicast
-                or ip.is_reserved or ip.is_unspecified):
-            return False, (f"{host} resolves to {ip}, which is not on the public internet — a link "
-                           f"drop may not be used to reach inside the machine that fetches it")
-    return True, ""
-
-
 def _safe_target(url: str) -> Tuple[Optional[str], str]:
     """The normalised, fetchable URL — or a refusal with its reason."""
     raw = (url or "").strip()
@@ -127,8 +106,8 @@ def _safe_target(url: str) -> Tuple[Optional[str], str]:
         return None, "a link with credentials in it is never fetched; strip them and try again"
     if not p.hostname:
         return None, "that link has no host"
-    ok, why = _public_ip(p.hostname)
-    if not ok:
+    found, why = outbound.public_addresses(p.hostname)
+    if not found:
         return None, why
     # drop the fragment: it is the reader's business, not part of the artifact
     return urlunparse((p.scheme, p.netloc, p.path or "/", p.params, p.query, "")), ""
@@ -150,7 +129,7 @@ class _Redirect(Exception):
 
 def _open(target: str) -> Tuple[Optional[bytes], Dict[str, Any], str]:
     """Fetch at most MAX_BYTES, re-checking every redirect hop. Returns (body, meta, error)."""
-    opener = urllib.request.build_opener(_NoRedirect)
+    opener = outbound.opener(_NoRedirect())
     seen: List[str] = []
     cur = target
     for _hop in range(MAX_REDIRECTS + 1):

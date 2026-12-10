@@ -206,6 +206,8 @@ def send(subscription: Dict[str, Any], payload: Dict[str, Any], ttl: int = 86400
         return {"ok": False, "skipped": "push disabled"}
     try:
         import urllib.request
+
+        from . import outbound
         keys = subscription.get("keys", {})
         body = encrypt(json.dumps(payload, separators=(",", ":")).encode("utf-8"),
                        keys["p256dh"], keys["auth"])
@@ -213,7 +215,7 @@ def send(subscription: Dict[str, Any], payload: Dict[str, Any], ttl: int = 86400
             "Authorization": _vapid_header(subscription["endpoint"]),
             "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream",
             "TTL": str(int(ttl)), "Urgency": "normal"})
-        with urllib.request.urlopen(req, timeout=8) as r:
+        with outbound.opener().open(req, timeout=8) as r:
             return {"ok": 200 <= r.status < 300, "status": r.status}
     except Exception as e:  # noqa: BLE001 — best-effort; a failed push never breaks the mesh op
         return {"ok": False, "error": type(e).__name__}

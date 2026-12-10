@@ -19,12 +19,12 @@ Deterministic wrapper: the only non-deterministic part is the user's `model_call
 """
 from __future__ import annotations
 
-import ipaddress
 import json
-import socket
 import urllib.request
 from urllib.parse import urlparse
 from typing import Any, Callable, Dict, List, Optional, Sequence
+
+from . import outbound
 
 
 def _guard_url(url: str) -> str:
@@ -34,14 +34,8 @@ def _guard_url(url: str) -> str:
     u = urlparse(url or "")
     if u.scheme not in ("http", "https") or not u.hostname:
         raise ValueError("model base_url must be an http(s) URL with a host")
-    try:
-        infos = socket.getaddrinfo(u.hostname, u.port or (443 if u.scheme == "https" else 80))
-    except OSError as e:  # noqa: BLE001
-        raise ValueError(f"model host does not resolve: {u.hostname}") from e
-    for info in infos:
-        ip = ipaddress.ip_address(info[4][0])
-        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
-            raise ValueError("model base_url must be a PUBLIC host (no localhost/private/internal targets)")
+    if not outbound.public_addresses(u.hostname)[0]:
+        raise ValueError("model base_url must be a PUBLIC host (no localhost/private/internal targets)")
     return url
 
 
@@ -62,7 +56,7 @@ def openai_adapter(model_cfg: Dict[str, Any]) -> Callable[[str], str]:
         req = urllib.request.Request(base.rstrip("/") + "/chat/completions", data=payload,
                                      headers={"Authorization": f"Bearer {key}",
                                               "Content-Type": "application/json"}, method="POST")
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with outbound.opener().open(req, timeout=60) as r:
             d = json.loads(r.read().decode("utf-8", "replace"))
         return str(((d.get("choices") or [{}])[0].get("message") or {}).get("content") or "")
 

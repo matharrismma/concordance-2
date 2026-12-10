@@ -375,6 +375,9 @@ def _tools_call(request: dict, config: EngineConfig, session: Optional[Dict[str,
     own result, None when no tool ran). handle() writes the call record from the last two."""
     p = request.get("params") or {}
     name, args = p.get("name"), p.get("arguments") or {}
+    if not isinstance(name, str) or not isinstance(args, dict):
+        return {"jsonrpc": "2.0", "id": rid, "error": {
+            "code": -32602, "message": "name is a tool's name and arguments an object"}}, "invalid", None
     if profile is not None and name not in PROFILES[profile]["tools"]:
         # a mount is a BOUNDARY, not a suggestion: the tool may exist on another plane,
         # and the refusal says so by name rather than pretending it does not exist
@@ -432,6 +435,10 @@ def handle(request: dict, config: EngineConfig, session: Optional[Dict[str, Any]
     """
     rid = request.get("id")
     method = request.get("method")
+    params = request.get("params")
+    if not isinstance(method, str) or not isinstance(params or {}, dict):
+        return {"jsonrpc": "2.0", "id": rid, "error": {
+            "code": -32600, "message": "a request names its method in words and carries its params as an object"}}
     gate_open = bool((session or {}).get("gate_open"))
 
     if method == "initialize":

@@ -329,7 +329,9 @@ def render_card_html(card_id: str, card: Optional[Dict[str, Any]]) -> Tuple[int,
     # same order, so the two surfaces cannot drift apart.
     if _nb:
         ld["relatedLink"] = [f"{canonical.rsplit('/card/', 1)[0]}/card/{n['id']}" for n in _nb]
-    ld_json = esc(_json.dumps(ld, ensure_ascii=False))
+    # A script's text is not unescaped by its reader: HTML entities here made every card's data unreadable JSON. "<" as a
+    # JSON escape keeps it JSON, and no title can close the element.
+    ld_json = _json.dumps(ld, ensure_ascii=False).replace("<", "\\u003c")
     related = (f"<p style=\"margin-top:.6rem\"><a href=\"/search?q={esc((card.get('title') or '')[:60])}\">"
                f"related in the keeping ↗</a>")
     if seal_hash:
