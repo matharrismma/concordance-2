@@ -1,8 +1,8 @@
 """Sovereign activity log — so the operator can SEE the engine working.
 
 Append-only JSONL beside the engine (gitignored). Best-effort: a logging failure NEVER
-breaks a request. Privacy-preserving: strings are truncated, and only what's needed to
-see activity is kept (action, surface, verdict, a short claim/query) — no secrets.
+breaks a request. An event is an action, a surface, a verdict and counts. One holds a person's own
+words: /search keeps the query, cut to 140 characters, so the operator can see what was not found.
 The keep dashboard reads this. Sovereign: stdlib only.
 """
 from __future__ import annotations
@@ -38,24 +38,31 @@ def record(action: str, surface: str = "secular", **detail: Any) -> None:
         pass  # the engine never fails because telemetry did
 
 
+def _tail(p: Path, n: int) -> List[bytes]:
+    """The last n lines, read from the end: the log only grows, and the page that shows it wants fifty lines."""
+    with open(p, "rb") as f:
+        at, held = f.seek(0, os.SEEK_END), b""
+        while at > 0 and held.count(b"\n") <= n:
+            step = min(at, 1 << 16)
+            at -= step
+            f.seek(at)
+            held = f.read(step) + held
+    return held.splitlines()[-n:]
+
+
 def recent(n: int = 50) -> List[Dict[str, Any]]:
     """The last n events (newest last). Empty if none."""
-    p = _path()
-    if not p.exists():
-        return []
     try:
-        lines = p.read_text(encoding="utf-8").splitlines()
-        out = []
-        for line in lines[-n:]:
-            line = line.strip()
-            if line:
-                try:
-                    out.append(json.loads(line))
-                except json.JSONDecodeError:
-                    continue
-        return out
+        lines = _tail(_path(), n)
     except OSError:
         return []
+    out = []
+    for line in lines:
+        try:
+            out.append(json.loads(line))
+        except ValueError:
+            continue
+    return out
 
 
 def stats(window: int = 2000) -> Dict[str, Any]:
