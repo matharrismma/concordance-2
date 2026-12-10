@@ -186,7 +186,9 @@ def main(argv: Optional[List[str]] = None) -> int:
           f"specs {s['specs']['checks']} checks admitted, {len(s['specs']['refused'])} refused; "
           f"regressions {s['regressions']}; {s['seconds']}s")
     if d["not_ok"]:
-        print("  not ok:", ", ".join(d["not_ok"]))
+        print("  not ok:", ", ".join(
+            x if d["by_domain"][x]["true"] or d["by_domain"][x]["false"]
+            else f"{x} (no verdict either way: its data is not on this machine)" for x in d["not_ok"]))
     if "--gate" in a and s["regressed"]:
         return 1
     return 0
