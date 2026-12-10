@@ -567,7 +567,8 @@ def read_chain(data: Path, when: str) -> Dict[str, Any]:
         report = ledger.verify_chain(data / "ledger", cas_base=data / "cas")
         done = time.monotonic()
     return {"when": when, "ok": bool(report.get("ok")), "total": report.get("total"), "verified": report.get("verified"),
-            "problems": {k: len(report.get(k) or []) for k in ("tampered", "broken_links", "missing_records")},
+            "problems": {**{k: len(report.get(k) or []) for k in ("tampered", "broken_links", "missing_records")},
+                         "cut": int(bool(report.get("cut")))},
             "lock_wait_s": round(held - began, 3), "lock_held_s": round(done - held, 3)}
 
 

@@ -46,7 +46,8 @@ def run() -> dict:
         "ledger": {"ok": chain.get("ok"), "total": chain.get("total"),
                    "verified": chain.get("verified"), "tampered": chain.get("tampered"),
                    "broken_links": chain.get("broken_links"),
-                   "missing_records": chain.get("missing_records")},
+                   "missing_records": chain.get("missing_records"),
+                   "cut": chain.get("cut"), "head": chain.get("head")},
         "cas": {"total": len(hashes), "bad": bad},
     }
 

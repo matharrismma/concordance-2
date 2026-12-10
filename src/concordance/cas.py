@@ -20,6 +20,8 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import threading
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -57,6 +59,26 @@ def _record_path(base: Path, h: str) -> Path:
     return base / h[:2] / f"{h[2:]}.json"
 
 
+def write_whole(path: Path, data: bytes) -> None:
+    """Write a file so that it is there whole or not at all: to a name of its own, flushed to the disk, then renamed into
+    place. A plain write cut short by a crash left half a seal under its permanent address (2026-12-10)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+    try:
+        with open(tmp, "wb") as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        for wait in (0.01, 0.05, 0.25):                  # Windows alone refuses while a reader has the file open
+            try:
+                return os.replace(tmp, path)
+            except PermissionError:
+                time.sleep(wait)
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
 def store(record_dict: Dict[str, Any], *, base_dir: Optional[Path] = None,
           overwrite: bool = False, index: bool = True, card: bool = True) -> str:
     """Store a record dict. Returns its content_hash. Idempotent, append-only.
@@ -75,16 +97,15 @@ def store(record_dict: Dict[str, Any], *, base_dir: Optional[Path] = None,
     base = base_dir or _cas_dir()
     h = content_hash_of(record_dict)
     path = _record_path(base, h)
-    if path.exists() and not overwrite:
+    if not overwrite and path.exists() and verify(h, base_dir=base)[0]:       # there, and whole: a damaged one is written again
         if index:
             if card:
                 _mint_receipt_card(h, record_dict)   # idempotent; heals a seal whose card never landed
         return h
-    path.parent.mkdir(parents=True, exist_ok=True)
     stored = dict(record_dict)
     stored["content_hash"] = h
     from .validate import canonical_json_bytes
-    path.write_bytes(canonical_json_bytes(stored))  # same canonical form (ensure_ascii=False)
+    write_whole(path, canonical_json_bytes(stored))  # same canonical form (ensure_ascii=False)
     if card:
         # card=False (2026-10-08): the ambient /ask seal keeps the CAS object + the ledger link (the /s/<hash>
         # receipt is real) but mints NO card — receipt_cards / verified_cards grow only from explicit seals,

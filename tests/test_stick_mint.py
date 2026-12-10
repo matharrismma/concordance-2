@@ -514,6 +514,7 @@ def test_a_seal_in_the_cas_without_its_ledger_record_is_named_in_would_add_and_a
     assert box.run("mint", "alpha")[1]["status"] == "minted"
     h = hashes["alpha"]["three_squared"]                    # sealed last: its record is the chain's tip
     (box.data / "ledger" / ledger_name("mathematics", h)).unlink()
+    (box.data / "ledger" / ".chain.head").unlink()          # a record never written; one written and then lost is a cut chain
     assert ledger.verify_chain(box.data / "ledger", cas_base=box.data / "cas")["ok"]
     box.listing([a_line("alpha", hashes, expect="present")])
     before = box.snapshot()

@@ -139,9 +139,11 @@ def test_a_local_only_tail_is_set_aside_never_deleted(world):
     replicate.pull(spec, fetch=_fake_fetch(b), data_dir=n)
     head = replicate.ledger_head(n)[0]
     _mint(n, 1, head, time.time())                                   # the node sealed something of its own
+    own = ledger._ledger_chain_files(n / "ledger")[-1]
+    ledger._write_head(n / "ledger", own.name, replicate.ledger_head(n)[0], time.time())     # as a seal does
     _mint(b, 1, head, time.time() + 5)                               # meanwhile the branch sealed too
     rep = replicate.pull(spec, fetch=_fake_fetch(b), data_dir=n)
-    assert rep["ok"] and rep["local_only_set_aside"] == 1 and rep["records_pulled"] == 1
+    assert rep["ok"] and rep["chain_ok"] and rep["local_only_set_aside"] == 1 and rep["records_pulled"] == 1
     assert len(list((n / "ledger-local").glob("*.json"))) == 1       # kept, not deleted
     assert replicate.ledger_head(n)[0] == replicate.ledger_head(b)[0]
 

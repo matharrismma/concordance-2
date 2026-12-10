@@ -512,6 +512,7 @@ def _pull_ledger(rep: Dict[str, Any], fetch: Fetch, d: Path, dry_run: bool) -> N
         aside.mkdir(parents=True, exist_ok=True)
         for h, name in tail:
             os.replace(d / "ledger" / name, aside / name)
+        (d / "ledger" / ledger._HEAD_NAME).unlink(missing_ok=True)      # it named an entry that is aside now, not lost
     rep["local_only_set_aside"] = len(tail)
     since = local[common - 1][0] if common else ""
     expected_prev = since or GENESIS

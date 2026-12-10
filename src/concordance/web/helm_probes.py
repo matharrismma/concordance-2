@@ -67,7 +67,7 @@ def _data_dir() -> Path:
 def _ledger_chain() -> Dict[str, Any]:
     """In-process, read-only: walk the ledger hash-chain. This one can genuinely fail, which is
     the only reason it is worth a button — and when it does, the verdict must NAME what broke.
-    The report's own keys are `tampered`, `broken_links`, `missing_records` and `unsigned`; an
+    The report's own keys are `tampered`, `broken_links`, `missing_records`, `cut` and `unsigned`; an
     earlier draft of this probe filtered for keys verify_chain never emits, so a broken chain
     would have come back as a bare count with no cause."""
     from .. import ledger
@@ -79,6 +79,8 @@ def _ledger_chain() -> Dict[str, Any]:
         n = len(rep.get(key) or [])
         if n:
             parts.append("%d %s%s" % (n, noun, "" if n == 1 or noun == "tampered" else "s"))
+    if rep.get("cut"):
+        parts.append("the last entry written is gone (%s)" % rep["cut"]["file"])
     good = bool(rep.get("ok"))
     return {
         "ok": good,
@@ -89,6 +91,7 @@ def _ledger_chain() -> Dict[str, Any]:
                    "tampered": (rep.get("tampered") or [])[:10],
                    "broken_links": (rep.get("broken_links") or [])[:10],
                    "missing_records": (rep.get("missing_records") or [])[:10],
+                   "cut": rep.get("cut"), "head": rep.get("head"),
                    "unsigned": (rep.get("unsigned") or [])[:10]},
         "next": ("nothing — the record stands" if good else
                  "stop writing, run the integrity probe, and read the detail before anything "

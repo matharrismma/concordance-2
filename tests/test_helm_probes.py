@@ -199,6 +199,13 @@ def test_the_ledger_probe_reports_a_BROKEN_chain_and_names_what_broke(tmp_path, 
     assert sound["ok"] is True, sound
     assert "chain holds" in sound["verdict"], sound["verdict"]
 
+    last = max(ld.glob("*.json"), key=lambda p: json.loads(p.read_text(encoding="utf-8"))["sealed_at"])
+    kept = last.read_bytes()
+    last.unlink()
+    cut = helm_probes.run("ledger_chain")
+    assert cut["ok"] is False and f"the last entry written is gone ({last.name})" in cut["verdict"], cut["verdict"]
+    last.write_bytes(kept)
+
     target = sorted(ld.glob("*.json"))[0]               # alter content, leave content_hash
     data = json.loads(target.read_text(encoding="utf-8"))
     data["summary"] = "ALTERED"
