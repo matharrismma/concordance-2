@@ -765,7 +765,9 @@ def _witness_tools() -> List[dict]:
                                                                       "description": "the canon layers' edition, default eng-web"}},
                          "required": ["ref"]}},
         {"name": "word_study",
-         "description": "Strong's word study — original-language definition + pronunciation + every occurrence.",
+         "description": ("Strong's word study — original-language definition + pronunciation + where the word stands, up to 200 "
+                         "places. `occurrence_count` is given for Hebrew words; the Greek is tagged in part, and the reply "
+                         "says so."),
          "inputSchema": {"type": "object", "properties": {
              "strongs": {"type": "string", "description": "e.g. G26, H2617"}}, "required": ["strongs"]}},
         {"name": "cross_references",
@@ -773,7 +775,7 @@ def _witness_tools() -> List[dict]:
                          "dots, connected; deterministic and found, ranked by shared-word count."),
          "inputSchema": {"type": "object", "properties": {"ref": {"type": "string"}}, "required": ["ref"]}},
         # word_occurrences FOLDED INTO word_study (2026-10-01): word_study already returns definition +
-        # pronunciation + EVERY occurrence, so a separate occurrences tool was a redundant agent door.
+        # pronunciation + the occurrences, so a separate occurrences tool was a redundant agent door.
         # One excellent tool for the situation. The paginated /word_occurrences WEB route stays as the
         # full concordance-listing view (which word_study's inline occurrences do not paginate).
         {"name": "commentary",

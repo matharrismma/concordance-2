@@ -570,14 +570,15 @@
     // This had no renderer at all — it only ever showed the standing note, so removing that
     // note left every Hebrew and Greek lookup blank on screen.
     if(d.word_study && d.word_study.word){
-      var w=d.word_study, def=(w.definition&&(w.definition.strongs_def||w.definition.kjv_def))||'';
+      var w=d.word_study, def=w.definition||'';
       h += '<div class="word"><span class="heb">'+esc(w.word)+'</span> '+
            '<span class="tl">'+esc(w.transliteration||'')+'</span>'+
            (w.pronunciation?' <span class="pr">'+esc(w.pronunciation)+'</span>':'')+
            ' <span class="sg">'+esc(w.strongs||'')+'</span></div>';
       if(def) h += '<div class="said">'+esc(def)+'</div>';
       if(w.derivation) h += '<div class="trail">'+esc(w.derivation)+'</div>';
-      if(w.occurrence_count) h += '<div class="note">used in '+esc(w.occurrence_count)+' verses</div>';
+      if(w.occurrence_count) h += '<div class="note">Occurrences in the Hebrew Old Testament: '+esc(w.occurrence_count)+'</div>';
+      else if(w.tagged) h += '<div class="note">Places listed here: '+esc(w.tagged)+'. There may be more: '+(/^H/.test(w.strongs)?'the list is known to miss one':'the Greek is tagged only in part')+'</div>';
       if(w.verses && w.verses.length)
         h += w.verses.slice(0,3).map(function(v){
           return '<div class="hit"><b>'+esc(v.ref||'')+'</b><span class="sn">'+

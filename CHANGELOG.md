@@ -4,6 +4,28 @@
 
 A review of both public sites and of what shipped since 2026-12-08, for gaps and errors.
 
+- concordance-core reads this engine's library. A host hands it one (`concordance_core.library`), and
+  `src/concordance/core_library.py` is ours: how a word sounds, where it came from, what Strong's lexicon says of a
+  number. The 47 questions of the side-by-side test that only this engine could answer are answered by both, and alike.
+
+- Wrong answers about words, found on the way. The Strong's checks confirmed that H430 means "the horse" (they matched
+  "the"), that G25 and G2821 are cognate ("G25" was found inside "G2564") and that H430 occurs 200 times (the query read no
+  more than that; it occurs 2,600 times). They refused that G25 means "love", and the spellings elohim, hesed and ruach.
+  Every word of a gloss is looked for now, whole; two numbers are cognate where the lexicon derives one from the other;
+  and what the lexicon does not settle is declined. "Butter ends with an r sound" was refused too, and holds.
+  `tests/test_core_library.py`.
+
+- A Greek word is not counted. The Greek is tagged only where a word stands in its dictionary form, so G26's 36 places
+  were never its count. `/word_study` gives `tagged` for every number, `occurrence_count` only for a Hebrew one, and the
+  note says which. `definition` is text for every number, with the King James's renderings in `kjv_def`; it was text for
+  some numbers and the whole entry for the rest, so the desk, the first page and the Bible page each showed
+  nothing, or `[object Object]`, for one kind or the other. The desk draws a word study now: the word, its meaning and
+  where it stands; asked for "G26" it said only to search the Word.
+
+- A claim that was read and not settled keeps its step open. `{"word": "table", "claimed_letters": 5,
+  "claimed_syllables": 9}` came back HOLDS on its letters, and nobody had looked up its syllables. It is INCOMPLETE,
+  and the reason names what was not settled.
+
 - What is brought is asked whole. The Check page and the desk each cut what was handed over at 500 characters, saying
   nothing, so a true sum at the end of a long text came back "That does not hold". All three cuts are gone. A hand-over
   now carries its time, and one older than a minute (a desk that never opened) is dropped, not asked on a later visit;

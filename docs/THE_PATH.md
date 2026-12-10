@@ -98,15 +98,16 @@ plan first measures that repository's baseline (witness measured green on 2026-1
    benchmark — goldens included — and this repository's goldens, and names every disagreement.
    *Standing since 2026-12-10:* `tools/two_engines.py`, run as `tests/test_two_engines.py`, puts both
    engines in one process over this repository's goldens, its moat, the front door's claims, the recall
-   phrasings and every seal in the stick catalog: 1,334 cases. With the library loaded, as it is when
-   this engine serves, both decide 1,283 of them and decide them alike, the core alone decides 2 more,
-   and 2 false packets are turned away by both. The other 47 need the library: a word's sound, its
-   origin, its Strong's number. The core has no way to be handed one yet, so those would be lost.
+   phrasings and every seal in the stick catalog: 1,334 cases. The 47 that need the library (a word's
+   sound, its origin, its Strong's number) are decided by both since the core reads a host's library:
+   `core_library.py` is this engine's, and the test hands both engines one small library of its own.
+   Both decide 1,330 cases and decide them alike, the core alone decides 2 more, and 2 false packets
+   are turned away by both.
    Over V3's own 1,858 cases (measured once, the same day) no answer is opposed.
 5. **One verification core** — after decisions on the name, the license and the scripture verifier.
-   The name is `concordance-core`, imported as `concordance_core` (2026-12-10). In order: the core learns
-   to read a host's library (run 4's 47 cases); each caller here moves to the core, one door at a time,
-   with run 4's test at no loss; then the copies go.
+   The name is `concordance-core`, imported as `concordance_core`, and it reads a host's library
+   (2026-12-10). Next, each caller here moves to the core, one door at a time, with run 4's test at no
+   loss; then the copies go.
    What only concordance-2 verifies moves into V3: the exact certificates (`certificate.py`) and the
    witness checks (`scripture.py`'s `run()`, `theology_doctrine.py`, `witness.py`) as one plugin,
    reconciled with `canon/`, whose own tests (`canon/tests/`) come under the gate. The Bible reader inside `scripture.py` stays in the keeping, split from

@@ -596,7 +596,7 @@ def test_a_read_in_a_cell_writes_no_file_and_starts_no_process(front, capsys):
         print("\nCELL DATA FILES", json.dumps(touched["data"]))
     assert touched["stigmergy"] == "1"                  # the flag was on where the read ran, and still it wrote nothing
     assert touched["writes"] == [] and touched["processes"] == []
-    assert {"zeta_zeros.jsonl", "verifier_specs.jsonl", "web.db", "concordance.db", "strongs_greek.json"} <= set(touched["data"])
+    assert {"zeta_zeros.jsonl", "verifier_specs.jsonl", "web.db", "concordance.db", "strongs_hebrew.json"} <= set(touched["data"])
 
 
 def test_the_first_read_of_each_domain_in_a_new_cell_is_measured(front, capsys):

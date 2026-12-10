@@ -103,6 +103,7 @@ test_context_procedures.py
 test_context_records.py
 test_context_schedule.py
 test_core.py
+test_core_library.py
 test_corpus.py
 test_corpus_db.py
 test_corpus_freeze.py

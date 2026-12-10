@@ -28,7 +28,7 @@ from __future__ import annotations
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
-from .base import VerifierResult, na, confirm, mismatch, error, dispatch
+from .base import VerifierResult, na, confirm, mismatch, error, dispatch, not_settled
 
 # the explicit golden the domain gate derives its true/false pair from (numbers and booleans only: a string claim
 # such as a plural cannot be falsified by scaling); every check here confirms, and its perturbed twin must not
@@ -282,7 +282,7 @@ def verify_syllables(spec: Dict[str, Any]) -> VerifierResult:
     if not pron:
         found = _pronunciation_of(str(w))
         if not found:
-            return na(name, f"{w!r} is not on the keeping's pronunciation shelf (or no corpus is loaded) — declined, not judged")
+            return not_settled(name, f"{w!r} is not on the keeping's pronunciation shelf (or no corpus is loaded)")
         pron, source = found
     syll, phon = arpabet_counts(pron)
     data = {"word": w, "pronunciation": pron, "actual_syllables": syll, "actual_phonemes": phon, "source": source,
@@ -313,7 +313,7 @@ def verify_alphabet(spec: Dict[str, Any]) -> VerifierResult:
     key = re.sub(r"\s+", " ", str(alpha).strip().lower())
     entry = ALPHABETS.get(key)
     if entry is None:
-        return na(name, f"the {alpha!r} alphabet is not in the table — declined, not judged")
+        return not_settled(name, f"the {alpha!r} alphabet is not in the table")
     try:
         c = int(float(claimed))
     except (TypeError, ValueError):
@@ -340,7 +340,7 @@ def verify_plural(spec: Dict[str, Any]) -> VerifierResult:
         return mismatch(name, f"the plural of {s!r} is {IRREGULAR_PLURALS[s]!r} (irregular), claimed {c!r}", data)
     if c == reg:
         return confirm(name, f"the plural of {s!r} is {c!r} by the regular rule (matches claim)", data)
-    return na(name, f"{s!r} is not in the irregular table and the regular rule gives {reg!r}, not {c!r} — declined, not judged "
+    return not_settled(name, f"{s!r} is not in the irregular table and the regular rule gives {reg!r}, not {c!r} "
                     "(a noun with a plural the table does not hold is never called wrong)")
 
 
@@ -456,7 +456,7 @@ def verify_morphology(spec: Dict[str, Any]) -> VerifierResult:
     data = {"word": word, "prefixes": pre, "root": root, "suffixes": suf, "reconstruction": recon,
             "convention": "strict concatenation; a spelling change (e.g. happy->happi) is NOT verified here"}
     if recon != word:
-        return na(name, f"'{word}' is not the plain concatenation {seg} = '{recon}' — a spelling change or a "
+        return not_settled(name, f"'{word}' is not the plain concatenation {seg} = '{recon}' — a spelling change or a "
                         f"non-concatenative form, which this strict check does not confirm", data)
     pron = _pronunciation_of(root)
     if pron is None:
@@ -466,9 +466,9 @@ def verify_morphology(spec: Dict[str, Any]) -> VerifierResult:
         except Exception:  # noqa: BLE001
             loaded = False
         if not loaded:
-            return na(name, "the pronunciation shelf is not loaded in this process; the root cannot be "
+            return not_settled(name, "the pronunciation shelf is not loaded in this process; the root cannot be "
                             "confirmed a real word here", data)
-        return na(name, f"the pieces concatenate to '{word}', but the root '{root}' is not on the "
+        return not_settled(name, f"the pieces concatenate to '{word}', but the root '{root}' is not on the "
                         f"pronunciation shelf, so it cannot be confirmed a real word", data)
     data["root_source"] = pron[1]
     return confirm(name, f"'{word}' = {seg}: every affix is in the inventory, the root '{root}' is a real "
@@ -517,7 +517,7 @@ def _prons_for(spec: Dict[str, Any], word_key: str, pron_key: str) -> Tuple[Opti
 
 
 def _declined_word(name: str, word: Any) -> VerifierResult:
-    return na(name, f"{word!r} is not on the keeping's pronunciation shelf (or no corpus is loaded) — declined, not judged")
+    return not_settled(name, f"{word!r} is not on the keeping's pronunciation shelf (or no corpus is loaded)")
 
 
 def verify_rhyme(spec: Dict[str, Any]) -> VerifierResult:
@@ -587,7 +587,7 @@ def verify_stress(spec: Dict[str, Any]) -> VerifierResult:
         want = c if c > 0 else n_syll + 1 + c
         rows.append((p, stressed_syllable(p), n_syll, want))
     if all(r[1] == 0 for r in rows):
-        return na(name, f"{w!r} = {prons[0]}: no primary stress is marked — declined")
+        return not_settled(name, f"{w!r} = {prons[0]}: no primary stress is marked")
     hit = [r for r in rows if r[1] and r[1] == r[3]]
     p, actual, n_syll, want = hit[0] if hit else rows[0]
     data = {"word": w, "pronunciation": p, "actual_stress_syllable": actual, "syllables": n_syll, "claimed": claimed,
@@ -639,7 +639,7 @@ def verify_silent_letter(spec: Dict[str, Any]) -> VerifierResult:
     if len(L) != 1 or not L.isalpha():
         return na(name, f"{letter!r} is not a single letter")
     if L not in _letters(w):
-        return na(name, f"{w!r} has no letter {L!r} — declined")
+        return not_settled(name, f"{w!r} has no letter {L!r}")
     prons, src = _prons_for(spec, "word", "pronunciation")
     if not prons:
         return _declined_word(name, w)
@@ -650,7 +650,7 @@ def verify_silent_letter(spec: Dict[str, Any]) -> VerifierResult:
                            "letters inside a digraph (ch sh th ph wh gh ck qu ng dg), vowel letters other than a final e after a "
                            "consonant, y or w as vowels, and a letter whose sound another letter also makes are declined")}
     if not known:
-        return na(name, f"the {L!r} in {w!r} ({prons[0]}) is not judged by the convention — declined, not judged", data)
+        return not_settled(name, f"the {L!r} in {w!r} ({prons[0]}) is not judged by the convention", data)
     want = bool(claimed)
     hit = [(p, v) for p, v in known if v == want]
     if hit:
@@ -669,7 +669,7 @@ def verify_vowel_sound(spec: Dict[str, Any]) -> VerifierResult:
         return na(name)
     key = re.sub(r"\s+", " ", str(snd).strip().lower())
     if key not in VOWEL_SOUNDS:
-        return na(name, f"{snd!r} is not a vowel sound the convention names — declined")
+        return not_settled(name, f"{snd!r} is not a vowel sound the convention names")
     claimed = spec.get("claimed", True)
     prons, src = _prons_for(spec, "word", "pronunciation")
     if not prons:
@@ -705,13 +705,13 @@ def verify_edge_sound(spec: Dict[str, Any]) -> VerifierResult:
         return na(name)
     key = re.sub(r"\s+", " ", str(snd).strip().lower().strip("/"))
     if key not in SOUND_NAMES:
-        return na(name, f"{snd!r} is not a sound the convention names — declined")
+        return not_settled(name, f"{snd!r} is not a sound the convention names")
     pos = str(spec.get("position") or "first").lower()
     claimed = spec.get("claimed", True)
     prons, src = _prons_for(spec, "word", "pronunciation")
     if not prons:
         return _declined_word(name, w)
-    want = SOUND_NAMES[key]
+    want = SOUND_NAMES[key] + (("ER",) if key == "r" and pos == "last" else ())     # "butter" ends in ER, an r and its vowel in one
     hits = [p for p in prons if strip_stress(p) and (strip_stress(p)[-1] if pos == "last" else strip_stress(p)[0]) in want]
     actual = bool(hits)
     p = hits[0] if hits else prons[0]
@@ -836,7 +836,7 @@ def verify_origin(spec: Dict[str, Any]) -> VerifierResult:
         return na(name)
     key = re.sub(r"\s+", " ", str(lang).strip().lower())
     if key not in LANG_ABBR:
-        return na(name, f"{lang!r} is not a language the convention names — declined")
+        return not_settled(name, f"{lang!r} is not a language the convention names")
     claimed = bool(spec.get("claimed_origin", True))
     form = spec.get("claimed_source_word")
     gloss = spec.get("claimed_gloss")
@@ -847,11 +847,11 @@ def verify_origin(spec: Dict[str, Any]) -> VerifierResult:
     else:
         card = _shelf_card_of(str(w), "etymology", "card_src_etym_", "etymology")
         if not card:
-            return na(name, f"{w!r} is not on the keeping's etymology shelf (or no corpus is loaded) — declined, not judged")
+            return not_settled(name, f"{w!r} is not on the keeping's etymology shelf (or no corpus is loaded)")
         etyms = etymologies_from_body(str(card.get("body") or ""))
         src = str((card.get("source") or {}).get("label") or ETYMOLOGY_SOURCE)
     if not etyms:
-        return na(name, f"{w!r}: no etymology held — declined")
+        return not_settled(name, f"{w!r}: no etymology held")
     judged = [_judge_origin(e, key, str(form) if form is not None else None, str(gloss) if gloss is not None else None) for e in etyms]
     data = {"word": w, "claimed_language": key, "claimed_origin": claimed, "claimed_source_word": form, "claimed_gloss": gloss,
             "etymologies": etyms, "source": src, "convention": ETYMOLOGY_CONVENTION}
@@ -862,12 +862,12 @@ def verify_origin(spec: Dict[str, Any]) -> VerifierResult:
             return confirm(name, f"{w!r} comes from {key}: {yes[0]} (matches claim; {src})", data)
         if no and len(no) == len(judged):
             return mismatch(name, f"{w!r}: {no[0]} ({src})", data)
-        return na(name, f"{w!r}: {judged[0][1]} — declined, not judged ({src})", data)
+        return not_settled(name, f"{w!r}: {judged[0][1]} ({src})", data)
     if yes:
         return mismatch(name, f"{w!r} does come from {key}: {yes[0]} — claimed it does not ({src})", data)
     if no and len(no) == len(judged):
         return confirm(name, f"{w!r} does not come from {key}: {no[0]} (matches claim; {src})", data)
-    return na(name, f"{w!r}: {judged[0][1]} — declined, not judged ({src})", data)
+    return not_settled(name, f"{w!r}: {judged[0][1]} ({src})", data)
 
 _RULES = [
     (lambda wv: "word" in wv and any(k in wv for k in ("claimed_letters", "claimed_vowels", "claimed_consonants")), verify_letters),

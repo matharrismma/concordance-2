@@ -145,6 +145,14 @@ def test_the_desk_opens_its_doors_in_place_and_parses_every_link():
     assert r"/^(\/|https:)/" not in DESK and r"/^(\/|https:|tel:|sms:)/" not in DESK   # no prefix tests on a link
 
 
+def test_the_desk_draws_the_word_study_ask_finds():
+    """Asked for "G26", ask answers with the study inside it and the desk drew only the next step."""
+    page = (SITE / "desk.html").read_text(encoding="utf-8")
+    assert "obj(b.word_study) || b" in page and "strongs_def" not in page
+    for p in ("bible.html", "index.html"):
+        assert "w.tagged" in (SITE / p).read_text(encoding="utf-8") and "strongs_def" not in (SITE / p).read_text(encoding="utf-8")
+
+
 def test_a_failed_catalog_is_not_kept():
     assert "CATALOG.catch(function () { CATALOG = null; });" in DESK
     assert '"the engine listed no tools"' in DESK                              # an error is never an empty catalog

@@ -27,7 +27,7 @@ def test_word_study_agape():
     assert ws.get("status") == "ok", ws.get("status")
     blob = (str(ws.get("word", "")) + str(ws.get("transliteration", "")) + str(ws.get("definition", ""))).lower()
     assert "agap" in blob or "love" in blob, ws.get("definition")
-    assert int(ws.get("occurrence_count", 0)) > 0
+    assert ws["tagged"] > 0 and "occurrence_count" not in ws, "the Greek is tagged in part, so a count is not the word's"
     assert ws.get("verses"), "word study should list occurrences"
 
 

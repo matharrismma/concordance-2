@@ -300,7 +300,8 @@ async function showWord(strongs, panelEl){
     '</div>' +
     (pron ? '<div class="ws-pron">' + esc(pron) + '<span class="synth">synthesized guide</span></div>' : '') +
     (w.definition ? '<div class="ws-def">' + esc(w.definition) + '</div>' : '') +
-    (w.occurrence_count != null ? '<div class="ws-occ">' + esc(w.occurrence_count) + ' occurrences across Scripture</div>' : '') +
+    (w.occurrence_count != null ? '<div class="ws-occ">Occurrences in the Hebrew Old Testament: ' + esc(w.occurrence_count) + '</div>'
+      : w.tagged ? '<div class="ws-occ">Places listed here: ' + esc(w.tagged) + '. There may be more: ' + (/^H/.test(w.strongs) ? 'the list is known to miss one' : 'the Greek is tagged only in part') + '</div>' : '') +
     '</div>';
 }
 

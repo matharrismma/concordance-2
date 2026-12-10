@@ -25,7 +25,7 @@ def cross_references(args: dict, call: Call) -> Any:
     return scripture.cross_references(args.get("ref", ""))
 
 
-# word_occurrences folded into word_study (which already returns every occurrence); the web
+# word_occurrences folded into word_study (which already returns the occurrences); the web
 # route /word_occurrences keeps the paginated concordance-listing view.
 @tool("commentary")
 def commentary(args: dict, call: Call) -> Any:
