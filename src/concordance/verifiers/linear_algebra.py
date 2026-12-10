@@ -39,7 +39,7 @@ LIN_VERIFY shape (any subset; each check fires when its keys are present):
     {"matrix": [[1,2],[3,4]], "vec_b": [5,11], "claimed_solution": [1,2]}
 """
 from __future__ import annotations
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 from .base import VerifierResult, na, confirm, mismatch, error
 
@@ -321,7 +321,7 @@ def verify_matrix_inverse(spec: Dict[str, Any]) -> VerifierResult:
             "A_times_claimed": product.tolist(),
             "formula": "A · A⁻¹ = I"}
     if _arrays_close(product, identity, rel=1e-5, abs_=1e-7):
-        return confirm(name, f"A · claimed_inverse = I (within tolerance)", data)
+        return confirm(name, "A · claimed_inverse = I (within tolerance)", data)
     return mismatch(name, f"A · claimed_inverse ≠ I; got {product.tolist()}", data)
 
 

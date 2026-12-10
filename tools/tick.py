@@ -611,7 +611,6 @@ def bsd(label: str) -> int:
     if not seal:
         print("no seal minted")
         return 1
-    step = (res.get("steps") or res.get("trail") or [{}])[0] if isinstance(res.get("steps") or res.get("trail"), list) else {}
     print("sealed", seal, (res.get("seal") or {}).get("cite_url"))
     sid = TS.create("Birch and Swinnerton-Dyer conjecture")["id"]
     if any(t.get("seal") == seal for t in TS.read(sid).get("ticks", [])):
@@ -736,7 +735,6 @@ def symphony() -> int:
     flattened by 1/12 comma) so every key is playable (the tempered semitone 2^(1/12); the octave 2 exact).
     The coherence axis the generals and games do not cover: many independent voices concorded into one
     body. Seal the ratios; the beauty is gathered, not pronounced; borrow the form."""
-    import math
     from concordance import receipts, tickstick as TS
     from concordance.derivation import verify_derivation
     from concordance.engine import EngineConfig
@@ -857,7 +855,6 @@ def aharonov_bohm() -> int:
     flux with period h/e (a 2*pi wrap), a gauge-invariant observable (contour integral A.dl = Phi) even where
     B = 0. The witness to the invariant the games triangulate: the GLOBAL structure governs, not the local
     force. Seal the arithmetic; endorse no analogy as truth (the probability instrument only FINDS)."""
-    import math
     from concordance import receipts, tickstick as TS
     from concordance.derivation import verify_derivation
     from concordance.engine import EngineConfig
@@ -956,7 +953,6 @@ def alpha() -> int:
     """The fine-structure constant as a tick stick: its open question is why alpha ~ 1/137.036 has its value and
     whether it is truly constant. SEAL the measured value from the engine's attested constants, CITE the "137"
     numerology as the false historical claim it is, endorse nothing. (Ties the 137-slide discernment.)"""
-    import math
     from concordance import receipts, tickstick as TS
     from concordance.derivation import verify_derivation
     from concordance.engine import EngineConfig
@@ -1225,7 +1221,7 @@ def markov() -> int:
     from concordance import receipts, tickstick as TS
     from concordance.derivation import verify_derivation
     from concordance.engine import EngineConfig
-    pi1, pi2 = 5.0 / 6.0, 1.0 / 6.0                        # stationary pi of P=[[0.9,0.1],[0.5,0.5]]
+    # pi = (5/6, 1/6) is stationary for P = [[0.9, 0.1], [0.5, 0.5]]
     fixed = 5.0 / 6.0 * 0.9 + 1.0 / 6.0 * 0.5             # (pi P)_1 — should equal pi_1
     db = 5.0 / 6.0 * 0.1                                   # pi_1 P_12 — should equal pi_2 P_21 = 1/12
 
@@ -1258,14 +1254,14 @@ def markov() -> int:
                     f"5/6*0.1 = {db:.6f} = 1/12 = pi_2 P_21 (sealed). Markov Chain Monte Carlo builds P so that pi IS "
                     f"a chosen target distribution - the exact mechanism, demonstrated on a chain small enough to "
                     f"seal.", s_fix),
-        ("witness", f"[lattice QCD - the mass gap by sampling] Lattice gauge theory computes Yang-Mills / QCD "
-                    f"non-perturbatively by exactly this method: MCMC samples gauge-field configurations with the "
-                    f"Euclidean weight e^{{-S}} as the chain's stationary distribution (Metropolis 1953; Hybrid Monte "
-                    f"Carlo). The simulations exhibit a nonzero MASS GAP - a lightest glueball ~1.5 GeV and linear "
-                    f"confinement - and reproduce the light hadron spectrum (the proton mass) to a few percent from "
-                    f"first principles (Durr et al., Science 2008). This is overwhelming NUMERICAL EVIDENCE for the "
-                    f"mass gap the Millennium problem names; it is evidence, never the rigorous constructive proof "
-                    f"the problem demands.", s_db),
+        ("witness", "[lattice QCD - the mass gap by sampling] Lattice gauge theory computes Yang-Mills / QCD "
+                    "non-perturbatively by exactly this method: MCMC samples gauge-field configurations with the "
+                    "Euclidean weight e^{-S} as the chain's stationary distribution (Metropolis 1953; Hybrid Monte "
+                    "Carlo). The simulations exhibit a nonzero MASS GAP - a lightest glueball ~1.5 GeV and linear "
+                    "confinement - and reproduce the light hadron spectrum (the proton mass) to a few percent from "
+                    "first principles (Durr et al., Science 2008). This is overwhelming NUMERICAL EVIDENCE for the "
+                    "mass gap the Millennium problem names; it is evidence, never the rigorous constructive proof "
+                    "the problem demands.", s_db),
         ("note", "[the thread] Markov chains are how the strong force is solved where perturbation theory fails: the "
                  "alpha_s series (sealed on the fine-structure stick via the beta coefficient b0 = 23/3 > 0, "
                  "asymptotic freedom) is good at high energy but DIVERGES at low energy, where quarks confine. MCMC "
@@ -2197,7 +2193,7 @@ def maxwell() -> int:
     from concordance.verifiers import physical_constants as PC
     C = PC._CONSTANTS
     mu0 = C["vacuum_permeability"]["value"]; eps0 = C["vacuum_permittivity"]["value"]
-    h = C["planck_constant"]["value"]; e = C["elementary_charge"]["value"]; c = C["speed_of_light"]["value"]
+    h = C["planck_constant"]["value"]; e = C["elementary_charge"]["value"]
     c_maxwell = 1 / (mu0 * eps0) ** 0.5
     flux = h / (2 * e)
 
@@ -2237,11 +2233,11 @@ def maxwell() -> int:
                     f"in integer multiples of Phi0 = h/(2e) = {flux:.4e} Wb (sealed from the attested h, e). The "
                     f"classical continuous field is forced into a discrete quantum ladder by the macroscopic "
                     f"condensate.", s_flux),
-        ("witness", f"[the pairing signature - sealed] The superconducting flux quantum is HALF the single-"
-                    f"electron (Aharonov-Bohm) quantum h/e: the ratio (h/2e)/(h/e) = 1/2 (sealed). That factor "
-                    f"of two is MEASURED, and it is the fingerprint of charge-2e COOPER PAIRS (BCS) -- the "
-                    f"supercurrent is carried by bound electron pairs, not single electrons. Ties the flux "
-                    f"quantum on the Aharonov-Bohm stick.", s_pair),
+        ("witness", "[the pairing signature - sealed] The superconducting flux quantum is HALF the single-"
+                    "electron (Aharonov-Bohm) quantum h/e: the ratio (h/2e)/(h/e) = 1/2 (sealed). That factor "
+                    "of two is MEASURED, and it is the fingerprint of charge-2e COOPER PAIRS (BCS) -- the "
+                    "supercurrent is carried by bound electron pairs, not single electrons. Ties the flux "
+                    "quantum on the Aharonov-Bohm stick.", s_pair),
         ("note", "[Maxwell meets the quantum and the Higgs - the Meissner effect] Inside a superconductor "
                  "Maxwell's equations are modified by the London equations: the magnetic field is EXPELLED (the "
                  "Meissner effect), decaying over the London penetration depth -- equivalently, the photon "

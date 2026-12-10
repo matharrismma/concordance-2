@@ -20,7 +20,7 @@ import os
 import re
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 _WORD = re.compile(r"[A-Za-z][A-Za-z'-]{1,}")
 

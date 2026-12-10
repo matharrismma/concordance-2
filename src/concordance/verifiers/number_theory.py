@@ -862,7 +862,6 @@ def verify_lagarias(spec):
     confirm RH; it RULES OUT a failure by this route. A counterexample would be an n with sigma(n) strictly above
     H_n + exp(H_n) ln H_n; the sieve checks every n in [1, N] and finds none, so a first failure must lie beyond N.
       NUM_VERIFY: {"lagarias_to": 100000, "claimed_lagarias_holds": true, "claimed_closest_approach_n": 3}  (N <= 2e7)"""
-    import math
     name = "number_theory.lagarias"
     try:
         N = int(spec.get("lagarias_to"))
@@ -1109,7 +1108,6 @@ def verify_zero_count(spec):
 
 def _load_zeta_gammas():
     """The stored imaginary parts of the zeta zeros (data/zeta_zeros.jsonl, Odlyzko's published table)."""
-    import json
     import os
     from pathlib import Path
     d = Path(os.environ.get("CONCORDANCE_DATA_DIR", "").strip() or "data")

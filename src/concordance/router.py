@@ -107,7 +107,6 @@ def route(text: str) -> Dict[str, Any]:
     # already coerces first, but route() is meant to be a reusable, safety-adjacent primitive
     # (crisis is checked first, below) and should defend its own contract regardless.
     t = (str(text) if text else "").strip()
-    low = t.lower()
 
     # 1. Crisis outranks everything. Never routed anywhere but real help.
     if is_crisis(t):

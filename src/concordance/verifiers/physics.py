@@ -23,7 +23,7 @@ Conservation format:
 """
 from __future__ import annotations
 from keyword import iskeyword
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 from .base import VerifierResult, na, confirm, mismatch, error, clamp_tol
 from .mathematics import ExpressionRefused, parse_expression  # the one way a text reaches sympy
 from .mathematics import _ensure_sympy as _load_sympy          # the one way sympy loads, with its power floor
@@ -256,7 +256,7 @@ def verify_relativistic_speed_limit(spec: Dict[str, Any]) -> VerifierResult:
     if not massive:
         # massless particles travel at exactly c.
         if abs(v_f - c) < 1.0:
-            return confirm(name, f"massless particle at v = c (within 1 m/s)", data)
+            return confirm(name, "massless particle at v = c (within 1 m/s)", data)
         return mismatch(name,
                         f"massless particle should travel at c = {c:.0f} m/s, claim is {v_f:.0f}",
                         data)

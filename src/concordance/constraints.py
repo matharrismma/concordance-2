@@ -19,7 +19,7 @@ verifiers/governance).
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, Tuple
 
 # Each constraint: patterns are matched case-insensitively with word boundaries. Multi-word phrases are
 # preferred over single ambiguous words to keep false positives low ("force" alone would catch

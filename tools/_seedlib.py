@@ -1,9 +1,8 @@
 """Shared helper for the compact down-the-list floor seeds (Matt, 2026-10-10). Not a stick; a builder.
 A seed calls build(...) with its floor id, stick ref, and pillars [(key,title,body,[(target,ev)...])]."""
 from __future__ import annotations
-import json, os, sys
+import os, sys
 from pathlib import Path
-from typing import Dict, List, Tuple
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))

@@ -43,7 +43,7 @@ EX_VERIFY packet shape (any subset of fields):
     }
 """
 from __future__ import annotations
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 from .base import VerifierResult, na, confirm, mismatch, error, clamp_tol
 from .base import dispatch  # declarative run() driver
@@ -98,7 +98,7 @@ def verify_energy_expenditure(spec: Dict[str, Any]) -> VerifierResult:
         d = float(duration)
         c = float(claimed)
     except (TypeError, ValueError):
-        return error(name, f"non-numeric input")
+        return error(name, "non-numeric input")
     if m <= 0 or w <= 0 or d < 0:
         return error(name, f"MET, weight must be > 0; duration >= 0 (got {m}, {w}, {d})")
     actual = m * w * d
@@ -126,7 +126,7 @@ def verify_max_heart_rate(spec: Dict[str, Any]) -> VerifierResult:
         a = float(age)
         c = float(claimed)
     except (TypeError, ValueError):
-        return error(name, f"age and claimed_max_hr must be numeric")
+        return error(name, "age and claimed_max_hr must be numeric")
     if a < 0 or a > 130:
         return error(name, f"age out of plausible range [0, 130], got {a}")
     actual = 208.0 - 0.7 * a

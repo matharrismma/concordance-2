@@ -12,7 +12,7 @@ from __future__ import annotations
 import math
 from typing import Any, Dict, Optional, Tuple
 
-from .base import VerifierResult, confirm, mismatch, error, stated_precision, stated_tolerance_abs, stated_window
+from .base import VerifierResult, confirm, mismatch, error, stated_precision, stated_window
 
 
 def compare(name: str, actual: float, claimed: Any, rel_tol: float, data: Dict[str, Any],

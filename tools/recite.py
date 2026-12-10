@@ -101,7 +101,6 @@ def _upgrade(edge: dict, book: str, refs, now: str) -> bool:
     ex["refs"] = refs
     ex["explanation"] = f"Cites {ref_str} (chapter:verse found in the card text)."
     edge["extra"] = ex
-    low = book.lower().replace(" ", "_")
     t = edge.get("title") or ""
     for verb in (" references ", " cites "):
         if verb in t:

@@ -103,7 +103,7 @@ def verify_haversine_distance(spec: Dict[str, Any]) -> VerifierResult:
     except (TypeError, ValueError):
         return error(name, "all coordinates and claimed_distance_km must be numeric")
     if not (_coord_valid(a1, o1) and _coord_valid(a2, o2)):
-        return error(name, f"coordinates out of range")
+        return error(name, "coordinates out of range")
     # Haversine.
     phi1 = math.radians(a1)
     phi2 = math.radians(a2)

@@ -35,7 +35,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 SCHEMA = "bookofdays/1"
-# owner is always identity.fingerprint(public_key) at the one call site (api.py's /book route,
+# owner is always identity.fingerprint(public_key) at the one call site (the /book route in web/routes/keep.py,
 # via binding.prove() — never a raw caller string), so this is safe by construction TODAY. But
 # _path()/_load()/_save() should not rely solely on the caller getting that right forever — every
 # sibling module that touches a filesystem path this way (groups._read, mesh's fingerprint regex,

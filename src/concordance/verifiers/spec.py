@@ -42,9 +42,9 @@ import math
 import os
 import time
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Optional, Set
 
-from .base import VerifierResult, clamp_tol, confirm, error, mismatch, na
+from .base import VerifierResult, clamp_tol, confirm, error, mismatch
 
 SPEC_FILE = "verifier_specs.jsonl"
 MAX_EXPR = 400

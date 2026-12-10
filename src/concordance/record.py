@@ -21,7 +21,6 @@ structurally identical — only the layer *values* differ. See layers.py.
 from __future__ import annotations
 
 import hashlib
-import json
 from dataclasses import asdict, dataclass, field
 from typing import Any, Dict, FrozenSet, Optional, Tuple
 

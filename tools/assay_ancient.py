@@ -427,7 +427,6 @@ def main() -> int:
     print(f"  {'domain':<28} {'ok':>6} {'empty':>6} {'degr':>6} {'err':>5}   worst gap")
     rows = sorted(by_domain.items(), key=lambda kv: -(kv[1].get("EMPTY", 0)))
     for domain, c in rows:
-        tot = sum(c.values())
         empties = [r["term"] for r in records if r["domain"] == domain and r["verdict"] == "EMPTY"]
         ex = empties[0] if empties else ""
         print(f"  {domain:<28} {c.get('OK',0):>6} {c.get('EMPTY',0):>6} "

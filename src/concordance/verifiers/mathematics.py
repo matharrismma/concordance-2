@@ -23,7 +23,7 @@ from typing import Any, Dict, List
 
 from .. import cells as _cells
 from .base import PowerFloorRefused, VerifierResult, clamp_tol, confirm, error, mismatch, na
-from .base import stated_precision, stated_tolerance_abs, stated_window, window_for
+from .base import stated_precision, stated_window, window_for
 from .base import dispatch  # declarative run() driver
 
 simplify = diff = integrate = limit = solve = None

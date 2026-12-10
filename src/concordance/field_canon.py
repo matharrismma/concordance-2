@@ -38,7 +38,7 @@ import os
 import re
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 _WORD = re.compile(r"[a-z]{3,}")
 # The same content-word floor `find` uses, so a subject reads the same on both sides of the seam.

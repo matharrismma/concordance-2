@@ -298,7 +298,7 @@ class SourceLayer:
             return {
                 "strongs": strongs_num,
                 "status": "source_missing",
-                "detail": f"Lexicon not found. Run: python fetch_sources.py",
+                "detail": "Lexicon not found. Run: python fetch_sources.py",
             }
 
         # the shipped lexicons use UNPADDED keys (G26, H1) — matched by the first try below;

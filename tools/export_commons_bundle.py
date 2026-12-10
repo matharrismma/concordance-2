@@ -141,7 +141,7 @@ def _load_clean_cards():
 
 def _index_html(groups) -> str:
     total = sum(len(cs) for _h, cs in groups)
-    items, sections = [], []
+    sections = []
     for heading, cards in groups:
         rows = []
         for c in sorted(cards, key=lambda x: x.get("title", "")):

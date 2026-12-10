@@ -192,7 +192,7 @@ def main() -> int:
     print("  EFFICIENCY  (before  →  after)")
     print("-" * 74)
     print(f"    band vocabulary : {distinct:>6} free tags ({singles} used once)  →  {controlled} controlled facet-types + values")
-    print(f"    identity/place  : opaque hash id only            →  hash id (identity) + call number (place)")
+    print("    identity/place  : opaque hash id only            →  hash id (identity) + call number (place)")
     print(f"    value tail      : {tail[1]} bare tokens floating top-level →  folded under a facet or dropped as noise")
     print(f"    cards classified: {n}")
     print("-" * 74)

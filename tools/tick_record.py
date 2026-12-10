@@ -146,7 +146,7 @@ def _jsonable(v):
 def record(fn_name: str) -> dict:
     """Run tick.<fn_name> in a fresh keeping with the helpers instrumented; return the recording."""
     import tick as T
-    from concordance import derivation as D, receipts as R, tickstick as TS, cas, science_cards
+    from concordance import derivation as D, tickstick as TS, cas, science_cards
 
     rec = {"seals": [], "creates": [], "mints": [], "direct_ticks": 0, "direct_verify": 0, "refused": []}
     in_helper = [0]

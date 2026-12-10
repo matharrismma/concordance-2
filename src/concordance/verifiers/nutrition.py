@@ -226,7 +226,7 @@ def verify_bmi_classification(spec: Dict[str, Any]) -> VerifierResult:
         wf = float(w)
         hf = float(h)
     except (TypeError, ValueError):
-        return error(name, f"weight_kg / height_m must be numeric")
+        return error(name, "weight_kg / height_m must be numeric")
     if wf <= 0 or hf <= 0:
         return error(name, f"weight and height must be positive (got {wf}, {hf})")
     bmi = wf / (hf * hf)

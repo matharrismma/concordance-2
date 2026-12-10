@@ -24,7 +24,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -586,7 +585,6 @@ def build_bridges():
 
 def cmd_check() -> int:
     cards, _ = build_bridges()
-    known = set(FORMS)  # not used directly; ids checked below
     calc_ids = _calc_ids()
     titles, _ = _load_theory()
     form_ids = {f"card_form_{f}" for f in FORMS}

@@ -245,7 +245,6 @@ def lattice(th, W=1240, H=760):
 
     hx, hy = 96.0, 76.0                        # horizontal pitch, vertical pitch
     x0, y0 = 268.0, 96.0
-    R = 33.0
     parts = [f'<svg viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg" role="img" '
              f'aria-label="The floor as a geometric comb: eight dimensions by '
              f'{len(secs)} sections, with empty sites marking what is missing">']
@@ -822,7 +821,7 @@ def main() -> int:
           f"{g['cross_domain']} cross-domain pairs")
     print(f"  median relations per theory : {g['median_degree']}")
     print(f"  cards with real depth       : {g['theories'] - g['shallow']} / {g['theories']}")
-    print(f"  sections                    : "
+    print("  sections                    : "
           + ", ".join(f"{s.split('&')[0].strip()} {n}" for s, n in g["sections"].items() if n))
     print(f"\n  THIN (<=1 relation): {len(g['thin'])}")
     for cid in g["thin"][:14]:

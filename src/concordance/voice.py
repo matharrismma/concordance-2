@@ -30,7 +30,7 @@ import re
 import urllib.error
 import urllib.request
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 # ══ SYNTHESIS — the spoken ceiling over the browser floor ════════════════════════════════════════════
 _API = "https://api.elevenlabs.io/v1"

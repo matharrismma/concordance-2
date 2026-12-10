@@ -39,7 +39,7 @@ EPH_VERIFY shape (any subset):
 from __future__ import annotations
 
 import math
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
 
 from .base import VerifierResult, na, confirm, mismatch, error, clamp_tol
@@ -301,7 +301,6 @@ def _sunrise_sunset_local_hours(iso_date: str, lat: float, lon: float,
     if not parsed:
         return None
     y, m, d = parsed
-    jd_midnight_local = _julian_day(y, m, d) - tz_offset_hours / 24.0
     # We use noon UT to evaluate solar position
     jd_noon = _julian_day(y, m, d + 0.5)
     _, dec = _solar_position(jd_noon)
