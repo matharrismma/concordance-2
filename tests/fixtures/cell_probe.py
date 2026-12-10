@@ -129,14 +129,14 @@ def thread_mode() -> None:
 
     def beat():
         while True:
-            print("beat", time.monotonic(), flush=True)
+            print(f"beat {time.monotonic()}\n", end="", flush=True)   # one write: two threads share this line
             time.sleep(0.02)
 
     threading.Thread(target=beat, daemon=True).start()
     time.sleep(0.3)
-    print("read", time.monotonic(), flush=True)
+    print(f"read {time.monotonic()}\n", end="", flush=True)
     out = D.verify_step("mathematics", HOLD)
-    print("shed", time.monotonic(), json.dumps(out), flush=True)
+    print(f"shed {time.monotonic()} {json.dumps(out)}\n", end="", flush=True)
 
 
 def cells_mode() -> None:
