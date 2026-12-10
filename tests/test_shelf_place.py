@@ -24,7 +24,7 @@ def member_env(monkeypatch):
     # truly-local desktop folder is a MESH-plane concern, not a public URL). Stub it here so the tests
     # are hermetic (no network), and exercise the placement logic itself.
     from concordance import linkdrop
-    monkeypatch.setattr(linkdrop, "_public_ip", lambda host: (True, ""))
+    monkeypatch.setattr(linkdrop.outbound, "public_addresses", lambda host: (["127.0.0.1"], ""))
     from concordance import signing
     priv, pub = signing.generate_keypair()
     return priv, pub, tmp

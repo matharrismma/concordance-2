@@ -66,6 +66,43 @@ A review of both public sites and of what shipped since 2026-12-08, for gaps and
   `orldbank.org`. The linter found it, and it now fails CI on that mistake, on unused imports and variables (some 200
   are gone), and on a key written twice.
 
+- A piece of a number is not the number. The plain-text reader took the nearest figure before a verb, whatever stood in
+  front of it: `sqrt(16) * 2 = 32` and `−5 + 3 = 8` came back HOLDS, and the true `sqrt(16) * 2 = 8` came back BROKEN. It
+  is Concordance-V3's reader now, the same file, which also reads a chain of sums whole (`12 * 300 * 7 = 420 * 60` was
+  called false), and a figure counts only when nothing before it belongs to it. Where something does, the claim gets no
+  verdict and the text is named as unread. `tests/test_a_piece_of_a_number.py`, `tests/test_long_chains.py`.
+
+- A seal's file is there whole or not at all: written under another name, flushed and renamed. A damaged file at a
+  seal's address is written again instead of being taken for the seal. `/ledger/verify` reports `head`, the newest hash,
+  and `cut` when the last entry written is gone; the helm and the timed check name that cause, and a node that sets its
+  own entries aside to follow a branch is not told they are lost. `docs/SEAL_SPEC.md` says what a record holds and what it does not.
+
+- What is kept is said where it is kept. The parable page and the Console saved every message, the Console's own
+  demonstration included, in conversations whose ids they threw away: nobody could read them back or delete them. The
+  parable page and the demonstration keep nothing now (`"keep": false`), the Console holds the same conversation as the
+  Coach, and both can forget it. Forgetting one takes the reminders pinned from it, which used to stay. Two pages said
+  nothing was stored while they made a public receipt. README has a section on it and `tests/test_what_is_kept.py` holds it.
+
+- Forgotten is forgotten. An answer still on its way when a conversation was forgotten wrote it down again, under the id
+  the browser had just let go; it is dropped now. And the offline worker answered every engine address it had no rule for
+  from its own last copy first, so a forgotten conversation was still shown on that device. It answers only for what it
+  names (pages, the keeping, files) and leaves the rest to the network, and it drops the conversations it had kept.
+
+- A card acquired from an archive waits for its review whoever asks again. A second asking of the same question used to
+  release it to everyone.
+
+- One request has one share of the clock. Each step had its own eight seconds and a body holds thousands of steps; after
+  30 seconds in all (`CONCORDANCE_DERIVATION_BUDGET_S`) the rest come back as not checked. A step that is not an object is
+  a 400, an MCP batch holds at most 20 messages, and a call without a tool's name gets an error where the connection was
+  dropped. `tests/test_one_request.py`, `tests/test_mcp_messages.py`.
+
+- An address from outside never opens a connection to the inside. A dropped link's name was checked and then looked up
+  again by the connection, so its owner could answer the second time with 127.0.0.1. The connection goes to the address
+  that was checked now; the same holds for a caller's model and a push endpoint. `outbound.py`, `tests/test_outbound.py`.
+
+- A card page's structured data is JSON. It was written with HTML's escapes, which a script's reader does not undo, so
+  no crawler could parse it. The decks are counted again only when the library changes, not at every request.
+
 ## 2026-12-09
 
 - The desk's "Who we are" opens the page itself on both faces. On .com, Caddy sends `/about.html` on to the proof

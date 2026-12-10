@@ -41,6 +41,7 @@ AGENT_ONLY = {
     "/mesh/link", "/mesh/map", "/mesh/node", "/mesh/post", "/mesh/redeem", "/narratives",
     "/places", "/push/key", "/push/subscribe", "/shelf", "/steward/budget",
     "/steward/cost-destroyed", "/study", "/study_find", "/teachings", "/thread/verify",
+    "/threads",      # refuses (403) and says where one's own conversations come from; the offline worker named it until 2026-12-10
     "/want", "/works/artifact", "/works/verify",
     # FORAGE (2026-10-11): /papers searches current theories across all domains (OpenAlex) for a
     # structural fit to an open want — the research loop's agent/operator endpoint, not a page's.

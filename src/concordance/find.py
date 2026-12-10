@@ -612,20 +612,8 @@ def _mint_doc(query: str, doc: Dict[str, Any], practical: bool = True,
                 _c.add_to_default(card)
             except Exception:  # noqa: BLE001
                 pass
-        elif plane == "human":
-            # A HUMAN ASKING **IS** THE NEXT HUMAN THAT LOOKS AT IT.
-            #
-            # Without this the plane boundary becomes a trap: an agent acquires the source, the
-            # card is held in `public_review`, and every later human ask finds the id ALREADY
-            # PRESENT — so the mint is skipped, the stage never changes, and the material is
-            # invisible to everyone for good. Caught on the live wire 2026-08-01: an agent-plane
-            # `Samkhya` acquisition left a following human /search at count 0 with the cards
-            # sitting right there.
-            #
-            # Withholding is meant to be a WAIT, not a grave. A person asking for exactly this
-            # thing is the review the agent plane was waiting on, so their ask releases it — the
-            # same seconding rule the want desk already uses, applied to acquisitions.
-            _promote_to_public(p, cid)
+        # A card already held for review stays held: only the review releases it. Until 2026-12-10 a second asking of the
+        # same question did, and asking is open to everyone.
         return card
     except Exception:  # noqa: BLE001
         return None

@@ -33,7 +33,7 @@ files in `deploy/`. The merge itself did not touch the box; the next deploy re-v
   Every unit runs `/home/nh/concordance-2/.venv/bin/python` with `PYTHONPATH=…/src`,
   `CONCORDANCE_DATA_DIR=…/data`, and `EnvironmentFile=-/home/nh/concordance-2/.env` (§10).
 - **Caddy → backends:** `narrowhighway.com`, `api.narrowhighway.com`, `narrowhighway.tv` → `:8002`;
-  `narrowhighway.org` → `:8001`; `api.narrowhighway.com/mcp*` → `:8003` (§4). `.tv`'s bare `/` is
+  `narrowhighway.org` → `:8010` (the `witness` app, which asks `:8001`); `api.narrowhighway.com/mcp*` → `:8003` (§4). `.tv`'s bare `/` is
   rewritten to `/tv`. `/releases/*` on `.com` is a `file_server` over `/srv/nh-releases` (the field pack
   and the ZIM, cut by `nh-zim.timer`).
 - **Data:** ✅ `/home/nh/concordance-2/data/` — the keeping, **gitignored**, populated on the box by the
@@ -225,6 +225,10 @@ silently — the 1.0 runbook did exactly that (the record is in `archive/LESSONS
 the feature switches the box turns on (`STIGMERGY`, `QUORUM`, `FLOCK`, `ELDERSHIP`, `ALLOCATION`,
 `ALIGNMENT`, `INHIBITION`). The deploy key `~/.ssh/id_ed25519_nh` is 0600, workstation-only, never in git
 or OneDrive. Nothing from `.env` goes in a commit, a CI log, or a chat; rotate anything exposed.
+
+Two settings have no value there and take their defaults. `CONCORDANCE_THREADS_KEEP_DAYS`: a conversation nobody has added
+to for that many days is forgotten (unset: kept until whoever holds its id forgets it). `CONCORDANCE_DERIVATION_BUDGET_S`:
+the seconds one request's steps may take in all (30).
 
 **Before a push, the scan.** `python tools/secret_scan.py` reads every line the commits no remote has yet
 add, and stops at a key, a token, an address or one of the project's private terms. Run as git's pre-push

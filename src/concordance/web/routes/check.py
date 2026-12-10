@@ -197,8 +197,8 @@ def post_verify(req):
     # THE GATEWAY'S "VERIFIED OUT" DOOR, free-text case (the wedge, 2026-09-05): an agent hands us
     # a plain-language `claim` — we FIND the checkable claim(s), verify across the engine's domains,
     # and hand back a verdict + a permanent, re-checkable receipt. Proof, not "trust me." Nothing
-    # generated; nothing stored (store-nothing, no account); the claim is redacted before it is
-    # sealed, so the receipt carries no PII. The precise moat path (structured {steps}/{mode,params})
+    # generated; the text is not kept. What is kept, unless ?seal=0, is the receipt: each claim found, with
+    # personal details taken out. The precise moat path (structured {steps}/{mode,params})
     # stays below unchanged — this only adds the plain-claim door GATEWAY.md points agents to.
     claim = str(req.body.get("claim") or req.body.get("text") or "").strip()
     if claim and not req.body.get("steps") and not req.body.get("mode"):
@@ -261,6 +261,8 @@ def post_verify(req):
         return ok(out)
     dom = "mathematics"
     if isinstance(req.body.get("steps"), list):
+        if not all(isinstance(s, dict) for s in req.body["steps"]):
+            return err(400, "each step is an object: {id, domain, spec}")
         res = verify_derivation(req.body["steps"])
         if req.body["steps"]:
             dom = str(req.body["steps"][0].get("domain") or "mathematics")

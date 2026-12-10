@@ -626,6 +626,20 @@ class Corpus:
         load). Reader-facing measures add this to the resident tally so the whole keeping is shown."""
         return dict(self._frozen_shelf_counts)
 
+    _counted: tuple = (-1, {})
+
+    def public_shelf_counts(self) -> Dict[str, int]:
+        """Public cards per shelf, resident and frozen. Walked again only after a card has joined or been released."""
+        stands = len(self._public_sorted)
+        if self._counted[0] != stands:
+            counts = dict(self._frozen_shelf_counts)
+            for c in list(self.cards.values()):
+                if is_public(c):
+                    shelf = c.get("shelf", "")
+                    counts[shelf] = counts.get(shelf, 0) + 1
+            self._counted = (stands, counts)
+        return dict(self._counted[1])
+
     def _shelf_of(self, cid: str) -> str:
         c = self.cards.get(cid)
         if c is not None:

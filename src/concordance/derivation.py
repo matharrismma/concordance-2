@@ -21,6 +21,7 @@ import json
 import logging
 import os
 import threading as _threading
+import time as _time
 from typing import Any, Dict, List, Tuple
 
 from . import cells as _cells
@@ -66,6 +67,9 @@ def _set_spec_path(spec: Dict[str, Any], path: str, value: Any) -> None:
 # so a pathological-but-small expression cannot pin a request thread forever.
 _MAX_SPEC_CHARS = int(os.environ.get("CONCORDANCE_MAX_EXPR_CHARS", "4000") or 4000)
 _VERIFY_TIMEOUT_S = float(os.environ.get("CONCORDANCE_VERIFY_TIMEOUT_S", "8") or 8)
+# One request's share of the clock. The window above bounds one step, and a body holds thousands: without this, one caller
+# could hold a worker for hours. A step reached after it is spent reads as ours (ERROR), never as false.
+_DERIVATION_BUDGET_S = float(os.environ.get("CONCORDANCE_DERIVATION_BUDGET_S") or max(30.0, 4 * _VERIFY_TIMEOUT_S))
 
 
 # Bounded, PROCESS-WIDE verify pool: at most _MAX_WORKERS reads run at once, and excess verifications
@@ -289,6 +293,7 @@ def verify_derivation(steps: List[Dict[str, Any]]) -> Dict[str, Any]:
         return {"verdict": "SYSTEM_ERROR", "detail": "no steps provided", "trail": [],
                 "means": "the engine was given nothing to check — this says nothing about any claim"}
 
+    spent_at = _time.monotonic() + _DERIVATION_BUDGET_S
     trail: List[Dict[str, Any]] = []
     seen_ids: set = set()
     confirmed_ids: set = set()
@@ -348,6 +353,9 @@ def verify_derivation(steps: List[Dict[str, Any]]) -> Dict[str, Any]:
             # false verdict; the dependency gating below still records what it stood on.
             sr: Dict[str, Any] = {"status": "NOT_APPLICABLE",
                                   "detail": "unresolved binding(s): " + ", ".join(unresolved), "data": {}}
+        elif _time.monotonic() > spent_at:
+            sr = {"status": "ERROR", "detail": f"not checked: the {_DERIVATION_BUDGET_S:g} s one request may take were spent "
+                                               "on the steps before it. Send the rest on their own."}
         else:
             sr = verify_step(domain, spec)
         st = sr["status"]

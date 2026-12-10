@@ -76,6 +76,8 @@ def verify(args: dict, call: Call) -> Any:
                                 "as steps=[{id, domain, spec}] (find_verifier names it).")
         return out
     if isinstance(args.get("steps"), list):
+        if not all(isinstance(s, dict) for s in args["steps"]):
+            return {"error": "each step is an object: {id, domain, spec}"}
         res = verify_derivation(args["steps"])
         dom = str(args["steps"][0].get("domain") or "mathematics") if args["steps"] else "mathematics"
     else:

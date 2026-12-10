@@ -57,12 +57,26 @@ EngineConfig("witness").identity   # the witness — the foundation named
 ## The surfaces — reached by asking, not by menus
 
 - **The desk** (`/`) — say or type anything; it checks, finds, walks or reads, and shows the answer with its trail and
-  its source. A cry for help is met first, and nothing is kept unless you choose a receipt.
+  its source. A cry for help is met first, and what you write there is not kept unless you choose a receipt.
 - **The parable** (`/parable.html`, and the WALK door) — bring a situation; receive the one of Christ's
   parables whose *shape* fits it — the story verbatim, with his own explanation where he gave one, and
   one next step. Found and cited, never generated; honest silence where no single parable fits.
 - **The Reading Room** (`/books.html`) — a free library: read our books in full, or open your own
   `.epub`, which is read entirely in your browser and never uploaded (store-nothing).
+
+## What is kept
+
+- **A check** keeps a receipt unless it is told not to (`"seal": false` on the MCP, `?seal=0` over HTTP; the desk tells it
+  so until you ask). A receipt is public to anyone with its address and kept for good. It holds the claims found and what
+  each check said, with personal details taken out, and none of the text around them.
+- **A conversation** with the Coach or the Console, and anything sent to `POST /ask`, is kept: your words and the answers,
+  under an id only the caller holds. `DELETE /thread?id=…` forgets it and the reminders pinned from it; the pages carry the
+  button. `"keep": false` keeps none. `CONCORDANCE_THREADS_KEEP_DAYS` sets how long one nobody adds to may stand.
+- **A search** that finds nothing here sends its words to the Library of Congress, the Internet Archive and Project
+  Gutenberg. With no connection they go on the public list of wants instead (`WEB_FIND_DISABLED=1` keeps every search
+  inside). `GET /search` also writes the query in the operator's own log.
+
+`tests/test_what_is_kept.py` sends one unmistakable word through each door and looks for it in every file.
 
 ## For agents — the MCP (the church for agents)
 
@@ -78,7 +92,7 @@ found/verified/cited/sealed, never generated:
 ## Status
 
 The 2.0 engine is built end to end and live (narrowhighway.com/.org/.tv) — floor 7/7, the derivation
-moat (0 false-positives), the tamper-evident ledger + precedent overlay, **80 verifier modules** across
+moat (0 false positives on the published benchmark), the tamper-evident ledger + precedent overlay, **80 verifier modules** across
 **77 routable domains**, the witness overlay (theology / witness / scripture / canon), the shared corpus
 + ranker (**925,000 cards**), scripture ref-resolution + original-language word study, the axes grid, the
 Console + the parable register + the Reading Room, an MCP server (**102 tools**), a sovereign HTTP API,

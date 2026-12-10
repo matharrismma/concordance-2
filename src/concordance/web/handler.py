@@ -93,6 +93,8 @@ class Handler(BaseHTTPRequestHandler):
         reads held 1,023 of 1,024 file descriptors (2026-08-01) and every POST /verify answered 500."""
         try:
             super().handle()
+        except ConnectionError:           # a browser closing a connection it kept open: no request, and no fault to log
+            self.close_connection = True
         finally:
             try:
                 corpus_db.close_this_thread()

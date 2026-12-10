@@ -66,8 +66,9 @@ Processes on the box (`deploy/*.service`, 2026-10-16):
   (`docs/MCP_HOST.md`).
 - **`nh-org.service` + `nh-com-2.service`** — the older two-process pair, kept as the rollback.
 - **Caddy** (`deploy/Caddyfile`) terminates TLS: `narrowhighway.com`, `api.narrowhighway.com` and
-  `narrowhighway.tv` → `:8002`; `narrowhighway.org` → `:8001`. Routing `/mcp` to `:8003` is a
-  production Caddy change recorded in `docs/MCP_HOST.md`; the repo's Caddyfile does not carry it yet.
+  `narrowhighway.tv` → `:8002`; `narrowhighway.org` → `:8010`, the `witness` app, which asks this engine over
+  loopback. `/mcp` goes to `:8003` (`docs/MCP_HOST.md`). The box's own Caddyfile is the one that runs; the copy here can
+  lag it.
 
 ## 3. The verification path, step by step
 
@@ -91,7 +92,7 @@ The seal path (`receipts.py`, `cas.py`, `ledger.py`):
    and inserts into the live corpus. `CONCORDANCE_SEAL_INDEX=0` (cold batch tools such as
    `tools/tick.py`) still writes the CAS object and the card file but skips the live insert.
 4. `PASS` records only are appended to the ledger (`ledger.seal_to_ledger`): a hash chain in which
-   each file's `prev_hash` is the prior file's `content_hash`, the tip read in O(1) from
+   each file's `prev_hash` is the prior file's `content_hash`, the tip read from the one small file
    `.chain.head`, under a file lock so two sealers cannot fork it. `BROKEN` is sealed (proof of a
    falsehood is kept) but never chained.
 5. The caller receives `seal: {content_hash, cite_url, ledgered}` with

@@ -98,6 +98,9 @@ def _wants_sse(accept: str) -> bool:
     return "text/event-stream" in a and "application/json" not in a
 
 
+MAX_BATCH = 20
+
+
 def handle_http(method: str, headers: Any, raw_body: bytes,
                 config, profile=None) -> Tuple[int, Dict[str, str], bytes]:
     """Handle one Streamable-HTTP MCP request. Returns (status, headers, body_bytes)."""
@@ -129,12 +132,15 @@ def handle_http(method: str, headers: Any, raw_body: bytes,
 
     try:
         payload = json.loads(raw_body or b"{}")
-    except (ValueError, TypeError):
+    except (ValueError, TypeError, RecursionError):
         return (400, {"Content-Type": "application/json"},
                 b'{"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"parse error"}}')
 
     batch = isinstance(payload, list)
     msgs = payload if batch else [payload]
+    if len(msgs) > MAX_BATCH:       # a batch is one request to the rate limit; 4,000 listings in one answered 280 MB
+        return (400, {"Content-Type": "application/json"}, json.dumps({"jsonrpc": "2.0", "id": None, "error": {
+            "code": -32600, "message": f"a batch holds at most {MAX_BATCH} messages"}}).encode())
     out = []
     new_sid = None
     # THE GATE for an agent lives on the session record: `ask` opens it (the classifier decides,
@@ -146,7 +152,8 @@ def handle_http(method: str, headers: Any, raw_body: bytes,
         if not isinstance(m, dict):
             continue
         if m.get("method") == "initialize":
-            new_sid = _new_session((m.get("params") or {}).get("protocolVersion"))
+            p = m.get("params")
+            new_sid = _new_session(p.get("protocolVersion") if isinstance(p, dict) else None)
             sid = new_sid
         session = _SESSIONS.get(sid) if sid else None
         if session is None:

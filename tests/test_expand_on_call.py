@@ -169,28 +169,15 @@ def test_an_empty_query_asks_nothing(monkeypatch, tmp_path):
     assert expand.expand("   ", EngineConfig("secular"))["status"] == "nothing_found"
 
 
-def test_a_humans_ask_releases_what_an_agent_acquired(online_with_a_find, tmp_path, monkeypatch):
-    """Withholding is a WAIT, not a grave.
-
-    Caught on the live wire 2026-08-01: an agent-plane `Samkhya` acquisition held the cards in
-    `public_review`; a following HUMAN /search returned count 0 with those very cards sitting in
-    the store. The id was already present, so the mint was skipped, the stage never changed, and
-    the material was invisible to everyone permanently. A person asking for exactly this thing IS
-    the review the agent plane was waiting on.
-    """
+def test_asking_twice_releases_nothing(online_with_a_find, tmp_path, monkeypatch):
+    """A held card waits for the review, whoever asks again. Until 2026-12-10 the second asking of a question released
+    what the first had held: the rule of 2026-08-06 (a pull waits for a copyright check) with a way round it open to all."""
     monkeypatch.setenv("CONCORDANCE_DATA_DIR", str(tmp_path))
-    agent_card = find._mint_doc("Samkhya", DOC, practical=False, plane="agent")
-    assert agent_card["lifecycle_stage"] == "public_review"
-    assert corpus.is_public(agent_card) is False
-
-    find._mint_doc("Samkhya", DOC, practical=False, plane="human")   # the next human looks
-
-    store = tmp_path / "web_cache.jsonl"
-    rows = [json.loads(l) for l in store.read_text(encoding="utf-8").splitlines() if l.strip()]
-    held = [c for c in rows if c["id"] == agent_card["id"]]
-    assert len(held) == 1, "promotion must not duplicate the card"
-    assert held[0]["lifecycle_stage"] == "public", "a human's ask must release the held card"
-    assert corpus.is_public(held[0]) is True
+    for plane in ("agent", "human", "human"):
+        card = find._mint_doc("Samkhya", DOC, practical=False, plane=plane)
+    rows = [json.loads(l) for l in (tmp_path / "web_cache.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    held = [c for c in rows if c["id"] == card["id"]]
+    assert len(held) == 1 and held[0]["lifecycle_stage"] == "public_review" and not corpus.is_public(held[0])
 
 
 def test_promotion_never_disturbs_a_stewards_decision(tmp_path, monkeypatch):
