@@ -962,7 +962,7 @@ def leave_on_door(from_fp: str, target_fp: str, text: str, *, kind: str = "bless
     try:
         from . import push as _push
         _push.notify(target_fp, f"A word on your door from {frm.get('callsign', 'a believer')}",
-                     text[:80], url="/mesh.html#way")
+                     text[:80], url="/fellowship.html#door")
     except Exception:  # noqa: BLE001 — a failed/disabled push never breaks leaving the word
         pass
     from .ask import is_crisis, _CRISIS_RESOURCES

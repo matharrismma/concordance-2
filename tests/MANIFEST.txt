@@ -3,6 +3,7 @@
 # on disk' is not a suite. Add a line when you add a test file; the gate refuses unlisted ones.
 test_acoustics.py
 test_address.py
+test_addresses.py
 test_agriculture.py
 test_airlock.py
 test_alignment.py

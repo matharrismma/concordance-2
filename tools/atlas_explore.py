@@ -177,6 +177,7 @@ _SHELL = r"""<!doctype html><html lang=en><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
 <script src="/shell.js"></script>
 <title>Atlas</title>
+<meta name="description" content="The Atlas: the formulas and principles the engine keeps, drawn as one figure, with what each rests on and what limits it.">
 <link rel="stylesheet" href="/look.css">
 <style>
 /* the one look (2026-12-08): the panel follows the reader's light or dark; the figure is drawn on its own night plate

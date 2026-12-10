@@ -141,7 +141,7 @@ def _receipt_spine() -> Dict[str, Any]:
                  "under its SHA-256 hash, and as a card on this spine. The object is fast; the "
                  "card is durable — it travels with the keeping, so a receipt outlives the machine "
                  "that minted it. The hash arbitrates either way."),
-        "source": {"label": "Narrow Highway engine", "url": "/corpus.html?shelf=seals",
+        "source": {"label": "Narrow Highway engine", "url": "/proof.html",
                    "ref": "seals", "authority_tier": "engine_derived"},
         "connections": [{"to_card_id": "card_k_floor_of_discovery", "relationship": "part_of",
                          "evidence": "a spine of the keeping, rooted in the Floor of Discovery"}],

@@ -52,7 +52,7 @@ body.intro .whisper{opacity:0;animation:rise .9s .6s ease forwards}
 .box .field{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:5px 5px 5px 20px;transition:border-color .2s}
 .box .field:focus-within{border-color:var(--green)}
 .box .glyph{color:var(--green);font-size:1.05rem;flex:none}
-.box input{flex:1;border:none;background:none;outline:none;font-family:var(--serif);font-size:1.22rem;color:var(--ink);padding:12px 0}
+.box input{flex:1;min-width:0;border:none;background:none;outline:none;font-family:var(--serif);font-size:1.22rem;color:var(--ink);padding:12px 0}
 .box input::placeholder{color:var(--ink-faint)}
 .box button{flex:none;border:none;background:var(--green);color:var(--accent-ink);font-family:var(--sans);font-weight:600;font-size:.95rem;padding:12px 20px;border-radius:12px;cursor:pointer}
 .box button.micbtn{background:none;color:var(--ink-faint);font-size:1.15rem;padding:8px 10px;border-radius:12px;-webkit-user-select:none;user-select:none;touch-action:none}
@@ -138,6 +138,8 @@ body.intro .whisper{opacity:0;animation:rise .9s .6s ease forwards}
   .card .top,.verdict-hero,.vdetail{padding-left:18px;padding-right:18px}
   .window{margin-left:18px;margin-right:18px}
   .box input{font-size:1.08rem}
+  .box .field{gap:8px;padding-left:14px}
+  .box button{padding:12px 14px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -171,7 +173,7 @@ body.intro .whisper{opacity:0;animation:rise .9s .6s ease forwards}
     </section>
 
     <div class="topsearch">
-      <div class="field"><span style="color:var(--green)">✳</span><input id="q2" type="text" autocomplete="off" spellcheck="false"></div>
+      <div class="field"><span style="color:var(--green)">✳</span><input id="q2" type="text" autocomplete="off" spellcheck="false" aria-label="Bring something else"></div>
       <button id="go2">Open</button>
     </div>
     <main class="entry" id="entry" aria-live="polite"></main>
@@ -196,13 +198,16 @@ async function api(path, opts){
 //    read what was brought for itself (a claim, a verse, a question, a word) and called a route of its own for each,
 //    so the same words could be read one way here and another at the desk. The engine's own router reads them now:
 //    what is brought here, typed or spoken, is handed to the desk, which asks the engine through its privacy filter
-//    and draws the answer. The words go by this tab's session storage, not the address, so they reach no server
-//    log on the way; only if the browser refuses storage do they ride in the address, as a deep link always has. ──
+//    and draws the answer. The words go by this tab's session storage, with the time they were handed over, so the
+//    desk asks them only on this arrival; if the browser refuses storage they ride behind the #, the part of an
+//    address no server is sent. ──
 const HAND="nh-desk-bring";
-function open(raw){
-  raw=String(raw||"").trim().slice(0,500); if(!raw) return;
-  try{sessionStorage.setItem(HAND,raw);location.href="/desk.html";}
-  catch(e){location.href="/desk.html?q="+encodeURIComponent(raw);}
+function open(raw,instead){
+  raw=String(raw||"").trim(); if(!raw) return;      // whole: a verdict on a cut copy would not be about what was brought
+  let to="/desk.html";
+  try{sessionStorage.setItem(HAND,JSON.stringify({words:raw,at:Date.now()}));}
+  catch(e){to+="#q="+encodeURIComponent(raw);}
+  if(instead)location.replace(to);else location.assign(to);
 }
 function reset(){document.body.classList.remove("opened");document.getElementById("q").value="";document.getElementById("q").focus();return false}
 
@@ -225,9 +230,8 @@ qi.addEventListener("focus",()=>typing=true);qi.addEventListener("blur",()=>{if(
 qi.setAttribute("placeholder",CHIPS[0]);
 document.body.classList.add("intro");setTimeout(()=>document.body.classList.remove("intro"),1700);
 
-// deep-link: ?q=... goes straight on to the desk, which asks it once (the words are already in the address)
-const urlq=new URLSearchParams(location.search).get("q");
-if(urlq){location.replace("/desk.html?q="+encodeURIComponent(urlq))}
+// deep-link: ?q=... goes straight on to the desk, in place of this page, so Back does not land here and go again
+open(new URLSearchParams(location.search).get("q"),true);
 
 // the seal count on the front door (2026-10-03), LIVE-WIRED from /seals — the ledger is a public number
 api("/seals").then(function(d){var s=d&&d.seals; var el=document.getElementById("seals-n");

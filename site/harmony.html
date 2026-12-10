@@ -62,7 +62,7 @@
       return '<div class="g '+(ref?'has':'no')+'"><div class="gn">'+g[1]+'</div>'+
         '<div class="gr">'+(ref?esc(ref):'—')+'</div></div>';
     }).join('');
-    return '<div class="card"><div class="t">'+esc(e.event||'')+'</div><div class="cols">'+cols+'</div></div>';
+    return '<div class="card" id="ev-'+esc(e.id||'')+'"><div class="t">'+esc(e.event||'')+'</div><div class="cols">'+cols+'</div></div>';
   }
   function period(p){
     return '<section class="period"><h2>'+esc(p.period||'')+'</h2>'+(p.events||[]).map(card).join('')+'</section>';
@@ -74,6 +74,9 @@
     out.innerHTML=ps.map(period).join('');
     var fn=document.getElementById('foot-note');
     if(d.note){ fn.textContent=d.note; fn.hidden=false; }
+    // ?id=<event>: an index hit, or a citation, arrives at the event it named, not the top of the page
+    var want=new URLSearchParams(location.search).get('id'), at=want&&document.getElementById('ev-'+want);
+    if(at){ at.scrollIntoView({block:'center'}); at.style.outline='2px solid var(--accent)'; at.tabIndex=-1; at.focus({preventScroll:true}); }
   }
   fetch('/harmony').then(function(r){return r.json();}).then(render)
     .catch(function(){ out.innerHTML='<p class="msg">Could not load the harmony right now. Please try again.</p>'; });

@@ -219,7 +219,7 @@ def send(subscription: Dict[str, Any], payload: Dict[str, Any], ttl: int = 86400
         return {"ok": False, "error": type(e).__name__}
 
 
-def notify(fp: str, title: str, body: str, url: str = "/mesh.html#way") -> Dict[str, Any]:
+def notify(fp: str, title: str, body: str, url: str = "/fellowship.html#door") -> Dict[str, Any]:
     """Notify every device a node has subscribed. Servant signal only. Best-effort + off-by-default."""
     subs = _subs_for(fp)
     if not subs or not enabled():

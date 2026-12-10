@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Narrow Highway — check it before you rely on it</title>
 <meta name="description" content="Bring a figure, a formula, a claim or a document. What comes back is found, checked and sealed, never generated: the same engine your agent reaches at /mcp.">
+<meta property="og:title" content="Narrow Highway — check it before you rely on it">
+<meta property="og:description" content="Bring a figure, a formula, a claim or a document. What comes back is found, checked and sealed, never generated.">
+<meta property="og:type" content="website">
 <script src="/shell.js"></script>
 <script src="/nh-keys.js"></script>
 <script src="/redact.js"></script>
@@ -78,6 +81,10 @@ button,input,textarea,select{font:inherit;color:inherit}
   font:400 1.06rem/1.5 var(--sans)}
 .go{border:0;border-radius:9px;background:var(--accent);color:var(--accent-ink);font-weight:600;padding:0 1.3rem;cursor:pointer}
 .go:disabled{opacity:.55;cursor:progress}
+.mic{border:0;background:none;border-radius:9px;padding:0 .6rem;font-size:1.15rem;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.mic[hidden]{display:none}
+.mic:hover,.mic[aria-pressed=true]{background:var(--chip)}
+.mic[aria-pressed=true]{outline:2px solid var(--accent)}
 .tries{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:.85rem 0 0;font-size:.86rem;color:var(--soft)}
 .chip{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:.22rem .7rem;cursor:pointer;font-size:.82rem}
 .chip:hover{border-color:var(--accent)}
@@ -176,12 +183,15 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
     <form id="box" autocomplete="off">
       <label class="sr" for="q">What do you bring?</label>
       <textarea id="q" name="q" rows="2" placeholder="e.g. $1,000 at 5% compounded yearly for 2 years is $1,102.50 · 1 mile is 1.609 km"></textarea>
+      <button class="mic" id="mic" type="button" aria-pressed="false" aria-label="Hold to speak" title="Hold to speak, release to send" hidden>🎙</button>
       <button class="go" id="go" type="submit">Bring it</button>
     </form>
     <div class="tries" id="tries"><span>Try</span></div>
     <p class="privacy" id="privacy">What you bring is sent to the engine to be answered. First, this page swaps email
       addresses, card numbers, US Social Security numbers, IP addresses and web links for placeholders; names are not
-      caught, so leave them out. Nothing is sealed unless you ask for a receipt. Free. No account.
+      caught, so leave them out. <span id="mic-note" hidden>When you hold 🎙 to speak, your browser turns the sound into
+      words, and some browsers send the sound to their maker to do it; we never receive it.</span> Nothing is sealed
+      unless you ask for a receipt. Free. No account.
       <span class="crisis-line">In danger or thinking of harming yourself? Call or text <a href="tel:988">988</a>
       (US) or find your country's line at <a href="https://findahelpline.com" rel="noopener">findahelpline.com</a>.</span></p>
   </section>
@@ -213,6 +223,7 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
 </footer>
 <script src="/nh-home.js"></script>
 <script src="/nh-tools.js"></script>
+<script src="/nh-listen.js"></script>
 
 <script>
 (function () {
@@ -392,6 +403,7 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
     if (CAPS) return CAPS;
     CAPS = capabilities().then(function (caps) {
       var leads = (caps && caps.doors) || {};
+      if (!leads.CHECK) { CAPS = null; return caps; }      // lost or late: keep what is drawn, and read it again when a door opens
       ORDER.forEach(function (k) {
         DOORS[k].lead = (leads[k] && leads[k].lead) || ""; DOORS[k].page = leads[k] && leads[k].page;
         DOORS[k].views = (leads[k] && Array.isArray(leads[k].views)) ? leads[k].views : [];
@@ -753,16 +765,32 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
   box.addEventListener("submit", function (e) {
     e.preventDefault();
     var text = q.value.trim(); if (!text) { q.focus(); return; }
-    if (!(window.Rampart && Rampart.protect)) {
-      place(renderAnswer("ask", {}, {_failed: true, error: "The page's privacy filter did not load, so nothing was sent. Reload the page and try again."}, {}, {}), {});
-      return;
-    }
-    var safe = Rampart.protect(text);
     go.disabled = true;
-    run("ask", {text: safe.clean, seal: false}, {shown: text, map: safe.map, trigger: go})
-      .then(function () { go.disabled = false; }, function () { go.disabled = false; });
+    theFilter().then(function (filter) {
+      var safe = filter.protect(text);
+      return run("ask", {text: safe.clean, seal: false}, {shown: text, map: safe.map, trigger: go});
+    }, function () {
+      place(renderAnswer("ask", {}, {_failed: true, error: "The page's privacy filter did not load, so nothing was sent. Your words are still in the box; bring them again in a moment."}, {}, {}), {});
+    }).then(function () { go.disabled = false; }, function () { go.disabled = false; });
   });
+  function theFilter() {                         // redact.js, asked for again when the page's own load of it failed
+    if (window.Rampart && Rampart.protect) return Promise.resolve(Rampart);
+    return new Promise(function (yes, no) {
+      var s = document.createElement("script"); s.src = "/redact.js";
+      s.onload = function () { if (window.Rampart && Rampart.protect) yes(Rampart); else no(); };
+      s.onerror = no; document.head.appendChild(s);
+    });
+  }
   q.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); box.requestSubmit(); } });
+  /* held to speak, released to send: the one voice-input standard (nh-listen.js). The Check page had it, and since that
+     page hands its words here (finding 2), a second spoken question had nowhere to go. */
+  (function () {
+    var mic = document.getElementById("mic");
+    if (!(window.NHListen && NHListen.supported)) return;
+    mic.hidden = false; document.getElementById("mic-note").hidden = false;
+    NHListen.attach(mic, {onInterim: function (t) { q.value = t; }, onFinal: bring});
+  })();
+  function bring(words) { q.value = words; box.requestSubmit(); }
   LOOK.tries.forEach(function (t) {
       var c = el("button", "chip", t[0]); c.type = "button"; c.title = t[1];
       c.onclick = function () { q.value = t[1]; q.focus(); };
@@ -822,7 +850,7 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
     if (openDoor === k) { openDoor = null; room.hidden = true; sync(); history.replaceState(null, "", location.pathname + location.search); return; }
     openDoor = k; sync(); history.replaceState(null, "", location.pathname + location.search + "#" + k.toLowerCase());
     room.hidden = false; room.textContent = ""; room.appendChild(el("p", "working", "Opening the " + NAMES[k] + " door…"));
-    loadCatalog().then(function () { fillDoors(); if (openDoor === k) drawRoom(DOORS[k]); },
+    loadCatalog().then(function () { loadCaps(); fillDoors(); if (openDoor === k) drawRoom(DOORS[k]); },
       function () { if (openDoor === k) unreachable(room, function () { openDoor = null; toggleDoor(k); }); });
   }
   function sync() { doorsEl.querySelectorAll(".door").forEach(function (d) { d.setAttribute("aria-expanded", d.dataset.door === openDoor ? "true" : "false"); }); }
@@ -986,23 +1014,32 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
 
   drawDoors();
 
-  /* ── words brought from another page. In the address, /?q=…: the cross-references, the reading room and retired
-        pages (/hymns.html) send their reader to the home with what to look up, as they did before the desk was the
-        home. Or handed over in this tab's session storage: the Check page (concordance.html) hands what is typed or
-        spoken into its box to this one box (the UX review's finding 2), so those words reach no address. Either way
-        they are asked once, as if typed (the privacy filter included), and let go first, so a reload does not ask
-        again and the words do not stay in the bar. ── */
-  (function broughtInTheAddress() {
-    var u; try { u = new URL(location.href); } catch (e) { return; }
-    var w = (u.searchParams.get("q") || "").trim().slice(0, 500);
-    if (!w) {
-      try { w = (sessionStorage.getItem("nh-desk-bring") || "").trim().slice(0, 500); sessionStorage.removeItem("nh-desk-bring"); } catch (e) {}
-    }
-    if (!w) return;
-    u.searchParams.delete("q");
+  /* ── words brought from another page, asked once, whole, as if typed (the privacy filter included), and let go first,
+        so a reload does not ask again. In the address, /?q=…: the cross-references, the reading room and the retired
+        /hymns.html send their reader to the home with what to look up. nh-home.js reads every such address for the
+        whole site and calls this. ── */
+  window.NHDeepLink = function (words) {
+    var u = new URL(location.href);
+    ["q", "search", "ref", "term", "name"].forEach(function (k) { u.searchParams.delete(k); });
     history.replaceState(null, "", u.pathname + u.search + u.hash);
-    q.value = w;
-    box.requestSubmit();
+    bring(str(words).trim());
+  };
+  /* Or handed over by the Check page (concordance.html), whose box gives what is typed or spoken to this one box (the
+     UX review's finding 2): in this tab's session storage with the time, or behind the #, which no server is sent. A
+     hand-over older than a minute was for a desk that never opened; it is dropped, not asked on some later visit. */
+  (function handedOver() {
+    var w = "";
+    if (location.hash.indexOf("#q=") === 0) {
+      try { w = decodeURIComponent(location.hash.slice(3)); } catch (e) {}
+      history.replaceState(null, "", location.pathname + location.search);
+    } else {
+      try {
+        var kept = sessionStorage.getItem("nh-desk-bring"); sessionStorage.removeItem("nh-desk-bring");
+        kept = JSON.parse(kept || "null");
+        if (kept && Date.now() - kept.at < 60000) w = str(kept.words);
+      } catch (e) {}
+    }
+    if (w.trim()) bring(w.trim());
   })();
 })();
 </script>

@@ -1,5 +1,52 @@
 # Changelog
 
+## 2026-12-10
+
+A review of both public sites and of what shipped since 2026-12-08, for gaps and errors.
+
+- What is brought is asked whole. The Check page and the desk each cut what was handed over at 500 characters, saying
+  nothing, so a true sum at the end of a long text came back "That does not hold". All three cuts are gone. A hand-over
+  now carries its time, and one older than a minute (a desk that never opened) is dropped, not asked on a later visit;
+  where the browser refuses storage the words ride behind the `#`, which no server is sent. `/?q=` addresses are read
+  in one place (`nh-home.js`); since 2026-12-09 the desk read them too. (That day's entry said those words had been
+  dropped before. They had not: `nh-home.js` was already asking them.)
+
+- The one next step runs as written. `POST /ask` handed back a next step with empty text, because the ending read only
+  the query and the words are in the body; and a step that said "Open the 'The Land' door" ran `discern` on the same
+  words again. It opens that deck now.
+
+- Every address handed out arrives. "Read the whole passage" under a parable and the Shepherd's Scripture sources
+  opened the reading lessons; they open the passage. "Search the whole library" opens the search. Herb cautions and
+  almanac entries linked pages retired in August, which land on the home page: a herb's words now stand without a link,
+  and an almanac entry links its own receipt. The coach's whole floor, the proof badge on every result, the audit link
+  on the connect page, the fellowship notices and the study index's archetypes, storyboards, tables and places name
+  addresses that hold them. `/floor.html` and `/brain.html` go on to the Atlas, not to the agents' JSON. The harmony and
+  the timeline open at the event they are sent (`?id=`). `tests/test_addresses.py` holds all of it.
+
+- What a crawler is told. On .org, `robots.txt` and the sitemap named `https://127.0.0.1` for every page, since that
+  face's app calls this engine over loopback; they name the face's public address now. The sitemap's pages come from the
+  list of doors and their rooms; the hand-kept list held the operator's steward and two pages .com sends on to .org.
+
+- A page that is not there says so as a page, with the nearest ones that are, when a person asks; a program still gets
+  the JSON. `HEAD` answers a page, a file, a card or a receipt as `GET` does, without the body; engine routes still
+  refuse it, since some keep what they find.
+
+- The desk. It takes a voice, as the Check page did before it began handing its words here, and says that some browsers
+  send the sound to their maker. When the privacy filter does not load it is fetched again, and the words stay in the
+  box. One lost `/capabilities` read no longer leaves every room without its links until a reload. It has share tags.
+
+- The library and the parables are reached. The test that holds every page reached counted a link from any page, so
+  `console`, `parable` and `books` passed by linking only each other. It walks from the home now; the library joined
+  Find and the parables joined Word, in the one list the bar and the desk both draw. The console is named with why.
+
+- Smaller. "More cards" on the Walk page keeps the cards already dealt and the reader's place, and can be tried again.
+  The bar's menu closes on a link to the page it is on; on narrowhighway.tv its Check opens the .com home, not the guide.
+  The offline worker's fallback page and its notification tap were each left as an empty call in August, so neither ran;
+  both do. Two pages no longer run wider than a phone; every page has a first heading and a description; the gateway's
+  boxes and the plow's sliders have names. A combat observation that is not an object is refused on
+  a node without the grammar file too, and `test_trajectory` puts the data folder back when it is done: together they
+  failed the suite now and then, by the order it ran in.
+
 ## 2026-12-09
 
 - The desk's "Who we are" opens the page itself on both faces. On .com, Caddy sends `/about.html` on to the proof

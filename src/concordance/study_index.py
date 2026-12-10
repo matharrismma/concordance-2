@@ -51,7 +51,7 @@ def find(q: str, limit: int = 40) -> Dict[str, Any]:
                              " ".join(mp["keywords"])]).lower()
             if needle in blob and n < per_source:
                 hits.append(_hit("archetype", f"{a['character']} — {mp['moment']}",
-                                 mp["meets"], f"/companion.html",
+                                 mp["meets"], f"/archetype?id={mp['id']}",
                                  refs=mp["scripture"], framing=ARCHETYPE_FRAMING))
                 n += 1
 
@@ -63,14 +63,14 @@ def find(q: str, limit: int = 40) -> Dict[str, Any]:
                          " ".join(i["who"] for i in sb["instances"])]).lower()
         if needle in blob and n < per_source:
             hits.append(_hit("storyboard", sb["name"], sb["meaning"],
-                             f"/narratives.html?id={sb['id']}",
+                             f"/narratives?id={sb['id']}",
                              movements=sb["movements"], framing=_narr.FRAMING))
             n += 1
     for mv, meaning in _narr.MOVEMENTS.items():
         if needle in mv or needle in meaning.lower():
             hits.append(_hit("movement", f"movement: {mv}", meaning,
-                             f"/narratives.html?movement={mv}"))
-            break  # one movement hit is a doorway; the page lists the rest
+                             f"/narratives?movement={mv}"))
+            break  # one movement hit is a doorway; that door lists the rest
 
     # ── The back-matter tables ──────────────────────────────────────────────────────────
     from . import backmatter as _bm
@@ -86,7 +86,7 @@ def find(q: str, limit: int = 40) -> Dict[str, Any]:
                 hits.append(_hit("table:" + key, title,
                                  e.get("meaning") or e.get("theme") or e.get("equivalent") or
                                  e.get("moment") or ", ".join(e.get("refs") or [])[:120],
-                                 f"/backmatter.html?table={key}"))
+                                 f"/backmatter?table={key}"))
                 n += 1
 
     # ── The atlas ───────────────────────────────────────────────────────────────────────
@@ -100,7 +100,7 @@ def find(q: str, limit: int = 40) -> Dict[str, Any]:
                              (p.get("modern") or p["status"]) +
                              (" — location disputed; candidates named" if p["status"] == "disputed"
                               else (" — honestly unlocated" if p["status"] == "unlocated" else "")),
-                             f"/places.html?name={p['name']}", status=p["status"]))
+                             f"/places?name={p['name']}", status=p["status"]))
             n += 1
 
     # ── The Harmony and the Timeline ────────────────────────────────────────────────────

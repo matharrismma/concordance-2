@@ -126,6 +126,29 @@ def test_a_crisis_ends_with_help_first_and_no_tool():
     assert h["next_step"]["do"].startswith("Reach a real person right now")
 
 
+def test_a_step_that_names_a_deck_opens_that_deck():
+    """"how do i keep chickens" was told "Open the 'The Land' door" by a step that ran discern on the same words."""
+    vol = {"id": "land", "name": "The Land — grow, make, keep"}
+    step = {"type": "resource", "step": f"Open the '{vol['name']}' door — the cards for this need are there."}
+    nxt = doors.house("ask", {"kind": "found", "volume": vol, "path": step}, {"text": "how do i keep chickens"})["next_step"]
+    assert nxt["tool"] == "deck_open" and nxt["params"] == {"id": "land"} and nxt["do"] == step["step"]
+    body, err = _call("deck_open", nxt["params"])
+    assert not err and "error" not in body
+    other = {"type": "resource", "step": "Bring one more detail and I'll point you to the exact card."}
+    assert doors.house("ask", {"kind": "found", "volume": vol, "path": other}, {"text": "x"})["next_step"]["tool"] == "discern"
+
+
+def test_the_web_door_carries_the_words_forward_as_the_agent_door_does(monkeypatch):
+    """POST /ask puts the words in the body; the ending read only the query, so its next step ran on nothing."""
+    from concordance.web import api
+    reply = {"kind": "found", "path": {"type": "resource", "step": "Bring one more detail and I'll point you to the exact card."}}
+    monkeypatch.setattr(api, "_dispatch_core", lambda *a, **k: (200, dict(reply)))
+    _, payload = api.dispatch("POST", "/ask", {}, {"text": "a thing of mine, mail jo@example.com"}, EngineConfig())
+    nxt = payload["house"]["next_step"]
+    assert nxt["tool"] == "discern" and nxt["params"]["text"].startswith("a thing of mine")
+    assert "jo@example.com" not in str(nxt)                          # carried as the strip leaves it, as at /mcp
+
+
 def test_a_first_person_ache_is_met_as_comfort_with_the_number_in_hand():
     """"i feel hopeless and alone" is comfort, not crisis (the crisis net is never widened with bare
     emotion words) — but it was told "go to the person — plainly and gently": there is no other

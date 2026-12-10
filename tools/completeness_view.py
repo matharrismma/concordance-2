@@ -154,6 +154,7 @@ def build() -> str:
 <meta name=viewport content="width=device-width,initial-scale=1">
 <script src="/shell.js"></script>
 <title>Completeness &mdash; Subsystems of a Watch</title>
+<meta name="description" content="How complete each part of the engine is, drawn as the subsystems of a watch and computed from what is there.">
 <link rel="stylesheet" href="/look.css">
 <style>
 :root{{--dim:var(--soft);--gold:var(--accent);--gold2:color-mix(in srgb,var(--accent) 75%,var(--ink));--blue:var(--incomplete)}}

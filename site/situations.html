@@ -107,24 +107,35 @@
   // The first deal is 12 cards; "More cards" deals the most the engine gives (60) in place.
   var FIRST=12, MOST=60;
   function deal(hand, id, limit){
-    hand.innerHTML='<div class="load">Dealing the cards…</div>';
-    fetch('/deck/open?id='+encodeURIComponent(id)+'&limit='+limit).then(function(r){return r.json();})
+    var more=hand.querySelector('.more'), had=hand.querySelectorAll('.card-row').length;
+    if(more){ more.disabled=true; more.textContent='Dealing more…'; }
+    else { hand.innerHTML='<div class="load">Dealing the cards…</div>'; }
+    return fetch('/deck/open?id='+encodeURIComponent(id)+'&limit='+limit).then(function(r){return r.json();})
       .then(function(res){
         var d=(res&&res.data)?res.data:res, cards=(d&&d.cards)||[];
         if(!cards.length){ hand.innerHTML='<div class="load">No cards here yet — try <a href="/">the desk</a>.</div>'; return; }
         hand.innerHTML=cards.map(cardRow).join('');
         if(cards.length>=limit && limit<MOST){
-          var more=document.createElement('button'); more.type='button'; more.className='more'; more.textContent='More cards';
+          more=document.createElement('button'); more.type='button'; more.className='more'; more.textContent='More cards';
           more.addEventListener('click',function(){ deal(hand,id,MOST); });
           hand.appendChild(more);
         }
-      }).catch(function(){ hand.innerHTML='<div class="err">Couldn\'t reach the shelves — please try again.</div>'; });
+        // a keyboard or screen reader goes on from the first new card, not from the top of the page
+        var next=had && (hand.querySelectorAll('.card-row a')[had] || hand.querySelector('.card-row a'));
+        if(next) next.focus();
+        return true;
+      }).catch(function(){
+        // the cards already dealt stay; only the asking failed, and it can be asked again
+        if(had && more){ more.disabled=false; more.textContent='Couldn\'t reach the shelves — try again'; more.focus(); return false; }
+        hand.innerHTML='<div class="err">Couldn\'t reach the shelves — please try again.</div>';
+        return false;
+      });
   }
 
   function openDeck(det, id){
     if(det.dataset.loaded){ return; }
     det.dataset.loaded='1';
-    deal(det.querySelector('.hand'), id, FIRST);
+    deal(det.querySelector('.hand'), id, FIRST).then(function(ok){ if(ok===false) delete det.dataset.loaded; });   // opening it again tries again
   }
 
   // No counts: a person in trouble needs the right door, not the size of the shelf behind it.

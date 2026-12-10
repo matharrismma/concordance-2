@@ -28,7 +28,7 @@ This is the map, not the change: every page, agent tool and route assigned to ON
 
 | page | verdict | why |
 |---|---|---|
-| `concordance.html` | **DOOR** | the .com front door — the one box |
+| `concordance.html` | **DOOR** | the Check page, the .com front door until 2026-12-08; its one box now hands what is brought to the desk, which is the home of both faces |
 | `about.html` | **KEEP-AS-IS** | who we are — one page, reached from the footer of every door |
 | `connect.html` | **KEEP-AS-IS** | the ONE page for agents (MCP, API, llms.txt) — every verb has an agent twin; this is where they are listed |
 | `proof.html` | **KEEP-AS-IS** | what we prove and what we won't — the honest boundary belongs beside the box |

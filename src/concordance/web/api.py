@@ -578,17 +578,41 @@ def render_card_html(card_id: str, card: Optional[Dict[str, Any]]) -> Tuple[int,
 # sitemap listing them is the very drift the ROUTES comment warns of — a live surface pointing a
 # crawler at a redirect instead of the content. Pruned 2026-09-23 (consolidation surface-5): the
 # 19 _RETIRED entries removed; each is still caught by the 301 for inbound bookmarks/crawlers.
-_SITEMAP_PAGES = ("/", "/situations.html", "/bible.html", "/read.html", "/reader.html", "/characters.html",
-                  "/prophecy.html", "/steward.html", "/connect.html", "/profile.html",
-                  "/proof.html", "/theories.html", "/harmony.html", "/timeline.html",
-                  "/contact.html", "/playbook.html", "/plow.html")
+# 2026-12-10: the hand-kept list had drifted (an operator's instrument on it, half the doors' rooms off it, and
+# two pages .com sends on to .org), so the pages are read from the one list of doors and their rooms.
+def sitemap_pages(surface: str = "secular") -> List[str]:
+    """The pages a face serves at their own address: the home, each door's page and rooms, and contact (and who we
+    are, on the witness face: .com's Caddy sends /about.html to the proof). No address that answers a redirect."""
+    from .. import doors as _doors
+    hrefs = ["/"]
+    for d in _doors.doors().values():
+        hrefs += [d["page"]] + [v["href"] for v in d["views"]]
+    hrefs += ["/contact.html"] + (["/about.html"] if surface == "witness" else [])
+    out: List[str] = []
+    for h in hrefs:
+        p = h.split("?")[0].split("#")[0]
+        if p != "/desk.html" and p not in out and p not in _RETIRED and redirect_for(surface, p) is None:
+            out.append(p)
+    return out
 
 
-def build_sitemap(base_url: str) -> str:
+def public_base(host: str, surface: str) -> str:
+    """The address a crawler should be told, from the Host header. .org's app (the witness, :8010) calls this
+    engine over loopback, so for .org the header said 127.0.0.1, and its robots.txt and sitemap named 1,385
+    addresses on https://127.0.0.1 (found 2026-12-10). A loopback host is the face's own public address instead;
+    any other host, a node's own name included, is kept as it was asked for."""
+    host = (host or "").strip().lower()
+    name = "" if host.startswith("[") else host.split(":")[0]
+    if name in ("", "localhost") or name.startswith("127."):
+        return CANONICAL_WITNESS if surface == "witness" else CANONICAL_LIBRARY
+    return "https://" + name
+
+
+def build_sitemap(base_url: str, surface: str = "secular") -> str:
     """A crawlable sitemap of the main pages + EVERY public card permalink (/card/<id>) —
     so the ~5k citable, JSON-LD-bearing card pages are discoverable by search + LLM crawlers
     instead of orphaned behind JS. base_url is per-host (each surface advertises its own)."""
-    urls = [f"{base_url}{p}" for p in _SITEMAP_PAGES]
+    urls = [f"{base_url}{p}" for p in sitemap_pages(surface)]
     try:
         for c in corpus.default_corpus().cards.values():
             if c.get("kind") == "note" and corpus.is_public(c):
@@ -3765,14 +3789,14 @@ _RETIRED = {
     "/audit.html": "/proof.html",
     "/backmatter.html": "/bible.html",
     "/boundary.html": "/proof.html",
-    "/brain.html": "/graph",
+    "/brain.html": "/explore.html",                       # a page for a person, not the /graph JSON
     "/check.html": "/connect.html",
     "/collapse.html": "/proof.html",
     "/community.html": "/",
     "/companion.html": "/",
     "/corrected.html": "/proof.html",
     "/days.html": "/",
-    "/floor.html": "/graph",
+    "/floor.html": "/explore.html",
     "/game.html": "/",
     "/guarantees.html": "/proof.html",
     "/journal.html": "/",
@@ -3860,6 +3884,28 @@ def not_found(path: str) -> Dict[str, Any]:
 # keep the tighter cap they always had.
 RATELIMITED = tuple(r["path"] for r in ROUTES if r.get("rl") is True)
 READ_LIMITED = tuple(r["path"] for r in ROUTES if r.get("rl") == "read")
+
+
+def head_is_a_page(path: str) -> bool:
+    """Whether HEAD may stand for this address's GET: only where the GET serves something already made."""
+    return path not in _API_GET_PATHS and rate_bucket("GET", path) is None
+
+
+class _HeadersOnly:
+    """What HEAD writes through: the status line and headers pass, and everything after the blank line is dropped."""
+
+    def __init__(self, raw):
+        self._raw, self._done = raw, False
+
+    def write(self, data) -> int:
+        if not self._done:
+            head, blank, _ = bytes(data).partition(b"\r\n\r\n")
+            self._raw.write(head + blank)
+            self._done = bool(blank)
+        return len(data)
+
+    def __getattr__(self, name):
+        return getattr(self._raw, name)
 
 
 def rate_bucket(method: str, path: str) -> Optional[str]:
@@ -3968,6 +4014,8 @@ def build_server(host: str = "127.0.0.1", port: int = 8000, surface: str = "secu
             # tested without warming the server; None means no such file (or an escape attempt).
             fp = resolve_site_file(site, path)
             if fp is None:
+                if wants_a_page(path, self.headers.get("accept") or ""):
+                    return self._html(404, render_missing_html(site, path))
                 return self._json(404, not_found(path))
             body = fp.read_bytes()
             ctype = mimetypes.guess_type(str(fp))[0] or "application/octet-stream"
@@ -4180,8 +4228,7 @@ def build_server(host: str = "127.0.0.1", port: int = 8000, surface: str = "secu
             if method == "GET" and u.path in ("/robots.txt", "/sitemap.xml"):
                 # Surface-aware: each host advertises ITS OWN sitemap + absolute URLs, so the
                 # .com reach is crawled (not pointed at .org), and every card permalink is listed.
-                host = (self.headers.get("host") or "narrowhighway.com").split(":")[0] or "narrowhighway.com"
-                base = "https://" + host
+                base = public_base(self.headers.get("host") or "", surface)
                 if u.path == "/robots.txt":
                     # SERVED FROM HERE, not from site/robots.txt — editing the file does nothing,
                     # which is how the first attempt at this change silently failed. Kept generated
@@ -4211,7 +4258,7 @@ def build_server(host: str = "127.0.0.1", port: int = 8000, surface: str = "secu
                          + f"\nSitemap: {base}/sitemap.xml\n").encode("utf-8")
                     ctype = "text/plain; charset=utf-8"
                 else:
-                    b = build_sitemap(base).encode("utf-8")
+                    b = build_sitemap(base, surface).encode("utf-8")
                     ctype = "application/xml; charset=utf-8"
                 self.send_response(200)
                 self.send_header("content-type", ctype)
@@ -4442,14 +4489,23 @@ def build_server(host: str = "127.0.0.1", port: int = 8000, surface: str = "secu
 
         def do_HEAD(self) -> None:
             # Health checkers HEAD the MCP mounts (measured 2026-08-05: 501s from the server
-            # class, which knows no do_HEAD). A reachable mount answers 204; everything else
-            # keeps the old behaviour rather than growing an untested HEAD surface.
+            # class, which knows no do_HEAD). A reachable mount answers 204.
+            # A page, a file, a card or a receipt answers HEAD as its GET would, without the body
+            # (2026-12-10: link checkers and uptime monitors read our 501 as a dead site). An engine
+            # route still refuses: its GET computes, and some keep what they find, which a HEAD must not.
             from urllib.parse import urlparse as _up
             p = _up(self.path).path
             if p == "/mcp" or p.startswith("/mcp/"):
                 self.send_response(204)
                 self.send_header("Allow", "POST, GET, DELETE")
                 self.end_headers()
+                return
+            if head_is_a_page(p):
+                out, self.wfile = self.wfile, _HeadersOnly(self.wfile)
+                try:
+                    self._do("GET")
+                finally:
+                    self.wfile = out
                 return
             self.send_response(501)
             self.end_headers()
@@ -4540,6 +4596,30 @@ def build_server(host: str = "127.0.0.1", port: int = 8000, surface: str = "secu
             pass
 
     return _QuietServer((host, port), Handler)
+
+
+def wants_a_page(path: str, accept: str) -> bool:
+    """Whether a missing address was asked for as a page: a .html address, or a bare name asked for by a browser
+    (its Accept names text/html). A program asking for a bare name, or a missing .js or .png, gets the JSON."""
+    last = (path or "").rsplit("/", 1)[-1].lower()
+    return last.endswith(".html") or ("." not in last and "text/html" in (accept or "").lower())
+
+
+def render_missing_html(site, path: str) -> str:
+    """The page a person meets at an address that holds nothing (2026-12-10: it was raw JSON, and what it
+    suggested were retired addresses). Says so, offers the nearest pages that are really here, then the home."""
+    import difflib
+    asked = (path or "").strip("/")
+    stem = asked.rsplit("/", 1)[-1].lower()
+    stem = stem[:-5] if stem.endswith(".html") else stem
+    here = sorted(p.stem for p in site.glob("*.html") if p.stem not in ("helm", "index", "steward"))
+    near = difflib.get_close_matches(stem, here, n=3, cutoff=0.6) if stem else []
+    offer = "".join(f"<li><a href=\"/{_esc(n)}.html\">{_esc(n)}</a></li>" for n in near)
+    return _notfound_page("Page not found",
+            "<h1>There is no page here</h1>"
+            f"<p class=muted>Nothing is kept at <span class=mono>/{_esc(asked[:120])}</span>.</p>"
+            + (f"<p>The nearest pages:</p><ul>{offer}</ul>" if offer else "")
+            + "<p><a href=\"/desk.html#find\">Search the keeping</a> · <a href=\"/\">← Narrow Highway</a></p>")
 
 
 def resolve_site_file(site, path: str):
@@ -4730,7 +4810,10 @@ def dispatch(method, path, query, body, config, session_gate_open=False, operato
         from .. import doors as _doors
         tool = _doors.DOOR_ROUTES.get(path)
         if tool and path not in _doors.RAW_ROUTES:   # a receipt is served as sealed — its ending rides in a header
-            payload = dict(payload, house=_doors.house(tool, payload, query if isinstance(query, dict) else None))
+            # the request is the query and, for a POST, the body: /ask's words come in the body, and the next step that
+            # carries them forward said text: "" here while the same question at /mcp carried them (2026-12-10)
+            asked = {**(query if isinstance(query, dict) else {}), **(body if isinstance(body, dict) else {})}
+            payload = dict(payload, house=_doors.house(tool, payload, asked))
     return status, payload
 
 

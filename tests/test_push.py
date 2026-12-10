@@ -54,7 +54,7 @@ def test_rfc8291_encrypt_round_trips(push_dir):
     ua_public = ua_priv.public_key().public_bytes(
         serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)
     auth = os.urandom(16)
-    msg = b'{"title":"A word on your door","body":"Grace and peace","url":"/mesh.html#way"}'
+    msg = b'{"title":"A word on your door","body":"Grace and peace","url":"/fellowship.html#door"}'
     body = push.encrypt(msg, _b64e(ua_public), _b64e(auth))
     # framing: salt(16) | rs(4)=4096 | idlen(1)=65 | as_public(65) | ciphertext
     assert struct.unpack("!L", body[16:20])[0] == 4096 and body[20] == 65
