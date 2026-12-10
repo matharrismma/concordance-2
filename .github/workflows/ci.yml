@@ -19,8 +19,8 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
 
-      - name: Install (engine + heavy deps + dev tools)
-        run: python -m pip install -e ".[math,signing,schema,dev]"
+      - name: Install (engine + heavy deps + the V3 core beside it + dev tools)
+        run: python -m pip install -e ".[math,signing,schema,core,dev]"
 
       # Fails on what is broken or dead, never on style; pyproject.toml [tool.ruff.lint] names the rules.
       - name: Lint (broken or dead code)

@@ -235,7 +235,7 @@ the seeders, not deployed. Secrets live in `/home/nh/concordance-2/.env` (gitign
 `nh-benchmarks`, `nh-watch`, `nh-traffic`, `nh-zim`, `nh-storagebox`, `nh-restore-drill`.
 
 CI (`.github/workflows/ci.yml`, every push and PR): Python 3.12 → `pip install -e
-".[math,signing,schema,dev]"` → `tools/benchmark.py` (non-zero on any false positive) →
+".[math,signing,schema,core,dev]"` → `tools/benchmark.py` (non-zero on any false positive) →
 `coverage run -m pytest -q` → `coverage report` → a 75 % floor over the integrity core
 (`cas`, `ledger`, `record`, `signing`, `validate`, `receipts`, `derivation`). Locally,
 `PYTHONPATH=src python tools/check.py` must print `=== GATE PASS ===`.
