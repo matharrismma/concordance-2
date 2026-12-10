@@ -458,14 +458,14 @@ def _coach(text: str, config: Any, gate_open: bool) -> Dict[str, Any]:
         headline = ref or "You're not alone."
         caption = (((msg + "\n\n") if msg else "") + ((ref + "\n" + body) if ref else body)).strip() or spoken
         if ref:
-            source = {"title": ref, "ref": f"/read.html?ref={ref}"}
+            source = {"title": ref, "ref": f"/bible.html?ref={ref}"}
     elif scripture:
         v = scripture[0] if isinstance(scripture, list) and scripture else {}
         ref = (v.get("ref") or "").strip()
         body = _trim(v.get("web") or v.get("text") or msg)
         headline = ref
         spoken = f"{body}" + (f" — {ref}." if ref else "")
-        source = {"title": ref, "ref": f"/read.html?ref={ref}"} if ref else None
+        source = {"title": ref, "ref": f"/bible.html?ref={ref}"} if ref else None
         caption = f"{ref}\n\n{v.get('web') or body}"
     elif msg:
         spoken = _trim(msg, 480)

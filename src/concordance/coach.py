@@ -189,7 +189,7 @@ _JOURNEY = [
     ("founding", "subject", "Founding documents", "the words a free people stand on"),
     ("/bible.html", "keeping", "The Word",
      "Scripture itself — where the whole path has been leading"),
-    ("/floor.html", "keeping", "The whole floor",
+    ("/explore.html", "keeping", "The whole floor",
      "the sciences, history, the created order — all of it, connected, and how it points to the Maker"),
 ]
 _OPENING = ("For any age. A child at their first letter, someone learning to read late, or anyone "
@@ -239,7 +239,7 @@ def where_next(done_ids: Optional[List[str]] = None) -> Dict[str, Any]:
                     "stage_title": title, "note": note,
                     "next_unit": {"id": u.get("id"), "title": u.get("title")}, "generated": False}
     return {"kind": "coach_journey_next", "stage": "keeping", "title": "The whole floor",
-            "ref": "/floor.html", "note": "The school is walked; the keeping is open, and it stays "
+            "ref": "/explore.html", "note": "The school is walked; the keeping is open, and it stays "
             "with you.", "generated": False}
 
 

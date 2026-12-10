@@ -21,7 +21,7 @@
         '<p style="opacity:.8;font-size:1.05rem;line-height:1.75">This is the witness — the Scripture, the ' +
           'original words, the signposts that point to Christ. It opens as your own conversation turns toward ' +
           'it. Ask about God or Scripture, and the way opens; from then on it stays with you.</p>' +
-        '<p style="margin:1.8rem 0"><a href="/ask.html" style="' + gold + ';text-decoration:none;border:1px solid ' +
+        '<p style="margin:1.8rem 0"><a href="/" style="' + gold + ';text-decoration:none;border:1px solid ' +
           'rgba(201,162,74,.4);padding:.6rem 1.2rem;border-radius:3px;letter-spacing:.08em">Open the conversation →</a></p>' +
         '<p style="opacity:.55;font-size:.9rem;line-height:1.7;margin-top:2.2rem">Matthew 7:7 — “Ask, and it ' +
           'will be given you. Seek, and you will find. Knock, and it will be opened for you.”</p>' +

@@ -1,13 +1,13 @@
 /* NHKind — the result-kind badge, shown on every surface.
 
    Conduit-not-source made visible: every result on Narrow Highway wears its KIND, so a visitor can
-   tell at a glance what weight it carries. Five kinds (see /guarantees.html):
+   tell at a glance what weight it carries. Five kinds (see /proof.html):
      verified  ✓  a sealed, re-checkable check (the moat)
      cited     ⌖  found + attributed — real material, NOT "verified true"
      scripture ✶  Scripture, found & cited (public-domain text)
      signpost  →  points toward Christ — never a proof
      yours     ✎  your own words, kept verbatim — never graded, never verified
-   Each badge links to /guarantees.html so the boundary is one click from being fully explained.
+   Each badge links to /proof.html so the boundary is one click from being fully explained.
    Self-styling (injects its CSS once); uses the page's austere theme vars with safe fallbacks. */
 /* Installable — the app IS the carrying. Inject the manifest, icon, and theme once, on every page
    (so we don't hand-edit thirty <head>s), and a browser can install Narrow Highway to the home
@@ -37,6 +37,7 @@
     '.nhk{display:inline-flex;align-items:center;gap:.3rem;font-size:.6rem;letter-spacing:.13em;' +
     'text-transform:uppercase;border:1px solid var(--line,rgba(201,162,74,.16));border-radius:2px;' +
     'padding:.12rem .5rem;text-decoration:none;line-height:1.5;white-space:nowrap}' +
+    '@media(max-width:600px){.nhk{white-space:normal}}' +   // a long source note wraps on a phone, never widens the page
     '.nhk:hover{text-decoration:none;border-color:var(--gold,#c9a24a)}' +
     '.nhk-v{color:var(--pass,#8bbf8f)} .nhk-c{color:var(--goldsoft,#a98a3f)}' +
     '.nhk-s{color:var(--mid,#c9b06a)} .nhk-y{color:var(--dim,#8f8a7c)}' +
@@ -58,7 +59,7 @@
   function badge(kind, note) {
     var k = K[kind] || K.cited;
     var lbl = k.l + (note ? (' · ' + note) : '');
-    return '<a class="nhk nhk-' + k.c + '" href="/guarantees.html" ' +
+    return '<a class="nhk nhk-' + k.c + '" href="/proof.html" ' +
       'title="What this means — what we prove, and what we don\'t">' + k.s + ' ' + esc(lbl) + '</a>';
   }
   // Declarative use: drop <span data-nhkind="cited" data-nhnote="the keeping"></span> anywhere and it fills

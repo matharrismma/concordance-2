@@ -96,7 +96,7 @@
   </header>
 
   <main class="page">
-    <p class="greet">Tell me what's on you — and I'll bring you the story Jesus told for it.</p>
+    <p class="greet" role="heading" aria-level="1">Tell me what's on you — and I'll bring you the story Jesus told for it.</p>
     <div class="ask">
       <input id="q" type="text" autocomplete="off" placeholder="e.g. I've wasted my life and I'm ashamed to come home…"
              aria-label="What's on you">
@@ -178,7 +178,7 @@ function renderParable(p){
     + turnHTML
     + compHTML
     + `<div class="step">${esc(p.step)}</div>`
-    + (ref ? `<div class="src"><a href="read.html?ref=${encodeURIComponent(ref)}">Read the whole passage →</a></div>` : '');
+    + (ref ? `<div class="src"><a href="/bible.html?ref=${encodeURIComponent(ref)}">Read the whole passage →</a></div>` : '');
   if(MODE==='listen') sayParable(p);
 }
 

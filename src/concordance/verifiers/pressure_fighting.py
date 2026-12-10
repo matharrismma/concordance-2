@@ -72,11 +72,11 @@ def verify_observation(spec: Dict[str, Any]) -> VerifierResult:
     set (unclear permitted only on observables, as the grammar allows) and the candidate/end rules hold;
     NO_MATCH otherwise. Deterministic, no model — the film decides, the grammar names."""
     name = "pressure_fighting.observation"
+    if not isinstance(spec, dict):               # malformed on any node, with the grammar or without it
+        return error(name, "observation must be an object")
     g = _load()
     if not g:
         return na(name, "the combat grammar (data/pfs_grammar.json) is not present on this node")
-    if not isinstance(spec, dict):
-        return error(name, "observation must be an object")
     data = {"grammar_version": g.get("grammar_version"), "grammar_hash": grammar_hash()}
     # unknown / missing fields (additionalProperties: false; all 14 required)
     extra = [k for k in spec if k not in _OBS_REQUIRED]

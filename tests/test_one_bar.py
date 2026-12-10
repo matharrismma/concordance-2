@@ -159,6 +159,8 @@ def test_the_walk_page_shows_no_raw_counts():
 
 # Pages that are linked from nowhere on purpose, each named with why. Everything else must be reached.
 UNLINKED = {
+    "console.html": "the home of both faces until the desk (2026-12-08), and what home_for falls back to; the desk is the "
+                    "one box now. The parable page still offers it",
     "helm.html": "the operator's panel (PLUMBING in docs/FIVE_DOORS_MAP.md), not a reader's page",
     "steward.html": "an operator instrument (PLUMBING in the five doors audit); an ask answer about a budget opens it",
     "index.html": "the last landing home_for falls back to; with the desk, / is the desk",
@@ -169,9 +171,10 @@ UNLINKED = {
 
 def test_every_page_is_reached_or_named_with_why():
     """The UX review's finding 6: console, contact, gates, helm, live, reader, steward, theories, verifier and index were
-    linked from nowhere. A page is reached when another page links it, when the bar names it (shell.js NAV or ROOMS,
-    on .org), or when the engine names it as a door's page or view, which the desk draws in that door's room (the one
-    way in on .com, whose bar carries no menu)."""
+    linked from nowhere. A page is reached by walking: from the desk, the bar (shell.js NAV or ROOMS, on .org) and the
+    doors' pages and views, which the desk draws in each door's room (the one way in on .com, whose bar carries no
+    menu), and on through the links of each page reached. A link from any page counted until 2026-12-10, so console,
+    parable and books passed by linking only each other."""
     import sys
     sys.path.insert(0, str(ROOT / "src"))
     from concordance import doors
@@ -180,13 +183,14 @@ def test_every_page_is_reached_or_named_with_why():
     named |= set(re.findall(r'href: "([^"]+)"', SHELL))
     named = {h.split("?")[0].split("#")[0] for h in named}
     texts = {p.name: p.read_text(encoding="utf-8", errors="replace") for p in SITE.glob("*.html")}
-    loose = []
-    for name in sorted(texts):
-        link = re.compile(r'href="(?:(?:https://narrowhighway\.(?:com|org))?/)?' + re.escape(name) + r'[?#"]')
-        if "/" + name in named or any(link.search(t) for other, t in texts.items() if other != name):
-            continue
-        if name not in UNLINKED:
-            loose.append(name)
+    link = re.compile(r"""href=\\?["'](?:(?:https://narrowhighway\.(?:com|org))?/)?([A-Za-z0-9_-]+\.html)[?#"'\\]""")
+    reached, walk = set(), ["desk.html"] + [h.lstrip("/") for h in named if h.startswith("/")]
+    while walk:
+        name = walk.pop()
+        if name in texts and name not in reached:
+            reached.add(name)
+            walk += link.findall(texts[name])
+    loose = sorted(n for n in texts if n not in reached and n not in UNLINKED)
     assert not loose, f"pages linked from nowhere; link them or name them in UNLINKED with why: {loose}"
     stale = sorted(n for n in UNLINKED if n not in texts)
     assert not stale, f"UNLINKED names pages that no longer ship: {stale}"
@@ -194,11 +198,16 @@ def test_every_page_is_reached_or_named_with_why():
     assert 'href="/contact.html"' in texts["about.html"]
     assert 'href="https://narrowhighway.org/about.html"' in texts["desk.html"] and 'href="/contact.html"' in texts["desk.html"]
 
+def _block(text, start, end):
+    body = text[text.index(start):]
+    return body[:body.index(end)]
+
+
 def test_words_sent_to_the_home_are_asked_by_the_desk():
     """Pages send their reader to the home with words to look up (/?q=Genesis 1:1, /?q=hymns from the retired
-    /hymns.html), as they did when the home searched the keeping (the Check page's "More on ..." did too, until its
-    box went to the desk). Since the desk became the home (2026-12-08) those
-    words were dropped. The desk asks them once, through its own box and privacy filter, and lets the address go."""
+    /hymns.html), as they did when the home searched the keeping. nh-home.js reads such an address for every page and
+    calls the page's NHDeepLink; the desk's lets the address go and asks the words once, whole, through its own box
+    and privacy filter. (From 2026-12-09 the desk also read the address itself, so two pieces of code asked.)"""
     import sys
     sys.path.insert(0, str(ROOT / "src"))
     from concordance.web import api
@@ -206,31 +215,102 @@ def test_words_sent_to_the_home_are_asked_by_the_desk():
     senders = [p.name for p in SITE.glob("*.html") if "/?q=" in p.read_text(encoding="utf-8")]
     assert {"crossrefs.html", "reader.html"} <= set(senders), senders
     desk = (SITE / "desk.html").read_text(encoding="utf-8")
-    body = desk[desk.index("function broughtInTheAddress()"):]
-    body = body[:body.index("})();")]
-    assert 'u.searchParams.get("q")' in body and 'u.searchParams.delete("q")' in body
-    assert body.index("history.replaceState") < body.index("box.requestSubmit()")   # gone from the bar before it is asked
-    assert desk.index("drawDoors();") < desk.index("function broughtInTheAddress()")  # asked once the page is ready
+    body = _block(desk, "window.NHDeepLink = function", "\n  };")
+    assert "searchParams.delete(k)" in body and body.index("history.replaceState") < body.index("bring(")
+    assert desk.index('src="/nh-home.js"') < desk.index("window.NHDeepLink")   # read once the page is parsed, so it is set
+    assert 'searchParams.get("q")' not in desk
+    home = (SITE / "nh-home.js").read_text(encoding="utf-8")
+    assert "window.NHDeepLink(term)" in home and "'q', 'search', 'ref', 'term', 'name'" in home
 
 
 def test_the_check_page_hands_its_box_to_the_desk():
     """The UX review's finding 2: the Check page (concordance.html) read what was brought for itself, a claim, a verse,
     a question or a word, and called a route of its own for each, so the same words could be read one way there and
     another at the desk. The owner chose one box (2026-12-09): the page hands what is typed or spoken to the desk,
-    which asks the engine's own router through its privacy filter. The words go by session storage, not the address;
-    a ?q= deep link goes straight on."""
+    which asks the engine's own router through its privacy filter. The words go whole (they were cut at 500 characters
+    until 2026-12-10, so a true sum at the end of a long text came back "does not hold"), dated, and never in a part of
+    an address a server is sent; a ?q= deep link goes straight on the same way."""
     page = (SITE / "concordance.html").read_text(encoding="utf-8")
     for gone in ("function discern(", "async function doClaim(", "async function doVerse(", "async function doWord(",
                  "async function doQuestion(", "async function doLearn(", 'api("/verify"', 'api("/ask"', "/search?q="):
         assert gone not in page, gone
-    assert 'sessionStorage.setItem(HAND,raw);location.href="/desk.html";' in page and 'const HAND="nh-desk-bring";' in page
-    assert 'location.replace("/desk.html?q="+encodeURIComponent(urlq))' in page
+    assert 'sessionStorage.setItem(HAND,JSON.stringify({words:raw,at:Date.now()}))' in page and 'const HAND="nh-desk-bring";' in page
+    assert 'to+="#q="+encodeURIComponent(raw)' in page and "/desk.html?q=" not in page
+    assert 'open(new URLSearchParams(location.search).get("q"),true);' in page
     assert "onFinal:function(t){document.getElementById(\"q\").value=t;open(t);}" in page    # the voice entry hands off too
     desk = (SITE / "desk.html").read_text(encoding="utf-8")
-    body = desk[desk.index("function broughtInTheAddress()"):]
-    body = body[:body.index("})();")]
-    assert 'sessionStorage.getItem("nh-desk-bring")' in body and 'sessionStorage.removeItem("nh-desk-bring")' in body
-    assert body.index('removeItem("nh-desk-bring")') < body.index("box.requestSubmit()")   # let go before it is asked
+    body = _block(desk, "function handedOver()", "})();")
+    assert 'sessionStorage.getItem("nh-desk-bring")' in body
+    assert body.index('removeItem("nh-desk-bring")') < body.index("JSON.parse") < body.index("bring(")   # let go before it is asked
+    assert "Date.now() - kept.at < 60000" in body      # a desk that never opened does not ask them on some later visit
+    for text in (page, body, _block(desk, "window.NHDeepLink = function", "\n  };")):
+        assert ".slice(0,500)" not in text.replace(" ", "")
+
+
+def test_the_desk_takes_a_voice_and_keeps_the_words_when_its_filter_is_missing():
+    """The Check page's voice entry hands over to the desk, which had no voice of its own, so one spoken question was
+    the last. And when redact.js did not load, the desk said to reload, which emptied the box."""
+    desk = (SITE / "desk.html").read_text(encoding="utf-8")
+    assert 'src="/nh-listen.js"' in desk and "NHListen.attach(mic, {" in desk and 'id="mic"' in desk
+    assert "some browsers send the sound to their maker" in desk        # said where the privacy line is
+    assert "Reload the page and try again" not in desk and 's.src = "/redact.js"' in desk
+    submit = _block(desk, 'box.addEventListener("submit"', "function theFilter()")
+    assert submit.index("filter.protect(text)") < submit.index('run("ask"')
+
+
+def test_a_lost_listing_of_doors_is_read_again():
+    """One failed /capabilities read left every room without its page links until a reload, and on .com those links are
+    the way to most pages."""
+    desk = (SITE / "desk.html").read_text(encoding="utf-8")
+    assert "if (!leads.CHECK) { CAPS = null; return caps; }" in desk
+    assert "loadCatalog().then(function () { loadCaps(); fillDoors();" in desk
+
+
+def test_the_bar_on_the_guide_checks_on_the_reach_and_its_menu_closes():
+    assert 'if (activeFace() === "museum") NAV[0].href = "https://narrowhighway.com/";' in SHELL
+    assert 'closest(".nhs-panel a")' in SHELL and 'bar.classList.remove("open")' in SHELL
+
+
+def test_the_offline_worker_has_a_page_to_fall_back_to():
+    """Since 2026-08-05 the offline fallback and the notification tap were each left with an empty call, so neither ran."""
+    sw = (SITE / "sw.js").read_text(encoding="utf-8")
+    assert "caches.match()" not in sw and "url.includes()" not in sw
+    core = _block(sw, "const CORE = [", "];")
+    assert "(isDoc && caches.match('/situations.html'))" in sw and "'/situations.html'" in core
+    page = (SITE / "situations.html").read_text(encoding="utf-8")
+    assert "988" in page                                                # its help lines are in the page itself
+
+
+def test_every_page_says_what_it_is():
+    """A level-one heading for a screen reader and a description for a search result: eleven pages had no heading of
+    that level and five no description (2026-12-10). Kept out: the operator's pages and the fallback landing."""
+    for p in sorted(SITE.glob("*.html")):
+        if p.name in ("helm.html", "index.html", "systems.html"):
+            continue
+        s = p.read_text(encoding="utf-8")
+        assert re.search(r'<h1[ >]|aria-level="1"', s), p.name
+        if p.name == "theories.html":         # the box's own file, written daily: its generator carries the description
+            s = (ROOT / "tools" / "theory_map.py").read_text(encoding="utf-8")
+        assert 'name="description"' in s, p.name
+
+
+def test_every_box_to_type_in_has_a_name():
+    """The gateway's two boxes, the quote checker's and the plow's ten sliders were read out as "edit" and "slider"."""
+    for page in ("gateway.html", "plow.html", "desk.html", "concordance.html", "checkit.html"):
+        s = re.sub(r"<script.*?</script>", "", (SITE / page).read_text(encoding="utf-8"), flags=re.S)
+        for m in re.finditer(r"<(?:textarea|input|select)\b[^>]*>", s):
+            tag, got = m.group(0), re.search(r'\bid="([^"]+)"', m.group(0))
+            if re.search(r'type="(?:hidden|submit|button)"', tag) or "aria-label" in tag:
+                continue
+            inside = s.rfind("<label", 0, m.start()) > s.rfind("</label>", 0, m.start())
+            assert inside or (got and f'for="{got.group(1)}"' in s), (page, tag)
+
+
+def test_more_cards_keeps_the_cards_already_dealt():
+    page = (SITE / "situations.html").read_text(encoding="utf-8")
+    body = _block(page, "function deal(", "function openDeck(")
+    assert "if(more){ more.disabled=true;" in body and "if(next) next.focus();" in body
+    assert "delete det.dataset.loaded" in page
 
 
 def test_who_we_are_is_the_page_itself_on_both_faces():

@@ -166,6 +166,7 @@ _PAGE = r"""<!doctype html><html lang=en><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
 <script src="/shell.js"></script>
 <title>The Torus</title>
+<meta name="description" content="The Torus: the keeping's connections drawn on one surface.">
 <link rel="stylesheet" href="/look.css">
 <style>
   /* the one look (2026-12-08): the page follows the reader's light or dark; the stage is the night plate the torus

@@ -1720,8 +1720,8 @@ _NO_CONFIDENT_LEAD = ("I don't hold a confident answer to that. I can check a cl
                       "number, a ratio, a conversion — or find a passage by its reference. Bring one of "
                       "those and I'll return it in its own words.")
 _LOOK_ELSEWHERE = [{"label": "What do you need right now?", "ref": "/situations.html"},
-                   {"label": "Check a claim", "ref": "/"},
-                   {"label": "Search the whole library", "ref": "/read.html"}]
+                   {"label": "Check a claim", "ref": "/desk.html#check"},
+                   {"label": "Search the whole library", "ref": "/desk.html#find"}]
 
 
 def _covers_the_asking(card: Dict[str, Any], text: str, corpus_obj: Any = None) -> bool:
@@ -1984,7 +1984,7 @@ def _respond_core(text: str, config: EngineConfig, *, gate_open: bool = False,
     # The hidden door: revealed only to a seeker of the body (never in crisis — that returned above).
     if _seeks_the_way(text):
         base["door"] = {"hint": "There is a way to find the others — a hidden fellowship, for those who seek it.",
-                        "href": "/mesh.html#way", "scripture": "Matthew 7:7-8"}
+                        "href": "/fellowship.html", "scripture": "Matthew 7:7-8"}
 
     if kind == "reminder":
         from . import pins as _pins
@@ -2338,12 +2338,12 @@ def _respond_core(text: str, config: EngineConfig, *, gate_open: bool = False,
             msg = name + (" (" + sci + ")" if sci else "") + \
                 (" — " + top["summary"] if top.get("summary") else "")
             resources = []
+            # no address: the Apothecary's page was retired 2026-08-05 and these links landed on the home page.
+            # The entry itself is here, whole; a link that does not hold what it names is worse than none.
             if uses:
-                resources.append({"label": "Traditionally used for: " + uses, "ref": "/apothecary.html"})
+                resources.append({"label": "Traditionally used for: " + uses, "ref": None})
             if safety:
-                resources.append({"label": "⚠ " + safety, "ref": "/apothecary.html"})
-            resources.append({"label": "The Apothecary — every plant, with its cautions",
-                              "ref": "/apothecary.html"})
+                resources.append({"label": "⚠ " + safety, "ref": None})
             return _witnessed({**base, "kind": "apothecary", "message": msg, "resources": resources},
                               text, witness, gate_just_opened)
         member = ""   # the apothecary held nothing for this — honest fallthrough to search
@@ -2403,7 +2403,7 @@ def _respond_core(text: str, config: EngineConfig, *, gate_open: bool = False,
         if entries:
             return _witnessed({**base, "kind": "almanac",
                                "message": "From the almanac — verified entries only:",
-                               "resources": [{"label": e.get("title", ""), "ref": "/almanac.html"}
+                               "resources": [{"label": e.get("title", ""), "ref": e.get("seal")}   # its own sealed receipt
                                              for e in entries[:4]]},
                               text, witness, gate_just_opened)
         member = ""
@@ -2695,8 +2695,8 @@ def _respond_core(text: str, config: EngineConfig, *, gate_open: bool = False,
                                       "you a word-match. Here's where to look while I go find and "
                                       "keep the tried-and-true source:",
                            "resources": [{"label": "What do you need right now?", "ref": "/situations.html"},
-                                         {"label": "Ask out loud", "ref": "/coach"},
-                                         {"label": "Search the whole library", "ref": "/read.html"}]},
+                                         {"label": "Ask out loud", "ref": "/coach.html"},
+                                         {"label": "Search the whole library", "ref": "/desk.html#find"}]},
                           text, witness, gate_just_opened)
     hits = _shaped
 

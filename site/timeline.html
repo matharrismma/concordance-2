@@ -51,7 +51,7 @@
   var out=document.getElementById('out');
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function ev(e){
-    return '<div class="ev"><span class="name">'+esc(e.event||'')+
+    return '<div class="ev" id="ev-'+esc(e.id||'')+'"><span class="name">'+esc(e.event||'')+
       (e.disputed?'<span class="disp">disputed</span>':'')+'</span>'+
       (e.date?'<span class="date">'+esc(e.date)+'</span>':'')+'</div>';
   }
@@ -68,6 +68,9 @@
     out.innerHTML=eras.map(era).join('');
     var fn=document.getElementById('foot-note');
     if(d.note){ fn.textContent=d.note; fn.hidden=false; }
+    // ?id=<event>: an index hit, or a citation, arrives at the event it named, not the top of the page
+    var want=new URLSearchParams(location.search).get('id'), at=want&&document.getElementById('ev-'+want);
+    if(at){ at.scrollIntoView({block:'center'}); at.style.outline='2px solid var(--accent)'; at.tabIndex=-1; at.focus({preventScroll:true}); }
   }
   fetch('/timeline').then(function(r){return r.json();}).then(render)
     .catch(function(){ out.innerHTML='<p class="msg">Could not load the timeline right now. Please try again.</p>'; });

@@ -50,7 +50,7 @@ One codebase, one keeping, one process. The face is a config value, never a fork
 | `EngineConfig.surface` (`config.py`) | `"secular"` | `"witness"` |
 | what differs | the identity line (`branding.py`), the provenance layers (`layers.py`), and whether the witness verifiers are surfaced (`EngineConfig.witness_surfaced`) | the foundation named explicitly |
 | what is shared | the verifiers, the seal path, the keeping (`corpus.search(include_witness=True)` on both), the full MCP catalog (102 tools listed on either face, `mcp/server.py::_tools_for`) | same |
-| home page (`web/api.py::home_for`) | `/console.html` | `/console.html` |
+| home page (2026-12-08) | `/desk.html` (`web/api.py::home_for`) | `/desk.html`, passed through by the `witness` app |
 
 The gate on the secular face is a voice, not a wall: `dispatch()` computes
 `allow_witness = config.witness_surfaced or session_gate_open` (`web/api.py`), and
@@ -144,8 +144,8 @@ From the registry at 2026-10-16: **102 tools** — 17 doors, 80 internals, 5 plu
 
 | verb | doors (`doors.TOOL_DOORS`) | door page (`doors.DOOR_PAGE`) |
 |---|---|---|
-| CHECK | `verify` · `audit` · `seal_fetch` · `find_verifier` | `/concordance.html` |
-| FIND | `search` · `card_get` · `lookup` · `define` | `/explore.html` |
+| CHECK | `verify` · `audit` · `seal_fetch` · `find_verifier` | `/desk.html#check` |
+| FIND | `search` · `card_get` · `lookup` · `define` | `/desk.html#find` |
 | WALK | `ask` · `discern` · `coach_next` | `/situations.html` |
 | KEEP | `identity_create` · `study_create` · `decks` | `/profile.html` |
 | WORD | `read_passage` · `word_study` · `cross_references` | `/bible.html` |
@@ -167,9 +167,10 @@ seal, one next step). Transports: stdio (`python -m concordance mcp`) and Stream
 
 ## 6. Surfaces
 
-- `home_for()` (`web/api.py`) sends `/` on both faces to `/console.html` when it exists — the
-  Console: speak or type anything, read or hear the trail — falling back on the secular face to
-  `concordance.html` then `com.html`, and otherwise to `index.html` (the .org desk).
+- `home_for()` (`web/api.py`) sends `/` on the secular face to `/desk.html`, the one desk (`NH_DESK_HOME=0`
+  puts the verifier back), falling back to `verifier.html`, `console.html`, `concordance.html` then `com.html`.
+  .org's `/` is the same desk, passed through by the `witness` app; the engine's own witness listener sends `/`
+  to `/console.html`, and otherwise to `index.html`.
 - `site/` holds 50 `.html` pages at 2026-10-16, served same-origin by the stdlib server
   (`build_server`). The main ones: the five door pages above; `console.html`; `parable.html`;
   `books.html` and `reader.html` (the Reading Room); `connect.html` (the one page for agents);

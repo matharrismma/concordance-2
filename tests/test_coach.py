@@ -229,7 +229,7 @@ def test_journey_is_for_any_age_starts_youngest_and_climbs_into_the_keeping():
     kinds = [s["kind"] for s in j["stages"]]
     assert kinds[0] == "subject" and "keeping" in kinds          # starts in a subject, opens the keeping
     refs = [s.get("ref") for s in j["stages"] if s["kind"] == "keeping"]
-    assert "/bible.html" in refs and "/floor.html" in refs       # the Word, then the whole floor
+    assert "/bible.html" in refs and "/explore.html" in refs       # the Word, then the whole floor
     # nothing done -> the very first step is the youngest one
     first = j["where_next"]
     assert first["stage"] == "read" and first["next_unit"]["id"]

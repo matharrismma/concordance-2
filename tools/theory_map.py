@@ -672,6 +672,7 @@ def page(th, edges, g):
 <script src="/shell.js"></script>
 <link rel="stylesheet" href="/look.css">
 <title>The Floor &#8212; the assembled theories, and where they are thin</title>
+<meta name="description" content="The Floor: the theories the engine keeps, what each rests on, what limits it, and what shares its form.">
 <meta name=description content="Every theory the sciences run on, joined by what it rests on,
 what limits it, and what shares its form &#8212; drawn so the gaps are visible.">
 <style>
@@ -743,7 +744,7 @@ what limits it, and what shares its form &#8212; drawn so the gaps are visible."
 from any theory to the ones holding it up. Drawn rather than listed, because a list cannot show
 you what is missing &#8212; you would have to already know.</p>
 <p class=lede style="font-size:.92rem">The same floor, read the other way, is
-<a href="/floor.html" style="color:var(--accent)">The Floor of Discovery</a> &#8212; Scripture and the
+<a href="/card/card_k_floor_of_discovery" style="color:var(--accent)">The Floor of Discovery</a> &#8212; Scripture and the
 created order as one design. That page is for seeing it; this one is for walking it.</p>
 
 <h2 style="font-weight:400;font-size:1.15rem;color:var(--accent);margin:1.6rem 0 .2rem">

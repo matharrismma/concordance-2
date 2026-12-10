@@ -52,6 +52,8 @@
     { k: "keep",  label: "Keep",  href: "/profile.html" }
   ];
   var NAV = activeFace() === "witness" ? NAV_WITNESS : NAV_REACH;
+  /* on .tv, / is the guide, so Check names the reach's own home (2026-12-10: it opened the guide) */
+  if (activeFace() === "museum") NAV[0].href = "https://narrowhighway.com/";
   /* EACH DOOR'S ROOMS, ONCE (2026-12-08: the owner agreed to the UX review's decision 3, retire each page's own
      menu and keep only this bar). Eleven pages carried a menu of their own under this bar, with names that
      disagreed (Signposts and Prophecy for one page) and links that broke (/#verify opened the home; /plow is
@@ -76,6 +78,7 @@
       { label: "The Atlas",     href: "/explore.html" },
       { label: "The map",       href: "/map.html" },
       { label: "The reading room", href: "/reader.html" },
+      { label: "The library",   href: "/books.html" },
       { label: "The Floor",     href: "/theories.html" },
       { label: "The torus",     href: "/torus.html" },
       { label: "The channels",  href: "/tv.html" }
@@ -84,6 +87,7 @@
       { label: "The Word",      href: "/bible.html" },
       { label: "Dictionary",    href: "/characters.html" },
       { label: "Wisdom",        href: "/wisdom.html" },
+      { label: "The parables",  href: "/parable.html" },
       { label: "Prophecy",      href: "/prophecy.html" },
       { label: "Harmony",       href: "/harmony.html" },
       { label: "Timeline",      href: "/timeline.html" },
@@ -121,13 +125,13 @@
       "/connect.html": "check", "/gateway.html": "check", "/live.html": "check", "/completeness.html": "check",
       "/verifier.html": "check", "/gates.html": "walk",
       "/explore.html": "find", "/reader.html": "find", "/map.html": "find", "/theories.html": "find",
-      "/torus.html": "find", "/tv.html": "find",
+      "/torus.html": "find", "/tv.html": "find", "/books.html": "find",
       "/situations.html": "walk", "/coach.html": "walk", "/halls.html": "walk", "/golf.html": "walk",
       "/grappling.html": "walk", "/music.html": "walk", "/provision.html": "walk", "/systems.html": "walk",
       "/playbook.html": "walk",
       "/profile.html": "keep", "/fellowship.html": "keep", "/workshop.html": "keep", "/plow.html": "keep",
       "/bible.html": "word", "/characters.html": "word", "/harmony.html": "word", "/timeline.html": "word",
-      "/prophecy.html": "word", "/read.html": "word", "/wisdom.html": "word"
+      "/prophecy.html": "word", "/read.html": "word", "/wisdom.html": "word", "/parable.html": "word"
     };
     return map[p] || "";
   }
@@ -322,6 +326,11 @@
         menu.setAttribute("aria-expanded", open ? "true" : "false");
       });
       right.appendChild(menu);
+      /* a link to a place on this same page (the desk's Find room) loads nothing, so the menu closes itself */
+      bar.addEventListener("click", function (e) {
+        if (!e.target.closest || !e.target.closest(".nhs-panel a")) return;
+        bar.classList.remove("open"); menu.setAttribute("aria-expanded", "false");
+      });
     }
     inner.appendChild(right);
     bar.appendChild(inner);

@@ -3,14 +3,19 @@
 Wilson floor is earned by evidence (3/3 floors lower than 30/30); a SUCCESS needs a witness (never
 self-graded) while a FAILURE is free; a microposition inherits its parent's floor; downline value sums
 the whole line; and the fruit test asks both questions — does it bear, and is it good."""
-import os
-import tempfile
+import pytest
 
-TMP = tempfile.mkdtemp(prefix="nh-traj-")
-os.environ["CONCORDANCE_DATA_DIR"] = TMP
+from concordance import trajectory as T
+from concordance.verifiers import statistics as S
 
-from concordance import trajectory as T                       # noqa: E402
-from concordance.verifiers import statistics as S             # noqa: E402
+
+@pytest.fixture(scope="module", autouse=True)
+def _its_own_record(tmp_path_factory):
+    """A record of its own, and the data folder put back after. It was set on import and left, so the pressure_fighting
+    test failed whenever it ran after this file: the grammar it reads was looked for here (2026-12-10)."""
+    with pytest.MonkeyPatch.context() as m:
+        m.setenv("CONCORDANCE_DATA_DIR", str(tmp_path_factory.mktemp("traj")))
+        yield
 
 
 def test_wilson_floor_is_earned_by_evidence():

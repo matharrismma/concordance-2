@@ -128,11 +128,13 @@ self.addEventListener('fetch', (e) => {
           }
           return res;
         })
-        // A document with no network falls back to the companion page. A SCRIPT must not — handing
-        // HTML to a <script> tag is a syntax error, and the page would lose the shell entirely.
-        // Nor a stylesheet: the look would be the companion page's bytes read as CSS.
+        // A document never visited, with no network, falls back to the urgent-need page, carried since
+        // install with its help lines in the page itself. (The companion page was the fallback until it was
+        // retired 2026-08-05; the call was left with no argument, which throws, so there was none until
+        // 2026-12-10.) A SCRIPT, a stylesheet or data must not: each would be that page's HTML read as code.
         .catch(() => caches.match(req)
-          .then((hit) => hit || (isShell ? Response.error() : caches.match())))
+          .then((hit) => hit || (isDoc && caches.match('/situations.html')))
+          .then((hit) => hit || Response.error()))
     );
     return;
   }
@@ -161,17 +163,17 @@ self.addEventListener('push', (e) => {
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: (e.data && e.data.text()) || '' }; }
   const opts = {
     body: d.body || '', icon: '/icon.svg', badge: '/icon.svg',
-    tag: d.tag || 'nh-mesh', data: { url: d.url || '/mesh.html#way' }
+    tag: d.tag || 'nh-mesh', data: { url: d.url || '/fellowship.html#door' }
   };
   e.waitUntil(self.registration.showNotification(d.title || 'Narrow Highway', opts));
 });
 
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  const url = (e.notification.data && e.notification.data.url) || '/mesh.html#way';
+  const url = (e.notification.data && e.notification.data.url) || '/fellowship.html#door';
   e.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((wins) => {
-      for (const w of wins) { if (w.url.includes() && 'focus' in w) return w.focus(); }
+      for (const w of wins) { if (new URL(w.url).pathname === new URL(url, self.location.origin).pathname && 'focus' in w) return w.focus(); }
       return clients.openWindow(url);
     })
   );

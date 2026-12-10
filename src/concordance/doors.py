@@ -38,6 +38,7 @@ DOOR_VIEWS: Dict[str, List[Dict[str, str]]] = {
         {'label': 'The Atlas', 'href': '/explore.html'},
         {'label': 'The map', 'href': '/map.html'},
         {'label': 'The reading room', 'href': '/reader.html'},
+        {'label': 'The library', 'href': '/books.html'},
         {'label': 'The Floor', 'href': '/theories.html'},
         {'label': 'The torus', 'href': '/torus.html'},
         {'label': 'The channels', 'href': '/tv.html'}],
@@ -54,6 +55,7 @@ DOOR_VIEWS: Dict[str, List[Dict[str, str]]] = {
     'WORD': [
         {'label': 'Dictionary', 'href': '/characters.html'},
         {'label': 'Wisdom', 'href': '/wisdom.html'},
+        {'label': 'The parables', 'href': '/parable.html'},
         {'label': 'Prophecy', 'href': '/prophecy.html'},
         {'label': 'Harmony', 'href': '/harmony.html'},
         {'label': 'Timeline', 'href': '/timeline.html'},
@@ -342,6 +344,10 @@ def house(tool: str, r: dict, args: dict = None) -> dict:
                 nxt = _step(do, "WALK", "card_get", {"id": top["id"]})
             elif str(p.get("type") or "").lower() == "claim":
                 nxt = _step(do, "CHECK", "verify", {"claim": q})
+            elif isinstance(r.get("volume"), dict) and r["volume"].get("id") and \
+                    do.startswith(f"Open the '{r['volume'].get('name')}' door"):
+                # the step names a deck, so it opens that deck (2026-12-10: it ran discern on the same words again)
+                nxt = _step(do, "KEEP", "deck_open", {"id": str(r["volume"]["id"])})
             else:
                 nxt = _step(do, "WALK", "discern", {"text": q})
         elif tool == "discern":

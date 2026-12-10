@@ -81,7 +81,7 @@
       <span class="where">Runs on your device</span>
       <h2>Private</h2>
       <div class="sub">Email, SSN, card, IP, URL → stable placeholders. Nothing is sent anywhere.</div>
-      <textarea id="pin">Email me at jane@acme.com — my card is 4111 1111 1111 1111 and I'm at 10.0.0.42.</textarea>
+      <textarea id="pin" aria-label="Text to take personal details out of">Email me at jane@example.com — my card is 4111 1111 1111 1111 and I'm at 10.0.0.42.</textarea>
       <button class="btn" id="pbtn" type="button">Strip it →</button>
       <div class="out" id="pout" hidden>
         <div class="lbl">What an LLM would see</div>
@@ -99,7 +99,7 @@
       <div class="sub">A claim in — a verdict, the worked reasoning, and a receipt you can re-check.
       Unlike the strip on the left, this <b>sends your claim to the engine</b>: checked transiently,
       stored nowhere, redacted before it is sealed.</div>
-      <textarea id="vin">The speed of light is 299792458 m/s and 2 + 2 = 5.</textarea>
+      <textarea id="vin" aria-label="Text to check">The speed of light is 299792458 m/s and 2 + 2 = 5.</textarea>
       <button class="btn" id="vbtn" type="button">Verify it →</button>
       <div class="out" id="vout" hidden></div>
     </div>
