@@ -24,7 +24,7 @@ pdf = ["pypdf"]                 # robust PDF text extraction for Console intake 
 schema = ["jsonschema"]         # full packet validation; without it, the sovereign structural fallback runs
 # V3, the verification core this engine's checker retires into, at one exact commit (tools/two_engines.py holds the two
 # together). Moving the pin is a change like any other: the side-by-side test has to pass at the new commit.
-core = ["concordance-core[math] @ git+https://github.com/matharrismma/Concordance-V3@a45bb0d1b6f0bdee685dfca3248cae6eb0005e36"]
+core = ["concordance-core[math] @ git+https://github.com/matharrismma/Concordance-V3@227536e3790af85da909452ffe53ae6178e96d6f"]
 dev = ["pytest>=8", "coverage>=7", "ruff>=0.5"]
 
 [tool.setuptools.packages.find]
