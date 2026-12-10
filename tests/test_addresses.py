@@ -125,6 +125,13 @@ def test_head_answers_a_page_as_get_does_without_the_body(face):
         assert body == b"", path
 
 
+def test_an_uptime_monitor_may_ask_health_with_head(face):
+    _, port = face
+    gs, gh, _ = _ask(port, "/health")
+    hs, hh, body = _ask(port, "/health", method="HEAD")
+    assert (gs, hs, body) == (200, 200, b"") and hh.get("content-type") == gh.get("content-type")
+
+
 def test_head_never_runs_an_engine_route(face):
     _, port = face
     for path in ("/search?q=water", "/speak?text=x", "/card?id=x"):
