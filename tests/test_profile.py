@@ -9,9 +9,7 @@ untouched. Real keypairs, real signatures — no mock stands in for the crypto b
 """
 from __future__ import annotations
 
-import os
 import sys
-import tempfile
 import time
 from pathlib import Path
 

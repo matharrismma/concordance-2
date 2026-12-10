@@ -641,7 +641,7 @@ document.getElementById('reset').addEventListener('click',reset);
 fig.addEventListener('click',e=>{if(e.target.id==='bg')reset();});
 
 // init — NHDeepLink: a view is addressable by URL. ?view=<layout> is what the six retired single-view
-// pages 301 to (api._RETIRED); #<layout> works too. An unknown name falls back to the kernel, and the
+// pages 301 to (api.RETIRED); #<layout> works too. An unknown name falls back to the kernel, and the
 // URL follows the tab (above) so any view can be shared as a link.
 const wantView=(new URLSearchParams(location.search).get('view')||location.hash.slice(1)||'').toLowerCase();
 if(RENDER[wantView])layout=wantView;

@@ -118,7 +118,7 @@ def test_every_script_and_stylesheet_a_page_loads_is_asked_of_the_network_first(
     sw = (SITE / "sw.js").read_text(encoding="utf-8")
     shell = set(re.findall(r"'(/[^']+)'", sw[sw.index("const SHELL"):sw.index("];", sw.index("const SHELL"))]))
     loaded = {}
-    sources = list(SITE.glob("*.html")) + [ROOT / "src" / "concordance" / "web" / "api.py"]
+    sources = list(SITE.glob("*.html")) + [ROOT / "src" / "concordance" / "web" / "pages.py"]
     for p in sources:
         for a in _local_assets(p.read_text(encoding="utf-8", errors="replace").replace('\\"', '"')):
             loaded.setdefault(a, p.name)
@@ -147,8 +147,8 @@ def test_styles_css_names_the_look_and_redefines_none_of_it():
 def test_the_engines_own_pages_link_the_look_before_styles_css():
     import sys
     sys.path.insert(0, str(ROOT / "src"))
-    from concordance.web import api
-    head = api._HEAD
+    from concordance.web import pages
+    head = pages._HEAD
     assert head.index("/look.css") < head.index("/styles.css")
     live = (SITE / "live.html").read_text(encoding="utf-8")
     assert live.index("/look.css") < live.index("/styles.css")

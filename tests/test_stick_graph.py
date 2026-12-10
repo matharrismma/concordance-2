@@ -3,7 +3,6 @@ edges - resolved on this node ("found"), through the dead-link table ("crossing"
 dead (a want). Drawn on site/map.html from GET /sticks/graph."""
 from __future__ import annotations
 
-import os
 import tempfile
 from pathlib import Path
 

@@ -4,7 +4,6 @@ six were sloppy. Each pin below is the exact packet that exposed the hole, kept 
 stays closed. No test anywhere referenced v_source_mps or claimed_drop_pct before this file —
 the two WRONG findings lived in unpinned branches.
 """
-import math
 
 from concordance.verifiers import acoustics, photonics, energy, thermodynamics, nuclear_physics
 from concordance.verifiers import physics, astronomy

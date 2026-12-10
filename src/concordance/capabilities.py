@@ -123,7 +123,7 @@ def _tools(surface: str) -> Dict[str, Any]:
 
 def _routes() -> Dict[str, Any]:
     from .web import api
-    api_gets = sorted(api._API_GET_PATHS)
+    api_gets = sorted(api.API_GET_PATHS)
     # The machine-readable route map: every HTTP route with its methods and flags, straight from the
     # one registry (api.ROUTES). So an agent can discover endpoints — INCLUDING the POST routes that
     # api_get_paths omits (verify/audit/ask/drop/workshop…) — without parsing llms.txt prose. Pure

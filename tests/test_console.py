@@ -176,7 +176,6 @@ def test_whats_next_prefers_clean_titles_and_drops_the_unambiguously_broken(monk
 
 
 def test_an_honest_miss_stays_a_miss():
-    monkeypatch = None
     from concordance import console as C
     orig = C._ask.respond
     try:
@@ -529,7 +528,6 @@ def test_read_a_whole_book_opens_at_the_start_not_a_located_passage(monkeypatch)
 def test_the_coach_reads_a_section_from_their_own_dropped_copy(monkeypatch):
     """Matt: 'ideally we just read it from their copy of the book they own.' A dropped source's text is
     located and read, store-nothing — and the library is NOT searched when their copy answers."""
-    import concordance.tortoise as T
     searched = {"n": 0}
     monkeypatch.setattr(console._corpus, "search", lambda q, **k: searched.__setitem__("n", searched["n"] + 1) or [])
     own = ("Chapter 7. The camshaft. " * 3 +

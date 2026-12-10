@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from concordance.config import EngineConfig  # noqa: E402
 from concordance import tool_registry  # noqa: E402
 from concordance.mcp import handle  # noqa: E402
-from concordance.mcp.server import EFFECTS, PROFILES, profile_of  # noqa: E402
+from concordance.mcp.server import EFFECTS, PROFILES  # noqa: E402
 
 SEC = EngineConfig()
 

@@ -26,7 +26,6 @@ import os
 import sqlite3
 import sys
 import tempfile
-import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent

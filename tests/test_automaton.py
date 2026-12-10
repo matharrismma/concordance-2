@@ -8,7 +8,6 @@ dependency — the structural gate is proved, not assumed.
 """
 from __future__ import annotations
 
-import os
 import sys
 from pathlib import Path
 

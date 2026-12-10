@@ -47,6 +47,25 @@ A review of both public sites and of what shipped since 2026-12-08, for gaps and
   a node without the grammar file too, and `test_trajectory` puts the data folder back when it is done: together they
   failed the suite now and then, by the order it ran in.
 
+- The code is cut into parts a person can read. `web/api.py` held 4,833 lines, 2,765 of them one function; the MCP's
+  tools were one function of 759 and the answer to an asking one of 804. Each route and each tool is now a
+  function of its own, found by name in a table, and so is each kind of asking. Nothing else was to change, and it
+  was measured: 6,733 requests, 3,416 tool calls and 2,949 askings were put to the old code and the new, and every
+  answer agrees but for the clock, random ids and the two corrections below. `docs/ARCHITECTURE.md` has the map.
+
+- A request is answered for what it is. A path asked with a method it does not take answers 405 with `Allow` (it said
+  "not found, did you mean" the same path); a `Content-Length` that is not a whole number is a 400 (a negative one held
+  its thread until the caller hung up); a chunked body is a 411 (it was read as empty). A grid dimension that does not
+  exist is refused by name, where it was a 500 on the web and an internal failure on the MCP. A silent socket is let go
+  after a minute. `tests/test_http_requests.py`.
+
+- A page is sent once. Each carries an `ETag`, and a browser that already has it gets a 304 with no body; until now
+  every visit sent every page and script whole.
+
+- Sources are named by their whole host. `wikipedia.org` was shown as `ikipedia.org` and `worldbank.org` as
+  `orldbank.org`. The linter found it, and it now fails CI on that mistake, on unused imports and variables (some 200
+  are gone), and on a key written twice.
+
 ## 2026-12-09
 
 - The desk's "Who we are" opens the page itself on both faces. On .com, Caddy sends `/about.html` on to the proof

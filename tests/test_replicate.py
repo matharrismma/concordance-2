@@ -17,7 +17,6 @@ os.environ["CONCORDANCE_DATA_DIR"] = tempfile.mkdtemp(prefix="nh-replicate-")
 os.environ.pop("CONCORDANCE_NODE_KEY_FILE", None)
 
 from concordance import cas, ledger, replicate  # noqa: E402
-from concordance.validate import canonical_json_bytes
 
 pytestmark = pytest.mark.skipif(not replicate.identity.signing_available(), reason="needs cryptography")
 replicate.RETRY_PAUSE = 0          # the stall tests retry at once

@@ -31,7 +31,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 import pytest  # noqa: E402
 
-API = ROOT / "src" / "concordance" / "web" / "api.py"
+WEB = sorted((ROOT / "src" / "concordance" / "web").rglob("*.py"))
 
 
 @pytest.fixture(autouse=True, scope="module")
@@ -48,21 +48,18 @@ def _isolate_data_dir():
 def test_no_http_handler_reads_a_private_key_out_of_a_request():
     """AST, not grep: find every `body.get("private_key")` / `query.get("private_key")` style read
     anywhere in the HTTP layer. Comments mentioning the retired parameter are fine; CODE is not."""
-    tree = ast.parse(API.read_text(encoding="utf-8"))
+    assert len(WEB) > 12
     offenders = []
-    for node in ast.walk(tree):
+    for where, node in ((p.name, n) for p in WEB for n in ast.walk(ast.parse(p.read_text(encoding="utf-8")))):
         if not isinstance(node, ast.Call):
             continue
         fn = node.func
         if not (isinstance(fn, ast.Attribute) and fn.attr == "get"):
             continue
-        src = fn.value
-        if not (isinstance(src, ast.Name) and src.id in ("body", "query", "headers")):
-            continue
         for arg in node.args:
             if isinstance(arg, ast.Constant) and isinstance(arg.value, str) \
                     and "private" in arg.value.lower() and "key" in arg.value.lower():
-                offenders.append(f"{src.id}.get({arg.value!r}) at line {node.lineno}")
+                offenders.append(f"{where}:{node.lineno} {ast.unparse(node)}")
     assert offenders == [], (
         "the HTTP layer reads a private key from a request — a secret in a request body is a secret "
         f"on the wire (contract §3): {offenders}")

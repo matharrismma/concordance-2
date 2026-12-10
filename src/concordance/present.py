@@ -66,7 +66,7 @@ _cache: Dict[tuple, Dict[str, Any]] = {}
 
 def _host_of(url: str) -> str:
     try:
-        return (urlparse(str(url or "")).hostname or "").lower().lstrip("www.")
+        return (urlparse(str(url or "")).hostname or "").lower().removeprefix("www.")
     except ValueError:
         return ""
 

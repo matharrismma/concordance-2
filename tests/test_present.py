@@ -63,7 +63,6 @@ def _drop(kind="recipe", ring="shelf", **kw):
 def test_the_stored_card_stays_bare():
     """THE rule. The store is checked as bytes on disk, not as a returned object — the returned
     object is exactly where the presentation is *supposed* to be."""
-    from concordance import shelves
     _drop()
     raw = (Path(os.environ["CONCORDANCE_DATA_DIR"]) / "shelves" / "drops.jsonl") \
         .read_text(encoding="utf-8")
@@ -203,6 +202,14 @@ def test_an_unknown_relationship_is_never_renamed():
     n = present.neighbors({"connections": [{"to_card_id": "x", "relationship": "weighs_against"}]},
                           resolve=lambda i: None)
     assert n[0]["relationship"] == "weighs against", "de-slugged, not reinterpreted"
+
+
+@pytest.mark.parametrize("url, host", [("https://www.wikipedia.org/x", "wikipedia.org"), ("https://worldbank.org", "worldbank.org"),
+                                       ("https://web.mit.edu", "web.mit.edu"), ("https://www.archive.org", "archive.org")])
+def test_a_source_is_named_by_its_whole_host(url, host):
+    """`.lstrip("www.")` strips letters, not the word: Wikipedia was shown as ikipedia.org until 2026-12-10."""
+    from concordance import present
+    assert present._host_of(url) == host
 
 
 def test_neighbors_survives_a_resolver_that_throws():

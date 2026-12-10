@@ -6,7 +6,6 @@ import json
 import os
 import sys
 import tempfile
-import time
 from pathlib import Path
 
 TMP = Path(tempfile.mkdtemp(prefix="nh-bench-"))

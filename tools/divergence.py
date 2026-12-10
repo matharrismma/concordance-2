@@ -139,7 +139,7 @@ def check_citations_resolve() -> dict:
     from concordance import corpus
     from concordance.web import api
     routes = {r["path"] for r in api.ROUTES}
-    retired_paths = set(api._RETIRED) | {r["path"] for r in api.ROUTES if r.get("retired")}
+    retired_paths = set(api.RETIRED) | {r["path"] for r in api.ROUTES if r.get("retired")}
     pages = {p.name for p in (ROOT / "site").glob("*.html")}
     cards = list(corpus.default_corpus().cards.values())
     dead: dict = {}
@@ -151,7 +151,7 @@ def check_citations_resolve() -> dict:
         checked += 1
         # CHECK THE INSTRUMENT FIRST. The first run of this sweep reported 352 divergences, and
         # two of its top five were the checker's own fault: it kept the "#fragment" (so a retired
-        # page with an anchor looked unserved) and it only knew the _RETIRED dict, missing
+        # page with an anchor looked unserved) and it only knew the RETIRED dict, missing
         # /daily.html — which is served by its own handler and marked `retired` in the registry.
         base = u.split("?")[0].split("#")[0]
         if base in retired_paths:
@@ -172,7 +172,7 @@ def check_sitemap_against_the_pages() -> dict:
     """THE SITEMAP vs site/ — a sitemap naming a page that is gone teaches crawlers a lie."""
     from concordance.web import api
     pages = {p.name for p in (ROOT / "site").glob("*.html")}
-    listed = [p for p in api._SITEMAP_PAGES if p.endswith(".html")]
+    listed = [p for face in ("secular", "witness") for p in api.sitemap_pages(face) if p.endswith(".html")]
     missing = [p for p in listed if p.lstrip("/") not in pages]
     return {"check": "sitemap ↔ site/*.html",
             "verdict": DIVERGED if missing else AGREES,

@@ -4,7 +4,6 @@ from explicit seals and the cold-path card bookkeeping never runs inside the war
 explicit /verify door) still mints the card, exactly as before."""
 from __future__ import annotations
 
-import os
 import sys
 from pathlib import Path
 

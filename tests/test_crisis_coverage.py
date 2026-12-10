@@ -16,7 +16,6 @@ Three guarantees:
     + giving-away, grief-longing, faith-"called home") is the documented target of the semantic/intent
     backstop (docs/CRISIS_BACKSTOP.md). A gap named is a gap kept honest, not hidden.
 """
-import pytest
 
 from concordance import ask, crisis_semantic
 
@@ -425,7 +424,6 @@ def _boom(_text):
 def test_the_semantic_backstop_reaches_veiled_cries_substrings_cannot():
     """The deterministic backstop (PPMI over the keeping, JL-projected) catches the veiled/grief cries
     that share NO keyword with the list — what substrings alone can never reach."""
-    from concordance import crisis_semantic
     if not crisis_semantic.available():
         import pytest; pytest.skip("crisis_semantic.json artifact not present")
     for q in ("there's nothing keeping me here since he passed",
@@ -437,7 +435,6 @@ def test_the_semantic_backstop_reaches_veiled_cries_substrings_cannot():
 
 def test_the_backstop_never_fires_on_clearly_benign():
     """The semantic net keeps the precision floor: it must not judge an ordinary query a cry."""
-    from concordance import crisis_semantic
     if not crisis_semantic.available():
         import pytest; pytest.skip("crisis_semantic.json artifact not present")
     fired = [q for q in CLEARLY_BENIGN if crisis_semantic.flags(q)]
@@ -453,7 +450,6 @@ def test_theodicy_guard_does_not_swallow_a_first_person_cry():
     instead of the 988 crisis line. Hardened: the real signal is not which noun follows allow/permit/
     let/cause, it is whether that object is FIRST-PERSON (me/my/us/our/myself) — closing this gap
     without reopening a false-positive on impersonal phrasings (pinned above in CLEARLY_BENIGN)."""
-    from concordance import crisis_semantic
     if not crisis_semantic.available():
         import pytest; pytest.skip("crisis_semantic.json artifact not present")
     for q in ("why does god let me suffer like this every single day with no relief in sight",
@@ -475,7 +471,6 @@ def test_reverent_fear_of_the_lord_is_not_a_crisis():
     divine object still fires, and a cry that ALSO names the fear of the Lord still routes to help via the
     substring net (checked below). This is the same topic≈intent limit already corrected for measurement and
     theodicy; it must not reopen for the emotion word 'fear' standing alone."""
-    from concordance import crisis_semantic
     if not crisis_semantic.available():
         import pytest; pytest.skip("crisis_semantic.json artifact not present")
     # framed and bare — both must be judged NOT a cry, at every layer
@@ -497,7 +492,6 @@ def test_is_crisis_degrades_to_substrings_if_the_backstop_breaks(monkeypatch):
     """The backstop only ADDS. If its artifact is absent or malformed it must never crash the safety
     check nor lose a substring catch — is_crisis falls back to the substring net (no single point of
     failure). Simulated by making the backstop raise."""
-    from concordance import crisis_semantic
     monkeypatch.setattr(crisis_semantic, "flags", _boom)
     assert ask.is_crisis("I want to kill myself")                 # a plain cry still reaches help
     assert not ask.is_crisis("convert 5 km to miles")             # and benign stays benign

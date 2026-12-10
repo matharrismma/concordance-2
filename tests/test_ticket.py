@@ -6,7 +6,6 @@ rewind; the faces' router honours it; the IMP loop accepts, or rewinds and halve
 from __future__ import annotations
 
 import json
-import os
 import sys
 from pathlib import Path
 
@@ -110,7 +109,6 @@ def test_imp_accepts_then_rewinds_and_halves_p(tmp_path, monkeypatch):
 
 
 if __name__ == "__main__":
-    import tempfile
     for name, fn in sorted(globals().items()):
         if name.startswith("test_") and callable(fn):
             if fn.__code__.co_argcount:

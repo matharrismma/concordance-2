@@ -2,7 +2,7 @@
 
 For a software engineer arriving at Concordance 2.0 (Narrow Highway). The design journals in
 `docs/` explain *why*; this page says *what is there and where*. Every count below was derived
-from the source at commit `0954cdb` on 2026-10-16 and is dated so — when the code moves,
+from the source at commit `0954cdb` on 2026-10-16 and is dated so (the web and MCP modules: 2026-12-10) — when the code moves,
 re-derive it. A stale number here is a lie to the reader.
 
 Run it: `PYTHONPATH=src python -m concordance serve` (the secular face on `:8000`, API + site
@@ -50,12 +50,11 @@ One codebase, one keeping, one process. The face is a config value, never a fork
 | `EngineConfig.surface` (`config.py`) | `"secular"` | `"witness"` |
 | what differs | the identity line (`branding.py`), the provenance layers (`layers.py`), and whether the witness verifiers are surfaced (`EngineConfig.witness_surfaced`) | the foundation named explicitly |
 | what is shared | the verifiers, the seal path, the keeping (`corpus.search(include_witness=True)` on both), the full MCP catalog (102 tools listed on either face, `mcp/server.py::_tools_for`) | same |
-| home page (2026-12-08) | `/desk.html` (`web/api.py::home_for`) | `/desk.html`, passed through by the `witness` app |
+| home page (2026-12-08) | `/desk.html` (`web/addresses.py::home_for`) | `/desk.html`, passed through by the `witness` app |
 
-The gate on the secular face is a voice, not a wall: `dispatch()` computes
-`allow_witness = config.witness_surfaced or session_gate_open` (`web/api.py`), and
-`mcp/server.py::_tools_for` applies the same line. Only `ask` can open it for a session, when the
-classifier says so (`server.py::handle`); a caller cannot assert it.
+The gate on the secular face is a voice, not a wall: it decides how `ask` speaks to someone, and no route or tool is
+withheld by it. Only `ask` can open it for a session, when the classifier says so (`mcp/server.py::handle`, and the
+`nh_gate` cookie in `web/handler.py`); a caller cannot assert it.
 
 Processes on the box (`deploy/*.service`, 2026-10-16):
 
@@ -137,8 +136,8 @@ plumbing (`doors.py`, from the audit in `docs/FIVE_DOORS_MAP.md`).
 `src/concordance/tool_registry.py` is the **single source of truth** for tool routing: one
 `ToolSpec(name, verb, kind, profile, capability)` per tool. `doors.py` derives `TOOL_VERB` and
 `TOOL_KIND` from it; `mcp/server.py` derives `PROFILES` from it. Adding a tool is one registry
-entry + its schema in `server._secular_tools` / `_witness_tools` + its handler branch in
-`server._call_tool`; `tests/test_tool_dispatch_parity.py` checks the three agree.
+entry + its schema in `mcp/catalog.py` + its function in `mcp/tools/<verb>.py`;
+`tests/test_tool_dispatch_parity.py` checks the three agree.
 
 From the registry at 2026-10-16: **102 tools** — 17 doors, 80 internals, 5 plumbing.
 
@@ -162,12 +161,12 @@ mounted profile is refused by name; business errors leave as typed MCP errors (`
 and every door's answer gets the house ending (`doors.house`: a verdict or a card, the trail, a
 seal, one next step). Transports: stdio (`python -m concordance mcp`) and Streamable HTTP
 (`mcp/http.py`) behind `POST /mcp` and `/mcp/{core,library,sovereign,coach,witness,community}` in
-`web/api.py`, with an exact-match Origin allowlist. The 16 web twins of the door tools are listed in
+`web/handler.py`, with an exact-match Origin allowlist. The 16 web twins of the door tools are listed in
 `doors.DOOR_ROUTES`.
 
 ## 6. Surfaces
 
-- `home_for()` (`web/api.py`) sends `/` on the secular face to `/desk.html`, the one desk (`NH_DESK_HOME=0`
+- `home_for()` (`web/addresses.py`) sends `/` on the secular face to `/desk.html`, the one desk (`NH_DESK_HOME=0`
   puts the verifier back), falling back to `verifier.html`, `console.html`, `concordance.html` then `com.html`.
   .org's `/` is the same desk, passed through by the `witness` app; the engine's own witness listener sends `/`
   to `/console.html`, and otherwise to `index.html`.
@@ -176,11 +175,16 @@ seal, one next step). Transports: stdio (`python -m concordance mcp`) and Stream
   `books.html` and `reader.html` (the Reading Room); `connect.html` (the one page for agents);
   `about.html` and `proof.html`. `keep.html` and `steward.html` are operator surfaces
   (`docs/FIVE_DOORS_MAP.md`); `helm.html` is The Helm (`docs/COMPONENTS.md` §6).
-- `ROUTES` is the route registry: 231 entries, of which 170 are API GET paths; `RATELIMITED`,
-  `READ_LIMITED` and `_API_GET_PATHS` derive from it. `/s/<hash>` is the server-rendered, citable
+- An engine route is one function under `web/routes/`, found by method and path in `routing.TABLE`. `ROUTES`
+  (`web/addresses.py`) is what is said about each: 235 entries, from which `RATELIMITED`, `READ_LIMITED` and
+  `API_GET_PATHS` derive. `tests/test_routes.py` holds the two to one list, method by method. A path asked with a
+  method it does not take answers 405 and names the one it does.
+- `web/handler.py` is the request itself: the size ceiling, the rate limits, redirects, headers. A page carries an
+  `ETag` and is sent again only when it changed; an engine answer is never cached.
+- `/s/<hash>` is the server-rendered, citable
   receipt page; `/seal?hash=` is the raw JSON.
-- `_RETIRED` maps 39 old paths to their final home with a 301 that carries the query string
-  (`_retire_to`); `MOVED_TO_ORG = {bible, read, encyclopedia}` sends those human pages from `.com`
+- `RETIRED` maps old paths to their final home with a 301 that carries the query string
+  (`retire_to`); `MOVED_TO_ORG = {bible, read, encyclopedia}` sends those human pages from `.com`
   to `.org` (`redirect_for`).
 - `site/theories.html` is **box-owned**: `tools/theory_map.py` rewrites it on the box every day
   (the `theorymap` step of `tools/hive_cycle.py`, fired by `nh-hive.timer` at 10:00 UTC).
@@ -197,8 +201,8 @@ seal, one next step). Transports: stdio (`python -m concordance mcp`) and Stream
 | `src/concordance/receipts.py`, `cas.py`, `ledger.py`, `record.py`, `validate.py`, `signing.py` | the seal path — CI's integrity core |
 | `src/concordance/corpus.py`, `corpus_db.py` | the keeping: ranker, shelves, shards |
 | `src/concordance/ask.py`, `discern.py`, `coach.py`, `path.py` | the WALK door |
-| `src/concordance/mcp/` | `server.py` (JSON-RPC, profiles), `http.py` (Streamable HTTP) |
-| `src/concordance/web/api.py` | `dispatch`, `ROUTES`, `_RETIRED`, `home_for`, `serve` / `serve_many` |
+| `src/concordance/mcp/` | `server.py` (JSON-RPC, profiles, the call record), `catalog.py` (every tool's schema), `tools/` (every tool's function, by verb), `http.py` (Streamable HTTP) |
+| `src/concordance/web/` | `api.py` (`dispatch`, `serve`, `serve_many`), `handler.py` (one HTTP request), `routing.py` + `routes/` (the engine routes), `addresses.py` (`ROUTES`, redirects, the home page), `pages.py` (receipts and cards drawn as HTML) |
 | `site/` | the static faces |
 | `tools/` | 224 entries: the local gate (`check.py`, `benchmark.py`), the box gate (`benchmarks.py`, `live_assay.py`, `frontdoor.py`, `recall.py`), the seeders, `deploy.sh`, `verify_deploy.py` |
 | `tests/` | 401 `test_*.py` files; `MANIFEST.txt` pins the suite's wholeness |

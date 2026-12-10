@@ -3,7 +3,7 @@
 Each tool appears ONCE here with its door (verb), kind, profile, and capability. `doors.py`
 derives TOOL_VERB / TOOL_KIND from this, and `mcp/server.py` derives the PROFILES tool-lists
 and the catalog counts from it. The tool's schema lives with it in
-`server._secular_tools` / `_witness_tools`, and its handler in `server._call_tool`; both are
+`mcp/catalog.py`, and its function in `mcp/tools/`; both are
 parity-checked against this registry by tests/test_tool_dispatch_parity.py, so adding a tool is
 one entry here + a schema + a handler — co-located, mutually checked, never silent drift.
 

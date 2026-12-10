@@ -1,6 +1,6 @@
 """Route registry — single source of truth, locked and drift-guarded.
 
-api.ROUTES is the ONE place a route's metadata lives; _API_GET_PATHS and RATELIMITED are
+api.ROUTES is the ONE place a route's metadata lives; API_GET_PATHS and RATELIMITED are
 derived from it. This test (1) LOCKS the derivation to the historical hand-maintained values
 (so the refactor changed nothing the server sees), and (2) GUARDS against drift — every
 (method, path) that dispatch() actually handles must be registered, and every registered
@@ -11,7 +11,6 @@ Runnable with pytest OR `python tests/test_routes.py`.
 """
 from __future__ import annotations
 
-import ast
 import sys
 from pathlib import Path
 
@@ -20,7 +19,10 @@ sys.path.insert(0, str(ROOT / "src"))
 
 import os  # noqa: E402
 
-from concordance.web import api  # noqa: E402
+import pytest  # noqa: E402
+
+from concordance.web import api, shared  # noqa: E402
+from concordance.web.routing import TABLE, route  # noqa: E402
 from concordance.config import EngineConfig  # noqa: E402
 
 # The historical hand-maintained values, verbatim — the behavior the server had before the
@@ -239,9 +241,9 @@ def test_the_read_bucket_is_separate_and_larger():
 
 
 def test_derived_sets_match_history():
-    assert set(api._API_GET_PATHS) == GOLDEN_API_GET, (
-        f"_API_GET_PATHS drifted: missing={GOLDEN_API_GET - set(api._API_GET_PATHS)} "
-        f"extra={set(api._API_GET_PATHS) - GOLDEN_API_GET}")
+    assert set(api.API_GET_PATHS) == GOLDEN_API_GET, (
+        f"API_GET_PATHS drifted: missing={GOLDEN_API_GET - set(api.API_GET_PATHS)} "
+        f"extra={set(api.API_GET_PATHS) - GOLDEN_API_GET}")
     assert set(api.RATELIMITED) == GOLDEN_RATELIMITED, (
         f"RATELIMITED drifted: missing={GOLDEN_RATELIMITED - set(api.RATELIMITED)} "
         f"extra={set(api.RATELIMITED) - GOLDEN_RATELIMITED}")
@@ -250,10 +252,10 @@ def test_derived_sets_match_history():
 def test_error_responses_carry_a_stable_machine_readable_code():
     """F4 (agent/bot audit, 2026-09-24): every error carries a `code` beside its prose, so an agent
     branches on a code not a sentence — defaulted from the HTTP status, or specific at the call site."""
-    from concordance.web.api import _err
-    assert _err(404, "nope")[1]["code"] == "NOT_FOUND"
-    assert _err(400, "bad")[1]["code"] == "BAD_REQUEST"
-    assert _err(403, "no", "OPERATOR_ONLY")[1]["code"] == "OPERATOR_ONLY"    # specific overrides default
+    from concordance.web.routing import err
+    assert err(404, "nope")[1]["code"] == "NOT_FOUND"
+    assert err(400, "bad")[1]["code"] == "BAD_REQUEST"
+    assert err(403, "no", "OPERATOR_ONLY")[1]["code"] == "OPERATOR_ONLY"    # specific overrides default
     # a live route proves the envelope on the wire
     s, p = api.dispatch("GET", "/search", {"q": ""}, None, EngineConfig())
     assert s == 400 and p["code"] == "BAD_REQUEST" and p["error"] == "q required"
@@ -274,18 +276,18 @@ def test_capabilities_exposes_a_machine_readable_route_registry():
 def test_scan_cache_serves_then_invalidates_on_a_corpus_change(monkeypatch):
     # The whole-corpus scan routes are cached per corpus VERSION: fast on repeat, but NEVER stale — the
     # instant the corpus changes (its version token shifts), the cache misses and recomputes.
-    api._SCAN_CACHE.clear()
+    shared._SCAN_CACHE.clear()
     calls = {"n": 0}
 
     def compute():
         calls["n"] += 1
         return {"v": calls["n"]}
 
-    monkeypatch.setattr(api, "_corpus_token", lambda: ("tok", 1))
-    assert api._cached_scan("k", compute) == {"v": 1}
-    assert api._cached_scan("k", compute) == {"v": 1} and calls["n"] == 1   # second read served from cache
-    monkeypatch.setattr(api, "_corpus_token", lambda: ("tok", 2))           # the corpus grew
-    assert api._cached_scan("k", compute) == {"v": 2} and calls["n"] == 2   # invalidated — no stale read
+    monkeypatch.setattr(shared, "corpus_token", lambda: ("tok", 1))
+    assert shared.cached_scan("k", compute) == {"v": 1}
+    assert shared.cached_scan("k", compute) == {"v": 1} and calls["n"] == 1   # second read served from cache
+    monkeypatch.setattr(shared, "corpus_token", lambda: ("tok", 2))           # the corpus grew
+    assert shared.cached_scan("k", compute) == {"v": 2} and calls["n"] == 2   # invalidated — no stale read
 
 
 def test_no_duplicate_paths():
@@ -294,38 +296,24 @@ def test_no_duplicate_paths():
     assert not dupes, f"duplicate ROUTES entries: {dupes}"
 
 
-def _dispatch_paths():
-    """AST-extract every (method, path) that dispatch() handles — the ground truth."""
-    src = (ROOT / "src" / "concordance" / "web" / "api.py").read_text(encoding="utf-8")
-    tree = ast.parse(src)
-    disp = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "dispatch")
-    out = set()
-    for node in ast.walk(disp):
-        if not isinstance(node, ast.Compare):
-            continue
-        left = node.left
-        if isinstance(left, ast.Name) and left.id == "path":
-            comp = node.comparators[0]
-            if isinstance(comp, ast.Constant):
-                out.add(comp.value)
-            elif isinstance(comp, (ast.Tuple, ast.List)):
-                out.update(e.value for e in comp.elts if isinstance(e, ast.Constant))
-    return out
+def test_the_table_and_the_registry_name_the_same_doors():
+    """Method by method, both ways: a handler whose route is not in ROUTES is served without its metadata (no rate
+    limit, no listing), and a route in ROUTES with no handler is a 404 the catalog promises."""
+    served = {(m, r["path"]) for r in api.ROUTES if not r.get("serve") for m in r["methods"]}
+    answered = set(TABLE)
+    assert answered == served, f"unregistered: {sorted(answered - served)}; unanswered: {sorted(served - answered)}"
 
 
-def test_every_dispatched_path_is_registered():
-    registered = {r["path"] for r in api.ROUTES}
-    dispatched = _dispatch_paths()
-    missing = dispatched - registered
-    assert not missing, f"dispatch() handles unregistered paths (add to ROUTES): {sorted(missing)}"
+def test_an_address_is_answered_in_one_place():
+    with pytest.raises(ValueError, match="answered twice"):
+        route("GET", "/health")(lambda req: None)
 
 
-def test_registered_nonserve_paths_are_dispatched():
-    dispatched = _dispatch_paths()
-    for r in api.ROUTES:
-        if r.get("serve"):
-            continue  # handled in serve()'s Handler, not dispatch()
-        assert r["path"] in dispatched, f"registered path not handled by dispatch(): {r['path']}"
+def test_the_wrong_method_is_told_the_right_one():
+    """It said "not found, did you mean /verify" to a GET of /verify (2026-12-10)."""
+    status, body = api.dispatch("GET", "/verify", {}, None, EngineConfig())
+    assert status == 405 and body["code"] == "METHOD_NOT_ALLOWED" and body["allow"] == ["POST"]
+    assert api.dispatch("GET", "/no-such-door", {}, None, EngineConfig())[0] == 404
 
 
 def test_context_run_is_off_on_the_shared_server_by_default():
@@ -425,24 +413,8 @@ def test_context_run_opens_and_validates_when_enabled():
             os.environ["CONCORDANCE_SOVEREIGN_NODE"] = old
 
 
-def _mcp_handler_names():
-    """AST-extract every tool name _call_tool() handles (`if name == "x"` / `name in (...)`)."""
-    src = (ROOT / "src" / "concordance" / "mcp" / "server.py").read_text(encoding="utf-8")
-    tree = ast.parse(src)
-    fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "_call_tool")
-    out = set()
-    for node in ast.walk(fn):
-        if isinstance(node, ast.Compare) and isinstance(node.left, ast.Name) and node.left.id == "name":
-            comp = node.comparators[0]
-            if isinstance(comp, ast.Constant):
-                out.add(comp.value)
-            elif isinstance(comp, (ast.Tuple, ast.List, ast.Set)):
-                out.update(e.value for e in comp.elts if isinstance(e, ast.Constant))
-    return out
-
-
 def test_mcp_schema_handler_parity():
-    """Every advertised MCP tool (schema) must have a _call_tool handler, and vice versa —
+    """Every advertised MCP tool (schema) must have a handler in mcp/tools/, and vice versa —
     the MCP half of the old triplication (a tool declared in the schema list but not handled,
     or handled but never advertised)."""
     from concordance.config import EngineConfig
@@ -451,7 +423,7 @@ def test_mcp_schema_handler_parity():
     schema_names = set()
     for surface in ("secular", "witness"):
         schema_names |= {t["name"] for t in mcp._tools_for(EngineConfig(surface))}
-    handler_names = _mcp_handler_names()
+    handler_names = set(mcp.TOOLS)
     unhandled = schema_names - handler_names
     unadvertised = handler_names - schema_names
     assert not unhandled, f"MCP tools advertised but not handled: {sorted(unhandled)}"
