@@ -601,8 +601,15 @@ def test_an_accepted_mint_sends_exactly_the_listing_and_the_unit_starts_one_unit
 def a_result(sm, results: Path, at: str, **fields) -> None:
     """A result at run `at`'s path, written by the unit's own writer, so it is in the form the unit writes; `fields`
     may name another run id or name than the path's."""
-    sm.write_result(results, at, {"command": "mint", "name": "alpha", "run_id": at, "status": "present", "step": 2,
-                                  "unit": "tools/stick_mint.py", **fields})
+    began = time.time()
+    while True:
+        try:
+            return sm.write_result(results, at, {"command": "mint", "name": "alpha", "run_id": at, "status": "present",
+                                                 "step": 2, "unit": "tools/stick_mint.py", **fields})
+        except PermissionError:      # Windows will not replace a file the poll is reading at that instant; the box's Linux will
+            if os.name != "nt" or time.time() - began > GENEROUS:
+                raise
+            time.sleep(0.05)
 
 
 def test_a_result_holding_another_run_id_or_name_is_never_accepted(tmp_path, sm):
