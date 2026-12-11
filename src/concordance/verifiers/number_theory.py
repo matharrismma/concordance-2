@@ -19,7 +19,8 @@ NUM_VERIFY shape (any subset):
 """
 from __future__ import annotations
 import math
-from typing import Any, Dict, List
+from functools import lru_cache
+from typing import Any, Dict, List, Tuple
 
 from .base import VerifierResult, na, confirm, mismatch, error
 from .base import dispatch  # declarative run() driver
@@ -711,6 +712,24 @@ def verify_critical_line(spec):
 _EULER_GAMMA = 0.5772156649015329
 
 
+# Each of the four searches below depends on how far it goes and on nothing claimed, so it is made once: a packet's claims
+# are judged against it, and judged again with each claim swapped (base.claims_not_read), in one read.
+@lru_cache(maxsize=4)
+def _robin_scan(N: int) -> Tuple[int, float, Tuple[int, ...]]:
+    """(the n in (5040, N] nearest Robin's bound, its ratio to it, up to eight n at or past it)."""
+    import numpy as np
+    sigma = np.zeros(N + 1, dtype=np.int64)
+    for d in range(1, N + 1):
+        sigma[d::d] += d
+    n = np.arange(5041, N + 1)
+    bound = math.exp(_EULER_GAMMA) * n * np.log(np.log(n))
+    ratio = sigma[5041:N + 1] / bound
+    viol = n[ratio >= 1.0]
+    idx = int(np.argmax(ratio))
+    closest_n = int(n[idx]); closest_ratio = float(ratio[idx])
+    return closest_n, closest_ratio, tuple(int(v) for v in viol[:8])
+
+
 def verify_robin(spec):
     """RH BY ELIMINATION, through the divisor sum (Robin 1984: RH <=> sigma(n) < e^gamma * n * ln ln n for every
     n > 5040). This does not confirm RH; it RULES OUT a region where RH could fail. A counterexample would be a
@@ -718,7 +737,6 @@ def verify_robin(spec):
     and finds none, so a first Robin counterexample — and with it any RH failure by this route — must lie beyond N.
     We are looking at what it is NOT: the surviving window for a counterexample is pushed past N.
       NUM_VERIFY: {"robin_to": 1000000, "claimed_robin_holds": true, "claimed_closest_approach_n": 10080}  (N <= 2e7)"""
-    import math
     name = "number_theory.robin"
     try:
         N = int(spec.get("robin_to"))
@@ -729,17 +747,8 @@ def verify_robin(spec):
     if N > 20_000_000:
         return error(name, f"robin_to {N} exceeds the exact-sieve cap (2e7); the surviving window is charted in bounded steps")
     try:
-        import numpy as np
-        sigma = np.zeros(N + 1, dtype=np.int64)
-        for d in range(1, N + 1):
-            sigma[d::d] += d
-        n = np.arange(5041, N + 1)
-        bound = math.exp(_EULER_GAMMA) * n * np.log(np.log(n))
-        ratio = sigma[5041:N + 1] / bound
-        viol = n[ratio >= 1.0]
-        idx = int(np.argmax(ratio))
-        closest_n = int(n[idx]); closest_ratio = float(ratio[idx])
-        violations = [int(v) for v in viol[:8]]
+        closest_n, closest_ratio, found = _robin_scan(N)
+        violations = list(found)
     except ImportError:
         return na(name, "the Robin sieve needs numpy")
     except MemoryError:
@@ -769,6 +778,44 @@ def verify_robin(spec):
                          f"sigma/(e^gamma n lnln n)={closest_ratio:.4f} < 1): no RH counterexample by this route below {N}", data)
 
 
+@lru_cache(maxsize=4)
+def _schoenfeld_scan(X: int) -> Tuple[int, float, Tuple[int, ...]]:
+    """(the x in [2657, X] nearest Schoenfeld's bound, its ratio to it, up to eight x at or past it)."""
+    import numpy as np
+    import mpmath as mp
+    eight_pi = 8.0 * math.pi
+    def rhs(x):   # Schoenfeld's right-hand side, increasing on [2657, inf): least on an interval at its left end
+        return math.sqrt(x) * math.log(x) / eight_pi
+    sieve = np.ones(X + 2, dtype=bool); sieve[:2] = False
+    for i in range(2, int((X + 1) ** 0.5) + 1):
+        if sieve[i]:
+            sieve[i * i::i] = False
+    pref = np.cumsum(sieve, dtype=np.int64)        # pref[x] = pi(x), exact
+    worst_ratio = 0.0; worst_n = 2657; counterexamples: List[int] = []
+    with mp.workdps(20):                           # li to ~20 digits, then float: ample for the ratio
+        L = min(X, 25000)                          # exact per-integer where the margin is thin
+        for n in range(2657, L):
+            sup = float(mp.li(n + 1)) - int(pref[n])        # sup of |pi - li| on [n, n+1): li up, pi flat
+            r = sup / rhs(n)
+            if r > worst_ratio:
+                worst_ratio, worst_n = r, n
+            if sup >= rhs(n) and len(counterexamples) < 8:
+                counterexamples.append(n)
+        if X > L:                                  # adaptive envelope above: margin wide, span many x per li call
+            a = L
+            li_a = float(mp.li(a))
+            while a < X:
+                step = max(2, int(0.1 * math.sqrt(a) * math.log(a) * math.log(a) / eight_pi))
+                b = min(X, a + step)
+                li_b = float(mp.li(b))
+                pa, pb = int(pref[a]), int(pref[b])
+                env = max(pb - li_a, li_b - pa, abs(pa - li_a), abs(pb - li_b))  # sup|pi-li| on [a,b], monotone bracket
+                if env >= rhs(a) and len(counterexamples) < 8:   # the envelope carries slack, so it is used only to
+                    counterexamples.append(a)                    # catch a violation, never to set the closest approach
+                a, li_a = b, li_b
+    return worst_n, worst_ratio, tuple(counterexamples)
+
+
 def verify_schoenfeld(spec):
     """RH BY ELIMINATION, through the prime count (Schoenfeld 1976: RH <=> |pi(x) - li(x)| < sqrt(x)*ln(x)/(8*pi)
     for every x >= 2657). A different tool from Robin's divisor sum, pointed at the same window from another side.
@@ -783,7 +830,6 @@ def verify_schoenfeld(spec):
     RHS(n). Higher up, where the margin opens wide, an adaptive grid brackets pi and li between monotone envelopes
     and certifies each span at once. Either way the verdict is a bound that holds for ALL real x in [2657, X].
       NUM_VERIFY: {"schoenfeld_to": 1000000, "claimed_schoenfeld_holds": true, "claimed_closest_approach_n": 2658}  (X <= 2e7)"""
-    import math
     name = "number_theory.schoenfeld"
     try:
         X = int(spec.get("schoenfeld_to"))
@@ -793,39 +839,9 @@ def verify_schoenfeld(spec):
         return error(name, "schoenfeld_to must exceed 2657 (Schoenfeld's inequality is stated for x >= 2657)")
     if X > 20_000_000:
         return error(name, f"schoenfeld_to {X} exceeds the exact-sieve cap (2e7); the surviving window is charted in bounded steps")
-    eight_pi = 8.0 * math.pi
-    def rhs(x):   # Schoenfeld's right-hand side, increasing on [2657, inf): least on an interval at its left end
-        return math.sqrt(x) * math.log(x) / eight_pi
     try:
-        import numpy as np
-        import mpmath as mp
-        sieve = np.ones(X + 2, dtype=bool); sieve[:2] = False
-        for i in range(2, int((X + 1) ** 0.5) + 1):
-            if sieve[i]:
-                sieve[i * i::i] = False
-        pref = np.cumsum(sieve, dtype=np.int64)        # pref[x] = pi(x), exact
-        worst_ratio = 0.0; worst_n = 2657; counterexamples: List[int] = []
-        with mp.workdps(20):                           # li to ~20 digits, then float: ample for the ratio
-            L = min(X, 25000)                          # exact per-integer where the margin is thin
-            for n in range(2657, L):
-                sup = float(mp.li(n + 1)) - int(pref[n])        # sup of |pi - li| on [n, n+1): li up, pi flat
-                r = sup / rhs(n)
-                if r > worst_ratio:
-                    worst_ratio, worst_n = r, n
-                if sup >= rhs(n) and len(counterexamples) < 8:
-                    counterexamples.append(n)
-            if X > L:                                  # adaptive envelope above: margin wide, span many x per li call
-                a = L
-                li_a = float(mp.li(a))
-                while a < X:
-                    step = max(2, int(0.1 * math.sqrt(a) * math.log(a) * math.log(a) / eight_pi))
-                    b = min(X, a + step)
-                    li_b = float(mp.li(b))
-                    pa, pb = int(pref[a]), int(pref[b])
-                    env = max(pb - li_a, li_b - pa, abs(pa - li_a), abs(pb - li_b))  # sup|pi-li| on [a,b], monotone bracket
-                    if env >= rhs(a) and len(counterexamples) < 8:   # the envelope carries slack, so it is used only to
-                        counterexamples.append(a)                    # catch a violation, never to set the closest approach
-                    a, li_a = b, li_b
+        worst_n, worst_ratio, found = _schoenfeld_scan(X)
+        counterexamples = list(found)
     except ImportError:
         return na(name, "the Schoenfeld check needs numpy and mpmath")
     except MemoryError:
@@ -855,6 +871,26 @@ def verify_schoenfeld(spec):
                          f"|pi-li|/(sqrt(x) ln x/8pi)={worst_ratio:.4f} < 1): no RH counterexample by the prime-count route below {X}", data)
 
 
+@lru_cache(maxsize=4)
+def _lagarias_scan(N: int) -> Tuple[int, float, Tuple[int, ...]]:
+    """(the n in [2, N] nearest Lagarias' bound, its ratio to it, up to eight n past it)."""
+    import numpy as np
+    sigma = np.zeros(N + 1, dtype=np.float64)
+    for d in range(1, N + 1):
+        sigma[d::d] += d
+    Hn = np.cumsum(1.0 / np.arange(1, N + 1))        # Hn[i] = H_{i+1}
+    with np.errstate(divide="ignore", invalid="ignore"):
+        rhs = Hn + np.exp(Hn) * np.log(Hn)
+    rhs[0] = Hn[0]                                    # n = 1: ln H_1 = ln 1 = 0, so rhs = H_1 = 1 (equality case)
+    s = sigma[1:]
+    viol = np.nonzero(s > rhs + 1e-9)[0] + 1          # strict violations (the n=1 equality is not one)
+    ratio = s / rhs
+    idx2 = int(np.argmax(ratio[1:])) + 1              # tightest approach among n >= 2 (n=1 is the trivial equality)
+    closest_n = int(idx2 + 1)                         # array index -> n
+    closest_ratio = float(ratio[idx2])
+    return closest_n, closest_ratio, tuple(int(v) for v in viol[:8])
+
+
 def verify_lagarias(spec):
     """RH BY ELIMINATION, through the divisor sum in its elementary form (Lagarias 2002: RH <=> sigma(n) <=
     H_n + exp(H_n)*ln(H_n) for every n >= 1, where H_n = 1 + 1/2 + ... + 1/n, with equality only at n = 1).
@@ -872,21 +908,8 @@ def verify_lagarias(spec):
     if N > 20_000_000:
         return error(name, f"lagarias_to {N} exceeds the exact-sieve cap (2e7); the surviving window is charted in bounded steps")
     try:
-        import numpy as np
-        sigma = np.zeros(N + 1, dtype=np.float64)
-        for d in range(1, N + 1):
-            sigma[d::d] += d
-        Hn = np.cumsum(1.0 / np.arange(1, N + 1))        # Hn[i] = H_{i+1}
-        with np.errstate(divide="ignore", invalid="ignore"):
-            rhs = Hn + np.exp(Hn) * np.log(Hn)
-        rhs[0] = Hn[0]                                    # n = 1: ln H_1 = ln 1 = 0, so rhs = H_1 = 1 (equality case)
-        s = sigma[1:]
-        viol = np.nonzero(s > rhs + 1e-9)[0] + 1          # strict violations (the n=1 equality is not one)
-        ratio = s / rhs
-        idx2 = int(np.argmax(ratio[1:])) + 1              # tightest approach among n >= 2 (n=1 is the trivial equality)
-        closest_n = int(idx2 + 1)                         # array index -> n
-        closest_ratio = float(ratio[idx2])
-        violations = [int(v) for v in viol[:8]]
+        closest_n, closest_ratio, found = _lagarias_scan(N)
+        violations = list(found)
     except ImportError:
         return na(name, "the Lagarias sieve needs numpy")
     except MemoryError:
@@ -916,6 +939,31 @@ def verify_lagarias(spec):
                          f"sigma/(H_n+e^H_n ln H_n)={closest_ratio:.4f} < 1): no RH counterexample by this route below {N}", data)
 
 
+@lru_cache(maxsize=4)
+def _nicolas_scan(P: int) -> Tuple[int, float, Tuple[int, ...]]:
+    """(the prime p <= P whose primorial comes nearest Nicolas' bound, its ratio, up to eight primes at or past it)."""
+    import numpy as np
+    sieve = np.ones(P + 1, dtype=bool); sieve[:2] = False
+    for i in range(2, int(P ** 0.5) + 1):
+        if sieve[i]:
+            sieve[i * i::i] = False
+    primes = np.nonzero(sieve)[0]
+    eg = math.exp(_EULER_GAMMA)
+    prod = 1.0; theta = 0.0
+    min_ratio = float("inf"); min_prime = 0; violations: List[int] = []
+    for p in primes:
+        p = int(p)
+        prod *= p / (p - 1.0)
+        theta += math.log(p)
+        if theta > 1.0:                                  # ln ln N_k = ln(theta(p_k)) > 0 (needs N_k > e, i.e. p_k >= 3)
+            ratio = prod / math.log(theta)
+            if ratio < min_ratio:
+                min_ratio, min_prime = ratio, p
+            if ratio <= eg and len(violations) < 8:
+                violations.append(p)
+    return min_prime, min_ratio, tuple(violations)
+
+
 def verify_nicolas(spec):
     """RH BY ELIMINATION, through the primorials (Nicolas 1983: RH <=> for every primorial N_k = 2*3*5*...*p_k,
     N_k / (phi(N_k) * ln ln N_k) > e^gamma). Equivalently prod_{p <= p_k} p/(p-1) > e^gamma * ln(theta(p_k)),
@@ -934,29 +982,13 @@ def verify_nicolas(spec):
     if P > 10_000_000:
         return error(name, f"nicolas_primes_to {P} exceeds the sieve cap (1e7)")
     try:
-        import numpy as np
-        sieve = np.ones(P + 1, dtype=bool); sieve[:2] = False
-        for i in range(2, int(P ** 0.5) + 1):
-            if sieve[i]:
-                sieve[i * i::i] = False
-        primes = np.nonzero(sieve)[0]
+        min_prime, min_ratio, found = _nicolas_scan(P)
+        violations = list(found)
     except ImportError:
         return na(name, "the Nicolas sieve needs numpy")
     except MemoryError:
         return error(name, f"nicolas_primes_to {P} is too large for memory on this node")
     eg = math.exp(_EULER_GAMMA)
-    prod = 1.0; theta = 0.0
-    min_ratio = float("inf"); min_prime = 0; violations: List[int] = []
-    for p in primes:
-        p = int(p)
-        prod *= p / (p - 1.0)
-        theta += math.log(p)
-        if theta > 1.0:                                  # ln ln N_k = ln(theta(p_k)) > 0 (needs N_k > e, i.e. p_k >= 3)
-            ratio = prod / math.log(theta)
-            if ratio < min_ratio:
-                min_ratio, min_prime = ratio, p
-            if ratio <= eg and len(violations) < 8:
-                violations.append(p)
     holds = not violations
     data = {"nicolas_primes_to": P, "nicolas_holds": holds, "closest_prime": min_prime,
             "closest_ratio": round(min_ratio, 6), "e_gamma": round(eg, 6), "counterexamples": violations,
@@ -1051,6 +1083,14 @@ def verify_li_criterion(spec):
     return confirm(name, f"Li's criterion holds for n <= {N}: every lambda_n > 0 (lambda_1 = {values[0]:.12f} = its closed form, "
                          f"lambda_{N} = {values[-1]:.6f}); no RH counterexample by this route below {N}", data)
 
+@lru_cache(maxsize=4)
+def _zeros_by_turing(T: float) -> int:
+    """How many zeros stand in (0, T], by Turing's method; kept like the searches above, for a second reading."""
+    import mpmath as mp
+    with mp.workdps(30):
+        return int(mp.nzeros(T))
+
+
 def verify_zero_count(spec):
     """THE ZERO COUNT AT A GREAT HEIGHT (Riemann stick, 2026-10-05). How MANY non-trivial zeros of ζ have
     0 < Im(ρ) <= T — counted, cheaply, far beyond the height any on-line sweep can reach. This is NOT an
@@ -1073,9 +1113,7 @@ def verify_zero_count(spec):
         return error(name, f"height {T:g} out of range: the first zero is at t ≈ 14.13; this count goes up to "
                            f"T = {_MAX_COUNT_HEIGHT:g} (Turing's method stays cheap, but a finite door)")
     try:
-        import mpmath as mp
-        with mp.workdps(30):
-            n_turing = int(mp.nzeros(T))                       # Turing's method: the certified count in (0, T]
+        n_turing = _zeros_by_turing(T)                         # the certified count in (0, T], exact
         main = float(_theta(T) / math.pi + 1.0)                # Riemann-von Mangoldt smooth term
         S = n_turing - main                                    # the implied S(T)
         bound = _s_bound(T)

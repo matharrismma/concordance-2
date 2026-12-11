@@ -43,6 +43,18 @@ def _data_dir() -> Path:
     return Path(os.environ.get("CONCORDANCE_DATA_DIR") or (ROOT / "data"))
 
 
+def as_the_engine_loads_it(env_file: Path = ROOT / ".env") -> None:
+    """Take CONCORDANCE_FREEZE_SHELVES from the file the engine's unit reads, and nothing else in it: it holds secrets.
+    tools/deploy.sh runs this with no such setting, so the library loaded whole beside a running engine (3.9 GB, against
+    1.6 the engine's way), pushed the engine out of memory and wrote over its cache (2026-12-10)."""
+    key = "CONCORDANCE_FREEZE_SHELVES"
+    if key in os.environ or not env_file.exists():
+        return
+    for line in env_file.read_text(encoding="utf-8").splitlines():
+        if line.startswith(f"{key}="):
+            os.environ[key] = line.split("=", 1)[1].strip().strip("\"'")
+
+
 def bench(families: Dict[str, List[Dict[str, Any]]]) -> List[Dict[str, Any]]:
     """Every phrasing through the front door, judged as the front-door benchmark judges. Pure but for the engine."""
     from concordance import audit as _audit
@@ -84,6 +96,7 @@ def run(dry_run: bool = False, data_dir: Optional[Path] = None, phrasings_path: 
     if (data / "cards.jsonl").exists():
         try:
             from concordance import corpus as _corpus
+            as_the_engine_loads_it()
             _corpus.default_corpus()
             corpus_state = "warm"
         except Exception as e:  # noqa: BLE001 - a keeping that will not load is reported, never hidden

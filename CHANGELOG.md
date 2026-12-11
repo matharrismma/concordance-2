@@ -26,6 +26,24 @@ A review of both public sites and of what shipped since 2026-12-08, for gaps and
   "claimed_syllables": 9}` came back HOLDS on its letters, and nobody had looked up its syllables. It is INCOMPLETE,
   and the reason names what was not settled.
 
+- A packet holds only when every claim in it was checked. A check that lacks an input does not run, and it said nothing
+  of the claim it would have tested, so beside another check's confirmation the packet held with that claim unread: the
+  table's syllables were one case of it. With one claim of every known-true packet made false and one other field taken
+  out, 302 of 2,958 held, in 37 subjects. None does now, and every true one still holds. Where everything decided is a
+  confirmation, each claim is swapped for another and the packet is read again; a claim that can be swapped for anything
+  without changing the answer was not read, so the step is INCOMPLETE and names it
+  (`verifiers.base.claims_not_read`, the same as the core's). `tests/test_every_claim.py`.
+
+- Found by it: 18 of those true packets rested on checks that would also have confirmed "not a number" (a circle's area, a
+  BMI, the Planck length). They asked whether the claim was too far off, and nothing is too far from what is not a
+  number; each asks now whether it is near. A crop rotation or a sound law claimed NOT to hold was confirmed when it
+  does. An atom's shell and subshell are both checked when both are claimed. An atomic number that is no whole number is
+  an error; it was passed over.
+
+- The deploy's recall test loads the library as the engine does. It had none of the engine's settings, so each deploy
+  loaded the library whole beside the running engine (3.9 GB, against 1.6), pushed the engine out of memory and wrote
+  over its cache. It reads the one setting it needs from the box's `.env`, and nothing else in that file.
+
 - What is brought is asked whole. The Check page and the desk each cut what was handed over at 500 characters, saying
   nothing, so a true sum at the end of a long text came back "That does not hold". All three cuts are gone. A hand-over
   now carries its time, and one older than a minute (a desk that never opened) is dropped, not asked on a later visit;

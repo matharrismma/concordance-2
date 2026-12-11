@@ -241,7 +241,9 @@ def verify_soil_ph(spec: Dict[str, Any]) -> VerifierResult:
 
 
 def verify_rotation(spec: Dict[str, Any]) -> VerifierResult:
+    """The claim is read as written; absent, it is that the rotation is compatible."""
     name = "agriculture.rotation_compatible"
+    claimed = bool(spec.get("claimed_rotation_compatible", True))
     rotation = spec.get("rotation")
     if not rotation:
         return na(name)
@@ -262,14 +264,13 @@ def verify_rotation(spec: Dict[str, Any]) -> VerifierResult:
     for i in range(len(families) - 1):
         if families[i] and families[i] == families[i + 1]:
             bad_pairs.append((crops[i], crops[i + 1], families[i]))
-    if not bad_pairs:
-        return confirm(name,
-                       f"rotation {crops} has no adjacent same-family pairs",
-                       {"rotation": crops, "families": families})
+    data = {"rotation": crops, "families": families, "bad_pairs": bad_pairs}
     detail = "; ".join(f"{a}→{b} (both {fam})" for a, b, fam in bad_pairs)
-    return mismatch(name,
-                    f"rotation contains adjacent same-family pairs: {detail}",
-                    {"rotation": crops, "families": families, "bad_pairs": bad_pairs})
+    found = (f"rotation {crops} has no adjacent same-family pairs" if not bad_pairs
+             else f"rotation contains adjacent same-family pairs: {detail}")
+    if claimed == (not bad_pairs):
+        return confirm(name, f"{found} (matches claim)", data)
+    return mismatch(name, f"{found}, claimed {'compatible' if claimed else 'not compatible'}", data)
 
 
 def verify_stocking_density(spec: Dict[str, Any]) -> VerifierResult:

@@ -17,7 +17,7 @@ import importlib
 from types import ModuleType
 from typing import Dict, List, Optional
 
-from .base import VerifierResult, VerifierStatus, confirm, error, mismatch, na
+from .base import VerifierResult, VerifierStatus, claims_not_read, confirm, error, mismatch, na
 
 _P = "concordance.verifiers."
 
@@ -208,9 +208,16 @@ def _get_witness_module(domain: str) -> Optional[ModuleType]:
 def run_for_domain(domain: str, packet, surface: str = "secular") -> List[VerifierResult]:
     """Run the verifiers for this domain. On the witness surface, the witness-surface
     verifiers (theology/witness) are ALSO surfaced; on the secular reach they are not.
-    The foundation is shared; surface governs only what is exposed."""
-    results: List[VerifierResult] = []
+    The foundation is shared; surface governs only what is exposed. Any claim the packet makes that
+    none of them read is named beside their verdicts (base.claims_not_read)."""
     d = (domain or "").lower()
+    results = _read(d, packet, surface)
+    return results + claims_not_read(f"{d}.every_claim", lambda swapped: _read(d, swapped, surface), packet, results)
+
+
+def _read(d: str, packet, surface: str) -> List[VerifierResult]:
+    """The checks themselves, in their order."""
+    results: List[VerifierResult] = []
     mod = _get_module(d)
     if mod is not None:
         results.extend(mod.run(packet))

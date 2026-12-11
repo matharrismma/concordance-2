@@ -430,7 +430,7 @@ def verify_planck_units(spec: Dict[str, Any]) -> VerifierResult:
         rel = abs(actual - cl) / abs(actual)
         data[key.replace("claimed_", "")] = actual
         data[key] = cl
-        if rel > rel_tol:
+        if not rel <= rel_tol:
             bad.append(f"{formula} = {actual:.6g} {unit}, claimed {cl:.6g} (rel {rel:.1e} > {rel_tol:.0e})")
         else:
             good.append(f"{formula} = {actual:.6g} {unit}")

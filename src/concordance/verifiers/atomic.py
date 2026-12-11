@@ -161,30 +161,25 @@ def verify_quantum_numbers(spec: Dict[str, Any]) -> VerifierResult:
 
 
 def verify_shell_capacity(spec: Dict[str, Any]) -> VerifierResult:
+    """The most electrons a shell holds, 2n², and a subshell, 2(2l+1): whichever is claimed, and both where both are."""
     name = "atomic.shell_capacity"
-    if "shell_n" in spec and "claimed_shell_capacity" in spec:
+    said: List[str] = []
+    for given, what, least, holds, formula in (
+            ("shell_n", "shell_capacity", 1, lambda n: 2 * n * n, "2n²"),
+            ("subshell_l", "subshell_capacity", 0, lambda l: 2 * (2 * l + 1), "2(2l+1)")):
+        if given not in spec or f"claimed_{what}" not in spec:
+            continue
         try:
-            n = int(spec["shell_n"]); claimed = int(spec["claimed_shell_capacity"])
+            k = int(spec[given]); claimed = int(spec[f"claimed_{what}"])
         except (TypeError, ValueError) as e:
             return error(name, f"non-integer: {e}")
-        if n < 1:
-            return error(name, f"shell_n={n} must be >= 1")
-        actual = 2 * n * n
-        if actual == claimed:
-            return confirm(name, f"shell n={n} holds 2n² = {actual} electrons")
-        return mismatch(name, f"shell n={n} holds 2n² = {actual}, not {claimed}")
-    if "subshell_l" in spec and "claimed_subshell_capacity" in spec:
-        try:
-            l = int(spec["subshell_l"]); claimed = int(spec["claimed_subshell_capacity"])
-        except (TypeError, ValueError) as e:
-            return error(name, f"non-integer: {e}")
-        if l < 0:
-            return error(name, f"subshell_l={l} must be >= 0")
-        actual = 2 * (2 * l + 1)
-        if actual == claimed:
-            return confirm(name, f"subshell l={l} ({_LSYM.get(l, '?')}) holds 2(2l+1) = {actual}")
-        return mismatch(name, f"subshell l={l} holds 2(2l+1) = {actual}, not {claimed}")
-    return na(name)
+        if k < least:
+            return error(name, f"{given}={k} must be >= {least}")
+        which = f"shell n={k}" if given == "shell_n" else f"subshell l={k} ({_LSYM.get(k, '?')})"
+        if holds(k) != claimed:
+            return mismatch(name, f"{which} holds {formula} = {holds(k)}, not {claimed}")
+        said.append(f"{which} holds {formula} = {holds(k)} electrons")
+    return confirm(name, "; ".join(said)) if said else na(name)
 
 
 def verify_electron_configuration(spec: Dict[str, Any]) -> VerifierResult:

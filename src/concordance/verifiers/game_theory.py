@@ -219,7 +219,7 @@ def verify_iterated(spec: Dict[str, Any]) -> VerifierResult:
                 cl = float(spec[key])
             except (TypeError, ValueError):
                 return error(name, f"{key} must be numeric")
-            if abs(val - cl) > max(1e-6, 1e-3 * abs(val)):
+            if not abs(val - cl) <= max(1e-6, 1e-3 * abs(val)):
                 bad.append(f"{key.replace('claimed_', '')} = {val:.6g}, claimed {cl:.6g}")
     if bad:
         return mismatch(name, "; ".join(bad), data)
@@ -271,7 +271,7 @@ def verify_population(spec: Dict[str, Any]) -> VerifierResult:
             cl = float(spec["claimed_threshold_share"])
         except (TypeError, ValueError):
             return error(name, "claimed_threshold_share must be numeric")
-        if abs(thr - cl) > max(1e-4, 1e-3 * thr):
+        if not abs(thr - cl) <= max(1e-4, 1e-3 * thr):
             bad.append(f"threshold share x* = {thr:.4g}, claimed {cl:.4g}")
     if bad:
         return mismatch(name, "; ".join(bad), data)

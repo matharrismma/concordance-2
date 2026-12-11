@@ -132,7 +132,7 @@ def verify_get_close(a: Dict[str, Any]) -> VerifierResult:
         ref = true if true is not None else est
         what = "true value" if true is not None else "bounded estimate"
         gap = abs(ref - cv)
-        if gap > ce + _EPS * (1.0 + abs(ce)):
+        if not gap <= ce + _EPS * (1.0 + abs(ce)):
             return mismatch(name, f"NOT within the claimed bound: |{what} {ref:.10g} − {cv:g}| = {gap:.3e} > "
                                   f"claimed {ce:.3e}", data)
         return confirm(name, f"within bound: {cv:g} ± {ce:g} contains the {what} {ref:.10g} (gap {gap:.3e}); "
