@@ -2,98 +2,98 @@
  "entry": "photonics",
  "rc": 0,
  "seals": {
-  "0100b8b555da329389a774da98317d04805de9a9e4c9a12963b4e9732a716e8a": {
+  "2710fb27f55ffa7c66951bdab3d93afab859f209014502449b8f20bc8aa1fabc": {
    "axis": null,
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "0475f80a4d5c7f33d6939a61df44f905bd927d81e0e096d0b920f45adf6eaf2b": {
+  "30dc3c659ee91ec72309b893d3335f4c1039ac5c37e4a5bea74454c211af35ba": {
    "axis": null,
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "214f80085a8da5333e00c8d2069feffc0e795864b931b7c660a6029621abaa62": {
+  "35016db20446f20448475da2b53573d5efe987e83175dc1a4d84ee535f7b1c8d": {
    "axis": null,
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "34adb98f68c002ae0a50ace06e553e2b2fb8f3830f914f3612f76f24a77bdf34": {
+  "3d382d0a117deaffa50963b5186a2d87d57093e60e89392dcd865781c83bfd0d": {
    "axis": null,
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "36b53d031fe9effc1e8241c8077eb7eeec92c9b9757242b70680727582645026": {
+  "40937deac06beda4a42e21196419da896729a038fd61d4849ba99cf40658abf6": {
    "axis": null,
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "3f6596cd6601e26b9dfda2073928550328c6fb7af2db68981ecddddf77375240": {
+  "4c5d5caa2cfdb16057ce1bd59ee4287ae8c6fcaa3bfe066533556e721d5a6a1b": {
    "axis": null,
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "619b37a449a3bdd4469c906961bbecba65da1bdb94d0df888d2ae81c4efe7a86": {
+  "552197b721f9f4998d68249cd1c8b5bc0e8f15c24f7c1923855732befc2aaad2": {
    "axis": null,
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "62886fb7b97c84c7d7fd167f1f104c820f023ac814e0faf1bf98e39c302efb0a": {
+  "5bf3143ac76bf34c107ed4a02f6361e310d3574925dc2555ae4c2d78677be9c0": {
    "axis": null,
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "7590da04c695ab0405ccc7a44eae8e65732b174c6e6096f1090fe9d4bb5f25c6": {
+  "62c217e917d919ab3469cd94a113670e034deb9043ea768c251670da9fe367d5": {
    "axis": null,
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "9a6704e53f7384179c5f1ac1d57d0e2562752dbf424646827caae534dee37913": {
+  "b247b05725bf7e58cd17385e956bba0b254d09f5d55e84636d6ead9b64431d5a": {
    "axis": null,
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "b36b5e962d29b0364ab18aefcbb0900a7eccfee01501b5c3f4841554770e1cde": {
+  "db0ef45bfc69be5e38ed237a482c3a38336a3246d999d7794bcdc61378a0b209": {
    "axis": null,
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "ead3924338c3cdbf0e4cb6ebbef755d82b43ae3b72fb4ec48bc939efc1f35bf5": {
+  "db67b0dab1bd701888e3334e49e72fddd945d638317f19a4dd287f73ab56bdc1": {
    "axis": null,
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "eaef5f7f0c574cb2dce93fb29b620f8760ddddf39401e4b07d04fdeea182c36a": {
+  "dd48c33b031305b329d7130bfa134391d75a5e5075341a1de14614b64b660cc4": {
    "axis": null,
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "fb237f16dfdc83152d20ee06afb08e0a294cc2cd97780dc835af51ad39a50666": {
+  "f7378d4a4d02967c729afe4ab63e62ca9cb9c3b965b3f31302f17c0432e18830": {
    "axis": null,
    "overall": "PASS",
    "verifiers": [
@@ -117,85 +117,85 @@
      "by": "tools/tick.py photonics",
      "claim": "[single-mode, SEALED] A step-index fibre with core radius 4.1 um and NA 0.12 at 1550 nm has V = 2 pi a NA / lambda = 1.994 (sealed through photonics.PHOT_VERIFY): below 2.405, so exactly one guided mode. 2.405 is the first zero of the Bessel function J0 - the cutoff is a theorem, the fibre is built to sit under it.",
      "kind": "instance",
-     "seal": "ead3924338c3cdbf0e4cb6ebbef755d82b43ae3b72fb4ec48bc939efc1f35bf5"
+     "seal": "dd48c33b031305b329d7130bfa134391d75a5e5075341a1de14614b64b660cc4"
     },
     {
      "by": "tools/tick.py photonics",
      "claim": "[the same fibre, multimode, SEALED] At 1000 nm the same fibre has V = 3.091 (sealed through photonics.PHOT_VERIFY): above cutoff, a second mode propagates. Single-mode is a property of fibre AND wavelength; the cutoff wavelength of this fibre is 2 pi a NA / 2.405 = 1286 nm.",
      "kind": "instance",
-     "seal": "34adb98f68c002ae0a50ace06e553e2b2fb8f3830f914f3612f76f24a77bdf34"
+     "seal": "552197b721f9f4998d68249cd1c8b5bc0e8f15c24f7c1923855732befc2aaad2"
     },
     {
      "by": "tools/tick.py photonics",
      "claim": "[a ring resonator, SEALED] Group index 4.2, circumference 62.8 um: FSR = c / (n_g L) = 1.137 THz (sealed through photonics.PHOT_VERIFY) - the resonances of a silicon microring are spaced by the round-trip time's inverse.",
      "kind": "instance",
-     "seal": "62886fb7b97c84c7d7fd167f1f104c820f023ac814e0faf1bf98e39c302efb0a"
+     "seal": "62c217e917d919ab3469cd94a113670e034deb9043ea768c251670da9fe367d5"
     },
     {
      "by": "tools/tick.py photonics",
      "claim": "[40 km of silica, SEALED] 3 dBm in, 0.2 dB/km over 40 km: 3 - 8 = -5 dBm out (sealed through photonics.PHOT_VERIFY). 0.2 dB/km at 1550 nm is the floor silica reached in 1979 (Miya et al.) - Rayleigh scattering's limit, which is why the world's traffic travels at that wavelength.",
      "kind": "instance",
-     "seal": "9a6704e53f7384179c5f1ac1d57d0e2562752dbf424646827caae534dee37913"
+     "seal": "2710fb27f55ffa7c66951bdab3d93afab859f209014502449b8f20bc8aa1fabc"
     },
     {
      "by": "tools/tick.py photonics",
      "claim": "[a lithium-niobate modulator, SEALED] lambda 1550 nm, gap 10 um, n = 2.2, r33 = 30.8 pm/V, electrode 20 mm: V_pi = lambda d / (n^3 r L) = 2.36 V (sealed through photonics.PHOT_VERIFY) - the voltage that shifts the phase by pi, the number every data link is engineered around.",
      "kind": "instance",
-     "seal": "36b53d031fe9effc1e8241c8077eb7eeec92c9b9757242b70680727582645026"
+     "seal": "30dc3c659ee91ec72309b893d3335f4c1039ac5c37e4a5bea74454c211af35ba"
     },
     {
      "by": "tools/tick.py photonics",
      "claim": "[second harmonic, SEALED] 1 W of fundamental makes 10 mW of second harmonic; 2 W makes 40 mW (sealed through photonics.PHOT_VERIFY): P_2w scales as P_w squared, because two photons become one.",
      "kind": "instance",
-     "seal": "eaef5f7f0c574cb2dce93fb29b620f8760ddddf39401e4b07d04fdeea182c36a"
+     "seal": "db67b0dab1bd701888e3334e49e72fddd945d638317f19a4dd287f73ab56bdc1"
     },
     {
      "by": "tools/tick.py photonics",
      "claim": "[a laser above threshold, SEALED] I_th = 15 mA, slope 0.9 W/A, driven at 50 mA: P = 0.9 x 0.035 = 31.5 mW (sealed through photonics.PHOT_VERIFY). Above threshold the output is linear in the current past it.",
      "kind": "instance",
-     "seal": "619b37a449a3bdd4469c906961bbecba65da1bdb94d0df888d2ae81c4efe7a86"
+     "seal": "3d382d0a117deaffa50963b5186a2d87d57093e60e89392dcd865781c83bfd0d"
     },
     {
      "by": "tools/tick.py photonics",
      "claim": "[and below, SEALED DARK] Driven at 10 mA, under threshold: P = 0 (sealed through photonics.PHOT_VERIFY, sealed at zero). Below threshold gain does not beat loss and the device is an LED's faint glow at best, not a laser - the engine seals the dark as dark.",
      "kind": "instance",
-     "seal": "7590da04c695ab0405ccc7a44eae8e65732b174c6e6096f1090fe9d4bb5f25c6"
+     "seal": "db0ef45bfc69be5e38ed237a482c3a38336a3246d999d7794bcdc61378a0b209"
     },
     {
      "by": "tools/tick.py photonics",
      "claim": "[a grating, SEALED] Period 3 um, first order, 1550 nm: d sin theta = m lambda gives theta = 31.11 deg (sealed through photonics.PHOT_VERIFY).",
      "kind": "instance",
-     "seal": "3f6596cd6601e26b9dfda2073928550328c6fb7af2db68981ecddddf77375240"
+     "seal": "f7378d4a4d02967c729afe4ab63e62ca9cb9c3b965b3f31302f17c0432e18830"
     },
     {
      "by": "tools/tick.py photonics",
      "claim": "[Beer-Lambert, SEALED] alpha = 200/m over 1 mm: I = I0 e^(-0.2) = 0.8187 (sealed through photonics.PHOT_VERIFY). Absorption is exponential in the path; gain is the same law with alpha negative.",
      "kind": "instance",
-     "seal": "0100b8b555da329389a774da98317d04805de9a9e4c9a12963b4e9732a716e8a"
+     "seal": "b247b05725bf7e58cd17385e956bba0b254d09f5d55e84636d6ead9b64431d5a"
     },
     {
      "by": "tools/tick.py photonics",
      "claim": "[a green photon, SEALED] 500 nm carries E = h c / lambda = 2.480 eV (sealed through photonics.PHOT_VERIFY, through h). The energy that decides whether a photon can lift an electron across a gap - 2.48 eV is above silicon's 1.12, so silicon absorbs green and a solar cell works.",
      "kind": "instance",
-     "seal": "214f80085a8da5333e00c8d2069feffc0e795864b931b7c660a6029621abaa62"
+     "seal": "35016db20446f20448475da2b53573d5efe987e83175dc1a4d84ee535f7b1c8d"
     },
     {
      "by": "tools/tick.py photonics",
      "claim": "[the Compton wavelength, SEALED] lambda_C = h / (m_e c) = 2.4263e-12 m (sealed through photonics.PHOT_VERIFY) = 2 pi alpha a_0 - the electron's length scale, through the fine-structure constant.",
      "kind": "instance",
-     "seal": "fb237f16dfdc83152d20ee06afb08e0a294cc2cd97780dc835af51ad39a50666"
+     "seal": "5bf3143ac76bf34c107ed4a02f6361e310d3574925dc2555ae4c2d78677be9c0"
     },
     {
      "by": "tools/tick.py photonics",
      "claim": "[the 90-degree shift, SEALED] A photon scattered at 90 deg lengthens by exactly lambda_C (sealed through photonics.PHOT_VERIFY): d lambda = lambda_C (1 - cos theta), and cos 90 = 0.",
      "kind": "instance",
-     "seal": "b36b5e962d29b0364ab18aefcbb0900a7eccfee01501b5c3f4841554770e1cde"
+     "seal": "40937deac06beda4a42e21196419da896729a038fd61d4849ba99cf40658abf6"
     },
     {
      "by": "tools/tick.py photonics",
      "claim": "[backscatter, SEALED] At 180 deg the shift is 2 lambda_C = 4.8526e-12 m (sealed through photonics.PHOT_VERIFY) - the maximum. Compton's 1923 measurement of this shift is where light's particle momentum became fact.",
      "kind": "instance",
-     "seal": "0475f80a4d5c7f33d6939a61df44f905bd927d81e0e096d0b920f45adf6eaf2b"
+     "seal": "4c5d5caa2cfdb16057ce1bd59ee4287ae8c6fcaa3bfe066533556e721d5a6a1b"
     },
     {
      "by": "tools/tick.py photonics",

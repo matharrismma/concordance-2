@@ -212,14 +212,12 @@ def _substance() -> Dict[str, Any]:
 
 def _coverage() -> Dict[str, Any]:
     """The last verify-coverage measurement (tools/coverage_meter.py writes data/coverage.json) — the live
-    needle for the Verifiers: subject breadth, benchmarked domains, and unit-test depth. The real number,
-    not the curated '~52%' estimate."""
+    needle for the Verifiers: subject breadth and benchmarked domains."""
     import json
     p = _data_dir() / "coverage.json"
     try:
         d = json.loads(p.read_text(encoding="utf-8"))
         return {"domains": d.get("domains"), "benchmarked": d.get("benchmarked"),
-                "unit_tested": d.get("unit_tested"), "unit_tested_ratio": d.get("unit_tested_ratio"),
                 "measured_at": d.get("measured_at")}
     except (OSError, ValueError):
         return {"pending": True, "detail": "run tools/coverage_meter.py (timer) to populate data/coverage.json"}

@@ -92,7 +92,7 @@ def get_thesaurus(req):
     w = (req.query.get("q") or req.query.get("word") or "").strip()
     if not w:
         return err(400, "q required")
-    from ... import thesaurus as _th
+    from concordance_core import thesaurus as _th
     syn, broader_terms = _th.synonyms(w), _th.broader(w)
     return ok({"word": w, "synonyms": syn, "broader": broader_terms,
                "count": len(syn) + len(broader_terms),

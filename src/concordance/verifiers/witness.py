@@ -51,7 +51,7 @@ must not exist.
 from __future__ import annotations
 from typing import Any, Dict, List
 
-from .base import VerifierResult, na, confirm, mismatch, error
+from concordance_core.verifiers.base import VerifierResult, na, confirm, mismatch, error
 
 
 REQUIRED_GATES = ("RED", "FLOOR", "WAY", "BROTHERS", "GOD")

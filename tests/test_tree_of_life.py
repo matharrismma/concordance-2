@@ -52,7 +52,7 @@ def test_the_seed_merges_idempotently(monkeypatch):
 
 def test_the_genetic_code_checks_are_sound():
     # the facts the genomics stick seals are 0-FP in the live verifiers
-    from concordance.verifiers import genetics as G, biology as B
+    from concordance_core.verifiers import genetics as G, biology as B
     assert G.run({"GENETICS_VERIFY": {"codon": "ATG", "claimed_amino_acid": "M"}})[0].status == "CONFIRMED"
     assert G.run({"GENETICS_VERIFY": {"codon": "ATG", "claimed_amino_acid": "W"}})[0].status == "MISMATCH"   # caught
     assert G.run({"GENETICS_VERIFY": {"sequence": "ATGGCCTAA", "claimed_protein": "MA*"}})[0].status == "CONFIRMED"

@@ -2,14 +2,14 @@
  "entry": "history_chronology",
  "rc": 0,
  "seals": {
-  "1662be1b443092af348e70bad16c481155693baa2b9eb1949e607c589b2ba054": {
+  "016cc44a7bcbff6911846c3b6bbc7d91f654942dec53c4ca3a603c0c894e0a99": {
    "axis": "history_chronology",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "367d27a94676fd7eb887af1ae2501755a4e62253ae395723cd28f5c72d417813": {
+  "1662be1b443092af348e70bad16c481155693baa2b9eb1949e607c589b2ba054": {
    "axis": "history_chronology",
    "overall": "PASS",
    "verifiers": [
@@ -37,6 +37,13 @@
     "x"
    ]
   },
+  "75c541513b5bb6f1a41b3647838091010aa1a0b6584bc4799d3b42e970eb6aa4": {
+   "axis": "history_chronology",
+   "overall": "PASS",
+   "verifiers": [
+    "x"
+   ]
+  },
   "7764f5532ef0579eb8ba4763ea93387432ca227513e7745faf59da7120f9a720": {
    "axis": "history_chronology",
    "overall": "PASS",
@@ -44,28 +51,28 @@
     "x"
    ]
   },
-  "895d228c371b81dceec39f07fe79ae43b64417948f0108838afd58ed190d6100": {
+  "8fd183a169a55101c16161459eab2ba6c8437d2315f41c37c09bff3bc641a8a8": {
    "axis": "history_chronology",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "9312679d4df04d54a3b0b01d2b324367447b4d91fbefcdf101a122cd9681a1b8": {
+  "985121adc10065b17febf1175a4788a64e1ce172faab68e5fc0f8ec7d67a8bb7": {
    "axis": "history_chronology",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "aaceb8c9e51f772da505bb3e7b0a7579771313738525c681f05359d146da6dc6": {
+  "9d2882157fee515f5d7be4445b501a344a81a0358ca56160e493f45e113ec97b": {
    "axis": "history_chronology",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "ade84c804d0e64dcee1f4ad45fa26330d5b9e860fe6ade940c554cd0a420c949": {
+  "a7deba0dbd17095b3771de536b0f2b360a76253a9d83a314ed9bc34c580af2c4": {
    "axis": "history_chronology",
    "overall": "PASS",
    "verifiers": [
@@ -73,13 +80,6 @@
    ]
   },
   "eb36a31920a96196f2ef79208a51c42f6436d1cd883afb3743542717bb29a095": {
-   "axis": "history_chronology",
-   "overall": "PASS",
-   "verifiers": [
-    "x"
-   ]
-  },
-  "eef1ae5a61a3ff670c404c633d221820e005e684676bf0e1f460e0cad80af8bf": {
    "axis": "history_chronology",
    "overall": "PASS",
    "verifiers": [
@@ -110,37 +110,37 @@
      "by": "tools/tick.py history_chronology",
      "claim": "[within an era, SEALED] From Rome's traditional founding, 753 BC, to the republic, 509 BC, is 244 years (sealed through history_chronology.HIST_VERIFY): both dates in one era, signed subtraction is exact.",
      "kind": "instance",
-     "seal": "9312679d4df04d54a3b0b01d2b324367447b4d91fbefcdf101a122cd9681a1b8"
+     "seal": "8fd183a169a55101c16161459eab2ba6c8437d2315f41c37c09bff3bc641a8a8"
     },
     {
      "by": "tools/tick.py history_chronology",
      "claim": "[Hastings to Columbus, SEALED] 1066 to 1492 is 426 years (sealed through history_chronology.HIST_VERIFY).",
      "kind": "instance",
-     "seal": "367d27a94676fd7eb887af1ae2501755a4e62253ae395723cd28f5c72d417813"
+     "seal": "75c541513b5bb6f1a41b3647838091010aa1a0b6584bc4799d3b42e970eb6aa4"
     },
     {
      "by": "tools/tick.py history_chronology",
      "claim": "[the bicentennial, SEALED] 1776 to 1976 is 200 years (sealed through history_chronology.HIST_VERIFY) - judged exactly, so 199 and 201 would both be refused. A count of years is an integer claim.",
      "kind": "instance",
-     "seal": "aaceb8c9e51f772da505bb3e7b0a7579771313738525c681f05359d146da6dc6"
+     "seal": "9d2882157fee515f5d7be4445b501a344a81a0358ca56160e493f45e113ec97b"
     },
     {
      "by": "tools/tick.py history_chronology",
      "claim": "[across the boundary, SEALED] From Caesar's death, 44 BC, to the fall of Constantinople, AD 1453, is 44 + 1453 - 1 = 1496 years (sealed through history_chronology.HIST_VERIFY) - not 1497. The missing year is the missing year zero.",
      "kind": "instance",
-     "seal": "895d228c371b81dceec39f07fe79ae43b64417948f0108838afd58ed190d6100"
+     "seal": "a7deba0dbd17095b3771de536b0f2b360a76253a9d83a314ed9bc34c580af2c4"
     },
     {
      "by": "tools/tick.py history_chronology",
      "claim": "[the rule itself, SEALED] 1 BC to AD 1 is ONE year (sealed through history_chronology.HIST_VERIFY): the year before the era and the first year of it are adjacent. Any span that crosses the boundary is one less than the sum.",
      "kind": "instance",
-     "seal": "ade84c804d0e64dcee1f4ad45fa26330d5b9e860fe6ade940c554cd0a420c949"
+     "seal": "985121adc10065b17febf1175a4788a64e1ce172faab68e5fc0f8ec7d67a8bb7"
     },
     {
      "by": "tools/tick.py history_chronology",
      "claim": "[Rome founded to Rome fallen, SEALED] 753 BC to AD 476 is 1228 years (sealed through history_chronology.HIST_VERIFY): the Western empire's span as the textbooks give it.",
      "kind": "instance",
-     "seal": "eef1ae5a61a3ff670c404c633d221820e005e684676bf0e1f460e0cad80af8bf"
+     "seal": "016cc44a7bcbff6911846c3b6bbc7d91f654942dec53c4ca3a603c0c894e0a99"
     },
     {
      "by": "tools/tick.py history_chronology",

@@ -2,7 +2,7 @@
  "entry": "labor",
  "rc": 0,
  "seals": {
-  "2f25e814ea88b618518583add8008d7dd8555552ce965aca7415199498fd54c8": {
+  "3e06bd75999856dd2b950261a3a71290a2b586b0fadffedabe646d99093c73f5": {
    "axis": "labor",
    "overall": "PASS",
    "verifiers": [
@@ -16,21 +16,28 @@
     "x"
    ]
   },
-  "52817510f34cb4d99bbf0b1157a56461713306291b2da62470ab78133f691160": {
+  "67a62244b30f0c4a81af4709312805d3431a131db800e6af62f4b59c08618def": {
    "axis": "labor",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "6ec2d7a6ca82b61469db116cbb9758c52f9850a432e114e040b12d6cc8ec23ba": {
+  "73770d24ecfaea9cd3e90bbc2e32911f5986fc060db10b8c0f240e74c3623731": {
    "axis": "labor",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "8e55a880207dbfe5859f77fcb11d2f8787454187d17bdef86b3301503b76c6d7": {
+  "762eb19637ffa5daadfc0488f748dab2ee02cd4c9c062dd3ab8b5fb77cea9ad3": {
+   "axis": "labor",
+   "overall": "PASS",
+   "verifiers": [
+    "x"
+   ]
+  },
+  "798a41bdebd7ef9ab54aa76ccde8e35add1e040a1aeb2a05d0781bb7d76a99d0": {
    "axis": "labor",
    "overall": "PASS",
    "verifiers": [
@@ -44,14 +51,7 @@
     "x"
    ]
   },
-  "d43a6dd7479f05acff5f01357dcdc1a21f085f318c61c00ff3c53d1a2d7f14d6": {
-   "axis": "labor",
-   "overall": "PASS",
-   "verifiers": [
-    "x"
-   ]
-  },
-  "e0e777f4e5c4e9c9a70e98ba6def0caa9a20fa61ac53a958bf83334f7cfab633": {
+  "fb982276f9caa59fcb2b92d6e5d506baab893fb397365e2f5ae82e547bae4fb9": {
    "axis": "labor",
    "overall": "PASS",
    "verifiers": [
@@ -74,37 +74,37 @@
      "by": "tools/tick.py labor",
      "claim": "[gross pay, SEALED] $18.50 x 45 h = $832.50 (sealed through labor.LABOR_VERIFY) - the straight product, before the statute touches it.",
      "kind": "instance",
-     "seal": "8e55a880207dbfe5859f77fcb11d2f8787454187d17bdef86b3301503b76c6d7"
+     "seal": "762eb19637ffa5daadfc0488f748dab2ee02cd4c9c062dd3ab8b5fb77cea9ad3"
     },
     {
      "by": "tools/tick.py labor",
      "claim": "[the FLSA week, SEALED] 40 h at $18.50 plus 5 h at 1.5 x $18.50: $740.00 + $138.75 = $878.75 (sealed through labor.LABOR_VERIFY; 29 U.S.C. 207). The forty-first hour costs the employer half again as much - the premium is the law's lever against the long week.",
      "kind": "instance",
-     "seal": "6ec2d7a6ca82b61469db116cbb9758c52f9850a432e114e040b12d6cc8ec23ba"
+     "seal": "67a62244b30f0c4a81af4709312805d3431a131db800e6af62f4b59c08618def"
     },
     {
      "by": "tools/tick.py labor",
      "claim": "[the premium alone, SEALED] Ten overtime hours at $10 pay $150 (sealed through labor.LABOR_VERIFY): 1.5 x 10 x 10.",
      "kind": "instance",
-     "seal": "52817510f34cb4d99bbf0b1157a56461713306291b2da62470ab78133f691160"
+     "seal": "3e06bd75999856dd2b950261a3a71290a2b586b0fadffedabe646d99093c73f5"
     },
     {
      "by": "tools/tick.py labor",
      "claim": "[salary to hourly, SEALED] $52,000 a year is $25.00 an hour (sealed through labor.LABOR_VERIFY): 52 weeks x 40 hours = 2080.",
      "kind": "instance",
-     "seal": "d43a6dd7479f05acff5f01357dcdc1a21f085f318c61c00ff3c53d1a2d7f14d6"
+     "seal": "798a41bdebd7ef9ab54aa76ccde8e35add1e040a1aeb2a05d0781bb7d76a99d0"
     },
     {
      "by": "tools/tick.py labor",
      "claim": "[hourly to salary, SEALED] $20 an hour is $41,600 a year (sealed through labor.LABOR_VERIFY): the same 2080, the mirror direction.",
      "kind": "instance",
-     "seal": "e0e777f4e5c4e9c9a70e98ba6def0caa9a20fa61ac53a958bf83334f7cfab633"
+     "seal": "73770d24ecfaea9cd3e90bbc2e32911f5986fc060db10b8c0f240e74c3623731"
     },
     {
      "by": "tools/tick.py labor",
      "claim": "[take-home at a flat rate, SEALED] $1000 gross at a 28 percent total rate leaves $720 (sealed through labor.LABOR_VERIFY). A flat rate is a model of withholding; real brackets are the tax code's, declined here.",
      "kind": "instance",
-     "seal": "2f25e814ea88b618518583add8008d7dd8555552ce965aca7415199498fd54c8"
+     "seal": "fb982276f9caa59fcb2b92d6e5d506baab893fb397365e2f5ae82e547bae4fb9"
     },
     {
      "by": "tools/tick.py labor",

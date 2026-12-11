@@ -2,7 +2,7 @@
 that normalize to the same form match; different words do not. Empty input NOT_APPLICABLE.
 (Strong's-backed checks need the lexicon and are exercised with corpus data.)"""
 from __future__ import annotations
-from concordance.verifiers import linguistics as LN
+from concordance_core.verifiers import linguistics as LN
 
 
 def test_transliteration_normalized_match():
@@ -28,7 +28,7 @@ def test_semantic_relations_report_wordnet_cited():
     come from the held WordNet thesaurus, cited; antonymy is not held and declines; an unheld
     relation is a MISMATCH, never a false confirm."""
     import pytest
-    from concordance import thesaurus as TH
+    from concordance_core import thesaurus as TH
     if not TH.available():
         pytest.skip("thesaurus.db not present")
     assert LN.verify_semantic_relation("car", "automobile", "synonym").status == "CONFIRMED"

@@ -53,8 +53,10 @@ import json
 import os
 import sys
 
+import concordance_core.verifiers
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FLEET = os.path.join(ROOT, "src", "concordance", "verifiers")
+FLEET = os.path.dirname(os.path.abspath(concordance_core.verifiers.__file__))
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")

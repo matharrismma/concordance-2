@@ -49,7 +49,7 @@ def _card(cid, title, body, shelf, domain, bands, subject=""):
 
 
 def _elements():
-    from concordance.verifiers import periodic_table as pt
+    from concordance_core.verifiers import periodic_table as pt
     out = []
     for z, sym, name, mass in pt._ELEMENTS:
         title = f"{name.capitalize()} ({sym}) — element {z}"
@@ -62,7 +62,7 @@ def _elements():
 
 
 def _constants():
-    from concordance.verifiers import physical_constants as pc
+    from concordance_core.verifiers import physical_constants as pc
     out = []
     for key, d in pc._CONSTANTS.items():
         name = key.replace("_", " ")
@@ -79,7 +79,7 @@ def _constants():
 def _crops():
     """Each crop, with the soil-pH range and botanical family the agriculture verifier holds.
     Source: Cooperative Extension soil-pH crop guides + basic taxonomy (public domain)."""
-    from concordance.verifiers import agriculture as ag
+    from concordance_core.verifiers import agriculture as ag
     ph, fam = ag._CROP_PH, ag._CROP_FAMILY
     names = sorted(set(ph) | set(fam))
     out = []
@@ -105,7 +105,7 @@ def _nutrients():
     """Each nutrient, with its Recommended Dietary Allowance across life stages.
     Source: the nutrition verifier's RDA table (USDA/NIH Dietary Reference Intakes)."""
     import re as _re
-    from concordance.verifiers import nutrition as nu
+    from concordance_core.verifiers import nutrition as nu
 
     def _stage(s):                                  # "adult_female_19_50" -> "adult female 19–50"
         s = _re.sub(r"_(\d+)_(\d+)", r" \1–\2", s)

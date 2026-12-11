@@ -23,7 +23,7 @@
     "x"
    ]
   },
-  "81aa46e3d0d08a74ea1b5be733a0570e42e521ab6acf9ad12b71c799d98ddcb1": {
+  "7ab71217d48a336309b03f21e32d74efc3be2d3b7510cd7825766e789a61fbea": {
    "axis": "law",
    "overall": "PASS",
    "verifiers": [
@@ -67,7 +67,7 @@
      "by": "tools/tick.py law",
      "claim": "[FLSA overtime] 48 hours at $20 regular: 8 hours over 40, paid at time-and-a-half, is 8 x 20 x 1.5 = $240 overtime (sealed). The arithmetic of the Fair Labor Standards Act.",
      "kind": "instance",
-     "seal": "81aa46e3d0d08a74ea1b5be733a0570e42e521ab6acf9ad12b71c799d98ddcb1"
+     "seal": "7ab71217d48a336309b03f21e32d74efc3be2d3b7510cd7825766e789a61fbea"
     },
     {
      "by": "tools/tick.py law",

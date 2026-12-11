@@ -17,7 +17,7 @@ This derives a golden PAIR for every domain without hand-authoring 64 packets:
      domain is reported loudly — this is the property the whole product rests on.
   4. Write the proven pairs to data/domain_goldens.json.
 
-The pairs then serve twice: `tests/test_domain_goldens.py` gates them, and
+The pairs then serve twice: `tests/test_domain_goldens.py` in Concordance-V3 gates them, and
 `tools/card_domain_cores.py` mints a substance card per domain from the same worked run
 (GAPS.md G1/G2 — the empty shelves get real content, not stubs).
 
@@ -115,7 +115,7 @@ def _confirmed(results) -> bool:
 
 
 def derive():
-    from concordance import verifiers
+    from concordance_core import verifiers
     # VERIFIERS maps MANY aliases to one module ("geology" and "earth_science" both reach
     # verifiers/geology.py). The canonical name is the module's own basename — that is what a
     # reader searches and what the shelf must be called; picking whichever alias sorted first
@@ -130,9 +130,6 @@ def derive():
         if path in seen:
             continue
         seen.add(path)
-        f = ROOT / "src" / (path.replace(".", "/") + ".py")
-        if not f.exists():
-            continue
         mod = verifiers._get_module(domain)
         if mod is None:
             continue
@@ -140,7 +137,7 @@ def derive():
         if isinstance(exempt_reason, str) and exempt_reason:
             exempt.append((domain, exempt_reason))     # intentionally outside the claim-golden model
             continue
-        src = f.read_text(encoding="utf-8")
+        src = Path(mod.__file__).read_text(encoding="utf-8")
         # A verifier may declare an explicit, verified golden as module constants (real Python, so
         # expressions like 1/250 work and there is no docstring-parsing fragility). Preferred; the
         # docstring remains the fallback spec so nothing regresses.

@@ -283,7 +283,7 @@ def test_a_file_absent_at_the_start_is_followed_from_offset_zero(keeping, monkey
     assert set(_cards_entry()) == {"count", "means"}
 
 
-# ── (6) no corpus, no build; no cell ────────────────────────────────────────────────────────────────────────────
+# ── (6) no corpus, no build ────────────────────────────────────────────────────────────────────────────────────
 
 def test_a_poll_with_no_corpus_loaded_builds_none_and_adds_nothing(keeping, monkeypatch):
     _seed(keeping)
@@ -295,10 +295,6 @@ def test_a_poll_with_no_corpus_loaded_builds_none_and_adds_nothing(keeping, monk
     _boot(monkeypatch, False)                                # the load takes that line
     count = corpus.card_count()
     _append(rc, _receipt("6 + 6 = 12"))
-    with monkeypatch.context() as m:
-        m.setattr(corpus._cells, "in_a_cell", lambda: True)
-        assert corpus.poll_followed() == 0                   # never in a cell
-    assert corpus.card_count() == count
     assert corpus.poll_followed() == 1 and corpus.card_count() == count + 1
 
 

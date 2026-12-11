@@ -30,7 +30,7 @@
     "genetic_code_sense_codons_sixty_four_minus_three_stops"
    ]
   },
-  "af297e25ecf9eb55a95900bcdcc1bb532d400b6eabc7ec93da13b97cfca8be28": {
+  "9d0a0831eb3882b657e81ebbafb19c8c5d5bb0893e112e96bdf2ca12f2e4e4c9": {
    "axis": "biology",
    "overall": "PASS",
    "verifiers": [
@@ -87,7 +87,7 @@
      "by": "tools/tick.py genomics",
      "claim": "[Hardy-Weinberg, verified] With allele frequencies p = 0.6, q = 0.4, the genotype frequencies are p^2 + 2pq + q^2 = 0.36 + 0.48 + 0.16 = 1 (sealed), so in a population of 1000 the counts 360 : 480 : 160 are in equilibrium - run through the biology verifier (chi-square = 0, sealed). The law that says a population not evolving keeps its allele frequencies.",
      "kind": "instance",
-     "seal": "af297e25ecf9eb55a95900bcdcc1bb532d400b6eabc7ec93da13b97cfca8be28"
+     "seal": "9d0a0831eb3882b657e81ebbafb19c8c5d5bb0893e112e96bdf2ca12f2e4e4c9"
     },
     {
      "by": "tools/tick.py genomics",

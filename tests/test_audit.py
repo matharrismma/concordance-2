@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from concordance import audit as A  # noqa: E402
 from concordance.config import EngineConfig  # noqa: E402
+from concordance_core.audit import MAX_CLAIMS  # noqa: E402
 
 CFG = EngineConfig("secular")
 
@@ -83,7 +84,7 @@ def test_dedup_and_cap():
     doc = "1 + 1 = 2. " * 5
     assert len(A.extract(doc)) == 1  # identical claims collapse
     many = " ".join(f"{i} + {i} = {2 * i}." for i in range(1, 60))
-    assert len(A.extract(many)) == A.MAX_CLAIMS  # the cap holds
+    assert len(A.extract(many)) == MAX_CLAIMS  # the cap holds
 
 
 def test_every_result_quotes_its_source():

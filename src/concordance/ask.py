@@ -1074,13 +1074,13 @@ def _wt_syllables(w):
 
 
 def _wt_synonym(w):
-    from . import thesaurus as _t
+    from concordance_core import thesaurus as _t
     return _t.synonyms(w, limit=8) or []
 
 
 def _wt_etymology(w):
-    from .verifiers import wordcraft as _wc
-    return _wc.etymology_of(w) or []
+    from . import core_library
+    return core_library.etymology_of(w)
 
 
 def _wt_syl_msg(w, syl):
@@ -1482,7 +1482,7 @@ def classify(text: str) -> str:
         return "scripture"
     if _looks_math(text or "") or _primality_claim(text or "") is not None:
         return "verify"
-    from . import compute as _compute            # arithmetic, %, roots, unit + temperature conversion
+    from concordance_core import compute as _compute            # arithmetic, %, roots, unit + temperature conversion
     if _compute.answer(text or "") is not None:
         return "compute"
     from . import dates as _dates                # "when did X happen" for major, verified events
@@ -2120,7 +2120,7 @@ def _answer_compute(a: _Asking) -> Optional[Dict[str, Any]]:
     # conversion. Computed deterministically, never generated; declines if it cannot be exact.
     # A sealable response seals ITSELF: the exact statement is minted into a re-checkable
     # receipt (same machinery as /verify), so a number speaks the project's one language.
-    from . import compute as _compute
+    from concordance_core import compute as _compute
     ans = _compute.answer(a.text)
     if ans:
         from .receipts import attach

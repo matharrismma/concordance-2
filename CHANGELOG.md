@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-11
+
+- One checker. Every claim this engine checks is worked out by concordance-core (Concordance-V3), and the second copy of
+  the checks is gone from here, 48,000 lines with its tests. Two copies had to be mended twice, and they had begun to
+  differ: this one still read a claimed greatest common divisor of 6.9 as 6. The library, the doors, the receipts and the
+  three witness checks stay. `concordance-core` is required now, at the one commit `pyproject.toml` pins, so moving the pin is a
+  change like any other. The side-by-side test retires with the engine it compared, and so does the routing check on pull
+  requests: both repositories pin the same questions. `tests/test_one_checker.py`.
+  Every stick keeps its marks and its verdicts. 144 seals on 28 of the 203 sticks get a new address the next time they are
+  minted, since the sentence a record gives as its reason is the core's; the ones already kept still open and still hold.
+
+- A wrong name is answered with the right ones. Of 876 checks on the live MCP door, 392 ended with no verdict, most of
+  them because the caller had to guess what to call things: 57 read SYSTEM_ERROR, as if the failure were ours, for a math
+  mode that does not exist, and others were told only that nothing had been checked. Both doors answer SCHEMA_ERROR now,
+  with the names to use, and nothing is sealed. A settled claim is never withheld for a name. `find_verifier` gives the
+  names each candidate reads (`packets`), and the call record counts these apart (`"gap": "names"`).
+
+- A verdict of PARTIAL from a worked chain is sealed as unjudged, with the step it stopped at; the table had no line for
+  it, and the default is a rejection.
+
 ## 2026-12-10
 
 A review of both public sites and of what shipped since 2026-12-08, for gaps and errors.

@@ -178,7 +178,7 @@ def _finish(base: Dict[str, Any], trail: List[Dict[str, Any]], verdict: str, hal
 # ── the live specialists (defaults) ────────────────────────────────────────────────────────────────
 
 def _default_scan(text: str) -> Dict[str, Any]:
-    from . import constraints
+    from concordance_core import constraints
     return constraints.scan(text)
 
 

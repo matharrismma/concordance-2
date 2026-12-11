@@ -76,18 +76,19 @@ can shape a structured claim.
   count can neither go stale nor be misread. Read this rather than trusting any number written in
   prose — including the round numbers below.
 - `POST /verify` — verify a claim across **dozens of domains** (call `capabilities` for the live list), not just math.
-  MATH form: `{"mode":"equality|inequality|derivative|integral|limit|solve","params":{...}}`.
+  MATH form: `{"mode":"equality|inequality|numeric|calc_chain|derivative|integral|limit|solve|system|polynomial|number_theory","params":{...}}`.
   DOMAIN form: `{"steps":[{"id":"a","domain":"physics","spec":{"PHYS_VERIFY":{"mass_kg":10.0,
   "acceleration_m_per_s2":9.8,"claimed_force_N":98.0}}}]}` — domains include physics, medicine,
   finance, chemistry, law, statistics, nutrition, cryptography, geometry, astronomy, energy,
   networking, music_theory, ... Each domain reads its own artifact key (e.g. `MED_VERIFY`,
-  `FIN_VERIFY`); the MCP `verify` tool description documents the shape.
-  Returns `{verdict: HOLDS|BROKEN|INCOMPLETE|SYSTEM_ERROR, trail, seal:{content_hash, cite_url}}`.
+  `FIN_VERIFY`); `GET /find_verifier?q=...` names the domain, its key and the fields it reads (`packets`).
+  Returns `{verdict: HOLDS|PARTIAL|BROKEN|INCOMPLETE|SYSTEM_ERROR|SCHEMA_ERROR, trail, seal:{content_hash, cite_url}}`.
   **`SYSTEM_ERROR` is ours, not yours.** `BROKEN` means we checked and the claim does not hold;
   `SYSTEM_ERROR` means OUR verifier could not run at all, and says nothing about whether the claim
   is true. Do not report it to a user as a refutation, and do not retry it as though the claim were
   at fault — it carries a `means` line and an `error_at` naming the step we failed on. `INCOMPLETE`
-  means no verifier applied (`gap_at`). Only `BROKEN` is a finding about the caller.
+  means no verifier applied (`gap_at`). `SCHEMA_ERROR` means a name in the request is not one the check reads: nothing was
+  checked, and `problems` gives the names to use. Only `BROKEN` is a finding about the caller.
   A public benchmark holds **0 false-positives across its published cases**, every build (e.g.
   `x/x = 1` is caught — undefined at x=0 — not sealed). That bound is the benchmark's; it is not a
   claim that the engine cannot err outside it — when it does, we fix it and re-run. Tolerances are

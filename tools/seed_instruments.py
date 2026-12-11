@@ -36,10 +36,12 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Set
 
+import concordance_core.verifiers
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 DATA = Path(os.environ.get("CONCORDANCE_DATA_DIR", str(ROOT / "data")))
-VERIFIERS = ROOT / "src" / "concordance" / "verifiers"
+VERIFIERS = Path(concordance_core.verifiers.__file__).parent
 
 FLOOR = "card_floor_the_instruments"
 SPINE = "card_spine_instruments"
@@ -109,24 +111,28 @@ SERVICE = [
 ]
 
 
+# what every verifier is written with: no law and no measure, so no joint between two of them
+PLUMBING = {"base", "_integer"}
+
+
 def _extract_graph() -> Dict[str, List[str]]:
-    """The real import edges among the verifier modules: {module: [modules it imports]}, excluding `base`.
+    """The real import edges among the verifier modules: {module: [modules it imports]}, PLUMBING left out.
     `A: [B]` means A imports B, i.e. A builds_on B. Read from the files, so it is the code's own graph."""
     edges: Dict[str, List[str]] = {}
     for p in sorted(VERIFIERS.glob("*.py")):
         b = p.stem
-        if b in ("__init__",):
+        if b in {"__init__"} | PLUMBING:
             continue
         txt = p.read_text(encoding="utf-8", errors="replace")
         deps: Set[str] = set()
         for m in re.finditer(r"from \. import ([a-zA-Z0-9_, ]+)", txt):
             for d in m.group(1).split(","):
                 d = d.strip().split(" as ")[0].strip()
-                if d and d != "base":
+                if d and d not in PLUMBING:
                     deps.add(d)
         for m in re.finditer(r"from \.([a-zA-Z0-9_]+) import", txt):
             d = m.group(1)
-            if d and d != "base":
+            if d and d not in PLUMBING:
                 deps.add(d)
         if deps:
             edges[b] = sorted(deps)
@@ -134,7 +140,7 @@ def _extract_graph() -> Dict[str, List[str]]:
 
 
 def _all_modules() -> List[str]:
-    return sorted(p.stem for p in VERIFIERS.glob("*.py") if p.stem not in ("__init__",))
+    return sorted(p.stem for p in VERIFIERS.glob("*.py") if p.stem not in {"__init__", "_integer"})
 
 
 GRAPH = _extract_graph()
@@ -151,7 +157,7 @@ def _title(mod: str) -> str:
 def instr_card(mod: str) -> dict:
     deps = GRAPH.get(mod, [])
     served = [q for m, q, _ in SERVICE if m == mod]
-    body = f"The {_title(mod)} verifier (src/concordance/verifiers/{mod}.py)."
+    body = f"The {_title(mod)} verifier (concordance_core/verifiers/{mod}.py)."
     if deps:
         body += " Builds on: " + ", ".join(_title(d) for d in deps) + "."
     else:
@@ -161,7 +167,7 @@ def instr_card(mod: str) -> dict:
     body += " Found from the code's own imports, never invented; the module keeps the logic, this card is a pointer."
     return {
         "id": f"card_instr_{mod.strip('_')}", "kind": "reference", "title": _title(mod)[:180], "body": body,
-        "source": {"label": f"verifier: {mod}", "url": "", "ref": f"src/concordance/verifiers/{mod}.py",
+        "source": {"label": f"verifier: {mod}", "url": "", "ref": f"concordance_core/verifiers/{mod}.py",
                    "domain": "mathematics", "authority_tier": "engine_derived"},
         "shelf": "codex", "box": "instrument", "bands": ["instrument", "verifier", "one map", mod.strip("_")],
         "subject": _title(mod),

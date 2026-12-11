@@ -77,7 +77,8 @@ PYTHONPATH=src python -m concordance mcp                         # the MCP serve
 
 | path | what |
 |---|---|
-| `src/concordance/verifiers/` | the deterministic checks — the 0-false-positive heart |
+| concordance-core | the deterministic checks — the 0-false-positive heart. Its own repository (github.com/matharrismma/Concordance-V3), installed at the commit `pyproject.toml` pins; a change to a check is made there, and the pin moved here |
+| `src/concordance/verifiers/` | the register, and the three checks that are this engine's own (Scripture, doctrine, testimony) |
 | `src/concordance/mcp/` | the MCP server: the five doors (CHECK · FIND · WALK · KEEP · WORD) |
 | `src/concordance/` | the engine — audit/verify, routing, the keeping, seals, the composition layer |
 | `site/` | the faces (the Console and the surfaces), static-first |

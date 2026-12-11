@@ -39,7 +39,7 @@ if hasattr(sys.stdout, "reconfigure"):          # Windows console, non-ASCII in 
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 from concordance import corpus                                    # noqa: E402
-from concordance.verifiers import retrieval as R                  # noqa: E402
+from concordance_core.verifiers import retrieval as R                  # noqa: E402
 
 
 # Queries a real person actually arrives with. Deliberately NOT phrased to match card titles --

@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import seed_indo_european as IE  # noqa: E402
 from concordance import chains, corpus  # noqa: E402
-from concordance.verifiers import sound_law as SL  # noqa: E402
+from concordance_core.verifiers import sound_law as SL  # noqa: E402
 
 
 def _v(spec):

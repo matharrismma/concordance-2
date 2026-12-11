@@ -24,9 +24,7 @@ import unicodedata
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from . import cells as _cells
 from .ops import STUB_BODY_CHARS  # the one definition of "stub" — never redefined here
-from .verifiers.base import NeedsTheKeeping
 
 _log = logging.getLogger("concordance.corpus")
 
@@ -2047,11 +2045,9 @@ def poll_followed() -> int:
     """ONE POLL of the followed files: every complete line past each offset, in one add_cards batch (step one's
     rule: a frozen-index id is skipped, a resident one replaced, a new one counted), then each offset moved past
     the last newline taken and its hash extended by exactly those bytes. Nothing until the default corpus is
-    loaded, never a build, never in a cell. A file shorter than its offset, gone, whose read bytes no longer hash
+    loaded, never a build. A file shorter than its offset, gone, whose read bytes no longer hash
     the same, or grown by more than FOLLOW_MAX_GROWTH is left to the next restart (follow_note). Returns the number
     of cards handed to add_cards."""
-    if _cells.in_a_cell():
-        return 0
     cp = _DEFAULT
     follow = getattr(cp, "_follow", None) if cp is not None else None
     if not follow:
@@ -2122,24 +2118,14 @@ def _follow_loop(stop: threading.Event, interval: float) -> None:
             _log.exception("card follower: a poll failed; the next poll tries again")
 
 
-def _the_keeping_is_in_the_front() -> None:
-    """A cell holds no keeping, and a read there must not take that for a shelf without the word: a check that
-    declines in a cell and confirms in a loaded front would change a verdict. So the read goes back to the front."""
-    if _cells.in_a_cell():
-        raise NeedsTheKeeping()
-
-
 def loaded() -> bool:
-    """True once the default corpus has been built in this process. A verifier that only READS a shelf asks this
-    first and declines when False: a cold process must never start the ~18 s corpus build inside a verify
-    budget (2026-10-08: the recall gate shed every shelf-reading row as SYSTEM_ERROR that way)."""
-    _the_keeping_is_in_the_front()
+    """True once the default corpus has been built in this process. The library the checker reads (core_library.py)
+    asks this first: a cold process must never start the ~18 s corpus build inside a verify budget (2026-10-08)."""
     return _DEFAULT is not None
 
 
 def default_corpus(path: Optional[Path] = None) -> Corpus:
     global _DEFAULT
-    _the_keeping_is_in_the_front()
     if _DEFAULT is None:  # double-checked lock: build once, even under concurrent first-hits
         with _DEFAULT_LOCK:
             if _DEFAULT is None:
@@ -2625,7 +2611,7 @@ def search_question(query: str, limit: int = 25, include_witness: bool = True,
     # present (offline-optional, like the shards). Synonyms WIDEN what can be found; they never
     # redefine the question — so the subject is chosen among the ASKED words, never a synonym.
     if len(out) < limit:
-        from . import thesaurus
+        from concordance_core import thesaurus
         if thesaurus.available():
             from .corpus_db import _STOP
             corpus = default_corpus()

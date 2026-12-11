@@ -8,7 +8,7 @@ def test_molar_mass_matches_what_the_verifier_computes():
     r = L.lookup("molar_mass", {"formula": "H2O"})
     assert r["found"] and abs(r["value"] - 18.015) < 0.01 and r["unit"] == "g/mol"
     # the lookup and the verifier agree, by construction (one compute)
-    from concordance.verifiers import periodic_table as pt
+    from concordance_core.verifiers import periodic_table as pt
     assert pt.verify_molar_mass({"formula": "H2O", "claimed_molar_mass": r["value"]}).status == "CONFIRMED"
 
 

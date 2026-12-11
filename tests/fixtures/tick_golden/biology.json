@@ -9,7 +9,7 @@
     "genetic_code_triplet_codon_count_four_cubed"
    ]
   },
-  "a6ba0f581f27c3a34d61090eed97b782e2f1874492f11dbbd39dc047f2df1604": {
+  "a29699fe1c0edb15c0b3b8564466a3629d29aca493aec6ab4f003f441570e235": {
    "axis": "biology",
    "overall": "PASS",
    "verifiers": [
@@ -34,7 +34,7 @@
      "by": "tools/tick.py biology",
      "claim": "[population genetics - the frequencies sum to one, SEALED] Hardy-Weinberg: in a non-evolving population the genotype frequencies p^2 + 2pq + q^2 sum to 1 (sealed through the biology verifier). Departures from it are exactly where evolution shows - selection, drift, migration, mutation. Many genotypes, one total: the capstone's 'sum to one' in a gene pool.",
      "kind": "instance",
-     "seal": "a6ba0f581f27c3a34d61090eed97b782e2f1874492f11dbbd39dc047f2df1604"
+     "seal": "a29699fe1c0edb15c0b3b8564466a3629d29aca493aec6ab4f003f441570e235"
     },
     {
      "by": "tools/tick.py biology",

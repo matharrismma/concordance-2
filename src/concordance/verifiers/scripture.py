@@ -18,7 +18,7 @@ import re
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
-from .base import VerifierResult, confirm, error, mismatch, na
+from concordance_core.verifiers.base import VerifierResult, confirm, error, mismatch, na
 
 # Common user abbreviations -> canonical WEB book name. Only applied when the target
 # book is actually present in the loaded data (no broken aliases).

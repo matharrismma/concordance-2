@@ -28,7 +28,6 @@ hand-maintained public numbers)".
 """
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any, Dict, List
 
 MISSION = ("Narrow Highway gives humans and agents a governed way to find, check, use, and preserve "
@@ -42,7 +41,7 @@ NOTE = ("A conduit, not a source: the engine FINDS and VERIFIES; it does not gen
 
 def _spec_count() -> int:
     try:
-        from .verifiers import spec as _spec
+        from concordance_core.verifiers import spec as _spec
         return int(_spec.catalog()["count"])
     except Exception:  # noqa: BLE001 — a count, never a crash in the capability statement
         return 0
@@ -50,7 +49,7 @@ def _spec_count() -> int:
 
 def _rs_backend() -> str:
     try:
-        from .verifiers import riemann_accel as _ra
+        from concordance_core.verifiers import riemann_accel as _ra
         return _ra.backend()
     except Exception:  # noqa: BLE001
         return "python"
@@ -58,7 +57,7 @@ def _rs_backend() -> str:
 
 def _rs_main_sum() -> str:
     try:
-        from .verifiers import riemann_accel as _ra
+        from concordance_core.verifiers import riemann_accel as _ra
         return _ra.bulk_path()
     except Exception:  # noqa: BLE001
         return "python"
@@ -74,8 +73,6 @@ def _verifiers() -> Dict[str, Any]:
         return out
 
     sec, wit = by_module(V.VERIFIERS), by_module(V.WITNESS_VERIFIERS)
-    files = [p.name for p in sorted((Path(__file__).parent / "verifiers").glob("*.py"))
-             if p.name not in ("__init__.py", "base.py")]
     return {
         "secular_modules": {
             "count": len(sec),
@@ -95,14 +92,6 @@ def _verifiers() -> Dict[str, Any]:
             "means": ("domain NAMES the router accepts, including aliases — several names route to "
                       "one module ('mathematics' and 'math' are the same verifier), so this is "
                       "always larger than the module count and is NOT a count of capabilities"),
-        },
-        "verifier_files_on_disk": {
-            "count": len(files),
-            "means": "verifier source files, excluding the package __init__ and the shared base",
-        },
-        "cross_cutting": {
-            "count": len(V.CROSS_CUTTING_VERIFIERS),
-            "means": "verifiers that run on every packet regardless of domain",
         },
         "spec_checks": {
             "count": _spec_count(),

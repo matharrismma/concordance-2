@@ -2,6 +2,13 @@
  "entry": "photography",
  "rc": 0,
  "seals": {
+  "137f47844cb012c76e6403da177374dab8da6c2a2bc509f8b3745145b6f7422b": {
+   "axis": "photography",
+   "overall": "PASS",
+   "verifiers": [
+    "x"
+   ]
+  },
   "17ae667f31dc4af254ebf6a5001fb482dfb93e2fb5897fcba88846b9d4df1b3e": {
    "axis": "photography",
    "overall": "PASS",
@@ -16,49 +23,42 @@
     "x"
    ]
   },
-  "3ca0706572cbbdc4f50b6e320deaeb93436a6647176fa4e7d4625211024f54f3": {
+  "1dd3a12c5b5b007b1c3a1f66b2cf0e70d1b940f0b8606557ead725517feca83c": {
    "axis": "photography",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "3f06ef5fa2095e99cb18a29badd09c9c53369991eda97fa114526ce7e2a93548": {
+  "38f8fcfba581b9ce1c22c94efd4121505be65e049abd5fe4516b2c9302e909c0": {
    "axis": "photography",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "5d2e2a0134c9c7868ded1900f81d2d1fefd7f030530c6e6cf735644b59796cf5": {
+  "5d987fe1fdedf73611e1e2c36bfdc9c91aa9c5f16b223f72c993de235cdbfb36": {
    "axis": "photography",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "c6f9df4756adb6be07021b69300209cb6cfed5d92fef03d74589225cb721b8f1": {
+  "8c984b5e7887187105bfd47a1953ebdc18feb4ef20091554c3f266c14dcb12c5": {
    "axis": "photography",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "cb3a2011e8c5d068f3c6eb2afb1a292f3d7d81dff907a75d7555b752c83f3855": {
+  "cc418bba002db68f6e18fccbef8832e8a80e659d7ed314daa49cda3b2607efc4": {
    "axis": "photography",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "e3466a6672bf237c4b458136ab60c95a75f6d144283242b50afcf077c65f2986": {
-   "axis": "photography",
-   "overall": "PASS",
-   "verifiers": [
-    "x"
-   ]
-  },
-  "e5cc03be92b3147bba9d5712514f7569d919ac3d68c0ffc99fc24337264f5936": {
+  "e0a80589bf9fc3cf16da129d6fa28524430e737a9c08f024c25cdd2ef4512e4c": {
    "axis": "photography",
    "overall": "PASS",
    "verifiers": [
@@ -82,13 +82,13 @@
      "by": "tools/tick.py photography",
      "claim": "[EV at f/8, 1/250, SEALED] EV = log2(64 x 250) = 13.97 (sealed through photography.PHOTO_VERIFY): the APEX scale, each unit one stop - a doubling of light.",
      "kind": "instance",
-     "seal": "5d2e2a0134c9c7868ded1900f81d2d1fefd7f030530c6e6cf735644b59796cf5"
+     "seal": "5d987fe1fdedf73611e1e2c36bfdc9c91aa9c5f16b223f72c993de235cdbfb36"
     },
     {
      "by": "tools/tick.py photography",
      "claim": "[sunny 16, SEALED] f/16 at 1/125 (the nearest click to 1/ISO at ISO 100) is EV 14.97, EV 15 (sealed through photography.PHOTO_VERIFY): the rule of thumb for direct sun, which is why a light meter reads 15 on a clear noon.",
      "kind": "instance",
-     "seal": "3f06ef5fa2095e99cb18a29badd09c9c53369991eda97fa114526ce7e2a93548"
+     "seal": "137f47844cb012c76e6403da177374dab8da6c2a2bc509f8b3745145b6f7422b"
     },
     {
      "by": "tools/tick.py photography",
@@ -106,31 +106,31 @@
      "by": "tools/tick.py photography",
      "claim": "[the normal lens, SEALED] 50 mm on a 36 mm frame sees 2 atan(36 / 100) = 39.6 deg across (sealed through photography.PHOTO_VERIFY) - the horizontal angle of the 'normal' lens, roughly the angle of comfortable attention.",
      "kind": "instance",
-     "seal": "3ca0706572cbbdc4f50b6e320deaeb93436a6647176fa4e7d4625211024f54f3"
+     "seal": "1dd3a12c5b5b007b1c3a1f66b2cf0e70d1b940f0b8606557ead725517feca83c"
     },
     {
      "by": "tools/tick.py photography",
      "claim": "[wide, SEALED] 24 mm sees 73.7 deg (sealed through photography.PHOTO_VERIFY).",
      "kind": "instance",
-     "seal": "c6f9df4756adb6be07021b69300209cb6cfed5d92fef03d74589225cb721b8f1"
+     "seal": "8c984b5e7887187105bfd47a1953ebdc18feb4ef20091554c3f266c14dcb12c5"
     },
     {
      "by": "tools/tick.py photography",
      "claim": "[long, SEALED] 200 mm sees 10.3 deg (sealed through photography.PHOTO_VERIFY): the tangent is nearly linear here, so the angle falls almost as 1/f - four times the focal length, nearly a quarter of the angle.",
      "kind": "instance",
-     "seal": "e3466a6672bf237c4b458136ab60c95a75f6d144283242b50afcf077c65f2986"
+     "seal": "e0a80589bf9fc3cf16da129d6fa28524430e737a9c08f024c25cdd2ef4512e4c"
     },
     {
      "by": "tools/tick.py photography",
      "claim": "[hyperfocal at 50 mm f/8, SEALED] H = 50^2 / (8 x 0.030) + 50 = 10,467 mm = 10.47 m (sealed through photography.PHOTO_VERIFY). Focus there and everything from 5.2 m to infinity is acceptably sharp.",
      "kind": "instance",
-     "seal": "cb3a2011e8c5d068f3c6eb2afb1a292f3d7d81dff907a75d7555b752c83f3855"
+     "seal": "38f8fcfba581b9ce1c22c94efd4121505be65e049abd5fe4516b2c9302e909c0"
     },
     {
      "by": "tools/tick.py photography",
      "claim": "[at 24 mm f/8, SEALED] H = 576 / 0.24 + 24 = 2.42 m (sealed through photography.PHOTO_VERIFY): the square of the focal length is why wide lenses carry so much depth of field.",
      "kind": "instance",
-     "seal": "e5cc03be92b3147bba9d5712514f7569d919ac3d68c0ffc99fc24337264f5936"
+     "seal": "cc418bba002db68f6e18fccbef8832e8a80e659d7ed314daa49cda3b2607efc4"
     },
     {
      "by": "tools/tick.py photography",

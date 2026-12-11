@@ -34,7 +34,7 @@ from __future__ import annotations
 import re
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from .verifiers.base import stated_precision, stated_tolerance_abs
+from concordance_core.verifiers.base import stated_precision, stated_tolerance_abs
 
 # property words -> (lookup field, tolerance: ("abs", x) | ("rel", x) | ("exact", 0), source)
 _HELD = {
@@ -161,7 +161,7 @@ def _num(s: str) -> float:
 
 def element_in(text: str) -> Optional[Dict[str, Any]]:
     """The element the claim names — by name ("iron", any case) or by symbol as its own token ("Fe", "Au")."""
-    from .verifiers import periodic_table as _pt
+    from concordance_core.verifiers import periodic_table as _pt
     from . import lookup as _lookup
     names = getattr(_pt, "_BY_NAME", {}) or {}
     for w in _WORD.findall(text or ""):
@@ -181,7 +181,7 @@ def element_in(text: str) -> Optional[Dict[str, Any]]:
 def isotope_in(text: str) -> Optional[str]:
     """The ONE isotope a text names, canonical ("carbon-14"), or None: "carbon-14" / "carbon 14" / "C-14" /
     "14C" / "tritium". Two different isotopes -> None (ambiguous; a miss stays a miss)."""
-    from .verifiers import periodic_table as _pt
+    from concordance_core.verifiers import periodic_table as _pt
     names = getattr(_pt, "_BY_NAME", {}) or {}
     symbols = getattr(_pt, "_BY_SYMBOL", {}) or {}
     t = text or ""

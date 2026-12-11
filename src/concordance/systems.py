@@ -44,12 +44,8 @@ SUBSYSTEMS: List[Dict[str, Any]] = [
      "modules": ["ask", "router", "discern", "clarify", "seekers"]},
     {"name": "Verify / the Moat", "slug": "verify",
      "modules": ["derivation", "receipts", "gates", "kernel", "audit", "candidates", "validate", "warrant"],
-     # 2026-10-06: MEASURED (tools/coverage_meter.py) — the "~52%" was a stale estimate. The breadth is
-     # comprehensive: 74 domain verifiers (STEM + applied + humanities), all registered, ~80 benchmarked
-     # (a golden per domain, re-run every deploy, 0 false positives). Unit-test DEPTH is now 100% — every
-     # domain has a tests/test_<module>.py pinning a CONFIRMED + a MISMATCH + a NOT_APPLICABLE (A2, 2026-10-06).
-     "issues": [{"what": "unit-test depth 100% of domains (74/74 have tests/test_<module>.py; breadth also "
-                         "comprehensive: ~80 benchmarked, 0 FP) — measured, coverage_meter", "supported": True}]},
+     # the checks are concordance-core's, with their tests; every one is benchmarked here at every deploy
+     "issues": []},
     {"name": "The Word / Scripture", "slug": "scripture",
      "modules": ["canon", "harmony", "commentary", "xrefs", "backmatter", "characters", "timeline", "bible_places"]},
     {"name": "Original Tongues", "slug": "tongues",
@@ -94,11 +90,9 @@ SUBSYSTEMS: List[Dict[str, Any]] = [
      # coaching-tree floor, downline value, and the fruit test) — the mission's own mechanisms.
      "modules": ["coach", "disciple", "formation", "serve", "lead", "trajectory", "archetypes"]},
     {"name": "Field Library", "slug": "field",
-     # not degraded: it answers correctly for what it holds (compute is exact, the survival/apothecary
-     # cards are real) — it is thinly STOCKED, a growth process the tortoise handles, not a defect.
-     # chess is the refined-system witness that is a top-level module here; pressure_fighting and
-     # game_theory are verifier domains, counted in the verifier total, not as field modules
-     "modules": ["apothecary", "almanac", "playbook", "compute", "science_cards", "chess"],
+     # not degraded: it answers correctly for what it holds (the survival/apothecary cards are
+     # real) — it is thinly STOCKED, a growth process the tortoise handles, not a defect.
+     "modules": ["apothecary", "almanac", "playbook", "science_cards"],
      "issues": [{"what": "shelves thinly stocked (the tortoise grows them on demand)", "supported": True}]},
     {"name": "Museum / TV", "slug": "tv", "modules": ["tv"],
      "issues": [{"what": "curated feeds thin", "supported": False}]},
