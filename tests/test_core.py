@@ -18,7 +18,7 @@ from concordance import cas  # noqa: E402
 from concordance.gates import ok, reject  # noqa: E402
 from concordance.packet import EngineResult  # noqa: E402
 from concordance.record import Anchor, WitnessRecord, build_record  # noqa: E402
-from concordance.verifiers.base import confirm  # noqa: E402
+from concordance_core.verifiers.base import confirm  # noqa: E402
 
 
 def _sample_record(layer: str = "primary") -> WitnessRecord:

@@ -6,7 +6,7 @@ the whole line; and the fruit test asks both questions — does it bear, and is 
 import pytest
 
 from concordance import trajectory as T
-from concordance.verifiers import statistics as S
+from concordance_core.verifiers import statistics as S
 
 
 @pytest.fixture(scope="module", autouse=True)

@@ -2,21 +2,21 @@
  "entry": "probability",
  "rc": 0,
  "seals": {
-  "2635ae9636f443b3373d2d6326f16b9156c7f3a1f492028ce24f5042970ade22": {
+  "501ca878c0e2b155486f6d689323a04c7e058ed27162b7a38dcfbf174d8b8d65": {
    "axis": "probability",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "876958ed0e6c4502e8b6e6d69b474a2d037d3959e335c2c36acc11c84d5a5af7": {
+  "514753993667c8ccbc2b9b39a5fae91427c2c85d86e840d84e7cf38e38693628": {
    "axis": "probability",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "afafa0c5f8a818947458016ce6026b37bfe86fe7265786e2c8b8f32891303797": {
+  "8c9d7c154b059e1553a2409ed7954e032f849650ebdbeccf2652375f1a66d7ad": {
    "axis": "probability",
    "overall": "PASS",
    "verifiers": [
@@ -35,19 +35,19 @@
      "by": "tools/tick.py probability_stick",
      "claim": "[the fair die] E[X] = sum p_i x_i = (1+2+3+4+5+6)/6 = 3.5 (sealed through probability.PROB_VERIFY) - the expected value, the balance point of the distribution.",
      "kind": "instance",
-     "seal": "876958ed0e6c4502e8b6e6d69b474a2d037d3959e335c2c36acc11c84d5a5af7"
+     "seal": "514753993667c8ccbc2b9b39a5fae91427c2c85d86e840d84e7cf38e38693628"
     },
     {
      "by": "tools/tick.py probability_stick",
      "claim": "[ten fair coins] P(exactly 5 heads) = C(10,5)(1/2)^10 = 0.24609 (sealed) - the binomial, the law of repeated yes/no trials.",
      "kind": "instance",
-     "seal": "2635ae9636f443b3373d2d6326f16b9156c7f3a1f492028ce24f5042970ade22"
+     "seal": "501ca878c0e2b155486f6d689323a04c7e058ed27162b7a38dcfbf174d8b8d65"
     },
     {
      "by": "tools/tick.py probability_stick",
      "claim": "[its mean] E[Binom(10, 0.5)] = n p = 5 (sealed) - half the flips, on average.",
      "kind": "instance",
-     "seal": "afafa0c5f8a818947458016ce6026b37bfe86fe7265786e2c8b8f32891303797"
+     "seal": "8c9d7c154b059e1553a2409ed7954e032f849650ebdbeccf2652375f1a66d7ad"
     },
     {
      "by": "tools/tick.py probability_stick",

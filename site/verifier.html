@@ -225,7 +225,7 @@
   // (broken > 0 → DOES NOT HOLD, anything else → HOLDS), so a PARTIAL — a checked claim beside text that
   // was never checked — was shown as HOLDS. The headline is now the API's `verdict`, word for word.
   // NH_VERDICTS is pinned to src/concordance/verdicts.py by tests/test_integrity_release.py: edit both or neither.
-  var NH_VERDICTS = {"HOLDS":["HOLDS","pass"],"PARTIAL":["PARTIAL","idle"],"BROKEN":["DOES NOT HOLD","broken"],"INCOMPLETE":["NOT CHECKED","idle"],"NOTHING_TO_CHECK":["NOTHING TO CHECK","idle"],"SYSTEM_ERROR":["COULD NOT RUN","idle"],"QUARANTINE":["NOT SENT","idle"]};
+  var NH_VERDICTS = {"HOLDS":["HOLDS","pass"],"PARTIAL":["PARTIAL","idle"],"BROKEN":["DOES NOT HOLD","broken"],"INCOMPLETE":["NOT CHECKED","idle"],"NOTHING_TO_CHECK":["NOTHING TO CHECK","idle"],"SYSTEM_ERROR":["COULD NOT RUN","idle"],"SCHEMA_ERROR":["A NAME TO FIX","idle"],"QUARANTINE":["NOT SENT","idle"]};
   var TINT = { pass: "var(--pass)", broken: "var(--broken)", idle: "var(--idle)" };
 
   function render(d) {

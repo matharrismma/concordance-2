@@ -244,6 +244,8 @@ def house(tool: str, r: dict, args: dict = None) -> dict:
                 bad = next((s for s in trail_steps if _status_is(s, "MISMATCH")), None)
                 nxt = _step(f"open the step that broke ({(bad or {}).get('id', '?')}), correct that claim, verify again",
                             "CHECK", "verify")
+            elif v == "SCHEMA_ERROR":
+                nxt = _step("send it again with the names `problems` gives; nothing was checked yet", "CHECK", "verify")
             elif isinstance(r.get("found_fact"), dict) and r["found_fact"].get("field"):
                 # R5: a found fact is cited, never sealed — the one step opens the table it came from
                 ff = r["found_fact"]

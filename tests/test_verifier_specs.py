@@ -14,7 +14,7 @@ os.environ["CONCORDANCE_DATA_DIR"] = str(TMP)
 
 from concordance import verifiers as V  # noqa: E402
 from concordance.engine import EngineConfig  # noqa: E402
-from concordance.verifiers import spec as S  # noqa: E402
+from concordance_core.verifiers import electrical, spec as S  # noqa: E402
 from concordance.web import api  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -60,11 +60,10 @@ def test_the_expression_language_is_a_whitelist():
 def test_the_electrical_spec_proves_itself_and_matches_the_code_on_the_goldens():
     assert S.validate(ELECTRICAL) == [] and S.prove(ELECTRICAL) == []
     goldens = json.loads((ROOT / "data" / "domain_goldens.json").read_text(encoding="utf-8"))["electrical"]
-    mod = V._get_module("electrical")
     _write_specs(dict(ELECTRICAL, status="admitted"))
     for side in ("true", "false"):
         packet = {goldens["packet_key"]: goldens[side]}
-        code = {r.name: r.status for r in mod.run(packet)}
+        code = {r.name: r.status for r in electrical.run(packet)}
         data = {r.name: r.status for r in S.run_for_domain("electrical", packet, data_dir=TMP)}
         shared = set(code) & set(data)
         assert shared >= {"electrical.ohms_law", "electrical.power", "electrical.kirchhoff_voltage_loop",

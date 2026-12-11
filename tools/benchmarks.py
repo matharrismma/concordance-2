@@ -87,7 +87,7 @@ def bench_moat() -> Dict[str, Any]:
 
 
 def bench_specs() -> Dict[str, Any]:
-    from concordance.verifiers import spec as S
+    from concordance_core.verifiers import spec as S
     lo = S.load(force=True)
     return {"admitted": [s["id"] for s in lo["specs"]], "checks": sum(len(s.get("checks") or []) for s in lo["specs"]),
             "held": len(lo["held"]), "refused": [r["id"] for r in lo["refused"]]}

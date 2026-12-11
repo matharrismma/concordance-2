@@ -96,7 +96,7 @@ moat (0 false positives on the published benchmark), the tamper-evident ledger +
 **77 routable domains**, the witness overlay (theology / witness / scripture / canon), the shared corpus
 + ranker (**925,000 cards**), scripture ref-resolution + original-language word study, the axes grid, the
 Console + the parable register + the Reading Room, an MCP server (**102 tools**), a sovereign HTTP API,
-and the site. CI runs the suite (**480+ test files**) on Linux and Windows on every push; the deploy gate (benchmarks,
+and the site. CI runs the suite (**360+ test files**) on Linux and Windows on every push; the deploy gate (benchmarks,
 live assay, front door, recall) runs on the box at every deploy and rolls back on any regression. `GET /capabilities`
 gives the counts as they stand. The domain router is model-free
 and measured (orthogonalized basis; routing cross-talk and invariance tracked by `tools/dispatch_probe.py`

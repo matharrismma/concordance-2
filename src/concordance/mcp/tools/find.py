@@ -128,7 +128,7 @@ def pronounce(args: dict, call: Call) -> Any:
 
 @tool("thesaurus")
 def thesaurus(args: dict, call: Call) -> Any:
-    from ... import thesaurus as _th   # offline WordNet synonyms/broader — the agent twin of /thesaurus
+    from concordance_core import thesaurus as _th   # offline WordNet synonyms/broader — the agent twin of /thesaurus
     w = str(args.get("word") or "")
     syn, broader = _th.synonyms(w), _th.broader(w)
     return {"word": w, "synonyms": syn, "broader": broader, "count": len(syn) + len(broader),

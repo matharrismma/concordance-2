@@ -285,7 +285,7 @@ def gate(artifact: Optional[Dict[str, Any]] = None, *,
     warn_notes: Tuple[str, ...] = ()
     moral = None
     if content:
-        from . import constraints as _con
+        from concordance_core import constraints as _con
         cs = _con.scan(content)
         warn_notes = tuple("%s %s: %s" % (h["id"], h["name"], h["cite"]) for h in cs["warnings"])
         if cs["red"]:
@@ -363,7 +363,7 @@ def gate(artifact: Optional[Dict[str, Any]] = None, *,
 def doctrine() -> Dict[str, Any]:
     """The law, for the read surfaces (agents read it at llms.txt / identity / the MCP instructions)."""
     try:
-        from . import constraints as _con
+        from concordance_core import constraints as _con
         moral = _con.catalog()
     except Exception:  # noqa: BLE001
         moral = {}

@@ -187,7 +187,7 @@ def compute(cards):
 
     # 4. crop laterals — same botanical family are rotation siblings (real taxonomy)
     try:
-        from concordance.verifiers import agriculture as ag
+        from concordance_core.verifiers import agriculture as ag
         fam = ag._CROP_FAMILY
         by_family = {}
         for crop, f in fam.items():

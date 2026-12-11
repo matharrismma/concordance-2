@@ -16,18 +16,18 @@
     "bekenstein_hawking_entropy_solar_mass_over_kb_is_horizon_area_over_4_planck_areas"
    ]
   },
+  "5e90e750f12ab5ef70e754cea1e7798693ccd9e6e378b65add6f4abfee262706": {
+   "axis": "astronomy",
+   "overall": "PASS",
+   "verifiers": [
+    "x"
+   ]
+  },
   "82e9fcc56433d99701115bd6ac44282d3f6214c5154ca709a2b550f643ebdcfc": {
    "axis": "mathematics",
    "overall": "PASS",
    "verifiers": [
     "innermost_stable_circular_orbit_six_gm_over_c2_m"
-   ]
-  },
-  "96f8f80bada348421b53a715aba8d70bf7f533a7d7b874d03a66a340eda74b2c": {
-   "axis": "astronomy",
-   "overall": "PASS",
-   "verifiers": [
-    "x"
    ]
   },
   "f5ba2123452d2b49831fb2cae03091b9db17b46ef7d3cc83adecbf367910ae83": {
@@ -49,7 +49,7 @@
      "by": "tools/tick.py black_holes",
      "claim": "[the horizon] The Schwarzschild radius r_s = 2 G M / c^2: the Sun, if squeezed inside 2954 m (2.95 km), becomes a black hole (sealed through astronomy.ASTRO_VERIFY) - the radius at which the escape velocity reaches the speed of light. The Earth's would be 9 mm.",
      "kind": "instance",
-     "seal": "96f8f80bada348421b53a715aba8d70bf7f533a7d7b874d03a66a340eda74b2c"
+     "seal": "5e90e750f12ab5ef70e754cea1e7798693ccd9e6e378b65add6f4abfee262706"
     },
     {
      "by": "tools/tick.py black_holes",

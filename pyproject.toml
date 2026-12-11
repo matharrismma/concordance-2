@@ -8,13 +8,11 @@ version = "2.0.0a0"
 description = "A deterministic verification engine — a verdict, the worked reasoning, and a re-checkable seal."
 license = {text = "AGPL-3.0-or-later"}
 requires-python = ">=3.10"
-# Sovereign: ZERO required dependencies — the engine imports, serves, seals, and keeps the
-# corpus on the stdlib alone. Heavy deps are optional + lazy-loaded. NOTE: the derivation
-# MOAT (math/physics/stats verification) needs the `math` extra (sympy/scipy/numpy); without
-# it those verifiers return NOT_APPLICABLE/ERROR — never a false HOLDS — but also can't
-# confirm math. Install `.[math]` for the full moat. The claim is "no required deps," not
-# "the moat runs on the stdlib."
-dependencies = []
+# One required dependency, and it is ours: concordance-core, the checker, which itself requires nothing. It is named by one
+# exact commit, so moving it is a change like any other; the archive is installed as it is, with no git needed. The engine
+# still serves, seals and keeps the corpus on the stdlib alone. The symbolic and numeric checks need the `math` extra; without
+# it they decline, never a false HOLDS.
+dependencies = ["concordance-core @ https://github.com/matharrismma/Concordance-V3/archive/c207c83827fb6b2e65693f660827060f695a382b.tar.gz"]
 
 [project.optional-dependencies]
 math = ["sympy", "scipy", "numpy"]
@@ -22,9 +20,6 @@ signing = ["cryptography"]      # Ed25519 seal attestations (optional, lazy)
 pdf = ["pypdf"]                 # robust PDF text extraction for Console intake (optional, lazy — the
                                 # stdlib floor handles simple text PDFs; pypdf covers embedded/CID fonts)
 schema = ["jsonschema"]         # full packet validation; without it, the sovereign structural fallback runs
-# V3, the verification core this engine's checker retires into, at one exact commit (tools/two_engines.py holds the two
-# together). Moving the pin is a change like any other: the side-by-side test has to pass at the new commit.
-core = ["concordance-core[math] @ git+https://github.com/matharrismma/Concordance-V3@a59e11d726cc604db547a9eb8b5bc96b7556551b"]
 dev = ["pytest>=8", "coverage>=7", "ruff>=0.5"]
 
 [tool.setuptools.packages.find]

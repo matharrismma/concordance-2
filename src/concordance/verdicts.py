@@ -29,6 +29,7 @@ VERDICTS: Dict[str, List[str]] = {
     "INCOMPLETE": ["NOT CHECKED", "idle"],
     "NOTHING_TO_CHECK": ["NOTHING TO CHECK", "idle"],
     "SYSTEM_ERROR": ["COULD NOT RUN", "idle"],
+    "SCHEMA_ERROR": ["A NAME TO FIX", "idle"],
     "QUARANTINE": ["NOT SENT", "idle"],
 }
 

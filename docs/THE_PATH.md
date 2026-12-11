@@ -35,6 +35,8 @@ neither, and it calls the source.
    `.com` and the MCP door at `/mcp` verify in concordance-2 (V3 also answers its own MCP at
    `api.narrowhighway.com/v3/mcp`). Of the 91 files in `verifiers/` the two repos share, 75 differ.
    No parity test exists.
+   *Closed 2026-12-11:* concordance-2 has no checker of its own. It installs the core at one pinned commit, so
+   every door gives the core's verdict (`tests/test_one_checker.py`).
 3. **Two scripture verifiers.** concordance-2's `verifiers/scripture.py`, and witness's `canon/`,
    registered as a V3 plugin but not installed live. `canon/` also carries a training pipeline for
    a "cite-only" model, which sits against *nothing generated*.
@@ -103,6 +105,7 @@ plan first measures that repository's baseline (witness measured green on 2026-1
    `core_library.py` is this engine's, and the test hands both engines one small library of its own.
    Both decide 1,330 cases and decide them alike, the core alone decides 2 more, and 2 false packets
    are turned away by both.
+   *Done 2026-12-11:* the checker here retired into the core, and the side-by-side test with it.
    Over V3's own 1,858 cases (measured once, the same day) no answer is opposed.
 5. **One verification core** — after decisions on the name, the license and the scripture verifier.
    The name is `concordance-core`, imported as `concordance_core`, and it reads a host's library

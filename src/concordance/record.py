@@ -26,7 +26,7 @@ from typing import Any, Dict, FrozenSet, Optional, Tuple
 
 from .layers import SECULAR_LAYERS, WITNESS_LAYERS  # noqa: F401  (re-exported for convenience)
 from .packet import DecisionStatus, EngineResult, GateResult
-from .verifiers.base import VerifierResult
+from concordance_core.verifiers.base import VerifierResult
 
 
 @dataclass(frozen=True)

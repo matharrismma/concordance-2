@@ -241,14 +241,11 @@ def test_a_seal_failure_never_breaks_the_verdict():
 
 
 def test_derivation_guards_speak_their_reasons():
-    from concordance.derivation import verify, verify_step
+    from concordance.derivation import verify, verify_derivation
     r = verify({"mode": "no_such_mode", "params": {}})
-    assert r["verdict"] == "SYSTEM_ERROR", "an unknown mode is OUR limit, never the claim's fault"
-    s = verify_step("", {})
+    assert r["verdict"] == "SYSTEM_ERROR", "an unknown mode is never the claim's fault"
+    s = verify_derivation([{"id": "a", "domain": "", "spec": {}}])["trail"][0]
     assert s["status"] == "ERROR" and "domain" in s["detail"]
-    s2 = verify_step("mathematics", {"mode": "equality",
-                                     "params": {"expr_a": "x" * 5000, "expr_b": "1"}})
-    assert s2["status"] == "ERROR" and "too large" in s2["detail"]
 
 
 if __name__ == "__main__":

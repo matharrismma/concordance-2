@@ -45,7 +45,7 @@ Grid axes: authority/trust (Scripture as canonical source),
 from __future__ import annotations
 from typing import Any, Dict, List
 
-from .base import VerifierResult, na, confirm, mismatch, error
+from concordance_core.verifiers.base import VerifierResult, na, confirm, mismatch, error
 
 _SCOPE = ("checks that the CLAIMED fields are internally consistent with the plain public-domain text/rule cited — NOT an attestation that the doctrine is TRUE. A structural-completeness check and a signpost to the sources; the truth is in the Word and in Christ, not in this tool.")
 

@@ -2,21 +2,21 @@
  "entry": "astronomy",
  "rc": 0,
  "seals": {
-  "52420fcd6c8a4b0f2c605507bcc1d7130caa03d546c39d75fd008b7609758050": {
+  "35e569f2572fb947bb221a6afd43e0a36cecf7d9652447a379c2933bc93a246c": {
    "axis": "astronomy",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "54b684847fc4f277f296db71766b45eac629368a3923182957ba06255a643001": {
+  "6c1f0a076eb295bead797b4ff432fd7acd8dbb10f45adae6cba231217a9a6c86": {
    "axis": "astronomy",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "572d6c71739b4772b398b062f23898113288d51b2b842aab5a035d0995b6831e": {
+  "d0de4b6624f31bdc4ade36b9d4663d3bfb5339b7daf959503863382c64269a20": {
    "axis": "astronomy",
    "overall": "PASS",
    "verifiers": [
@@ -35,19 +35,19 @@
      "by": "tools/tick.py astronomy_stick",
      "claim": "[Kepler's third law] The Earth: period 1 year, semi-major axis 1 AU, so T^2 = a^3 = 1 (sealed through astronomy.ASTRO_VERIFY) - the harmony of the spheres, the square of the year is the cube of the distance.",
      "kind": "instance",
-     "seal": "54b684847fc4f277f296db71766b45eac629368a3923182957ba06255a643001"
+     "seal": "35e569f2572fb947bb221a6afd43e0a36cecf7d9652447a379c2933bc93a246c"
     },
     {
      "by": "tools/tick.py astronomy_stick",
      "claim": "[gravity holds the orbit] The Sun pulls the Earth with F = G m1 m2 / r^2 = 3.54e22 N (sealed) - Newton's law, the same force that drops an apple.",
      "kind": "instance",
-     "seal": "572d6c71739b4772b398b062f23898113288d51b2b842aab5a035d0995b6831e"
+     "seal": "d0de4b6624f31bdc4ade36b9d4663d3bfb5339b7daf959503863382c64269a20"
     },
     {
      "by": "tools/tick.py astronomy_stick",
      "claim": "[the parallax ladder] A star with parallax 0.1 arcsecond is 1/0.1 = 10 parsecs away (sealed) - the first rung of the distance ladder, trigonometry on the Earth's orbit.",
      "kind": "instance",
-     "seal": "52420fcd6c8a4b0f2c605507bcc1d7130caa03d546c39d75fd008b7609758050"
+     "seal": "6c1f0a076eb295bead797b4ff432fd7acd8dbb10f45adae6cba231217a9a6c86"
     },
     {
      "by": "tools/tick.py astronomy_stick",

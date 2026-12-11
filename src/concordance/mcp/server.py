@@ -266,10 +266,10 @@ def _call_tool(name: str, args: dict, config: EngineConfig, gate_open: bool = Fa
 # "(other)"), and nothing about who called. tests/test_mcp_call_record.py pins it with a sentinel in every argument.
 CALL_OUTCOMES = ("ok", "business_error", "tool_error", "invalid", "refused")
 GAP_REASONS = ("airlock", "governed", "found_fact", "stick", "cards", "structured", "want", "no_extractor",
-               "no_verifier")
+               "no_verifier", "names")
 _CHECK_TOOLS = frozenset({"verify", "audit"})
-_CHECK_VERDICTS = frozenset({"HOLDS", "PARTIAL", "BROKEN", "INCOMPLETE", "SYSTEM_ERROR", "QUARANTINE",
-                             "NOTHING_TO_CHECK"})
+_CHECK_VERDICTS = frozenset({"HOLDS", "PARTIAL", "BROKEN", "INCOMPLETE", "SYSTEM_ERROR", "SCHEMA_ERROR",
+                             "QUARANTINE", "NOTHING_TO_CHECK"})
 _MAX_DOMAINS = 6
 
 
@@ -287,6 +287,8 @@ def _check_gap(form: str, verdict: Optional[str], result: dict) -> Optional[str]
     order verify built them (factfind.verify_fallback); None when something was checked."""
     if verdict == "QUARANTINE":
         return "airlock"
+    if verdict == "SCHEMA_ERROR":
+        return "names"
     if verdict not in ("INCOMPLETE", "NOTHING_TO_CHECK"):
         return None
     if form in ("steps", "math"):

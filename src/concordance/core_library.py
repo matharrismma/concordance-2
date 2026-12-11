@@ -1,42 +1,66 @@
-"""What this engine's library answers when concordance-core asks it (concordance_core/library.py): how a word sounds,
-where it came from, and what Strong's lexicon says of a number.
+"""What this engine's library answers when the checker asks it (concordance_core/library.py): how a word sounds, where it
+came from, and what Strong's lexicon says of a number.
 
-The core computes and ships no text, so these checks decline there until a host hands it a library. This is ours:
-
-    from concordance_core import library
-    library.use(core_library.TheLibrary())
-
-Every answer is read off a shelf or out of the lexicon, and None means it is not there. When it cannot look at all it
-raises, which the core reports as a failure of ours and never as a word nobody holds. This engine's own Strong's checks
-(verifiers/linguistics.py) read the lexicon through here too, so both engines judge by one reading of it.
+The core computes and ships no text. This is ours, handed over once by verifiers/__init__.py. Every answer is read off a
+shelf or out of the lexicon, and None means it is not there. When it cannot look at all it raises, which the core reports
+as a failure of ours and never as a word nobody holds.
 """
 from __future__ import annotations
 
+import re
 from typing import Any, Dict, List, Optional, Tuple
 
 
-def _word_card(word: str, shelf: str, prefix: str, must_have: str) -> Optional[Tuple[str, str]]:
-    """(body, source) of a word's card on a shelf."""
+def card_of(word: str, shelf: str, prefix: str, must_have: str) -> Optional[Dict[str, Any]]:
+    """A word's card on a shelf. The shelves name their cards by the word, so the card is read by its id first, since
+    ranking is not a lookup (live 2026-10-08: "encyclopedia" surfaced only "encyclopedias" in the top twelve); search is
+    for a word whose id is spelt differently."""
     from . import corpus
-    from .verifiers import wordcraft
     if not corpus.loaded():
         raise LookupError("the library is not loaded in this process")
-    card = wordcraft._shelf_card_of(word, shelf, prefix, must_have)
-    return (str(card.get("body") or ""), str((card.get("source") or {}).get("label") or shelf)) if card else None
+    held, w = corpus.default_corpus(), str(word or "").strip().lower()
+    ids = [(prefix + re.sub(r"[^a-z0-9]+", "_", w)).strip("_")]
+    ids += [h["id"] for h in held.search(w, limit=12, include_witness=False) or [] if h.get("id")]
+    for card in (held.full(i) or {} for i in ids if held.has(i)):
+        if (card.get("shelf") == shelf and str(card.get("title") or card.get("subject") or "").strip().lower() == w
+                and must_have in str(card.get("body") or "")):
+            return card
+    return None
+
+
+def pronunciations_in(body: str) -> List[str]:
+    """Every pronunciation a card gives, the usual one first: "strength: pronounced (ARPABET) S T R EH1 NG K TH; also
+    S T R EH1 NG TH. From the CMU ..." """
+    given = re.split(r"\.\s|\.$", body.partition("(ARPABET)")[2].strip(), maxsplit=1)[0]
+    parts = (re.sub(r"\s+", " ", p.strip()) for p in re.split(r";\s*also\s+|,\s*", given))
+    return list(dict.fromkeys(p for p in parts if re.fullmatch(r"[A-Z]{1,2}[0-2]?(?: [A-Z]{1,2}[0-2]?)*", p)))
+
+
+def etymologies_in(body: str) -> List[str]:
+    """Every derivation a card quotes: what stands between [ and ]."""
+    return [e.strip() for e in re.findall(r"\[(.*?)\]", body) if e.strip()]
+
+
+def etymology_of(word: str) -> List[str]:
+    """Where Webster's 1913 says a word came from, or [] when no card holds it or no library is loaded."""
+    try:
+        return (TheLibrary().etymologies(word) or ([], ""))[0]
+    except LookupError:
+        return []
 
 
 class TheLibrary:
     def pronunciations(self, word: str) -> Optional[Tuple[List[str], str]]:
-        from .verifiers import wordcraft
-        card = _word_card(word, "pronunciation", "card_src_pron_", "(ARPABET)")
-        held = card and wordcraft.arpabet_variants_from_body(card[0])
-        return (held, card[1]) if held else None
+        return self._on(word, "pronunciation", "card_src_pron_", "(ARPABET)", pronunciations_in)
 
     def etymologies(self, word: str) -> Optional[Tuple[List[str], str]]:
-        from .verifiers import wordcraft
-        card = _word_card(word, "etymology", "card_src_etym_", "etymology")
-        held = card and wordcraft.etymologies_from_body(card[0])
-        return (held, card[1]) if held else None
+        return self._on(word, "etymology", "card_src_etym_", "etymology", etymologies_in)
+
+    @staticmethod
+    def _on(word, shelf, prefix, must_have, read) -> Optional[Tuple[List[str], str]]:
+        card = card_of(word, shelf, prefix, must_have)
+        held = read(str(card.get("body") or "")) if card else []
+        return (held, str((card.get("source") or {}).get("label") or shelf)) if held else None
 
     def strongs(self, number: str) -> Optional[Dict[str, Any]]:
         """The lexicon's entry, its definition joined by the words the King James renders it by. A count goes with it

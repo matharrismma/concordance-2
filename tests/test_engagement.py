@@ -56,8 +56,8 @@ def test_check_engages_no_corpus_build_no_search_no_face_no_coach(monkeypatch):
     from concordance.audit import audit
     r = audit("the word strengths has 9 letters", CFG, seal=False, index=False, card=False)
     assert r["verdict"] == "HOLDS"
-    r2 = audit("salary comes from Latin", CFG, seal=False, index=False, card=False)   # a shelf read, cold: declines
-    assert r2["verdict"] == "INCOMPLETE"
+    r2 = audit("salary comes from Latin", CFG, seal=False, index=False, card=False)   # a shelf read, cold: our failure, said so
+    assert r2["verdict"] == "SYSTEM_ERROR"
 
 
 def test_find_engages_no_verifier_no_seal_no_coach(monkeypatch):

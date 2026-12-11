@@ -123,7 +123,7 @@ def riemann(T_height: float) -> int:
     from concordance.derivation import verify_derivation
     from concordance.engine import EngineConfig
     # the mark is honest only if the claim is what the engine finds: count first, then claim that count
-    from concordance.verifiers import number_theory as NT
+    from concordance_core.verifiers import number_theory as NT
     t0 = time.time()
     on_line, n_strip, S, rescans = NT._zeros_on_line_checked(T_height)
     print(f"T = {T_height:g}: on the line {on_line}, in the strip {n_strip:.4f} (S = {S:.3f}, {rescans} localised rescans) in {time.time() - t0:.1f}s")
@@ -679,7 +679,7 @@ def lnh() -> int:
     from concordance import receipts, tickstick as TS
     from concordance.derivation import verify_derivation
     from concordance.engine import EngineConfig
-    from concordance.verifiers import physical_constants as PC
+    from concordance_core.verifiers import physical_constants as PC
     C = PC._CONSTANTS
     e = C["elementary_charge"]["value"]; eps0 = C["vacuum_permittivity"]["value"]
     G = C["gravitational_constant"]["value"]; mp = C["proton_mass"]["value"]; me = C["electron_mass"]["value"]
@@ -858,7 +858,7 @@ def aharonov_bohm() -> int:
     from concordance import receipts, tickstick as TS
     from concordance.derivation import verify_derivation
     from concordance.engine import EngineConfig
-    from concordance.verifiers import physical_constants as PC
+    from concordance_core.verifiers import physical_constants as PC
     C = PC._CONSTANTS
     e = C["elementary_charge"]["value"]; h = C["planck_constant"]["value"]
     phi0 = h / (2 * e)                       # superconducting flux quantum
@@ -956,7 +956,7 @@ def alpha() -> int:
     from concordance import receipts, tickstick as TS
     from concordance.derivation import verify_derivation
     from concordance.engine import EngineConfig
-    from concordance.verifiers import physical_constants as PC
+    from concordance_core.verifiers import physical_constants as PC
     C = PC._CONSTANTS
     e = C["elementary_charge"]["value"]; eps0 = C["vacuum_permittivity"]["value"]
     h = C["planck_constant"]["value"]; c = C["speed_of_light"]["value"]
@@ -1011,7 +1011,7 @@ def alpha_orbitals() -> int:
     from concordance import receipts, tickstick as TS
     from concordance.derivation import verify_derivation
     from concordance.engine import EngineConfig
-    from concordance.verifiers import physical_constants as PC
+    from concordance_core.verifiers import physical_constants as PC
     C = PC._CONSTANTS
     e = C["elementary_charge"]["value"]; eps0 = C["vacuum_permittivity"]["value"]
     h = C["planck_constant"]["value"]; c = C["speed_of_light"]["value"]
@@ -1129,7 +1129,7 @@ def forces() -> int:
     from concordance import receipts, tickstick as TS
     from concordance.derivation import verify_derivation
     from concordance.engine import EngineConfig
-    from concordance.verifiers import physical_constants as PC
+    from concordance_core.verifiers import physical_constants as PC
     C = PC._CONSTANTS
     e = C["elementary_charge"]["value"]; eps0 = C["vacuum_permittivity"]["value"]
     h = C["planck_constant"]["value"]; c = C["speed_of_light"]["value"]
@@ -1284,7 +1284,7 @@ def lqg() -> int:
     from concordance import receipts, tickstick as TS
     from concordance.derivation import verify_derivation
     from concordance.engine import EngineConfig
-    from concordance.verifiers import physical_constants as PC
+    from concordance_core.verifiers import physical_constants as PC
     C = PC._CONSTANTS
     hbar = C["reduced_planck_constant"]["value"]; G = C["gravitational_constant"]["value"]; c = C["speed_of_light"]["value"]
     lP2 = hbar * G / c ** 3                                 # Planck area (m^2)
@@ -1361,7 +1361,7 @@ def schrodinger() -> int:
     from concordance import receipts, tickstick as TS
     from concordance.derivation import verify_derivation
     from concordance.engine import EngineConfig
-    from concordance.verifiers import physical_constants as PC
+    from concordance_core.verifiers import physical_constants as PC
     C = PC._CONSTANTS
     e = C["elementary_charge"]["value"]; eps0 = C["vacuum_permittivity"]["value"]
     h = C["planck_constant"]["value"]; c = C["speed_of_light"]["value"]; me = C["electron_mass"]["value"]
@@ -2190,7 +2190,7 @@ def maxwell() -> int:
     from concordance import receipts, tickstick as TS
     from concordance.derivation import verify_derivation
     from concordance.engine import EngineConfig
-    from concordance.verifiers import physical_constants as PC
+    from concordance_core.verifiers import physical_constants as PC
     C = PC._CONSTANTS
     mu0 = C["vacuum_permeability"]["value"]; eps0 = C["vacuum_permittivity"]["value"]
     h = C["planck_constant"]["value"]; e = C["elementary_charge"]["value"]
@@ -2264,7 +2264,7 @@ def spacetime() -> int:
     from concordance import receipts, tickstick as TS
     from concordance.derivation import verify_derivation
     from concordance.engine import EngineConfig
-    from concordance.verifiers import physical_constants as PC
+    from concordance_core.verifiers import physical_constants as PC
     C = PC._CONSTANTS
     hbar = C["reduced_planck_constant"]["value"]; G = C["gravitational_constant"]["value"]; c = C["speed_of_light"]["value"]
     gamma = 1 / (1 - 0.6 ** 2) ** 0.5         # Lorentz factor at v = 0.6c
@@ -2533,7 +2533,7 @@ def feynman() -> int:
     from concordance import receipts, tickstick as TS
     from concordance.derivation import verify_derivation
     from concordance.engine import EngineConfig
-    from concordance.verifiers import physical_constants as PC
+    from concordance_core.verifiers import physical_constants as PC
     C = PC._CONSTANTS
     hbar = C["reduced_planck_constant"]["value"]; G = C["gravitational_constant"]["value"]; c = C["speed_of_light"]["value"]
     s_classical = 0.5 * 1 * 1 ** 2 * 1        # free particle m=1, straight 0->1 in T=1: S = int 1/2 v^2 dt = 0.5
@@ -2679,7 +2679,7 @@ def assembly() -> int:
     from concordance import receipts, tickstick as TS
     from concordance.derivation import verify_derivation
     from concordance.engine import EngineConfig
-    from concordance.verifiers import physical_constants as PC
+    from concordance_core.verifiers import physical_constants as PC
     C = PC._CONSTANTS
     e = C["elementary_charge"]["value"]; eps0 = C["vacuum_permittivity"]["value"]
     h = C["planck_constant"]["value"]; c = C["speed_of_light"]["value"]
@@ -2779,7 +2779,7 @@ def robin(N: int = 1000000) -> int:
     from concordance import receipts, tickstick as TS
     from concordance.derivation import verify_derivation
     from concordance.engine import EngineConfig
-    from concordance.verifiers import number_theory as NT
+    from concordance_core.verifiers import number_theory as NT
     pre = NT.verify_robin({"robin_to": N, "claimed_robin_holds": True})
     if pre.status != "CONFIRMED":
         print("Robin did not hold (or errored):", pre.status, (pre.detail or "")[:140]); return 1
@@ -2820,7 +2820,7 @@ def schoenfeld(X: int = 2000000) -> int:
     from concordance import receipts, tickstick as TS
     from concordance.derivation import verify_derivation
     from concordance.engine import EngineConfig
-    from concordance.verifiers import number_theory as NT
+    from concordance_core.verifiers import number_theory as NT
     pre = NT.verify_schoenfeld({"schoenfeld_to": X, "claimed_schoenfeld_holds": True})
     if pre.status != "CONFIRMED":
         print("Schoenfeld did not hold (or errored):", pre.status, (pre.detail or "")[:140]); return 1
@@ -2861,7 +2861,7 @@ def lagarias(N: int = 1000000) -> int:
     from concordance import receipts, tickstick as TS
     from concordance.derivation import verify_derivation
     from concordance.engine import EngineConfig
-    from concordance.verifiers import number_theory as NT
+    from concordance_core.verifiers import number_theory as NT
     pre = NT.verify_lagarias({"lagarias_to": N, "claimed_lagarias_holds": True})
     if pre.status != "CONFIRMED":
         print("Lagarias did not hold (or errored):", pre.status, (pre.detail or "")[:140]); return 1
@@ -2894,7 +2894,7 @@ def nicolas(P: int = 1000000) -> int:
     from concordance import receipts, tickstick as TS
     from concordance.derivation import verify_derivation
     from concordance.engine import EngineConfig
-    from concordance.verifiers import number_theory as NT
+    from concordance_core.verifiers import number_theory as NT
     pre = NT.verify_nicolas({"nicolas_primes_to": P, "claimed_nicolas_holds": True})
     if pre.status != "CONFIRMED":
         print("Nicolas did not hold (or errored):", pre.status, (pre.detail or "")[:140]); return 1
@@ -2928,7 +2928,7 @@ def residual() -> int:
     from concordance import receipts, tickstick as TS
     from concordance.derivation import verify_derivation
     from concordance.engine import EngineConfig
-    from concordance.verifiers import number_theory as NT
+    from concordance_core.verifiers import number_theory as NT
     pre = NT.verify_count_residual({"residual_check": True, "claimed_residual_consistent": True})
     if pre.status != "CONFIRMED":
         print("the residual check did not confirm (or errored):", pre.status, (pre.detail or "")[:160]); return 1
@@ -2964,7 +2964,7 @@ def gue() -> int:
     from concordance import receipts, tickstick as TS
     from concordance.derivation import verify_derivation
     from concordance.engine import EngineConfig
-    from concordance.verifiers import statistics as ST
+    from concordance_core.verifiers import statistics as ST
     pre = ST.verify_gue_spacing({"claimed_consistent_with_gue": True})
     if pre.status != "CONFIRMED":
         print("the GUE check did not confirm (or errored):", pre.status, (pre.detail or "")[:160]); return 1
@@ -3000,7 +3000,7 @@ def count(T: float = 1000000000.0) -> int:
     from concordance import receipts, tickstick as TS
     from concordance.derivation import verify_derivation
     from concordance.engine import EngineConfig
-    from concordance.verifiers import number_theory as NT
+    from concordance_core.verifiers import number_theory as NT
     pre = NT.verify_zero_count({"zero_count_height": T})      # no claim: NA carries the count in its data
     if pre.status == "ERROR" or not pre.data:
         print("the count errored:", (pre.detail or "")[:160]); return 1

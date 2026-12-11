@@ -96,7 +96,7 @@ def test_each_seal_expr_is_exactly_its_template_applied_to_the_stated_constants(
 
 @pytest.mark.parametrize("key", KEYS)
 def test_each_seal_value_is_its_expressions_own_float(key):
-    from concordance.verifiers import mathematics
+    from concordance_core.verifiers import mathematics
     s = seals()[key]
     assert s["value"] == float(mathematics._parse(s["expr"], []).evalf())
 
@@ -108,7 +108,7 @@ def test_the_noon_seals_latitude_is_the_ephemeris_entrys_sun_nyc_lat():
 
 
 def test_the_noon_seals_t_is_the_julian_day_of_the_usno_solstice_from_j2000_in_julian_centuries():
-    from concordance.verifiers.ephemeris import _julian_day
+    from concordance_core.verifiers.ephemeris import _julian_day
     year, month, day, hour, minute = SOLSTICE_UT
     assert _julian_day(year, month, day + (hour * 60 + minute) / 1440) == float(SOLSTICE_JD)
     assert _julian_day(2000, 1, 1.5) == float(J2000_JD)                  # J2000.0, 2000 January 1.5

@@ -104,8 +104,8 @@ def test_the_boolean_bridge_is_a_computation_not_a_line():
     """The named alignment that closed the island: propositional logic = switching circuits =
     sets. Each leg is a verifier the engine actually runs, and each catches a real falsehood
     rather than rubber-stamping the claim."""
-    from concordance.verifiers.computer_science import verify_logic_gate
-    from concordance.verifiers.mathematics import verify_set_algebra
+    from concordance_core.verifiers.computer_science import verify_logic_gate
+    from concordance_core.verifiers.mathematics import verify_set_algebra
 
     # De Morgan as a gate network (Shannon): a & b  ==  ~(~a | ~b)
     assert verify_logic_gate({"variables": ["a", "b"], "gate_a": "a & b",

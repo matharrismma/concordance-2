@@ -208,6 +208,7 @@ def test_no_argument_a_caller_controls_ever_reaches_the_log(log):
     ({"verdict": "INCOMPLETE"}, "plain", "no_extractor"),
     ({"verdict": "NOTHING_TO_CHECK"}, "text", "no_extractor"),
     ({"verdict": "INCOMPLETE"}, "steps", "no_verifier"),
+    ({"verdict": "SCHEMA_ERROR"}, "math", "names"),
     ({"verdict": "HOLDS", "found": [{"id": "c1"}]}, "plain", None),
     ({"verdict": "BROKEN"}, "math", None),
 ])

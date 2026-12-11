@@ -146,7 +146,7 @@ function render(res){
   // nothing broke — including a PARTIAL, where part of the text was never checked. Now the headline follows
   // the auditor's `verdict`. NH_VERDICTS is pinned to src/concordance/verdicts.py by
   // tests/test_integrity_release.py: edit both or neither.
-  var NH_VERDICTS = {"HOLDS":["HOLDS","pass"],"PARTIAL":["PARTIAL","idle"],"BROKEN":["DOES NOT HOLD","broken"],"INCOMPLETE":["NOT CHECKED","idle"],"NOTHING_TO_CHECK":["NOTHING TO CHECK","idle"],"SYSTEM_ERROR":["COULD NOT RUN","idle"],"QUARANTINE":["NOT SENT","idle"]};
+  var NH_VERDICTS = {"HOLDS":["HOLDS","pass"],"PARTIAL":["PARTIAL","idle"],"BROKEN":["DOES NOT HOLD","broken"],"INCOMPLETE":["NOT CHECKED","idle"],"NOTHING_TO_CHECK":["NOTHING TO CHECK","idle"],"SYSTEM_ERROR":["COULD NOT RUN","idle"],"SCHEMA_ERROR":["A NAME TO FIX","idle"],"QUARANTINE":["NOT SENT","idle"]};
   var held = res.held||0, broken = res.broken||0, unchecked = res.unchecked||0;
   var v = NH_VERDICTS[res.verdict] || [String(res.verdict||"NOT CHECKED"), "idle"];   // unknown → itself, never a pass
   var cov = res.coverage || {}, left = cov.unchecked_text || [], declined = cov.governed || [];

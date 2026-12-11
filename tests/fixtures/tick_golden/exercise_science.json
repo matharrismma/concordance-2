@@ -2,70 +2,70 @@
  "entry": "exercise_science",
  "rc": 0,
  "seals": {
-  "49aa0715361f0f95696049a366a603ae3392642592efd091e8f8ed28fe9720ab": {
+  "1f89f60b3c208906dc7cb702b78955e83ac6e9af337a456a52b21e44f701ecb0": {
    "axis": "exercise_science",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "4b0b8de2b49827c1b89ff55ae02ab4d43a0738abb1137231915c7580c72344a5": {
+  "2837077f5630890a9bdb6ad0ddd75d2c6d5eef99a328b094de2209e875a49bca": {
    "axis": "exercise_science",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "594e8c229b1a01266c4a4367042658d442a76be9b83e817ab35967ed93fba404": {
+  "38deb92d0b8816265a3008f74e87b3b6ee747f4b35a86811f5dc91259f966f53": {
    "axis": "exercise_science",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "6744359bce410ecdcfcec6bc5552452497f3739029f176e2845c99c45e429fb1": {
+  "40f4725ae4866fab303c8242a0847fc197d620aed916daf9923a1a79cefb4c2e": {
    "axis": "exercise_science",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "80358633087158549398979443d977a10ffc92b6612e4810727d03884ccd6222": {
+  "5a552a6d27eee77810685f79cd0c285d591d1a5241225f324e014653b69d0250": {
    "axis": "exercise_science",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "80e737d6740f010a13e20b0647e66bff3f1e8267d8df87d35f5e620ef00f28ef": {
+  "7f8592698aa1fcdc58fbcd90f4276386e68725b12ff94cb7cbd4e39d710dd8fe": {
    "axis": "exercise_science",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "9ec02423f1d66f78d42b566581d15f12f8f04279dbaeae1b13c6832d951fc2ce": {
+  "8ff42bd86d4c0595a0c85f28b5d1522833a844f11d197ccb2f4f333acaebbcbf": {
    "axis": "exercise_science",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "d7b5b025b1f5746aef5cf04f90e9282ee42afcfe325d8c7071ed4052f42c045d": {
+  "a3d1f836d4e1be55148fc652ea73e58f9c48d121b0062a1b4672c260a551c16c": {
    "axis": "exercise_science",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "eb8066bf8cb86f7e81cece793f88e6929f377d0fdd76ffb32db7f7f2c3fac2ee": {
+  "ba1fc478579a9f7461ea86d61b4ee12e992e4bbc194168be42126fc00da547e3": {
    "axis": "exercise_science",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "ef69dc5f0007cb22a3dde6e1648d0c6ffc3e130030a72a1eb6968af039d315cd": {
+  "fc99d19e78c9ce77a83bc0ae10e8db9d168c4eaada5d7a8aece5e1252410300f": {
    "axis": "exercise_science",
    "overall": "PASS",
    "verifiers": [
@@ -88,61 +88,61 @@
      "by": "tools/tick.py exercise_science",
      "claim": "[running at 6 mph, SEALED] 9.8 MET (sealed through exercise_science.EX_VERIFY; Compendium code 12050). One MET is resting metabolism, 3.5 mL of oxygen per kg per minute; a ten-minute mile is nearly ten times rest.",
      "kind": "instance",
-     "seal": "80358633087158549398979443d977a10ffc92b6612e4810727d03884ccd6222"
+     "seal": "2837077f5630890a9bdb6ad0ddd75d2c6d5eef99a328b094de2209e875a49bca"
     },
     {
      "by": "tools/tick.py exercise_science",
      "claim": "[walking at 3 mph, SEALED] 3.3 MET (sealed through exercise_science.EX_VERIFY): a brisk walk is moderate intensity, the 3-6 MET band the guidelines name.",
      "kind": "instance",
-     "seal": "6744359bce410ecdcfcec6bc5552452497f3739029f176e2845c99c45e429fb1"
+     "seal": "40f4725ae4866fab303c8242a0847fc197d620aed916daf9923a1a79cefb4c2e"
     },
     {
      "by": "tools/tick.py exercise_science",
      "claim": "[sitting quietly, SEALED] 1.3 MET (sealed through exercise_science.EX_VERIFY): awake and still is a third above sleep's 0.95.",
      "kind": "instance",
-     "seal": "d7b5b025b1f5746aef5cf04f90e9282ee42afcfe325d8c7071ed4052f42c045d"
+     "seal": "7f8592698aa1fcdc58fbcd90f4276386e68725b12ff94cb7cbd4e39d710dd8fe"
     },
     {
      "by": "tools/tick.py exercise_science",
      "claim": "[a half-hour run, SEALED] 9.8 MET x 70 kg x 0.5 h = 343 kcal (sealed through exercise_science.EX_VERIFY): one MET-hour per kilogram is about one kilocalorie, so the product is the energy.",
      "kind": "instance",
-     "seal": "594e8c229b1a01266c4a4367042658d442a76be9b83e817ab35967ed93fba404"
+     "seal": "1f89f60b3c208906dc7cb702b78955e83ac6e9af337a456a52b21e44f701ecb0"
     },
     {
      "by": "tools/tick.py exercise_science",
      "claim": "[an hour's walk, SEALED] 3.3 x 70 x 1 = 231 kcal (sealed through exercise_science.EX_VERIFY). The same hour, the same body, a third of the energy - intensity is what the MET measures.",
      "kind": "instance",
-     "seal": "49aa0715361f0f95696049a366a603ae3392642592efd091e8f8ed28fe9720ab"
+     "seal": "a3d1f836d4e1be55148fc652ea73e58f9c48d121b0062a1b4672c260a551c16c"
     },
     {
      "by": "tools/tick.py exercise_science",
      "claim": "[maximum heart rate at 30, SEALED] 208 - 0.7 x 30 = 187 bpm (sealed through exercise_science.EX_VERIFY; Tanaka 2001).",
      "kind": "instance",
-     "seal": "9ec02423f1d66f78d42b566581d15f12f8f04279dbaeae1b13c6832d951fc2ce"
+     "seal": "8ff42bd86d4c0595a0c85f28b5d1522833a844f11d197ccb2f4f333acaebbcbf"
     },
     {
      "by": "tools/tick.py exercise_science",
      "claim": "[at 40, SEALED] 208 - 28 = 180 bpm (sealed through exercise_science.EX_VERIFY) - where the old '220 - age' also says 180; the two lines cross at 40 and part on either side.",
      "kind": "instance",
-     "seal": "ef69dc5f0007cb22a3dde6e1648d0c6ffc3e130030a72a1eb6968af039d315cd"
+     "seal": "5a552a6d27eee77810685f79cd0c285d591d1a5241225f324e014653b69d0250"
     },
     {
      "by": "tools/tick.py exercise_science",
      "claim": "[at 60, SEALED] 208 - 42 = 166 bpm (sealed through exercise_science.EX_VERIFY); '220 - age' would say 160. Tanaka's shallower slope was fit to older adults the old rule underestimated.",
      "kind": "instance",
-     "seal": "eb8066bf8cb86f7e81cece793f88e6929f377d0fdd76ffb32db7f7f2c3fac2ee"
+     "seal": "ba1fc478579a9f7461ea86d61b4ee12e992e4bbc194168be42126fc00da547e3"
     },
     {
      "by": "tools/tick.py exercise_science",
      "claim": "[a Karvonen zone at 30, SEALED] Resting 60, maximum 187, reserve 127: the 50-70 percent zone is 60 + 0.5 x 127 = 124 to 60 + 0.7 x 127 = 149 bpm (sealed through exercise_science.EX_VERIFY). Karvonen (1957) scales the RESERVE, not the maximum, so a fit heart with a low resting rate trains in a wider band.",
      "kind": "instance",
-     "seal": "4b0b8de2b49827c1b89ff55ae02ab4d43a0738abb1137231915c7580c72344a5"
+     "seal": "fc99d19e78c9ce77a83bc0ae10e8db9d168c4eaada5d7a8aece5e1252410300f"
     },
     {
      "by": "tools/tick.py exercise_science",
      "claim": "[at 50, SEALED] Resting 70, maximum 173, reserve 103: 60-80 percent is 132 to 152 bpm (sealed through exercise_science.EX_VERIFY).",
      "kind": "instance",
-     "seal": "80e737d6740f010a13e20b0647e66bff3f1e8267d8df87d35f5e620ef00f28ef"
+     "seal": "38deb92d0b8816265a3008f74e87b3b6ee747f4b35a86811f5dc91259f966f53"
     },
     {
      "by": "tools/tick.py exercise_science",
