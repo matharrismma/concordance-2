@@ -181,7 +181,7 @@ def verify_l_value(spec: Dict[str, Any]) -> VerifierResult:
         except (TypeError, ValueError):
             return error(name, "claimed_L1 must be numeric")
         data["claimed_L1"] = cl
-        if abs(L1 - cl) > max(1e-6, tol * abs(L1)):
+        if not abs(L1 - cl) <= max(1e-6, tol * abs(L1)):
             problems.append(f"L(E,1) = {L1:.6f}, claimed {cl:.6f}")
     if spec.get("claimed_analytic_rank") is not None:
         try:

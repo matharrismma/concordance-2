@@ -252,7 +252,7 @@ def verify_reflection_coefficient(spec: Dict[str, Any]) -> VerifierResult:
                 if not (isinstance(cl, float) and math.isinf(cl)):
                     bad.append(f"{key.replace('claimed_', '')} is unbounded (|Γ| = 1), claimed {cl:g}")
                 continue
-            if abs(val - cl) > max(1e-4, tol * abs(val)):
+            if not abs(val - cl) <= max(1e-4, tol * abs(val)):
                 bad.append(f"{key.replace('claimed_', '')} = {val:.6g}, claimed {cl:.6g}")
     if not data["inverse_holds"]:
         bad.append("the inverse map did not return the load (numerical failure)")

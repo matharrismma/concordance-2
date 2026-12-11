@@ -164,7 +164,7 @@ def verify_circle_properties(spec: Dict[str, Any]) -> VerifierResult:
             threshold = max(1e-6, rel_tol * actual_area) if actual_area > 0 else 1e-6
             threshold = _window(spec, threshold, actual_area)
             data["area_diff"] = diff
-            if diff > threshold:
+            if not diff <= threshold:
                 mismatches.append(f"area: actual {actual_area:.6f}, claimed {ac}")
         except (TypeError, ValueError):
             return error(name, "claimed_circle_area must be numeric")
@@ -176,7 +176,7 @@ def verify_circle_properties(spec: Dict[str, Any]) -> VerifierResult:
             threshold = max(1e-6, rel_tol * actual_circ) if actual_circ > 0 else 1e-6
             threshold = _window(spec, threshold, actual_circ)
             data["circumference_diff"] = diff
-            if diff > threshold:
+            if not diff <= threshold:
                 mismatches.append(f"circumference: actual {actual_circ:.6f}, claimed {cc}")
         except (TypeError, ValueError):
             return error(name, "claimed_circle_circumference must be numeric")
@@ -216,7 +216,7 @@ def verify_rectangle_properties(spec: Dict[str, Any]) -> VerifierResult:
             threshold = _window(spec, threshold, actual_area)
             diff = abs(actual_area - caf)
             data["area_diff"] = diff
-            if diff > threshold:
+            if not diff <= threshold:
                 mismatches.append(f"area: actual {actual_area:.6f}, claimed {caf}")
         except (TypeError, ValueError):
             return error(name, "claimed_rect_area must be numeric")
@@ -229,7 +229,7 @@ def verify_rectangle_properties(spec: Dict[str, Any]) -> VerifierResult:
             threshold = _window(spec, threshold, actual_perim)
             diff = abs(actual_perim - cpf)
             data["perimeter_diff"] = diff
-            if diff > threshold:
+            if not diff <= threshold:
                 mismatches.append(f"perimeter: actual {actual_perim:.6f}, claimed {cpf}")
         except (TypeError, ValueError):
             return error(name, "claimed_rect_perimeter must be numeric")
@@ -272,7 +272,7 @@ def verify_sphere_properties(spec: Dict[str, Any]) -> VerifierResult:
             threshold = _window(spec, threshold, actual_vol)
             diff = abs(actual_vol - cvf)
             data["volume_diff"] = diff
-            if diff > threshold:
+            if not diff <= threshold:
                 mismatches.append(f"volume: actual {actual_vol:.6f}, claimed {cvf}")
         except (TypeError, ValueError):
             return error(name, "claimed_sphere_volume must be numeric")
@@ -285,7 +285,7 @@ def verify_sphere_properties(spec: Dict[str, Any]) -> VerifierResult:
             threshold = _window(spec, threshold, actual_area)
             diff = abs(actual_area - caf)
             data["area_diff"] = diff
-            if diff > threshold:
+            if not diff <= threshold:
                 mismatches.append(f"surface area: actual {actual_area:.6f}, claimed {caf}")
         except (TypeError, ValueError):
             return error(name, "claimed_sphere_surface_area must be numeric")
@@ -331,7 +331,7 @@ def verify_cylinder_properties(spec: Dict[str, Any]) -> VerifierResult:
             threshold = _window(spec, threshold, actual_vol)
             diff = abs(actual_vol - cvf)
             data["volume_diff"] = diff
-            if diff > threshold:
+            if not diff <= threshold:
                 mismatches.append(f"volume: actual {actual_vol:.6f}, claimed {cvf}")
         except (TypeError, ValueError):
             return error(name, "claimed_cyl_volume must be numeric")
@@ -372,7 +372,7 @@ def verify_cube_properties(spec: Dict[str, Any]) -> VerifierResult:
             threshold = _window(spec, threshold, actual_vol)
             diff = abs(actual_vol - cvf)
             data["volume_diff"] = diff
-            if diff > threshold:
+            if not diff <= threshold:
                 mismatches.append(f"volume: actual {actual_vol:.6f}, claimed {cvf}")
         except (TypeError, ValueError):
             return error(name, "claimed_cube_volume must be numeric")
@@ -385,7 +385,7 @@ def verify_cube_properties(spec: Dict[str, Any]) -> VerifierResult:
             threshold = _window(spec, threshold, actual_area)
             diff = abs(actual_area - caf)
             data["area_diff"] = diff
-            if diff > threshold:
+            if not diff <= threshold:
                 mismatches.append(f"surface area: actual {actual_area:.6f}, claimed {caf}")
         except (TypeError, ValueError):
             return error(name, "claimed_cube_surface_area must be numeric")

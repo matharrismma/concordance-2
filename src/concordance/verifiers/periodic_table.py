@@ -249,7 +249,7 @@ def verify_element(spec: Dict[str, Any]) -> VerifierResult:
             if cz != el["atomic_number"]:
                 mismatches.append(f"atomic number: actual Z={el['atomic_number']}, claimed {cz}")
         except (TypeError, ValueError):
-            pass
+            return error(name, "claimed_atomic_number must be a whole number")
     claimed_name = (spec.get("claimed_name") or "").strip().lower()
     if claimed_name:
         data["claimed_name"] = claimed_name

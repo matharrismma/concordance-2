@@ -22,7 +22,8 @@ typed in `src/concordance/kernel.py`). In code that means:
   `BROKEN > SYSTEM_ERROR > INCOMPLETE > HOLDS` (`derivation.py::verify_derivation`). The kernel's
   gate answers `REJECT | QUARANTINE | CONFIRMED` (`kernel.py::gate`).
 - **An honest gap is NA, never a guess.** No applicable verifier → `NOT_APPLICABLE` → the composite
-  is `INCOMPLETE`. A verifier that raises or times out → `ERROR` → `SYSTEM_ERROR`, which carries a
+  is `INCOMPLETE`, and so is a packet with a claim in it that no check read
+  (`base.py::claims_not_read`). A verifier that raises or times out → `ERROR` → `SYSTEM_ERROR`, which carries a
   `means` field saying the failure is ours, not the claim's. A `SYSTEM_ERROR` is sealed as
   `QUARANTINE`, never `REJECT` (`receipts.py::_VERDICT_TO_OVERALL`).
 - **Tolerances only tighten.** A caller may narrow a verifier's window, never widen it

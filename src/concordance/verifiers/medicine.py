@@ -83,7 +83,7 @@ def verify_bmi(spec: Dict[str, Any]) -> VerifierResult:
         except (TypeError, ValueError):
             return error(name, "claimed_bmi must be numeric")
         diff = abs(bmi - c)
-        if diff > tol:
+        if not diff <= tol:
             return mismatch(name, f"BMI = {bmi:.2f}, claimed {c} (diff {diff:.2f})", data)
     if claimed_class is not None:
         if str(claimed_class).lower() != bmi_cat:

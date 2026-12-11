@@ -90,7 +90,8 @@ def verify_diagonalize(a: Dict[str, Any]) -> VerifierResult:
     if "claimed_eigenvalues" in a:
         claimed = sorted((complex(x) for x in a["claimed_eigenvalues"]), key=lambda z: (z.real, z.imag))
         got = sorted((complex(x) for x in vals), key=lambda z: (z.real, z.imag))
-        if len(claimed) != len(got) or any(abs(c - g) > _TOL * (1 + abs(g)) for c, g in zip(claimed, got)):
+        if len(claimed) != len(got) or not all(
+                abs(c - g) <= _TOL * (1 + abs(g)) for c, g in zip(claimed, got)):     # not-a-number is near nothing
             return mismatch(name, f"claimed eigenvalues {[round(c.real, 6) for c in claimed]} != computed "
                                   f"{[round(g.real, 6) for g in got]}", data)
     # the solve: A^k (or A^k x) through the eigenbasis vs directly
@@ -118,7 +119,7 @@ def verify_diagonalize(a: Dict[str, Any]) -> VerifierResult:
         data["eigenbasis_vs_direct_gap"] = gap
         if "claimed_result" in a:
             claimed = np.array(a["claimed_result"], dtype=float)
-            if claimed.shape != np.array(res_real).shape or float(np.linalg.norm(claimed - res_real)) > 1e-6 * (1 + float(np.linalg.norm(res_real))):
+            if claimed.shape != np.array(res_real).shape or not float(np.linalg.norm(claimed - res_real)) <= 1e-6 * (1 + float(np.linalg.norm(res_real))):
                 return mismatch(name, f"claimed result != A^{k} computed through the eigenbasis", data)
         return confirm(name, f"change of domain confirmed: A diagonalizes (max residual {max_resid:.1e}), and A^{k} "
                              f"through the eigenbasis (independent scalar powers of the eigenvalues) equals the direct "
@@ -149,7 +150,7 @@ def verify_fourier_convolution(a: Dict[str, Any]) -> VerifierResult:
                             "theorem_gap": gap}
     if "claimed_convolution" in a:
         claimed = np.array(a["claimed_convolution"], dtype=float)
-        if claimed.shape != direct.shape or float(np.linalg.norm(claimed - direct)) > 1e-6 * (1 + float(np.linalg.norm(direct))):
+        if claimed.shape != direct.shape or not float(np.linalg.norm(claimed - direct)) <= 1e-6 * (1 + float(np.linalg.norm(direct))):
             return mismatch(name, "claimed convolution != a * b", data)
     return confirm(name, f"Fourier flip confirmed: a * b computed in the frequency basis (ifft of fft·fft) equals the "
                          f"direct convolution to {gap:.1e} — the convolution theorem. Convolution is multiplication "

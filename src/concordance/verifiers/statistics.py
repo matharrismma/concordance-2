@@ -404,7 +404,7 @@ def verify_confidence_interval(spec: Dict[str, Any]) -> VerifierResult:
             data = {"recomputed_ci_low": recompute_lo,
                     "recomputed_ci_high": recompute_hi,
                     "conf_level": conf, "df": df, "tcrit": tcrit}
-            if abs(recompute_lo - lo) > tol or abs(recompute_hi - hi) > tol:
+            if not (abs(recompute_lo - lo) <= tol and abs(recompute_hi - hi) <= tol):
                 return mismatch(
                     "statistics.confidence_interval",
                     f"claimed CI [{lo}, {hi}] != recomputed [{recompute_lo:.6g}, {recompute_hi:.6g}] (tol {tol})",
@@ -649,7 +649,7 @@ def verify_trajectory(spec: Dict[str, Any]) -> VerifierResult:
         cl = float(claimed)
     except (TypeError, ValueError):
         return error(name, "claimed_floor must be numeric")
-    if abs(cl - lb) > 1e-4:
+    if not abs(cl - lb) <= 1e-4:
         return mismatch(name, f"Wilson floor for {s}/{n} at {conf:g} is {lb:.4f}, claimed {cl:.4f}", data)
     return confirm(name, f"Wilson floor for {s}/{n} at {conf:g} is {lb:.4f} (rate {s/n:.4f}); the conservative "
                          f"success rate, earned by evidence — matches the claim", data)

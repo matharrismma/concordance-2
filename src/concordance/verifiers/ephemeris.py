@@ -350,7 +350,7 @@ def verify_sunrise_sunset(spec: Dict[str, Any]) -> VerifierResult:
         try:
             cr = float(claimed_rise)
             data["claimed_sunrise_hour"] = cr
-            if abs(cr - rise) > tol:
+            if not abs(cr - rise) <= tol:
                 mismatches.append(f"sunrise actual {rise:.3f} h, claimed {cr}")
         except (TypeError, ValueError):
             return error(name, "claimed_sunrise_hour must be numeric")
@@ -358,7 +358,7 @@ def verify_sunrise_sunset(spec: Dict[str, Any]) -> VerifierResult:
         try:
             cs = float(claimed_set)
             data["claimed_sunset_hour"] = cs
-            if abs(cs - sset) > tol:
+            if not abs(cs - sset) <= tol:
                 mismatches.append(f"sunset actual {sset:.3f} h, claimed {cs}")
         except (TypeError, ValueError):
             return error(name, "claimed_sunset_hour must be numeric")

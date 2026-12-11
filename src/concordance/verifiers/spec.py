@@ -180,7 +180,7 @@ def run_check(domain: str, chk: Dict[str, Any], art: Dict[str, Any]) -> Optional
         values.append((f, v))
     bad = []
     for f, v in values:
-        if abs(v - claimed) > max(ab, rel * abs(v)):
+        if not abs(v - claimed) <= max(ab, rel * abs(v)):
             bad.append(f"{f} = {v:.6g}, claimed {claimed:.6g}")
     data = {"law": chk.get("law"), "inputs": {k: env[k] for k in env}, "claimed": claimed,
             "computed": {f: v for f, v in values}, "tolerance": {"rel": rel, "abs": ab}, "spec": True}

@@ -64,3 +64,17 @@ def test_the_ratchet_refuses_a_regression(tmp_path):
     p.write_text(json.dumps(wrong), encoding="utf-8")
     s2 = recall.run(dry_run=True, data_dir=tmp_path, phrasings_path=p)
     assert s2["regressed"] and s2["regressions"]
+
+
+def test_the_library_is_loaded_as_the_engine_loads_it_and_no_secret_is_read(tmp_path, monkeypatch):
+    env = tmp_path / ".env"
+    env.write_text('SOME_API_KEY=secret\nCONCORDANCE_FREEZE_SHELVES="etymology,scripture"\n', encoding="utf-8")
+    monkeypatch.setenv("CONCORDANCE_FREEZE_SHELVES", "x")          # so that it is put back as it was
+    monkeypatch.delenv("CONCORDANCE_FREEZE_SHELVES")
+    recall.as_the_engine_loads_it(tmp_path / "none")
+    assert "CONCORDANCE_FREEZE_SHELVES" not in os.environ
+    recall.as_the_engine_loads_it(env)
+    assert os.environ["CONCORDANCE_FREEZE_SHELVES"] == "etymology,scripture" and "SOME_API_KEY" not in os.environ
+    os.environ["CONCORDANCE_FREEZE_SHELVES"] = "given"
+    recall.as_the_engine_loads_it(env)
+    assert os.environ["CONCORDANCE_FREEZE_SHELVES"] == "given"     # a setting already made is kept

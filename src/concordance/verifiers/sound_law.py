@@ -63,6 +63,8 @@ def verify_sound_law(a: Dict[str, Any]) -> VerifierResult:
     if exceptions:
         return na(name, f"{law}: {len(exceptions)} of {len(pairs)} pairs are exceptions; the correspondence is not "
                         f"regular on this set", data)
+    if not claimed_regular:
+        return mismatch(name, f"{law}: claimed not regular, but all {len(pairs)} cited pairs follow it", data)
     return confirm(name, f"{law}: the correspondence {so} -> {to} holds at the onset on all {len(pairs)} cited cognate "
                          f"pairs ({', '.join(holds[:6])}{'...' if len(holds) > 6 else ''}) — a regular sound "
                          f"correspondence. The cognate pairs are attested; the proto-form is a cited reconstruction.", data)
@@ -108,6 +110,8 @@ def verify_vowel_shift(a: Dict[str, Any]) -> VerifierResult:
                               f"the shift map — {'; '.join(exceptions[:4])}", data)
     if exceptions:
         return na(name, f"{law}: {len(exceptions)} of {len(pairs)} rows are exceptions to the map", data)
+    if not claimed:
+        return mismatch(name, f"{law}: claimed not regular, but all {len(pairs)} cited pairs follow it", data)
     return confirm(name, f"{law}: the {len(pairs)} cited correspondences are REGULAR — each follows one shift map "
                          f"({', '.join(holds[:6])}{'...' if len(holds) > 6 else ''}), a real change with no internal "
                          f"exception. This checks the regularity/consistency of the CITED set; the vowel values are "
@@ -167,6 +171,8 @@ def verify_dissimilation(a: Dict[str, Any]) -> VerifierResult:
                               f"dissimilate as the law predicts — {'; '.join(exceptions[:4])}", data)
     if exceptions:
         return na(name, f"{law}: {len(exceptions)} of {len(forms)} forms are exceptions", data)
+    if not claimed:
+        return mismatch(name, f"{law}: claimed not regular, but all {len(forms)} cited forms follow it", data)
     return confirm(name, f"{law}: in every one of the {len(forms)} cited forms the first of two aspirates loses its "
                          f"aspiration, the rest unchanged ({', '.join(holds[:6])}) — a regular dissimilation. The "
                          f"forms are attested; the rule is the verified correspondence.", data)
@@ -211,6 +217,8 @@ def verify_voicing(a: Dict[str, Any]) -> VerifierResult:
                               f"the accent conditioning — {'; '.join(exceptions[:4])}", data)
     if exceptions:
         return na(name, f"{law}: {len(exceptions)} of {len(rows)} rows are exceptions", data)
+    if not claimed:
+        return mismatch(name, f"{law}: claimed not regular, but all {len(rows)} cited rows follow it", data)
     return confirm(name, f"{law}: in every one of the {len(rows)} cited rows the fricative is voiced exactly when the "
                          f"accent did NOT precede it, voiceless when it did ({', '.join(holds[:5])}) — a regular "
                          f"conditioning on the CITED set. The accent positions and forms are the cited reconstruction, "

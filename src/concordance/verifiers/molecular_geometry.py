@@ -71,7 +71,7 @@ def verify_vsepr(spec: Dict[str, Any]) -> VerifierResult:
             reasons.append(f"{geo} has more than one bond angle; no single value")
         else:
             try:
-                if abs(float(claimed_angle) - angle) > 1.0:  # 1° tol (rounding + lone-pair nominal)
+                if not abs(float(claimed_angle) - angle) <= 1.0:  # 1° tol (rounding + lone-pair nominal)
                     reasons.append(f"ideal bond angle is {angle:.2f} deg, not {claimed_angle}")
             except (TypeError, ValueError):
                 reasons.append("claimed_bond_angle_deg not numeric")

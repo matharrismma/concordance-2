@@ -29,7 +29,7 @@ from . import verifiers as _verifiers
 from .validate import canonical_json_bytes, sha256_bytes
 from .verifiers import bridges as _bridges
 from .verifiers import mathematics as _math
-from .verifiers.base import NeedsTheKeeping, PowerFloorRefused
+from .verifiers.base import NeedsTheKeeping, PowerFloorRefused, claims_not_read as _claims_not_read
 
 _log = logging.getLogger("concordance")
 _TERMINAL_FAIL = ("MISMATCH", "ERROR")
@@ -175,6 +175,12 @@ _MATH_MODES = {
 }
 
 
+def _read_math(fn: Any, params: Dict[str, Any]) -> List[Any]:
+    """One math form's read, and any claim in it the form does not read."""
+    found = [fn(params)]
+    return found + _claims_not_read("mathematics.every_claim", lambda p: [fn(p)], params, found)
+
+
 def verify_math(spec: Dict[str, Any]) -> Dict[str, str]:
     """Route a `{mode, params}` math spec to its verifier; reduce to a status."""
     mode = (spec.get("mode") or "").strip().lower()
@@ -185,7 +191,7 @@ def verify_math(spec: Dict[str, Any]) -> Dict[str, str]:
     if len(json.dumps(params, default=str)) > _MAX_SPEC_CHARS:  # DoS guard, before sympy
         return {"status": "ERROR", "detail": f"expression too large (> {_MAX_SPEC_CHARS} chars)"}
     try:
-        res = _call_with_timeout(fn, params)  # a VerifierResult, time- and pool-bounded
+        res, *unread = _call_with_timeout(_read_math, fn, params)  # VerifierResults, time- and pool-bounded
     except _futures.TimeoutError:
         _log.warning("verify timed out (>%.0fs) mode=%s — shed to ERROR (errs safe, never a false HOLDS)",
                      _VERIFY_TIMEOUT_S, mode)
@@ -196,6 +202,8 @@ def verify_math(spec: Dict[str, Any]) -> Dict[str, str]:
     except _NotCheckable as refused:
         _log.warning("power floor refused mode=%s — reads as not checkable", mode)
         return {"status": "NOT_APPLICABLE", "detail": f"not checkable: {refused}"}
+    if unread:
+        return _reduce_domain_results([res, *unread])
     return {"status": res.status, "detail": (res.detail or "")[:300], "data": dict(res.data or {})}
 
 

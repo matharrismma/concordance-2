@@ -295,7 +295,7 @@ def verify_wire_voltage_drop(spec: Dict[str, Any]) -> VerifierResult:
         threshold = max(1e-3, rel_tol * abs(actual_drop))
         data["claimed_drop_V"] = claimed_drop
         data["diff_V"] = diff
-        if diff > threshold:
+        if not diff <= threshold:
             return mismatch(name,
                             f"Vdrop = {actual_drop:.4f} V, claimed {claimed_drop} "
                             f"(diff {diff:.4f})",
@@ -305,7 +305,7 @@ def verify_wire_voltage_drop(spec: Dict[str, Any]) -> VerifierResult:
         threshold = max(0.05, rel_tol * abs(actual_pct))
         data["claimed_drop_pct"] = claimed_pct
         data["diff_pct"] = diff
-        if diff > threshold:
+        if not diff <= threshold:
             return mismatch(name,
                             f"Vdrop% = {actual_pct:.2f}%, claimed {claimed_pct}% "
                             f"(diff {diff:.2f}%)",
