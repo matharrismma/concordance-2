@@ -29,7 +29,7 @@ from . import verifiers as _verifiers
 from .validate import canonical_json_bytes, sha256_bytes
 from .verifiers import bridges as _bridges
 from .verifiers import mathematics as _math
-from .verifiers.base import NeedsTheKeeping, PowerFloorRefused, claims_not_read as _claims_not_read
+from .verifiers.base import NeedsTheKeeping, PowerFloorRefused, claims_not_read as _claims_not_read, leaves_a_claim_open
 
 _log = logging.getLogger("concordance")
 _TERMINAL_FAIL = ("MISMATCH", "ERROR")
@@ -215,7 +215,7 @@ def _reduce_domain_results(results: List[Any]) -> Dict[str, str]:
     check read and could not settle (verifiers.base.not_settled): one claim of the packet is still open, so what another
     check confirmed does not confirm the step."""
     applicable = [r for r in results if r.applicable]
-    unsettled = [r for r in results if not r.applicable and (getattr(r, "data", None) or {}).get("not_settled")]
+    unsettled = [r for r in results if leaves_a_claim_open(r)]
     if not applicable:
         return {"status": "NOT_APPLICABLE",
                 "detail": "; ".join(f"{r.name}: {r.detail}" for r in unsettled)[:300]

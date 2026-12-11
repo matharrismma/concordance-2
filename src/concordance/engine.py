@@ -26,7 +26,7 @@ from .gates import ok, quarantine, reject
 from .packet import DecisionStatus, EngineResult, GateResult
 from .record import Anchor, ClosestCase, WitnessRecord, axis_coords_for
 from .validate import resolve_schema, validate_against_schema
-from .verifiers.base import PowerFloorRefused, VerifierResult, na
+from .verifiers.base import PowerFloorRefused, VerifierResult, leaves_a_claim_open, na
 
 # Wait windows by scope (seconds). Neutral scope names (1.0: adapter/mesh/canon).
 WAIT_WINDOWS = {
@@ -179,6 +179,10 @@ def _run_validation(packet: Dict[str, Any], *, now_epoch: Optional[int],
                 "verifier_failures": [v.__dict__ for v in ver_failures],
                 "verifier_passes": [v.__dict__ for v in ver_passes]}))
             return gate_results, tuple(verifier_results), "REJECT"
+        ver_open = [v for v in ver_na if leaves_a_claim_open(v)]
+        if ver_open:                                     # a PASS here would read a claim nobody checked as passed
+            gate_results.append(quarantine("RED", *(f"{v.name}: {v.detail}" for v in ver_open)))
+            return gate_results, tuple(verifier_results), "QUARANTINE"
         if ver_passes:
             gate_results.append(ok("RED", {
                 "verified": [f"{v.name}: {v.detail}" for v in ver_passes],
