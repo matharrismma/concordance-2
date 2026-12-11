@@ -12,7 +12,7 @@ requires-python = ">=3.10"
 # exact commit, so moving it is a change like any other; the archive is installed as it is, with no git needed. The engine
 # still serves, seals and keeps the corpus on the stdlib alone. The symbolic and numeric checks need the `math` extra; without
 # it they decline, never a false HOLDS.
-dependencies = ["concordance-core @ https://github.com/matharrismma/Concordance-V3/archive/c207c83827fb6b2e65693f660827060f695a382b.tar.gz"]
+dependencies = ["concordance-core @ https://github.com/matharrismma/Concordance-V3/archive/1ac96881dd7da842d60e715008ebf0b71e2d4031.tar.gz"]
 
 [project.optional-dependencies]
 math = ["sympy", "scipy", "numpy"]
