@@ -32,7 +32,8 @@ A review of both public sites and of what shipped since 2026-12-08, for gaps and
   out, 302 of 2,958 held, in 37 subjects. None does now, and every true one still holds. Where everything decided is a
   confirmation, each claim is swapped for another and the packet is read again; a claim that can be swapped for anything
   without changing the answer was not read, so the step is INCOMPLETE and names it
-  (`verifiers.base.claims_not_read`, the same as the core's). `tests/test_every_claim.py`.
+  (`verifiers.base.claims_not_read`, the same as the core's), and the gates (`engine.validate_packet`) quarantine a packet
+  with a claim left open, where they passed it. `tests/test_every_claim.py`.
 
 - Found by it: 18 of those true packets rested on checks that would also have confirmed "not a number" (a circle's area, a
   BMI, the Planck length). They asked whether the claim was too far off, and nothing is too far from what is not a

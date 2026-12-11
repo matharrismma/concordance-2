@@ -18,6 +18,8 @@ sys.path.insert(0, str(DATA.parent / "src"))
 
 from concordance import derivation as D  # noqa: E402
 from concordance import verifiers as V  # noqa: E402
+from concordance.config import EngineConfig  # noqa: E402
+from concordance.engine import validate_packet  # noqa: E402
 from concordance.verifiers import base as B  # noqa: E402
 
 # Still true with the number changed: a wider error bound, and a higher wage beside "it meets the minimum".
@@ -33,6 +35,12 @@ def _true_packets():
     for domain, g in json.loads((DATA / "domain_goldens.json").read_text(encoding="utf-8")).items():
         if domain not in ELSEWHERE:
             yield domain, g["packet_key"], g["true"]
+
+
+@pytest.fixture(autouse=True)
+def _the_repo_s_own_data(monkeypatch):
+    """Some checks read a table from CONCORDANCE_DATA_DIR, which other tests point elsewhere."""
+    monkeypatch.setenv("CONCORDANCE_DATA_DIR", str(DATA))
 
 
 def _false(v):
@@ -92,6 +100,16 @@ def test_a_math_form_that_does_not_read_a_claim_stays_open_too():
     assert verdict(expr_a="2+2", expr_b="5", claimed_value=9) == "BROKEN"          # a refutation still outranks it
 
 
+def test_the_gates_do_not_pass_a_packet_with_a_claim_nobody_read():
+    def gates(**more):
+        packet = {"domain": "acoustics", "created_epoch": 1, "ACOUS_VERIFY": {"value": 1.0, "reference": 1e-12, "claimed_db": 120, **more}}
+        out = validate_packet(packet, now_epoch=10**6, config=EngineConfig())
+        return out.overall, next(g.status for g in reversed(out.gate_results) if g.gate == "RED")
+    assert gates() == ("PASS", "PASS")
+    assert gates(fundamental_hz=110, claimed_harmonic_hz=999) == ("QUARANTINE", "QUARANTINE")
+    assert gates(claimed_db=90, claimed_harmonic_hz=999) == ("REJECT", "REJECT")
+
+
 def _claims_not_read(check, packet):
     return [r.data["claims_not_read"] for r in B.claims_not_read("x", lambda p: [check(p)], packet, [check(packet)])]
 
@@ -112,6 +130,14 @@ def test_a_claim_is_read_when_any_number_put_in_its_place_would_change_the_answe
     assert _status("labor", wage) == "CONFIRMED"
     wage["LABOR_VERIFY"]["claimed_compliant"] = True
     assert _status("labor", wage) == "MISMATCH"
+
+
+def test_a_claim_in_words_is_read_though_the_check_strips_what_is_no_word():
+    said = {"WORD_VERIFY": {"word": "muscle", "claimed_language": "latin", "etymology": "L. musculus a muscle, a little mouse",
+                            "claimed_gloss": "little mouse"}}
+    assert _status("wordcraft", said) == "CONFIRMED"
+    said["WORD_VERIFY"]["claimed_gloss"] = "great cat"
+    assert _status("wordcraft", said) == "NOT_APPLICABLE"
 
 
 def test_what_is_not_a_claim_and_what_is_already_settled_are_left_alone():
