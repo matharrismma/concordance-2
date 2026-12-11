@@ -13,6 +13,8 @@ assertion. Each also runs under the tripwire: no str reaches sympy's string pars
 from __future__ import annotations
 
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -26,6 +28,7 @@ from concordance.web import api  # noqa: E402
 from parse_tripwire import tripwire  # noqa: E402
 
 CONFIG = EngineConfig("secular")
+ROOT = Path(__file__).resolve().parent.parent
 MARKER = "c2_parse_route_marker"
 SETS_MARKER = f"__import__('sys').__dict__.__setitem__('{MARKER}', 1)"   # evaluated, it sets one key in this process
 JOINED_BIN = "sin((b\nin\n(5)))"           # with its line breaks a comparison; with them dropped a refused call
@@ -186,3 +189,35 @@ def test_callable_value_reaches_nothing_in_a_physics_unit(capsys, post):
 
 def test_callable_keyword_reaches_nothing_in_equality(capsys, post):
     _equality(capsys, post, CALLABLE_KEYWORD, "1")
+
+
+# ── THE OBSERVER THE ROUTE TESTS STAND ON ─────────────────────────────────────────────────────────────────────
+SEALS_MOVE = """
+import json
+from concordance.config import EngineConfig
+from concordance.web import api
+config = EngineConfig("secular")
+def count():
+    seals = api.dispatch("GET", "/seals", {}, None, config)[1]["seals"]
+    chain = api.dispatch("GET", "/sync/ledger", {"hashes_only": "1"}, None, config)[1]
+    return [seals["minted"], chain["count"], chain["head"]]
+body = {"mode": "equality", "params": {"expr_a": "2+2", "expr_b": "4"}}
+empty = count()
+off = api.dispatch("POST", "/verify", {"seal": "0"}, body, config)[1]["verdict"]
+unmoved = count()
+sealed = api.dispatch("POST", "/verify", {}, body, config)[1]
+print(json.dumps([empty, off, unmoved, sealed["seal"]["ledgered"], count()]))
+"""
+
+
+def test_the_seal_count_moves_when_a_seal_is_written_and_stays_when_sealing_is_off(tmp_path):
+    """Every test above reads no-seal from this count, since this repo has no /ledger/verify. It runs in a process of its own because a real seal folds its cards into the process's corpus, which every later test would then read."""
+    env = dict(os.environ, PYTHONPATH=str(ROOT / "src"), CONCORDANCE_DATA_DIR=str(tmp_path),
+               CONCORDANCE_CAS_DIR=str(tmp_path / "cas"))
+    run = subprocess.run([sys.executable, "-c", SEALS_MOVE], cwd=str(ROOT), env=env, capture_output=True, encoding="utf-8",
+                         errors="replace", timeout=120)
+    assert run.returncode == 0, run.stderr
+    empty, off, unmoved, ledgered, after = json.loads(run.stdout.strip().splitlines()[-1])
+    assert off == "HOLDS" and unmoved == empty
+    assert ledgered is True
+    assert after[0] == empty[0] + 1 and after[1] == empty[1] + 1 and after[2] != empty[2]

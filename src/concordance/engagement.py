@@ -19,10 +19,10 @@ from typing import Any, Dict, List
 INTENTS: List[Dict[str, Any]] = [
     {"intent": "CHECK", "purpose": "verify a claim: the verdict, the worked trail, the seal",
      "entry": "audit.audit",
-     "engages": ["audit.extract", "derivation.verify_derivation", "verifiers.base.dispatch", "ask.is_crisis", "receipts.attach"],
+     "engages": ["audit.extract", "derivation.verify_derivation", "verifiers.run_for_domain", "ask.is_crisis", "receipts.attach"],
      "engages_note": "receipts.attach only when seal=True; the crisis net runs first on every text",
      "must_not": ["corpus.default_corpus", "corpus.Corpus.search", "faces.compose", "coach.check_answer"],
-     "must_not_note": "a cold check never builds the keeping (a shelf lookup declines when none is loaded); a verifier never "
+     "must_not_note": "a cold check never builds the keeping (a shelf lookup says it is not loaded); a verifier never "
                       "ranks; a check is not a face and not a lesson",
      "stages": ["antenna", "preselector", "mixer + local oscillator", "IF filter", "limiter", "discriminator", "AGC", "audio stage", "squelch"]},
     {"intent": "FIND", "purpose": "find it in the keeping: a word, a card, a found fact",

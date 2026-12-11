@@ -2,63 +2,63 @@
  "entry": "sports_analytics",
  "rc": 0,
  "seals": {
-  "3c3857a914f4baf03bd91c720f42dcda450ea046795b71e90c58b7c2e034f2e8": {
+  "03bcbc2f06047258e9d7b15eebceeda1b029c25ff6975c4d7b282e6f8e20d8c7": {
    "axis": "sports_analytics",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "4653a3c73d201797087f6b3c103eda46db4064da3134e59f50ec2069c6bc3d7c": {
+  "111787b6c14f0aabf21c3eab1e28f7287f8539a8049f269cb0cc7ea3e00c2b35": {
    "axis": "sports_analytics",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "5cb1b1985cb34743520d55a15de4aa3e7603d4d4930510c83239edf6a4a15cfc": {
+  "16346dcf9937cb5a280320191faddc6fa4ce9a84f096bc6a1839f85907f248b1": {
    "axis": "sports_analytics",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "5df51a6e6100a38332e1c3db3c1afde5f91d4127b761888a894c57e16f70e58b": {
+  "3e1866394527c84d67672f47f007ada7f00f55cb42b5c97415bb3299c7927213": {
    "axis": "sports_analytics",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "7ad2c8f7a5517b8c03bb4a9368c5e6aa6ad4a793edd232dc372d147fc9433461": {
+  "51eeacc81e769381ae2cf337c3728567b82a8e3d7e39b6df015508ecd665c5ec": {
    "axis": "sports_analytics",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "8017adf1c3718a8bfbff3a543d11aab1a1a840041df51866ce41bb8d2d4caeb8": {
+  "747114143ef0a2261aaa509de2875d467e6a7accc4b219cb29da8a457dcee9f4": {
    "axis": "sports_analytics",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "8a36515649d714d27fb695b60508da62a58f41de0976a698ea968139626b820d": {
+  "9b6b4bd587a37ee483c370cfd0f5e8e326daa096160c69d79aa988e9fab07f02": {
    "axis": "sports_analytics",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "dd28b5830305d31ab306acc4100b4c1bfec0469d3b7de4a44f40d0fbcc6c2a18": {
+  "ac0a264871810d79b851ef57b25d824c46e96d8440afd77f6aabeed4f2d86cd5": {
    "axis": "sports_analytics",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "ec1bb27131c2d1c1e524e29710f5587f52b218ca894f2ff2ac1bdfded1b9e6b0": {
+  "ca7a8d105cfb1bcac2687263c7974c1b64195f3de45b0eafcf5f086ab2985443": {
    "axis": "sports_analytics",
    "overall": "PASS",
    "verifiers": [
@@ -81,55 +81,55 @@
      "by": "tools/tick.py sports_analytics",
      "claim": "[Pythagorean expectation, SEALED] 750 runs scored, 600 allowed: W = 750^2 / (750^2 + 600^2) = 0.610 (sealed through sports_analytics.SPORT_VERIFY) - about 99 wins in 162. James's rule: a team's record follows from its run differential more faithfully than from its record so far.",
      "kind": "instance",
-     "seal": "4653a3c73d201797087f6b3c103eda46db4064da3134e59f50ec2069c6bc3d7c"
+     "seal": "ac0a264871810d79b851ef57b25d824c46e96d8440afd77f6aabeed4f2d86cd5"
     },
     {
      "by": "tools/tick.py sports_analytics",
      "claim": "[the even case, SEALED] Equal runs for and against give exactly 0.500 (sealed through sports_analytics.SPORT_VERIFY), whatever the exponent - the formula is symmetric.",
      "kind": "instance",
-     "seal": "8017adf1c3718a8bfbff3a543d11aab1a1a840041df51866ce41bb8d2d4caeb8"
+     "seal": "03bcbc2f06047258e9d7b15eebceeda1b029c25ff6975c4d7b282e6f8e20d8c7"
     },
     {
      "by": "tools/tick.py sports_analytics",
      "claim": "[a 100-point Elo gap, SEALED] 1600 against 1500: E = 1 / (1 + 10^(-100/400)) = 0.640 (sealed through sports_analytics.SPORT_VERIFY). The stronger player is expected to score 64 percent - a win in nearly two games of three.",
      "kind": "instance",
-     "seal": "ec1bb27131c2d1c1e524e29710f5587f52b218ca894f2ff2ac1bdfded1b9e6b0"
+     "seal": "16346dcf9937cb5a280320191faddc6fa4ce9a84f096bc6a1839f85907f248b1"
     },
     {
      "by": "tools/tick.py sports_analytics",
      "claim": "[equal ratings, SEALED] 1500 against 1500: 0.500 (sealed through sports_analytics.SPORT_VERIFY).",
      "kind": "instance",
-     "seal": "8a36515649d714d27fb695b60508da62a58f41de0976a698ea968139626b820d"
+     "seal": "111787b6c14f0aabf21c3eab1e28f7287f8539a8049f269cb0cc7ea3e00c2b35"
     },
     {
      "by": "tools/tick.py sports_analytics",
      "claim": "[the 400-point gap, SEALED] 1500 against 1900: E = 1 / (1 + 10^1) = 0.0909 (sealed through sports_analytics.SPORT_VERIFY). Four hundred points is DEFINED as ten-to-one odds - the 400 in the formula is the scale's unit, not a finding.",
      "kind": "instance",
-     "seal": "3c3857a914f4baf03bd91c720f42dcda450ea046795b71e90c58b7c2e034f2e8"
+     "seal": "747114143ef0a2261aaa509de2875d467e6a7accc4b219cb29da8a457dcee9f4"
     },
     {
      "by": "tools/tick.py sports_analytics",
      "claim": "[a win, SEALED] 1600 beats 1500 at K = 32: R' = 1600 + 32 (1 - 0.640) = 1611.52 (sealed through sports_analytics.SPORT_VERIFY). The favourite gains little for doing what was expected.",
      "kind": "instance",
-     "seal": "dd28b5830305d31ab306acc4100b4c1bfec0469d3b7de4a44f40d0fbcc6c2a18"
+     "seal": "ca7a8d105cfb1bcac2687263c7974c1b64195f3de45b0eafcf5f086ab2985443"
     },
     {
      "by": "tools/tick.py sports_analytics",
      "claim": "[a loss, SEALED] The same player loses: R' = 1600 + 32 (0 - 0.640) = 1579.52 (sealed through sports_analytics.SPORT_VERIFY) - and loses 20.48 points, the surprise priced by the same expectation. Win and loss are not symmetric; expectation is the pivot.",
      "kind": "instance",
-     "seal": "5df51a6e6100a38332e1c3db3c1afde5f91d4127b761888a894c57e16f70e58b"
+     "seal": "9b6b4bd587a37ee483c370cfd0f5e8e326daa096160c69d79aa988e9fab07f02"
     },
     {
      "by": "tools/tick.py sports_analytics",
      "claim": "[games behind, SEALED] A leader at 50-30 and a team at 45-35: GB = ((50 - 45) + (35 - 30)) / 2 = 5.0 (sealed through sports_analytics.SPORT_VERIFY): half the sum of the two differences, so a half-game is possible when the teams have played different numbers of games.",
      "kind": "instance",
-     "seal": "7ad2c8f7a5517b8c03bb4a9368c5e6aa6ad4a793edd232dc372d147fc9433461"
+     "seal": "3e1866394527c84d67672f47f007ada7f00f55cb42b5c97415bb3299c7927213"
     },
     {
      "by": "tools/tick.py sports_analytics",
      "claim": "[a tie, SEALED] Identical records are 0.0 games behind (sealed through sports_analytics.SPORT_VERIFY).",
      "kind": "instance",
-     "seal": "5cb1b1985cb34743520d55a15de4aa3e7603d4d4930510c83239edf6a4a15cfc"
+     "seal": "51eeacc81e769381ae2cf337c3728567b82a8e3d7e39b6df015508ecd665c5ec"
     },
     {
      "by": "tools/tick.py sports_analytics",

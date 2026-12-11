@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 os.environ.setdefault("CONCORDANCE_DATA_DIR", str(ROOT / "data"))
 
-from concordance.verifiers import spec as S  # noqa: E402
+from concordance_core.verifiers import spec as S  # noqa: E402
 
 
 def _load(path: str) -> dict:
@@ -29,7 +29,7 @@ def _load(path: str) -> dict:
 
 def shadow(domain: str) -> int:
     """The proof the charter asks for: the spec's verdicts equal the module's on the domain goldens."""
-    from concordance import verifiers as V
+    from concordance_core import verifiers as V
     goldens = json.loads((ROOT / "data" / "domain_goldens.json").read_text(encoding="utf-8")).get(domain)
     if not goldens:
         print(f"no goldens for {domain}")

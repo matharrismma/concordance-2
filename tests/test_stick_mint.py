@@ -299,11 +299,12 @@ def has_mark(ticks: list, mark: dict, seal: str) -> bool:
 def test_the_listing_holds_its_canaries_each_after_its_comment(sm):
     # A DELIBERATE CONTRACT CHANGE of run 2026-11-13-stick-ship, step canary (its plan four, ledger line 33): euler_e's
     # live marks carry seals minted 2026-10-07, not today's hashes, so it gave way to agriculture and condensed_matter,
-    # whose live seals are today's; calculus is unchanged.
+    # whose live seals are today's; calculus is unchanged. 2026-12-11, when the checking moved to concordance-core:
+    # condensed_matter mints new hashes now, so it gave way to molecular_geometry, whose live seals are today's.
     text = LISTING.read_text(encoding="utf-8")
     lines = sm.parse_listing(text)
     assert {n: line.expect for n, line in lines.items() if line.expect} == {
-        "agriculture": "present", "condensed_matter": "present", "calculus": "refused"}
+        "agriculture": "present", "molecular_geometry": "present", "calculus": "refused"}
     rows = text.splitlines()
     for line in lines.values():
         before = rows[line.line - 2]

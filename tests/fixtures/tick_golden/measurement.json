@@ -9,7 +9,7 @@
     "born_rule_normalization"
    ]
   },
-  "d0017c54c09c1194869c87d0212801f4477b22db0ec34cce8736bbabebc59a46": {
+  "bda58c70f6f715f95a9a3a25b585ef3819f067da69a5cea21638889e2b0d92a7": {
    "axis": "quantum_computing",
    "overall": "PASS",
    "verifiers": [
@@ -34,7 +34,7 @@
      "by": "Narrow Highway - the measurement-problem reading, 2026-10-06",
      "claim": "[the Born rule itself, sealed as the rule] Not only that the probabilities sum to one, but that EACH outcome's probability equals its squared amplitude: P(i) = |a_i|^2 / Sum_j |a_j|^2. For (a,b) = (0.6, 0.8), P(1) = |0.8|^2 = 0.64 and P(0) = |0.6|^2 = 0.36 (sealed through quantum_computing.born_rule). Probability is amplitude squared - the law the double slit obeys: the paths' amplitudes interfere, and what the detector counts is their squared modulus.",
      "kind": "witness",
-     "seal": "d0017c54c09c1194869c87d0212801f4477b22db0ec34cce8736bbabebc59a46"
+     "seal": "bda58c70f6f715f95a9a3a25b585ef3819f067da69a5cea21638889e2b0d92a7"
     },
     {
      "by": "Narrow Highway - the measurement-problem reading, 2026-10-06",

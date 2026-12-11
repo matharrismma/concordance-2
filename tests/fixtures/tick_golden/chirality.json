@@ -2,13 +2,6 @@
  "entry": "chirality",
  "rc": 0,
  "seals": {
-  "04f1917949467e46b924808a0beaedf146f7d9b2ca04ddf44f04c0635ddbf2ec": {
-   "axis": "chemistry",
-   "overall": "PASS",
-   "verifiers": [
-    "x"
-   ]
-  },
   "0e4563ebcf8a3eccdfe5b0f872a03026469ec1e8d941dbf197512962a03701e9": {
    "axis": "chemistry",
    "overall": "PASS",
@@ -16,7 +9,14 @@
     "x"
    ]
   },
-  "7218bd1dd97b7f1971e19a9922410c36fb9210006570ce863efc61cbed302e5b": {
+  "baea1f48324a65ae2662cc097572ca076826859e9c310238c373fe1934d99835": {
+   "axis": "chemistry",
+   "overall": "PASS",
+   "verifiers": [
+    "x"
+   ]
+  },
+  "d8a8cccdeeef3ab1aaaad795d160ba27c18abe25afc20792bb734a17d25327d4": {
    "axis": "chemistry",
    "overall": "PASS",
    "verifiers": [
@@ -39,13 +39,13 @@
      "by": "tools/tick.py chirality",
      "claim": "[one-handedness, measured] A 99:1 mixture of the two mirror images has enantiomeric excess ee = |R-S|/(R+S) x 100% = |99-1|/100 = 98% (sealed through chemistry.CHEM_VERIFY) - how far a sample leans to a single hand.",
      "kind": "instance",
-     "seal": "7218bd1dd97b7f1971e19a9922410c36fb9210006570ce863efc61cbed302e5b"
+     "seal": "baea1f48324a65ae2662cc097572ca076826859e9c310238c373fe1934d99835"
     },
     {
      "by": "tools/tick.py chirality",
      "claim": "[the symmetric start] A 50:50 mixture is racemic: ee = 0% (sealed) - no handedness, the field a tiny bias breaks.",
      "kind": "instance",
-     "seal": "04f1917949467e46b924808a0beaedf146f7d9b2ca04ddf44f04c0635ddbf2ec"
+     "seal": "d8a8cccdeeef3ab1aaaad795d160ba27c18abe25afc20792bb734a17d25327d4"
     },
     {
      "by": "tools/tick.py chirality",

@@ -17,9 +17,9 @@ verified, cited, and sealed** — or refused in plain words (`CONTRIBUTING.md`; 
 typed in `src/concordance/kernel.py`). In code that means:
 
 - **Three-state verdicts plus an honest error.** A verifier returns `CONFIRMED`, `MISMATCH`,
-  `NOT_APPLICABLE` or `ERROR` (`verifiers/base.py`: `confirm` / `mismatch` / `na` / `error`).
-  A derivation's composite is `HOLDS`, `BROKEN`, `INCOMPLETE` or `SYSTEM_ERROR`, with precedence
-  `BROKEN > SYSTEM_ERROR > INCOMPLETE > HOLDS` (`derivation.py::verify_derivation`). The kernel's
+  `NOT_APPLICABLE` or `ERROR` (`concordance_core.verifiers.base`: `confirm` / `mismatch` / `na` / `error`).
+  A derivation's composite is `HOLDS`, `PARTIAL`, `BROKEN`, `INCOMPLETE` or `SYSTEM_ERROR`, with precedence
+  `BROKEN > SYSTEM_ERROR > INCOMPLETE > PARTIAL > HOLDS` (`derivation.py::verify_derivation`). The kernel's
   gate answers `REJECT | QUARANTINE | CONFIRMED` (`kernel.py::gate`).
 - **An honest gap is NA, never a guess.** No applicable verifier → `NOT_APPLICABLE` → the composite
   is `INCOMPLETE`, and so is a packet with a claim in it that no check read
@@ -77,10 +77,10 @@ A plain sentence enters; a verdict, a trail and a seal leave. One module per ste
 
 | step | module | what happens |
 |---|---|---|
-| 1. front door | `audit.py::extract` | 68 deterministic regex extractors (64 named + 4 slot fillers in `_EXTRACTORS`, at 2026-10-16) turn prose into steps `{id, domain, spec, claim, extractor}`; deduped on `(domain, spec)`; capped at `MAX_CLAIMS = 40` over `MAX_TEXT = 20000` chars; memoized per text. A hedge word before a number sets `hedged: True` on the spec. |
-| 2. routing | `domain_resolver.py::resolve_domain` | Model-free. The phrase→domain index is built once by `ast`-parsing `verifiers/*.py` (never importing them): registry aliases (weight 3), the curated `_SYNONYMS` table (3), `verify_*` / `check_*` function names (2), docstring words IDF-weighted (≤ 1), then decorrelated by domain frequency. On the witness face a **separate witness index** is consulted as well — the 3 witness verifiers' registry aliases, a curated everyday vocabulary normalized exactly as queries are tokenized, and their `verify_*` names — via `resolve_domain(..., surface="witness")`, passed by the `find_verifier` tool and `GET /find_verifier`; the secular index is byte-identical either way, so the Gate opens inward, never outward. Crisis text is checked first (`ask.is_crisis`) and never routed. A clear leader (score ≥ 2.5, lead ≥ 0.34) decides; a near-tie **asks** (`decision: None, ask: True`) with the candidates and the literal terms that matched; bare arithmetic falls back to its shape. 77 secular canonical domains + 3 witness (scripture, theology_doctrine, witness) at 2026-10-16. |
-| 3. verifiers | `verifiers/__init__.py::run_for_domain` | `VERIFIERS` maps 189 domain names and aliases to 77 secular modules; `WITNESS_VERIFIERS` maps 8 names to 3 modules (`scripture`, `theology_doctrine`, `witness`), run only when `surface == "witness"`. Modules import lazily. Of the 93 `.py` files in `verifiers/`, 80 are domain verifiers and 13 are helpers (`base`, `spec`, `bridges`, `si_units`, `scale_base`, six `*_scale`, `_boolean`, `riemann_accel`). After the module, `spec.run_for_domain` runs the admitted spec-as-data checks. |
-| 4. derivation | `derivation.py::verify_derivation` | Each step goes through `verify_step`: math → `verify_math` (the sympy modes); anything else → `verify_domain`, which calls `run_for_domain(..., surface="secular")`, so a witness verifier can never mint a `HOLDS`. Fail-closed: a raise, a timeout (`CONCORDANCE_VERIFY_TIMEOUT_S`, 8 s) or a saturated pool → `ERROR`. `uses` edges gate a step on confirmed ground; `bind` substitutes a confirmed prior output; cross-domain edges pass `verifiers/bridges.py`. Every step carries `spec_hash`, the SHA-256 of exactly what was checked. |
+| 1. front door | `concordance_core.audit::extract` | Regex extractors, no model, turn prose into steps `{id, domain, spec, claim, extractor}`, deduped on `(domain, spec)` and capped at `MAX_CLAIMS = 40` over `MAX_TEXT = 20000` characters. A hedge word before a number sets `hedged: True` on the spec. `audit.py` here adds only this engine's receipt. |
+| 2. routing | `domain_resolver.py::resolve_domain` | No model. The core reads the domains' names, everyday phrases and check names (`concordance_core.domain_resolver`); on the witness face this engine adds its own three domains' words, and the secular answers do not move. A cry is read first (`ask.is_crisis`) and never routed. A clear leader decides; a near-tie **asks** (`decision: None, ask: True`), with the candidates and the words that matched. `find`, behind the `find_verifier` tool and `GET /find_verifier`, adds `packets`: the names each candidate reads. |
+| 3. verifiers | `concordance_core.verifiers` | Every deterministic check. `verifiers/` here holds the three witness modules (`scripture`, `theology_doctrine`, `witness`), run only when `surface == "witness"`, and hands the core this engine's library and data (`core_library.py`). |
+| 4. derivation | `derivation.py::answer` | The core works the steps (`concordance_core.derivation::verify_derivation`): each in its own process, with a clock, so a raise, a timeout or a full pool is `ERROR` and never a verdict. `uses` gates a step on confirmed ground and `bind` hands on a confirmed output. Every step carries `spec_hash`, the SHA-256 of exactly what was checked. Where nothing was settled because the request used a name no check reads, the answer is `SCHEMA_ERROR` with the names to use. |
 | 5. the seal | `receipts.py::attach → mint` | below. |
 
 The seal path (`receipts.py`, `cas.py`, `ledger.py`):
@@ -198,8 +198,8 @@ seal, one next step). Transports: stdio (`python -m concordance mcp`) and Stream
 |---|---|
 | `src/concordance/kernel.py` | the doctrine: five moves, kinds, the authority lattice, `gate()` |
 | `src/concordance/doors.py`, `tool_registry.py` | the five verbs; the one tool registry |
-| `src/concordance/audit.py`, `domain_resolver.py`, `derivation.py` | front door → routing → the moat |
-| `src/concordance/verifiers/` | 93 files: 80 domain verifiers + 13 helpers; `base.py` is the contract |
+| `src/concordance/audit.py`, `domain_resolver.py`, `derivation.py` | the three doors to the checker, concordance-core (github.com/matharrismma/Concordance-V3), installed at the commit `pyproject.toml` pins |
+| `src/concordance/verifiers/` | the register, and the three witness modules; every other check is the core's |
 | `src/concordance/receipts.py`, `cas.py`, `ledger.py`, `record.py`, `validate.py`, `signing.py` | the seal path — CI's integrity core |
 | `src/concordance/corpus.py`, `corpus_db.py` | the keeping: ranker, shelves, shards |
 | `src/concordance/ask.py`, `discern.py`, `coach.py`, `path.py` | the WALK door |
@@ -207,7 +207,7 @@ seal, one next step). Transports: stdio (`python -m concordance mcp`) and Stream
 | `src/concordance/web/` | `api.py` (`dispatch`, `serve`, `serve_many`), `handler.py` (one HTTP request), `routing.py` + `routes/` (the engine routes), `addresses.py` (`ROUTES`, redirects, the home page), `pages.py` (receipts and cards drawn as HTML) |
 | `site/` | the static faces |
 | `tools/` | 224 entries: the local gate (`check.py`, `benchmark.py`), the box gate (`benchmarks.py`, `live_assay.py`, `frontdoor.py`, `recall.py`), the seeders, `deploy.sh`, `verify_deploy.py` |
-| `tests/` | 401 `test_*.py` files; `MANIFEST.txt` pins the suite's wholeness |
+| `tests/` | 368 `test_*.py` files; `MANIFEST.txt` pins the suite's wholeness. The checker's own tests are in its repository |
 | `deploy/` | the systemd units and timers, `Caddyfile`, `README.md` |
 | `docs/` | the design journals; `GAPS.md`, `RUNBOOK.md` (the one runbook — `DEPLOY.md` is a pointer to it), `MCP_HOST.md`, `SEAL_SPEC.md`; `docs/archive/` holds the historical journals |
 | `data/` | the keeping (gitignored) + the 39 tracked spines, seeds and goldens |
@@ -236,7 +236,7 @@ the seeders, not deployed. Secrets live in `/home/nh/concordance-2/.env` (gitign
 `nh-benchmarks`, `nh-watch`, `nh-traffic`, `nh-zim`, `nh-storagebox`, `nh-restore-drill`.
 
 CI (`.github/workflows/ci.yml`, every push and PR): Python 3.12 → `pip install -e
-".[math,signing,schema,core,dev]"` → `tools/benchmark.py` (non-zero on any false positive) →
+".[math,signing,schema,dev]"` → `tools/benchmark.py` (non-zero on any false positive) →
 `coverage run -m pytest -q` → `coverage report` → a 75 % floor over the integrity core
 (`cas`, `ledger`, `record`, `signing`, `validate`, `receipts`, `derivation`). Locally,
 `PYTHONPATH=src python tools/check.py` must print `=== GATE PASS ===`.

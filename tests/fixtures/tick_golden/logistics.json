@@ -2,21 +2,21 @@
  "entry": "logistics",
  "rc": 0,
  "seals": {
+  "5c96f4d3a42b415027914c4771cba412a27a3e82f95659c0a4bd75b55790247c": {
+   "axis": "operations_research",
+   "overall": "PASS",
+   "verifiers": [
+    "x"
+   ]
+  },
+  "6adcc53a9d87382e7d07792460b7e78965fba4bf4c7f2c793ce4ce81f37d9af8": {
+   "axis": "operations_research",
+   "overall": "PASS",
+   "verifiers": [
+    "x"
+   ]
+  },
   "6bae8c85a17ca66a9610dce8c53c92a35d7c18b02c988bd88f2d710a9e346e40": {
-   "axis": "operations_research",
-   "overall": "PASS",
-   "verifiers": [
-    "x"
-   ]
-  },
-  "8f4c8f834bf693596262243547fdfef631df65028484c9b0b223ecb321e98f65": {
-   "axis": "operations_research",
-   "overall": "PASS",
-   "verifiers": [
-    "x"
-   ]
-  },
-  "a0bb6e9559bcc464324e532360e10bc31f7b578924d5861342dcecbeaa9c37b9": {
    "axis": "operations_research",
    "overall": "PASS",
    "verifiers": [
@@ -35,7 +35,7 @@
      "by": "tools/tick.py logistics",
      "claim": "[the knapsack optimum] Three items (weight, value) = (2,3), (3,4), (4,5) in a bag of capacity 5: the best is items 1 and 2 - weight 5, value 7 (sealed by dynamic programming through operations_research.OR_VERIFY). The exact optimum of an NP-hard problem, found cheaply here because the capacity is small - exactly the solve path's point.",
      "kind": "instance",
-     "seal": "8f4c8f834bf693596262243547fdfef631df65028484c9b0b223ecb321e98f65"
+     "seal": "6adcc53a9d87382e7d07792460b7e78965fba4bf4c7f2c793ce4ce81f37d9af8"
     },
     {
      "by": "tools/tick.py logistics",
@@ -47,7 +47,7 @@
      "by": "tools/tick.py logistics",
      "claim": "[assignment cost] Worker 0 to job 1 (cost 2) and worker 1 to job 0 (cost 6) total 8 (sealed) - the cost of a stated matching, the kernel of routing and scheduling.",
      "kind": "instance",
-     "seal": "a0bb6e9559bcc464324e532360e10bc31f7b578924d5861342dcecbeaa9c37b9"
+     "seal": "5c96f4d3a42b415027914c4771cba412a27a3e82f95659c0a4bd75b55790247c"
     },
     {
      "by": "tools/tick.py logistics",

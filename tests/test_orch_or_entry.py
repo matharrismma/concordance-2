@@ -90,7 +90,7 @@ def test_each_seal_expr_is_exactly_its_template_applied_to_the_stated_constants(
 
 @pytest.mark.parametrize("key", KEYS)
 def test_each_seal_value_is_its_expressions_own_float(key):
-    from concordance.verifiers import mathematics
+    from concordance_core.verifiers import mathematics
     s = seals()[key]
     assert s["value"] == float(mathematics._parse(s["expr"], []).evalf())
 

@@ -2,22 +2,22 @@
  "entry": "double_slit",
  "rc": 0,
  "seals": {
-  "7064a971904d66ef53767688c6dc23d88d8f5685ad35b9eff9fa6127ab1be4c2": {
+  "33bcb09768f377d2b41524de5b445734dabebc5194bfb12ec34eeca32e94882f": {
    "axis": "optics",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "b968869cbb4ce4c14a9a9f38fca212e0725e36cd7b27941c8de5313d31d32eb8": {
-   "axis": "optics",
-   "overall": "PASS",
-   "verifiers": [
-    "x"
-   ]
-  },
-  "d0017c54c09c1194869c87d0212801f4477b22db0ec34cce8736bbabebc59a46": {
+  "bda58c70f6f715f95a9a3a25b585ef3819f067da69a5cea21638889e2b0d92a7": {
    "axis": "quantum_computing",
+   "overall": "PASS",
+   "verifiers": [
+    "x"
+   ]
+  },
+  "fa856ce1c6487b38ef57e26aacfa162a9a870db513b9a96fca3ddd415eb546b3": {
+   "axis": "optics",
    "overall": "PASS",
    "verifiers": [
     "x"
@@ -39,19 +39,19 @@
      "by": "tools/tick.py double_slit",
      "claim": "[the wave signature] Two slits lit by one source make bright and dark fringes spaced Dy = lambda L / d; for lambda = 500 nm, d = 0.1 mm, L = 1 m, Dy = 5 mm (sealed through optics.double_slit). Interference - the mark of a wave.",
      "kind": "instance",
-     "seal": "b968869cbb4ce4c14a9a9f38fca212e0725e36cd7b27941c8de5313d31d32eb8"
+     "seal": "fa856ce1c6487b38ef57e26aacfa162a9a870db513b9a96fca3ddd415eb546b3"
     },
     {
      "by": "tools/tick.py double_slit",
      "claim": "[the measured outcome - the Born rule] Each arrival is a discrete hit; the probability of an outcome is its squared amplitude, P(i) = |a_i|^2 / Sum|a_j|^2. For (a,b) = (0.6, 0.8), P(1) = 0.64 (sealed through quantum_computing.born_rule). Probability is amplitude squared.",
      "kind": "instance",
-     "seal": "d0017c54c09c1194869c87d0212801f4477b22db0ec34cce8736bbabebc59a46"
+     "seal": "bda58c70f6f715f95a9a3a25b585ef3819f067da69a5cea21638889e2b0d92a7"
     },
     {
      "by": "tools/tick.py double_slit",
      "claim": "[wave-particle duality] Matter interferes too: an electron has wavelength lambda = h/p. For an electron at 1e6 m/s, lambda = 7.27e-10 m (sealed through optics.de_broglie) - and fired one at a time, single electrons still build the pattern. The particle goes through as a wave of possibility.",
      "kind": "instance",
-     "seal": "7064a971904d66ef53767688c6dc23d88d8f5685ad35b9eff9fa6127ab1be4c2"
+     "seal": "33bcb09768f377d2b41524de5b445734dabebc5194bfb12ec34eeca32e94882f"
     },
     {
      "by": "tools/tick.py double_slit",

@@ -29,7 +29,9 @@ import argparse
 import ast
 from pathlib import Path
 
-VERIFIER_DIR = Path(__file__).resolve().parent.parent / "src" / "concordance" / "verifiers"
+import concordance_core.verifiers
+
+VERIFIER_DIR = Path(concordance_core.verifiers.__file__).parent
 
 # --- the six new canonical forms the verifier corpus reveals -------------------
 NEW_FORMS: dict[str, tuple[str, str]] = {

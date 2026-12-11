@@ -27,7 +27,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 def _sources():
     """Classify how each phrase entered the index, from the raw (pre-decorr) signals."""
-    from concordance import domain_resolver as DR
+    from concordance_core import domain_resolver as DR
     from concordance.verifiers import VERIFIERS
     DR._build()
     aliases = {k.replace("_", " ") for k in VERIFIERS}
@@ -45,7 +45,7 @@ def _sources():
 
 def run(n_tris=10, show_all=False):
     import hodge_probe as HP
-    from concordance import domain_resolver as DR
+    from concordance_core import domain_resolver as DR
     DR._build()
     idx = DR._INDEX
     src = _sources()

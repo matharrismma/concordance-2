@@ -28,7 +28,7 @@ def _result(kind: str, found: bool, value: Any, detail: str, source: str,
 
 
 def _molar_mass(params: Dict[str, Any]) -> Dict[str, Any]:
-    from .verifiers import periodic_table as pt
+    from concordance_core.verifiers import periodic_table as pt
     formula = str(params.get("formula") or "").strip()
     mass, comp = pt.molar_mass(formula)
     if mass is None:
@@ -40,7 +40,7 @@ def _molar_mass(params: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _element(params: Dict[str, Any]) -> Dict[str, Any]:
-    from .verifiers import periodic_table as pt
+    from concordance_core.verifiers import periodic_table as pt
     el = pt.element(symbol=params.get("symbol"), name=params.get("name"),
                     atomic_number=params.get("atomic_number"))
     if not el:
@@ -52,7 +52,7 @@ def _element(params: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _convert(params: Dict[str, Any]) -> Dict[str, Any]:
-    from . import compute
+    from concordance_core import compute
     try:
         val = float(params.get("value"))
     except (TypeError, ValueError):

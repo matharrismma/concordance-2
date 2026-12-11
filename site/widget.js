@@ -99,7 +99,7 @@
     // green dot whenever nothing broke — on a stranger's page, for a PARTIAL whose rest was never checked.
     // Now the head is the auditor's own verdict. NH_VERDICTS is pinned to src/concordance/verdicts.py by
     // tests/test_integrity_release.py: edit both or neither.
-    var NH_VERDICTS = {"HOLDS":["HOLDS","pass"],"PARTIAL":["PARTIAL","idle"],"BROKEN":["DOES NOT HOLD","broken"],"INCOMPLETE":["NOT CHECKED","idle"],"NOTHING_TO_CHECK":["NOTHING TO CHECK","idle"],"SYSTEM_ERROR":["COULD NOT RUN","idle"],"QUARANTINE":["NOT SENT","idle"]};
+    var NH_VERDICTS = {"HOLDS":["HOLDS","pass"],"PARTIAL":["PARTIAL","idle"],"BROKEN":["DOES NOT HOLD","broken"],"INCOMPLETE":["NOT CHECKED","idle"],"NOTHING_TO_CHECK":["NOTHING TO CHECK","idle"],"SYSTEM_ERROR":["COULD NOT RUN","idle"],"SCHEMA_ERROR":["A NAME TO FIX","idle"],"QUARANTINE":["NOT SENT","idle"]};
     var v = NH_VERDICTS[report.verdict] || [String(report.verdict || "NOT CHECKED"), "idle"]; // unknown → itself, never a pass
     var dotClass = { pass: "", broken: "warn", idle: "slate" }[v[1]];
     var left = (report.coverage && report.coverage.unchecked_text) || [];

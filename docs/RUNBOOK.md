@@ -72,6 +72,14 @@ PYTHONPATH=src python tools/check.py            # the local gate first: must pri
 sh tools/deploy.sh src/concordance/web/api.py site/index.html   # repo-relative paths, exactly the files you mean
 ```
 
+**The checker is a package, not files.** Every claim is worked out by concordance-core, which `pyproject.toml` pins to one
+commit of Concordance-V3. `deploy.sh` installs nothing, so a deploy that moves the pin puts the new checker on the box first:
+
+```bash
+python tools/core_ship.py           # what is pinned and what the box has; exit 1 where they differ, and nothing is changed
+python tools/core_ship.py --ship    # install the pinned one in the box's venv; restarts nothing
+```
+
 **A change to the search or the faces is read at the box's shape first.** A laptop keeping holds every
 shelf in memory; the box freezes the large ones, and the same change can gather differently there. Before
 such a change is put up for a deploy:

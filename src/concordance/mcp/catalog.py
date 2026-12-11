@@ -3,12 +3,14 @@ from __future__ import annotations
 
 from typing import List
 
+from ..derivation import _MATH_MODES
+
 
 def _secular_tools() -> List[dict]:
     return [
         {"name": "verify",
          "description": ("Verify a claim deterministically — returns a verdict "
-                         "(HOLDS / PARTIAL / BROKEN / INCOMPLETE / SYSTEM_ERROR), the worked trail, AND a "
+                         "(HOLDS / PARTIAL / BROKEN / INCOMPLETE / SYSTEM_ERROR / SCHEMA_ERROR), the worked trail, AND a "
                          "sealed receipt "
                          "{content_hash, cite_url} you can re-fetch and re-verify (seal_fetch). "
                          "Three forms: (a) PLAIN — {claim}: a plain-language claim; the engine finds "
@@ -18,16 +20,17 @@ def _secular_tools() -> List[dict]:
                          "list of {id, domain, spec} where spec is that domain's packet (e.g. "
                          "{domain:'physics', spec:{PHYS_VERIFY:{mass_kg, acceleration_m_per_s2, "
                          "claimed_force_N}}}). ~60 secular domains are covered (physics, medicine, "
-                         "finance, chemistry, ...); find_verifier(keyword) locates the right one. "
+                         "finance, chemistry, ...); find_verifier(keyword) locates the right one and names the fields its packet takes. "
                          "The engine eliminates what is not the answer; it does not generate it. "
                          "READ THE VERDICT EXACTLY: only BROKEN is a finding about the claim. "
                          "SYSTEM_ERROR means OUR verifier could not run (see `means` and `error_at`) "
                          "and says NOTHING about whether the claim is true — never relay it to a "
-                         "human as a refutation. INCOMPLETE means no verifier applied (`gap_at`), or every claim found was governed by a negation, a reported belief or a condition and was DECLINED. PARTIAL means the checked fragment held and material text around it was NOT checked (`coverage.unchecked_text`) — never quote PARTIAL as HOLDS."),
+                         "human as a refutation. SCHEMA_ERROR means a name in the request is not one the check reads: "
+                         "nothing was checked, and `problems` gives the names to use. INCOMPLETE means no verifier applied (`gap_at`), or every claim found was governed by a negation, a reported belief or a condition and was DECLINED. PARTIAL means the checked fragment held and material text around it was NOT checked (`coverage.unchecked_text`) — never quote PARTIAL as HOLDS."),
          "inputSchema": {"type": "object", "properties": {
              "claim": {"type": "string", "description": "PLAIN form: a plain-language claim, in the caller's words"},
              "domain": {"type": "string", "description": "PLAIN form: an optional domain hint (from find_verifier); recorded, never trusted to pick the verifier"},
-             "mode": {"type": "string", "description": "MATH form: equality | inequality | derivative | integral | limit | solve"},
+             "mode": {"type": "string", "description": "MATH form: " + " | ".join(sorted(_MATH_MODES))},
              "params": {"type": "object", "description": "MATH form: e.g. {expr_a, expr_b, variables} for equality"},
              "steps": {"type": "array", "description": "DOMAIN form: [{id, domain, spec}] — spec is the domain's packet",
                        "items": {"type": "object"}},
@@ -128,7 +131,8 @@ def _secular_tools() -> List[dict]:
          "description": ("Which verify DOMAIN handles a plain-language claim — the deterministic resolver "
                          "(no model). Returns ranked domain candidates with the literal words that matched, "
                          "to confirm and pass to `verify`. Crisis defers to real help; genuine ambiguity "
-                         "returns the candidates, never a single guess. The agent twin of GET /find_verifier."),
+                         "returns the candidates, never a single guess. `packets` gives each candidate's spec key and "
+                         "the fields it reads: use those names. The agent twin of GET /find_verifier."),
          "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}},
         {"name": "steward_budget",
          "description": ("Steward — a household budget (income, expenses -> net, savings rate, by "

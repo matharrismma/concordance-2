@@ -2,49 +2,49 @@
  "entry": "real_estate",
  "rc": 0,
  "seals": {
-  "063c3deae084a2abcaf9ca46d401c65d47812938267cab47543129779ae1259b": {
+  "0098bcb19f67d1ae8ad59baab43d0c0fd98d1a7e2311cc71b0064b074a18b1b0": {
    "axis": "real_estate",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "5af693dee58da0e163a1f3e218bcedd463fc18e09a7df1692ab7ee941361dc6e": {
+  "682c4eab4d2164c5dd0fe3d9bcd37795b0c6548fc2a9161d9cbfdd2fac565bf7": {
    "axis": "real_estate",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "8c981fa99d0b0adf8d32c4f858408b731158a0d63605862ee82fc8457028abe7": {
+  "77fc1ff1f6d42cecbbcccf2b5432ec6fea44f05d4de7c1a97261ddff75319270": {
    "axis": "real_estate",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "aedff628ad2d6af3d57330f4f8facbdc4f80874395ca7ebad43ebf1f1607be72": {
+  "806ff2107605b5ed3153e4252e3311e2caefad4846c78ce5ebed7ec0c8488ac3": {
    "axis": "real_estate",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "bc3512d0302f42b1dd9bd2d260d4c35af622bc5ed9762b3d6d07eaa97ced4e33": {
+  "87ac70de881a10efaa01f7155c4933bb8e564ff34c9a69500cda244dda11e7ac": {
    "axis": "real_estate",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "c3579c5f13432d0ab2e577450f8bf6bb0d8600c4e0a58356e90925dac1de7f10": {
+  "a709407b2bc0de5f80eb6df4ae820e6c405f6b3b907fe58ef4cac4763cf335c0": {
    "axis": "real_estate",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "df5faf955557c18bd6f3c6c4cea53ff91584bab989331f8b543e96888dc25ac2": {
+  "ce4603be145550ba249e7dfe23ef8c5bd7242ffe95d91e4dfbe40c63752ab3a4": {
    "axis": "real_estate",
    "overall": "PASS",
    "verifiers": [
@@ -67,43 +67,43 @@
      "by": "tools/tick.py real_estate",
      "claim": "[a 30-year mortgage, SEALED] $300,000 at 6.5 percent over 360 months: M = P r (1+r)^n / ((1+r)^n - 1) with r = 0.065/12 gives $1,896.20 a month (sealed through real_estate.RE_VERIFY). The annuity formula is the sum of a geometric series: the loan equals the present value of the payments.",
      "kind": "instance",
-     "seal": "aedff628ad2d6af3d57330f4f8facbdc4f80874395ca7ebad43ebf1f1607be72"
+     "seal": "806ff2107605b5ed3153e4252e3311e2caefad4846c78ce5ebed7ec0c8488ac3"
     },
     {
      "by": "tools/tick.py real_estate",
      "claim": "[the same loan over 15 years, SEALED] 180 months: $2,613.32 (sealed through real_estate.RE_VERIFY) - 38 percent more a month, but $392,000 less interest over the life of the loan (6.5 percent: $382,633 interest at 30 years against $170,398 at 15). Time is the lender's price.",
      "kind": "instance",
-     "seal": "bc3512d0302f42b1dd9bd2d260d4c35af622bc5ed9762b3d6d07eaa97ced4e33"
+     "seal": "682c4eab4d2164c5dd0fe3d9bcd37795b0c6548fc2a9161d9cbfdd2fac565bf7"
     },
     {
      "by": "tools/tick.py real_estate",
      "claim": "[cap rate, SEALED] NOI $24,000 on a $400,000 property is 6.0 percent (sealed through real_estate.RE_VERIFY): the unlevered yield the income capitalization approach prices on.",
      "kind": "instance",
-     "seal": "c3579c5f13432d0ab2e577450f8bf6bb0d8600c4e0a58356e90925dac1de7f10"
+     "seal": "77fc1ff1f6d42cecbbcccf2b5432ec6fea44f05d4de7c1a97261ddff75319270"
     },
     {
      "by": "tools/tick.py real_estate",
      "claim": "[gross rent multiplier, SEALED] $300,000 over $24,000 of annual rent is 12.5 (sealed through real_estate.RE_VERIFY): years of gross rent in the price, before expenses.",
      "kind": "instance",
-     "seal": "df5faf955557c18bd6f3c6c4cea53ff91584bab989331f8b543e96888dc25ac2"
+     "seal": "87ac70de881a10efaa01f7155c4933bb8e564ff34c9a69500cda244dda11e7ac"
     },
     {
      "by": "tools/tick.py real_estate",
      "claim": "[loan-to-value, SEALED] $240,000 on $300,000 appraised is 80 percent (sealed through real_estate.RE_VERIFY): the line at which conventional lenders stop requiring mortgage insurance.",
      "kind": "instance",
-     "seal": "063c3deae084a2abcaf9ca46d401c65d47812938267cab47543129779ae1259b"
+     "seal": "ce4603be145550ba249e7dfe23ef8c5bd7242ffe95d91e4dfbe40c63752ab3a4"
     },
     {
      "by": "tools/tick.py real_estate",
      "claim": "[debt-service coverage, SEALED] NOI $24,000 over $22,755 of annual debt service is 1.055 (sealed through real_estate.RE_VERIFY): the income covers the payments with 5.5 percent to spare - below the 1.25 most lenders want.",
      "kind": "instance",
-     "seal": "8c981fa99d0b0adf8d32c4f858408b731158a0d63605862ee82fc8457028abe7"
+     "seal": "0098bcb19f67d1ae8ad59baab43d0c0fd98d1a7e2311cc71b0064b074a18b1b0"
     },
     {
      "by": "tools/tick.py real_estate",
      "claim": "[gross rental yield, SEALED] $18,000 of rent on a $400,000 property is 4.5 percent (sealed through real_estate.RE_VERIFY).",
      "kind": "instance",
-     "seal": "5af693dee58da0e163a1f3e218bcedd463fc18e09a7df1692ab7ee941361dc6e"
+     "seal": "a709407b2bc0de5f80eb6df4ae820e6c405f6b3b907fe58ef4cac4763cf335c0"
     },
     {
      "by": "tools/tick.py real_estate",

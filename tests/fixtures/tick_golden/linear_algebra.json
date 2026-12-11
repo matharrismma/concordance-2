@@ -2,70 +2,70 @@
  "entry": "linear_algebra",
  "rc": 0,
  "seals": {
-  "0bcb6e4a09c577ff253903c38cb1d4814c80835117560002f157405acb1cdf86": {
+  "0d511c00c28d0c142765a02e1dfc5f77ac2be94d9c160000fc9aa66d426003cb": {
    "axis": "linear_algebra",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "0d6003622d0def26396044749400aeaf5365e9cc6caa365b7d65e47674955314": {
+  "4e078fdb7abb632957ab9ef2f0b95032ca7fbbf05be426587392bc51a94b850e": {
    "axis": "linear_algebra",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "10c967414087277b2e7880712a7658b7a2d76b423cf8d1c914f192316bb21fe1": {
+  "58afe0fe0494d7e8bb07641470eae8792f32c5cb428163b475f9c59897ed2a63": {
    "axis": "linear_algebra",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "1331d4483240ced880bc46f6c65f5ff7434e8e46e96bf267a4fca780aa19e9bf": {
+  "8d74b73d16684faf22508f52a479ed04f938f59d4c4366e80e73f1ede7bb9728": {
    "axis": "linear_algebra",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "2b478dc82c84eb1c4588b59eb8ede28808cfa0d1accc46133e248f93c804351b": {
+  "8db578e70d27a1c83944a8938050642c9b0526ac3ae8563c1e06b8739da34eeb": {
    "axis": "linear_algebra",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "371751e16a43b746a5e52a95af4c2cae4058d9c9be76e3d29388d3f15c45aaa5": {
+  "8e5049904c3e366701d6017ad631b82e99d0419fe339b3592ae16234804f0bdf": {
    "axis": "linear_algebra",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "5f9685385b146970348c6066605201cb2b83d0be79ccf8e72a1995754f53354a": {
+  "9008b5991a0b50d9b584bf033401321cef6014618c5124e7aeaac58beb8c2839": {
    "axis": "linear_algebra",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "80d177ac5d9d865a70b5018371fd7018934894a552c0455f046cdbb727b45c2e": {
+  "90163eceef86b53cf6f04849d18b2afd4f878a1b851c5b714f734180ff74fb0c": {
    "axis": "linear_algebra",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "922de4f028eee2c8dab32d99c0e37bb5494211a87b29808e388e549aece81fa8": {
+  "90cc4ff261451062e290758ef6d93c0d9bdd85f6aeea6bca2ecc2e1b875d89b1": {
    "axis": "linear_algebra",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "a8b8b0dd40516a1b1432c112a3ddce1781ba924fc8fcb975a0f2d943bf702c03": {
+  "a62d92044f573ee70993b0f054de4d83eeb9df06778704fea61967fb20bca203": {
    "axis": "linear_algebra",
    "overall": "PASS",
    "verifiers": [
@@ -79,35 +79,42 @@
     "x"
    ]
   },
-  "abf996efaf2f05a126f5dd6dc2009e0004d5562047585459313907f1eb1fdca7": {
+  "b0037963bfd3eb3c510d467014a58572f73835e843685975891f4a34dffa9b3d": {
    "axis": "linear_algebra",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "adf72520318821c22e8725ce4c3b781c2947ad2ef8b2d3112187b7823ed3eacc": {
+  "d36d1dd9fd42074c2190ac2542dd21707db8ea969cf54988a73071d9acd4b1f8": {
    "axis": "linear_algebra",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "c5f882b271c6dcf40ab8bc146c838b96109f7112881beb93c5866e0f1ab64db2": {
+  "d71e8353114b9b326cd48254621a0a94d87c5113d3d01a1ab78234a8f8cf7469": {
    "axis": "linear_algebra",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "c6733de5bd74f5dd19cf5f917e34665e53fd22b6e418d7f56d939ac8f381a765": {
+  "ddc858a3b2135290673f3ece4fee3e5ee2f998143013a3a242cc6632721f6ab7": {
    "axis": "linear_algebra",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "d036d9a15af0b787ee60356244f3a2c375fd634cb7c762ae0d09ce6e28f26576": {
+  "dfd018654b39c18de7d2287eb8aae0c6e2a948513bb6700089cffe88477eaf21": {
+   "axis": "linear_algebra",
+   "overall": "PASS",
+   "verifiers": [
+    "x"
+   ]
+  },
+  "e835d595a0ef5c3c6ab19b7ae1f8cd526bc01bc1099f6482ba5c4d02ee66e0f6": {
    "axis": "linear_algebra",
    "overall": "PASS",
    "verifiers": [
@@ -115,13 +122,6 @@
    ]
   },
   "ef872e3a7fcbcbb612d832660df88c2b42e0d22366be8bfcfce5c91b7c9da594": {
-   "axis": "linear_algebra",
-   "overall": "PASS",
-   "verifiers": [
-    "x"
-   ]
-  },
-  "faf61acd4e6a90623b16502dd2f09dd2d61bd57a00e32ba4fc7248416276d373": {
    "axis": "linear_algebra",
    "overall": "PASS",
    "verifiers": [
@@ -144,79 +144,79 @@
      "by": "tools/tick.py linear_algebra",
      "claim": "[the dot product, SEALED] (1,2,3) . (4,5,6) = 4 + 10 + 18 = 32 (sealed through linear_algebra.LIN_VERIFY): the sum of the componentwise products - a number from two vectors, zero when they are perpendicular.",
      "kind": "instance",
-     "seal": "80d177ac5d9d865a70b5018371fd7018934894a552c0455f046cdbb727b45c2e"
+     "seal": "90163eceef86b53cf6f04849d18b2afd4f878a1b851c5b714f734180ff74fb0c"
     },
     {
      "by": "tools/tick.py linear_algebra",
      "claim": "[the cross product, SEALED] i x j = k (sealed through linear_algebra.LIN_VERIFY): the right-hand rule, a vector perpendicular to both.",
      "kind": "instance",
-     "seal": "10c967414087277b2e7880712a7658b7a2d76b423cf8d1c914f192316bb21fe1"
+     "seal": "ddc858a3b2135290673f3ece4fee3e5ee2f998143013a3a242cc6632721f6ab7"
     },
     {
      "by": "tools/tick.py linear_algebra",
      "claim": "[it anticommutes, SEALED] j x i = -k (sealed through linear_algebra.LIN_VERIFY). Reverse the order and the sign flips - the cross product is not commutative, and the engine seals both orders rather than assume one.",
      "kind": "instance",
-     "seal": "c5f882b271c6dcf40ab8bc146c838b96109f7112881beb93c5866e0f1ab64db2"
+     "seal": "8e5049904c3e366701d6017ad631b82e99d0419fe339b3592ae16234804f0bdf"
     },
     {
      "by": "tools/tick.py linear_algebra",
      "claim": "[3-4-5, SEALED] |(3,4)| = 5 (sealed through linear_algebra.LIN_VERIFY): Pythagoras as a norm.",
      "kind": "instance",
-     "seal": "c6733de5bd74f5dd19cf5f917e34665e53fd22b6e418d7f56d939ac8f381a765"
+     "seal": "0d511c00c28d0c142765a02e1dfc5f77ac2be94d9c160000fc9aa66d426003cb"
     },
     {
      "by": "tools/tick.py linear_algebra",
      "claim": "[2-3-6-7, SEALED] |(2,3,6)| = sqrt(4 + 9 + 36) = 7 (sealed through linear_algebra.LIN_VERIFY): the theorem in three dimensions, an integer again.",
      "kind": "instance",
-     "seal": "0bcb6e4a09c577ff253903c38cb1d4814c80835117560002f157405acb1cdf86"
+     "seal": "a62d92044f573ee70993b0f054de4d83eeb9df06778704fea61967fb20bca203"
     },
     {
      "by": "tools/tick.py linear_algebra",
      "claim": "[orthogonal, SEALED] The angle between (1,0) and (0,1) is 90 deg (sealed through linear_algebra.LIN_VERIFY): cos theta = a.b / |a||b| = 0.",
      "kind": "instance",
-     "seal": "0d6003622d0def26396044749400aeaf5365e9cc6caa365b7d65e47674955314"
+     "seal": "b0037963bfd3eb3c510d467014a58572f73835e843685975891f4a34dffa9b3d"
     },
     {
      "by": "tools/tick.py linear_algebra",
      "claim": "[45 degrees, SEALED] Between (1,1) and (1,0): cos theta = 1 / sqrt 2, theta = 45 deg (sealed through linear_algebra.LIN_VERIFY).",
      "kind": "instance",
-     "seal": "2b478dc82c84eb1c4588b59eb8ede28808cfa0d1accc46133e248f93c804351b"
+     "seal": "d71e8353114b9b326cd48254621a0a94d87c5113d3d01a1ab78234a8f8cf7469"
     },
     {
      "by": "tools/tick.py linear_algebra",
      "claim": "[a product, SEALED] [[1,2],[3,4]] [[5,6],[7,8]] = [[19,22],[43,50]] (sealed through linear_algebra.LIN_VERIFY): row times column.",
      "kind": "instance",
-     "seal": "d036d9a15af0b787ee60356244f3a2c375fd634cb7c762ae0d09ce6e28f26576"
+     "seal": "d36d1dd9fd42074c2190ac2542dd21707db8ea969cf54988a73071d9acd4b1f8"
     },
     {
      "by": "tools/tick.py linear_algebra",
      "claim": "[the reverse product, SEALED] [[5,6],[7,8]] [[1,2],[3,4]] = [[23,34],[31,46]] (sealed through linear_algebra.LIN_VERIFY) - a different matrix. AB is not BA: matrix multiplication is not commutative, and composition of transformations does not care which you did first only when they happen to commute.",
      "kind": "instance",
-     "seal": "5f9685385b146970348c6066605201cb2b83d0be79ccf8e72a1995754f53354a"
+     "seal": "e835d595a0ef5c3c6ab19b7ae1f8cd526bc01bc1099f6482ba5c4d02ee66e0f6"
     },
     {
      "by": "tools/tick.py linear_algebra",
      "claim": "[a determinant, SEALED] det [[1,2],[3,4]] = 1 x 4 - 2 x 3 = -2 (sealed through linear_algebra.LIN_VERIFY): the signed area the matrix maps the unit square to; negative means it flips orientation.",
      "kind": "instance",
-     "seal": "abf996efaf2f05a126f5dd6dc2009e0004d5562047585459313907f1eb1fdca7"
+     "seal": "9008b5991a0b50d9b584bf033401321cef6014618c5124e7aeaac58beb8c2839"
     },
     {
      "by": "tools/tick.py linear_algebra",
      "claim": "[determinants multiply, SEALED] det(AB) = det [[19,22],[43,50]] = 950 - 946 = 4 = (-2)(-2) (sealed through linear_algebra.LIN_VERIFY): det(AB) = det A det B, the area scaling composes.",
      "kind": "instance",
-     "seal": "a8b8b0dd40516a1b1432c112a3ddce1781ba924fc8fcb975a0f2d943bf702c03"
+     "seal": "8db578e70d27a1c83944a8938050642c9b0526ac3ae8563c1e06b8739da34eeb"
     },
     {
      "by": "tools/tick.py linear_algebra",
      "claim": "[singular, SEALED] det [[1,2],[2,4]] = 0 (sealed through linear_algebra.LIN_VERIFY): the rows are dependent, the square is flattened to a line, no inverse exists.",
      "kind": "instance",
-     "seal": "adf72520318821c22e8725ce4c3b781c2947ad2ef8b2d3112187b7823ed3eacc"
+     "seal": "8d74b73d16684faf22508f52a479ed04f938f59d4c4366e80e73f1ede7bb9728"
     },
     {
      "by": "tools/tick.py linear_algebra",
      "claim": "[the trace, SEALED] tr [[1,2],[3,4]] = 5 (sealed through linear_algebra.LIN_VERIFY): the diagonal sum, which equals the sum of the eigenvalues.",
      "kind": "instance",
-     "seal": "922de4f028eee2c8dab32d99c0e37bb5494211a87b29808e388e549aece81fa8"
+     "seal": "4e078fdb7abb632957ab9ef2f0b95032ca7fbbf05be426587392bc51a94b850e"
     },
     {
      "by": "tools/tick.py linear_algebra",
@@ -234,19 +234,19 @@
      "by": "tools/tick.py linear_algebra",
      "claim": "[an inverse, SEALED] [[1,2],[3,4]]^-1 = [[-2,1],[1.5,-0.5]] (sealed through linear_algebra.LIN_VERIFY: A times the claimed inverse is the identity). The 2x2 formula: swap the diagonal, negate the off-diagonal, divide by the determinant.",
      "kind": "instance",
-     "seal": "1331d4483240ced880bc46f6c65f5ff7434e8e46e96bf267a4fca780aa19e9bf"
+     "seal": "58afe0fe0494d7e8bb07641470eae8792f32c5cb428163b475f9c59897ed2a63"
     },
     {
      "by": "tools/tick.py linear_algebra",
      "claim": "[a rotation's inverse is its transpose, SEALED] [[0,-1],[1,0]]^-1 = [[0,1],[-1,0]] (sealed through linear_algebra.LIN_VERIFY): an orthogonal matrix undoes itself by transposition, because rotating back is rotating the other way.",
      "kind": "instance",
-     "seal": "371751e16a43b746a5e52a95af4c2cae4058d9c9be76e3d29388d3f15c45aaa5"
+     "seal": "90cc4ff261451062e290758ef6d93c0d9bdd85f6aeea6bca2ecc2e1b875d89b1"
     },
     {
      "by": "tools/tick.py linear_algebra",
      "claim": "[a solved system, SEALED] [[1,2],[3,4]] x = (5,11) has x = (1,2) (sealed through linear_algebra.LIN_VERIFY: A x reproduces b). Two equations, two unknowns, a nonzero determinant - exactly one answer.",
      "kind": "instance",
-     "seal": "faf61acd4e6a90623b16502dd2f09dd2d61bd57a00e32ba4fc7248416276d373"
+     "seal": "dfd018654b39c18de7d2287eb8aae0c6e2a948513bb6700089cffe88477eaf21"
     },
     {
      "by": "tools/tick.py linear_algebra",

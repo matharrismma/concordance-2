@@ -1,30 +1,20 @@
 """Moat-guard isolation test — the new side-modules can NEVER perturb the moat.
 
-The moat is the deterministic SEALED math: 58/58 domains, 0 false-positives. That guarantee
-lives entirely in `concordance.verifiers.*` (the 71 domain verifiers + their registry) and the
-`concordance.derivation` engine that drives them. If a *side*-module (identity, coach, badges —
-portable identity, the reading coach, shared-study badges) could reach into that machinery, then
-merely adding one of these features could shift a verdict or open a false-positive. It must be
-impossible by construction.
+The moat is the deterministic SEALED math: concordance-core (every deterministic verifier and the engine that drives
+them) and, here, `concordance.verifiers` (the witness checks, and which checks this engine runs) and
+`concordance.derivation` (the composition). If a *side*-module (identity, coach, badges: portable identity, the reading
+coach, shared-study badges) could reach into that machinery, then merely adding one of these features could shift a
+verdict or open a false-positive. It must be impossible by construction.
 
 This test proves the isolation two ways for each side-module:
 
-  1. SOURCE (direct): the module's own source imports NOTHING from `concordance.verifiers` or
-     `concordance.derivation`. A grep-with-a-parser: we walk the AST so a commented-out or
-     string-literal mention never trips it, and a real `import` always does.
+  1. SOURCE (direct): the module's own source imports NOTHING from the moat. A grep-with-a-parser: we walk the AST so a
+     commented-out or string-literal mention never trips it, and a real `import` always does.
 
-  2. RUNTIME (transitive): importing the module in a *fresh* interpreter must not pull the
-     moat LOGIC into `sys.modules` — i.e. the `concordance.derivation` engine or any DOMAIN
-     verifier module (`concordance.verifiers.mathematics`, `.medicine`, ...). Those are what
-     compute and seal a verdict; if importing a side-module loaded one, adding that feature
-     could move a verdict. Two inert leaves under `concordance.verifiers` are allowed, because
-     the sanctioned floor already pulls them transitively and neither runs any verification:
-       - `concordance.verifiers` — the package `__init__`: just the alias->module-path string
-         table (imports are LAZY; no domain verifier is loaded when the registry is imported).
-       - `concordance.verifiers.base` — the stdlib-only `VerifierResult` dataclass (the shape of
-         a receipt). `concordance.receipts` / `signing` use it, exactly as `steward` already does.
-     This is not a loophole: the already-shipped `steward` side-module pulls those same two leaves
-     and no more. `derivation` and every domain verifier stay unloaded — that is the moat, sealed.
+  2. RUNTIME (transitive): importing the module in a *fresh* interpreter must not pull the moat LOGIC into `sys.modules`:
+     an engine, or any one domain's verifier (`concordance_core.verifiers.mathematics`, `.medicine`, ...). Those are what
+     compute and seal a verdict. The registers and the receipt's shape (ALLOWED_LEAVES) are loaded by `receipts`, which
+     every sealing module uses; none of them runs a verification.
 
 TOLERANT BY DESIGN: identity/coach/badges do not all exist yet. A module that isn't present is
 SKIPPED, so this test passes today and stays a live guard the moment each module lands.
@@ -46,18 +36,12 @@ sys.path.insert(0, str(_SRC))
 SIDE_MODULES = ["concordance.identity", "concordance.coach", "concordance.badges", "concordance.groups"]
 
 # The moat machinery no side-module may reach.
-FORBIDDEN_ROOTS = ("concordance.verifiers", "concordance.derivation")
+FORBIDDEN_ROOTS = ("concordance.verifiers", "concordance.derivation", "concordance_core")
 
-# The inert leaves under a forbidden root that the SANCTIONED floor already pulls transitively,
-# neither of which runs any verification (the already-shipped `steward` side-module pulls exactly
-# these two and no more):
-#   - concordance.verifiers       : the registry __init__ — an alias->module-path string table;
-#                                   its imports are LAZY, so no domain verifier loads with it.
-#   - concordance.verifiers.base  : the stdlib-only VerifierResult dataclass (the receipt shape);
-#                                   `receipts`/`signing` depend on it to seal.
-# Everything ELSE under concordance.verifiers.* (the 71 DOMAIN verifiers) — and all of
-# concordance.derivation (the engine) — is the moat, and stays forbidden.
-ALLOWED_LEAVES = {"concordance.verifiers", "concordance.verifiers.base"}
+# What `concordance.receipts` loads to seal at all: the two registers (their domains load lazily), the receipt's shape
+# and what that stands on. Each is named, so a new one is a decision. Everything ELSE under a forbidden root is the moat.
+ALLOWED_LEAVES = {"concordance.verifiers", "concordance_core", "concordance_core.config", "concordance_core.library",
+                  "concordance_core.verifiers", "concordance_core.verifiers._integer", "concordance_core.verifiers.base"}
 
 
 def _module_file(dotted: str) -> Path | None:
@@ -130,7 +114,7 @@ def test_side_modules_do_not_import_the_moat_in_source():
         if bad:
             offenders[dotted] = bad
     assert not offenders, (
-        "side-module imports the moat directly (this could perturb 58/58 / 0-FP): "
+        "side-module imports the moat directly (this could perturb a verdict): "
         f"{offenders}"
     )
 
@@ -201,24 +185,24 @@ def test_guard_is_meaningful_and_self_consistent():
             f"allowed leaf {leaf!r} is not under a forbidden root — exception is meaningless"
         )
     # The classifier does what it says: the MOAT (domain verifiers + the engine) is forbidden;
-    # the two inert registry leaves are allowed.
-    assert _is_forbidden("concordance.verifiers.mathematics")   # a domain verifier — the moat
-    assert _is_forbidden("concordance.verifiers.medicine")      # another domain verifier
-    assert _is_forbidden("concordance.derivation")              # the engine that runs the moat
+    # the registers and the receipt shape are allowed.
+    assert _is_forbidden("concordance_core.verifiers.mathematics")   # a domain verifier — the moat
+    assert _is_forbidden("concordance_core.verifiers.medicine")      # another domain verifier
+    assert _is_forbidden("concordance.derivation") and _is_forbidden("concordance_core.derivation")   # the engines
     assert not _is_forbidden("concordance.verifiers")           # inert alias table
-    assert not _is_forbidden("concordance.verifiers.base")      # inert receipt dataclass
+    assert not _is_forbidden("concordance_core.verifiers.base")      # inert receipt dataclass
     assert not _is_forbidden("concordance.receipts")            # a sanctioned public helper
     # The AST parser resolves absolute and relative imports to fully-qualified names.
     names = _imported_names(
         "import concordance.derivation\n"
-        "from concordance.verifiers import mathematics\n"
+        "from concordance_core.verifiers import mathematics\n"
         "from . import receipts\n"
-        "from .verifiers import base\n"
+        "from .verifiers import scripture\n"
     )
     assert "concordance.derivation" in names
-    assert "concordance.verifiers.mathematics" in names
+    assert "concordance_core.verifiers.mathematics" in names
     assert "concordance.receipts" in names
-    assert "concordance.verifiers.base" in names
+    assert "concordance.verifiers.scripture" in names
 
 
 if __name__ == "__main__":

@@ -23,7 +23,7 @@
     "x"
    ]
   },
-  "4c2d06e79983abaf6a8dc6f9e2dfa38490c4fe471d984c16c96145f6aa16e0fc": {
+  "3ba7bbfc6e7ff0496ada0e6b6a811993353422d726c583a9bf78615558d50601": {
    "axis": "cybersecurity",
    "overall": "PASS",
    "verifiers": [
@@ -72,14 +72,14 @@
     "x"
    ]
   },
-  "b932b3734836aacde01486b2cf5a31e51fcab5730612e1cccc3fa8e9dcfd2fd4": {
+  "be7bb8019ccf0540c1a0c73d43920c1c26e83dc9adcb4c67d402b7be479bc209": {
    "axis": "cybersecurity",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "be7bb8019ccf0540c1a0c73d43920c1c26e83dc9adcb4c67d402b7be479bc209": {
+  "d03607addb545deeae17f6ecb4bf9fc560fd82520418d3ab46182d25944c3031": {
    "axis": "cybersecurity",
    "overall": "PASS",
    "verifiers": [
@@ -117,13 +117,13 @@
      "by": "tools/tick.py cybersecurity",
      "claim": "[entropy of a random passphrase, SEALED] Sixteen characters drawn uniformly from the 94 printable ASCII symbols carry H = 16 log2(94) = 104.87 bits (sealed through cybersecurity.CYBER_VERIFY). Each symbol is log2(94) = 6.55 bits; the bits add because the draws are independent.",
      "kind": "instance",
-     "seal": "b932b3734836aacde01486b2cf5a31e51fcab5730612e1cccc3fa8e9dcfd2fd4"
+     "seal": "d03607addb545deeae17f6ecb4bf9fc560fd82520418d3ab46182d25944c3031"
     },
     {
      "by": "tools/tick.py cybersecurity",
      "claim": "[diceware, SEALED] Six words from a 7776-word list (five dice) carry 6 log2(7776) = 77.55 bits (sealed through cybersecurity.CYBER_VERIFY): 12.9 bits a word. A phrase a person can remember with the strength of a random string.",
      "kind": "instance",
-     "seal": "4c2d06e79983abaf6a8dc6f9e2dfa38490c4fe471d984c16c96145f6aa16e0fc"
+     "seal": "3ba7bbfc6e7ff0496ada0e6b6a811993353422d726c583a9bf78615558d50601"
     },
     {
      "by": "tools/tick.py cybersecurity",

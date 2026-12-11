@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from ... import cas, telemetry
-from ...derivation import verify_derivation
+from ...derivation import answer
 from ..routing import err, ok, route
 
 
@@ -185,7 +185,7 @@ def get_benchmarks(req):
 @route("GET", "/specs")
 def get_specs(req):
     # VERIFIERS AS DATA (Gen 3 · 2): every check this node holds as a spec — law, inputs, sources, seal
-    from ...verifiers import spec as _spec
+    from concordance_core.verifiers import spec as _spec
     return ok(_spec.catalog())
 
 
@@ -263,17 +263,18 @@ def post_verify(req):
     if isinstance(req.body.get("steps"), list):
         if not all(isinstance(s, dict) for s in req.body["steps"]):
             return err(400, "each step is an object: {id, domain, spec}")
-        res = verify_derivation(req.body["steps"])
+        res = answer(req.body["steps"])
         if req.body["steps"]:
             dom = str(req.body["steps"][0].get("domain") or "mathematics")
     elif req.body.get("mode"):
-        res = verify_derivation([{"id": "b", "domain": "mathematics", "spec": req.body}])
+        res = answer([{"id": "b", "domain": "mathematics", "spec": req.body}])
     else:
         return err(400, "body must have 'steps' or {mode, params}")
     # Mint the receipt: a verdict alone is "trust me"; the seal is re-checkable. ?seal=0 opts out.
     seal_on = str(req.query.get("seal", "1")).lower() not in ("0", "false", "no", "off")
+    # A SCHEMA_ERROR checked nothing, so there is nothing to seal.
     from ... import receipts
-    res = receipts.attach(res, config=req.config, domain=dom, enabled=seal_on)
+    res = receipts.attach(res, config=req.config, domain=dom, enabled=seal_on and res["verdict"] != "SCHEMA_ERROR")
     telemetry.record("verify", surface=req.surface, verdict=res.get("verdict"),
                      mode=str(req.body.get("mode") or "steps"), sealed=bool(res.get("seal")))
     return ok(res)
@@ -288,7 +289,7 @@ def post_chess(req):
     # {legal_move, check, checkmate, stalemate, material}.
     if not isinstance(req.body, dict) or not str(req.body.get("fen") or "").strip():
         return err(400, "fen required")
-    from ... import chess as _chess
+    from concordance_core import chess as _chess
     res = _chess.verify(str(req.body["fen"]), str(req.body.get("claim") or "check"),
                         move=(str(req.body["move"]) if req.body.get("move") else None))
     seal_on = str(req.query.get("seal", "1")).lower() not in ("0", "false", "no", "off")
@@ -411,7 +412,7 @@ def get_find_verifier(req):
     if not q:
         return err(400, "q required")
     from ... import domain_resolver as _dr
-    return ok(_dr.resolve_domain(q, surface=req.config.surface))
+    return ok(_dr.find(q, req.config.surface))
 
 
 # ── THE EXPERT FACES — callable life-domain servants (the Steward, Tutor, Social Worker, Theorist).

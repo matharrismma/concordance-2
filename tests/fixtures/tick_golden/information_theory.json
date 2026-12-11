@@ -2,14 +2,14 @@
  "entry": "information_theory",
  "rc": 0,
  "seals": {
-  "09cfd062bc70577a95963fa8350871839fced936c663ffb4090483e958ce1021": {
+  "13479d4513fc06dd55b500292c8cf036ab73abee6b4d748f17ca6b700310e9de": {
    "axis": "information_theory",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "96781ed8c5c004dd39926c18fcb0631684d0f4af9b8a4b4006d7a570e8bb6214": {
+  "441c17ca70d165e7acc8d77f4a81063608d0aa6cf78e12be4ae6bba2e4917185": {
    "axis": "information_theory",
    "overall": "PASS",
    "verifiers": [
@@ -35,7 +35,7 @@
      "by": "tools/tick.py information_theory_stick",
      "claim": "[the bit] A fair coin has Shannon entropy H = -sum p log2 p = 1.000 bit (sealed through information_theory.INFO_VERIFY) - the unit of information, the answer to one yes/no question. This is the logarithm on the solve path, measuring a choice.",
      "kind": "instance",
-     "seal": "96781ed8c5c004dd39926c18fcb0631684d0f4af9b8a4b4006d7a570e8bb6214"
+     "seal": "13479d4513fc06dd55b500292c8cf036ab73abee6b4d748f17ca6b700310e9de"
     },
     {
      "by": "tools/tick.py information_theory_stick",
@@ -47,7 +47,7 @@
      "by": "tools/tick.py information_theory_stick",
      "claim": "[a clean channel] A binary symmetric channel with error rate 0 has capacity C = 1 - H2(0) = 1 bit per use (sealed) - Shannon's limit, the most a channel can carry.",
      "kind": "instance",
-     "seal": "09cfd062bc70577a95963fa8350871839fced936c663ffb4090483e958ce1021"
+     "seal": "441c17ca70d165e7acc8d77f4a81063608d0aa6cf78e12be4ae6bba2e4917185"
     },
     {
      "by": "tools/tick.py information_theory_stick",

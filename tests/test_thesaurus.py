@@ -60,7 +60,8 @@ def _build(tmp: Path) -> None:
 
 @pytest.fixture()
 def world():
-    from concordance import corpus, thesaurus
+    from concordance import corpus
+    from concordance_core import thesaurus
     tmp = Path(tempfile.mkdtemp())
     _build(tmp)
     keys = ("CONCORDANCE_DATA_DIR", "CONCORDANCE_THESAURUS_DB", "CONCORDANCE_CARDS_JSONL",
@@ -84,7 +85,7 @@ def world():
 
 
 def test_thesaurus_lookup(world):
-    from concordance import thesaurus
+    from concordance_core import thesaurus
     assert thesaurus.available()
     assert "car" in thesaurus.synonyms("automobile")
     assert "automobile" in thesaurus.synonyms("car")
@@ -110,7 +111,8 @@ def test_precise_query_leads_and_is_unchanged(world):
 
 
 def test_without_thesaurus_the_fallback_is_a_noop(world):
-    from concordance import corpus, thesaurus
+    from concordance import corpus
+    from concordance_core import thesaurus
     os.environ["CONCORDANCE_THESAURUS_DB"] = str(world / "no_such.db")
     thesaurus._row.cache_clear()
     assert not thesaurus.available()

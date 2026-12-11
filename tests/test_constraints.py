@@ -5,7 +5,8 @@ literally describes fake testimonials or preying on the vulnerable passed. This 
 or a FLOOR 'error' REJECTS (with a citation); a FLOOR 'warn' rides along as a named concern. It scans
 the proposal's own words — never the person. Pure.
 """
-from concordance import constraints, kernel
+from concordance import kernel
+from concordance_core import constraints
 
 
 # ── the scanner in isolation ──────────────────────────────────────────────────────────────────────

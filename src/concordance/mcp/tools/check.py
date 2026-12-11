@@ -4,7 +4,7 @@ from __future__ import annotations
 from typing import Any
 
 from ... import cas
-from ...derivation import verify_derivation
+from ...derivation import answer
 from . import Call, no_private_key, tool
 
 
@@ -78,12 +78,14 @@ def verify(args: dict, call: Call) -> Any:
     if isinstance(args.get("steps"), list):
         if not all(isinstance(s, dict) for s in args["steps"]):
             return {"error": "each step is an object: {id, domain, spec}"}
-        res = verify_derivation(args["steps"])
+        res = answer(args["steps"])
         dom = str(args["steps"][0].get("domain") or "mathematics") if args["steps"] else "mathematics"
     else:
-        res = verify_derivation([{"id": "b", "domain": "mathematics",
-                                  "spec": {"mode": args.get("mode"), "params": args.get("params", {})}}])
+        res = answer([{"id": "b", "domain": "mathematics",
+                       "spec": {"mode": args.get("mode"), "params": args.get("params", {})}}])
         dom = "mathematics"
+    if res["verdict"] == "SCHEMA_ERROR":        # nothing was checked, so there is nothing to seal
+        return res
     # Agents get a receipt too: a re-checkable seal, not just a verdict. seal:false opts out.
     from ... import receipts
     return receipts.attach(res, config=call.config, domain=dom, enabled=args.get("seal", True) is not False)
@@ -254,7 +256,7 @@ def kernel_gate(args: dict, call: Call) -> Any:
 @tool("find_verifier")
 def find_verifier(args: dict, call: Call) -> Any:
     from ... import domain_resolver as _dr  # deterministic claim->domain resolver (no model)
-    return _dr.resolve_domain(str(args.get("query") or ""), surface=call.config.surface)
+    return _dr.find(str(args.get("query") or ""), call.config.surface)
 
 
 @tool("self_attest")
