@@ -470,14 +470,19 @@ def test_the_village_is_walked_last_so_nothing_is_behind_it_to_lose():
     """The hive's steps run cheapest-and-safest first, so a cycle that dies has done the rest. This step
     was placed second, beside the want list, and walked on the box the same day (2026-12-01): warm, about
     1 G; meeting a stale load cache, 2.8 G under a 3 G ceiling whose breach stops the whole run. Second,
-    that would have cost the day's connections, theory map and growth. Last, it can cost only itself."""
+    that would have cost the day's connections, theory map and growth. Last, it can cost only itself.
+
+    ONE STEP STANDS BEHIND IT SINCE 2026-12-12, and the reason above is why that one may: `decompose` loads no
+    keeping and runs no search (tests/test_decomposer.py), and it judges from the report this step writes. Lost
+    with the village, it loses only a round that would have read a stale walk. The village stays the last step
+    that loads the keeping, and nothing else may follow it."""
     hc = _hive()
     keys = [s["key"] for s in hc.STEPS]
-    assert keys[-1] == "village", f"a step after the village would be lost with it: {keys}"
+    assert keys[-2:] == ["village", "decompose"], f"only the decomposer may follow the village: {keys}"
     assert keys.count("village") == 1 and keys.index("shepherd") < keys.index("village")
-    assert set(keys[:-1]) == {"watch", "shepherd", "connections", "theorymap", "grow"}, (
+    assert set(keys[:-2]) == {"watch", "shepherd", "connections", "theorymap", "grow"}, (
         "the five that were there keep their places ahead of it")
-    assert keys[:-1] == ["watch", "shepherd", "connections", "theorymap", "grow"]
+    assert keys[:-2] == ["watch", "shepherd", "connections", "theorymap", "grow"]
 
 
 def test_every_hive_step_runs_a_tool_that_is_in_the_repo():

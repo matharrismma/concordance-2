@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-12
+
+- The decomposer. The hive could dig, fill, connect and cut, and nothing judged whether a part of the village still fits,
+  or turned what does not fit into food for what grows next. `tools/decomposer.py` judges every scope word, shelf name,
+  card path and live want by its fit, never its use or its age. A part fits, fits elsewhere (a move is proposed), fits
+  nowhere (a breakdown is proposed, and each piece is named with what it would feed), or is unknown (it is left alone,
+  and it becomes a question). The referee is the labelled questions and the village walk's counts. Every proposal then
+  passes the Conductor's own gates in order: evidence present, never a protected part, two kinds of evidence, two
+  judges, a waiting window. The furthest it can go is ready for the owner's yes, and there is no apply. Judges sit on a
+  bench kept in a file and rule in a file. A model's ruling counts only once its agreement with people's has been
+  measured. The rules are frozen at version 1.0, and their hash is pinned. It runs in the hive as `decompose`, right
+  after `village`, and loads no keeping. The first round, on the box's own files: 166 of the 166 parts the referee can
+  see fit, and it can see 166 of 400. 216 scope words wait for a labelled question that says them. SOP-15,
+  `docs/SOP/DECOMPOSER.md`; `tests/test_decomposer.py`.
+
 ## 2026-12-11
 
 - One checker. Every claim this engine checks is worked out by concordance-core (Concordance-V3), and the second copy of

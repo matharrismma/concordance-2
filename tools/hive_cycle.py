@@ -32,6 +32,12 @@ proposes nothing — it walks the village's own questions and writes down which 
 short. It stacks beside no working tool: the dead-shelf rule it uses is `check_deck_coverage.coverage`,
 and the gathering it reads is the faces' own, called. The rule above stands for everything that WORKS.
 
+A SECOND STEP HAS BEEN ADDED SINCE, on the owner's word (2026-12-12: "build the decomposer"). `decompose`
+runs `tools/decomposer.py`, which did not exist: the hive could dig, fill and connect, and nothing judged
+whether a part of the village still FITS, or said what a part that does not fit would feed. It judges by
+fit, never by use (SOP-15, docs/SOP/DECOMPOSER.md), proposes and never cuts, loads no keeping and runs no
+search. It reads what the village step recorded, so it runs right after it.
+
 THE THREE PARTS OF THE HIVE, which is Matt's own division:
 
   DEMAND   what people actually asked for -- the want list, dug by shepherd_rounds; and where the
@@ -74,8 +80,8 @@ PYTHON = sys.executable
 # key       the --only selector and the ledger source name
 # part      DEMAND / SUPPLY / REFINE -- Matt's own division of the hive
 # estimate  CONSERVATIVE MAXIMUM dollars. 0.0 means deterministic: no API, always runs.
-# argv      a tool THAT ALREADY EXISTS in this repo. Adding a new worker here is a mistake (the one step
-#           added since, `village`, measures and is accounted for in the docstring above).
+# argv      a tool THAT ALREADY EXISTS in this repo. Adding a new worker here is a mistake (the two steps
+#           added since, `village` and `decompose`, measure and propose; both are accounted for in the docstring above).
 STEPS = [
     {
         "key": "watch",
@@ -133,6 +139,23 @@ STEPS = [
         "argv": [PYTHON, "tools/village_round.py"],
         "apply_argv": [PYTHON, "tools/village_round.py", "--record"],   # apply = keep the report it walked
         "note": "walk the village with its own questions -- which face's shelves are thin",
+    },
+    {
+        # THE DECOMPOSER (2026-12-12, the owner's word: "build the decomposer"). It judges each part of the village
+        # by its FIT -- its labelled questions, the counts the village step just took, the bench's rulings -- and
+        # says what a part that does not fit would feed. It proposes; a person cuts. See docs/SOP/DECOMPOSER.md.
+        #
+        # IT RUNS AFTER THE VILLAGE, and the village is still the last step that loads the keeping. This one loads
+        # none and runs no search (tests/test_decomposer.py holds it to that), so it cannot raise the run's memory;
+        # and it reads the report the village step writes, so placed before it, it would judge yesterday's walk.
+        # If the village step is ended for memory, the run stops and this is lost with it -- and with it only a
+        # round that would have read a stale walk.
+        "key": "decompose",
+        "part": "REFINE",
+        "estimate": 0.0,
+        "argv": [PYTHON, "tools/decomposer.py"],
+        "apply_argv": [PYTHON, "tools/decomposer.py", "--record"],   # apply = keep the round it judged
+        "note": "judge each part of the village by its fit -- propose what to move or break down, never cut",
     },
 ]
 
