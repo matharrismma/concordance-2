@@ -1,0 +1,12 @@
+# 7 AM in the owner's own time zone, daylight saving followed by systemd itself (the box keeps UTC: 12:00 or 11:00 UTC).
+# Every nightly job has finished by then; the last, the hive with the decomposer's round, runs at 10:00 UTC.
+# Persistent: a morning the box was down sends the report when it comes back, so a late report is not a lost one.
+[Unit]
+Description=Send the Narrow Highway daily report at 7 AM Eastern
+
+[Timer]
+OnCalendar=*-*-* 07:00:00 America/New_York
+Persistent=true
+
+[Install]
+WantedBy=timers.target
