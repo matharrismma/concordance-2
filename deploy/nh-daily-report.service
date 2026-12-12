@@ -1,0 +1,20 @@
+# THE DAILY REPORT: one push to the owner's phone at 7 AM Eastern (tools/daily_report.py). It only reads: records,
+# unit states, /health. The topic is ntfy's only credential, so it comes from the owner's own file, mode 600, and never
+# from the engine's .env, which this job has no reason to read. No mail is sent by anything here.
+[Unit]
+Description=Narrow Highway — the daily report (read only; one push through ntfy)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=nh
+WorkingDirectory=/home/nh/concordance-2
+Environment=CONCORDANCE_DATA_DIR=/home/nh/concordance-2/data
+Environment=PYTHONIOENCODING=utf-8
+EnvironmentFile=-/home/nh/.config/nh/ntfy.env
+ExecStart=/home/nh/concordance-2/.venv/bin/python tools/daily_report.py --ntfy https://ntfy.sh
+# Its own fuses: a report that hangs or swells is cut, not left holding the box.
+TimeoutStartSec=300
+MemoryMax=256M
+Nice=10
