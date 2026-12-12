@@ -175,6 +175,15 @@ Pruning is a versioned **mask**, never a deletion; importance = magnitude × act
 only the dead are proposed; the 0-FP gates must hold with the mask on; a regression rewinds. Full procedure,
 criterion, units and cadence: [PRUNING.md](PRUNING.md). Instrument: `tools/winning_ticket.py`.
 
+## SOP-15 — The decomposer: fit, not use
+
+Every part of the village is judged by its **fit**, never its use or age, by a referee that is not the part
+(the labelled questions, the village walk's counts) and by judges kept on a bench in a file. A part fits,
+fits elsewhere (move), fits nowhere (break it down: each piece feeds what grows next), or is unknown
+(untouched, and a question). Every proposal passes the Conductor's gates; the most it can be is ready for
+the owner's yes. The rules are frozen and their hash is pinned. Full procedure: [DECOMPOSER.md](DECOMPOSER.md).
+Instrument: `tools/decomposer.py`, the hive's `decompose` step.
+
 ## SOP-13 — Newest everywhere, provably
 
 The standing state is: local HEAD == origin/master == every deployed file == the drive's
