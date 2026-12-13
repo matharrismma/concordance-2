@@ -29,6 +29,7 @@ data/*.jsonl
 data/*.json
 data/*.db
 data/strongs/
+data/onboard/
 data/*.db-wal
 data/*.db-shm
 *.log
