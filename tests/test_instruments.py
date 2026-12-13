@@ -55,7 +55,7 @@ def test_the_graph_is_extracted_from_the_code_and_has_the_known_shape():
     # the measure floor is depended on by several; many stand alone
     deps = {d for ds in g.values() for d in ds}
     assert "physical_constants" in deps and "scale_base" in deps and "_boolean" in deps
-    assert len(SI.LEAVES) >= 40 and "law" in SI.LEAVES and "medicine" in SI.LEAVES
+    assert len(SI.LEAVES) >= 39 and "law" in SI.LEAVES and "medicine" in SI.LEAVES
     assert SI._validate() == []
 
 

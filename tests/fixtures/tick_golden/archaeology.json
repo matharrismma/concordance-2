@@ -30,21 +30,21 @@
     "x"
    ]
   },
-  "9b012a7ee308d45b737ccdb32410b47f13b969aae5d636f4d30353489e27aa01": {
+  "bf4a0b40d79d7381472130efcecdb131f0159b916c5446c3c0cfeeb2de69c940": {
    "axis": null,
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "e20400a27b9a9b025cf6dc69208b3c219176f30ca96e8d31d9f84e17534f126d": {
+  "c6de07cbcd592c31d1735c2013b45739e99ce33de11559ef11479fa7961dc24c": {
    "axis": null,
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "e4493d09cd5e658b060086a2da2637514c35b69ea3f440e0237005eb9675f9d0": {
+  "e499c071a1004ee0e95dccac32f03f4936573e66660df6f41fbac487a15d27cb": {
    "axis": null,
    "overall": "PASS",
    "verifiers": [
@@ -75,19 +75,19 @@
      "by": "tools/tick.py archaeology",
      "claim": "[one half-life, SEALED] Half the carbon-14 left means 5730 years: t = -(5730/ln 2) ln(0.5) = 5730 (sealed through archaeology.ARCH_VERIFY). The Cambridge half-life, 5730 +/- 40 yr (Godwin 1962), is the physical constant.",
      "kind": "instance",
-     "seal": "e4493d09cd5e658b060086a2da2637514c35b69ea3f440e0237005eb9675f9d0"
+     "seal": "bf4a0b40d79d7381472130efcecdb131f0159b916c5446c3c0cfeeb2de69c940"
     },
     {
      "by": "tools/tick.py archaeology",
      "claim": "[two half-lives, SEALED] A quarter left is 11,460 years (sealed through archaeology.ARCH_VERIFY): each halving adds one half-life, so the clock is linear in the logarithm of what remains.",
      "kind": "instance",
-     "seal": "9b012a7ee308d45b737ccdb32410b47f13b969aae5d636f4d30353489e27aa01"
+     "seal": "c6de07cbcd592c31d1735c2013b45739e99ce33de11559ef11479fa7961dc24c"
     },
     {
      "by": "tools/tick.py archaeology",
      "claim": "[the practical limit, SEALED] One percent left is 38,069 years (sealed through archaeology.ARCH_VERIFY): ln(0.01) = -4.605 half-lives of 1.4427 each. Below about one percent the count drowns in background, which is why radiocarbon reaches roughly 50,000 years and no further - the bound is the measurement, not the law.",
      "kind": "instance",
-     "seal": "e20400a27b9a9b025cf6dc69208b3c219176f30ca96e8d31d9f84e17534f126d"
+     "seal": "e499c071a1004ee0e95dccac32f03f4936573e66660df6f41fbac487a15d27cb"
     },
     {
      "by": "tools/tick.py archaeology",

@@ -37,14 +37,14 @@
     "x"
    ]
   },
-  "45d36a23ed598b399f71dd5872bb5f120fc5219dc59df0c8f0842881d7d80971": {
+  "42ce390a068336ddd1a5a0b80cd2bd1875ea9172cc3f1b9912d9405366ec63b1": {
    "axis": "ephemeris",
    "overall": "PASS",
    "verifiers": [
     "x"
    ]
   },
-  "6977908d80c970f0b25fb878b529e04934bbce1d35674edff29a7114e66f4cc3": {
+  "45d36a23ed598b399f71dd5872bb5f120fc5219dc59df0c8f0842881d7d80971": {
    "axis": "ephemeris",
    "overall": "PASS",
    "verifiers": [
@@ -86,7 +86,7 @@
     "x"
    ]
   },
-  "e67914b0e7ef8725a5d3ace6306dd136faca89dd18293e6f3af7835460471c88": {
+  "e72b73fe9f35513e845989f69d27dfdc9ff304c86a4e6f266334f76e1d5181ec": {
    "axis": "ephemeris",
    "overall": "PASS",
    "verifiers": [
@@ -136,7 +136,7 @@
      "by": "tools/tick.py ephemeris",
      "claim": "[the 2024 eclipse was a new moon, SEALED] 2024-04-08 - the total solar eclipse across North America - falls at the new moon (sealed through ephemeris.EPH_VERIFY: mean lunar age within 1.5 d of 0). A solar eclipse is a new moon by definition: the Moon between us and the Sun.",
      "kind": "instance",
-     "seal": "e67914b0e7ef8725a5d3ace6306dd136faca89dd18293e6f3af7835460471c88"
+     "seal": "e72b73fe9f35513e845989f69d27dfdc9ff304c86a4e6f266334f76e1d5181ec"
     },
     {
      "by": "tools/tick.py ephemeris",
@@ -148,7 +148,7 @@
      "by": "tools/tick.py ephemeris",
      "claim": "[a lunar eclipse is a full moon, SEALED] 2022-11-08, total lunar eclipse: full moon (sealed through ephemeris.EPH_VERIFY). The Earth between Moon and Sun - the opposite configuration, half a synodic month from new.",
      "kind": "instance",
-     "seal": "6977908d80c970f0b25fb878b529e04934bbce1d35674edff29a7114e66f4cc3"
+     "seal": "42ce390a068336ddd1a5a0b80cd2bd1875ea9172cc3f1b9912d9405366ec63b1"
     },
     {
      "by": "tools/tick.py ephemeris",
