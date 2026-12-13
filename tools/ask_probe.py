@@ -73,7 +73,7 @@ PROBE = [
 def _ask(text: str) -> dict:
     req = urllib.request.Request(BASE + "/ask", method="POST",
                                  headers={"content-type": "application/json"},
-                                 data=json.dumps({"text": text}).encode("utf-8"))
+                                 data=json.dumps({"text": text, "keep": False}).encode("utf-8"))  # a probe keeps no deck
     with urllib.request.urlopen(req, timeout=90) as r:   # a how-to may fire the tortoise (web fetch)
         d = json.load(r)
     return d.get("data", d) if isinstance(d, dict) else d

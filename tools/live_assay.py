@@ -48,6 +48,10 @@ BASES = {
 }
 TIMEOUT = int(os.environ.get("ASSAY_TIMEOUT", "150"))
 _SEG = re.compile(r"([^.\[\]]+)|\[(\*|-?\d+)\]")
+# A probe never writes. These doors keep a person's words in a deck, and recall counts that deck as a
+# conversation, unless the request says {"keep": false}. Until 2026-12-13 the 19 /ask probes did not say it:
+# 7,545 decks on the box held nothing but this file's questions, and recall counted them as people.
+KEEPS_A_DECK = ("/ask", "/console")
 
 
 # ── pure: resolve a path into an answer, evaluate one expectation, the ratchet ───────────────────
@@ -142,7 +146,10 @@ def fetch(probe: Dict[str, Any], *, _retried: bool = False) -> Tuple[int, Any]:
     headers = {"accept": "application/json", "user-agent": "nh-live-assay/1"}
     headers.update(probe.get("headers") or {})
     if probe.get("body") is not None:
-        data = json.dumps(probe["body"]).encode("utf-8")
+        body = probe["body"]
+        if isinstance(body, dict) and probe["path"].split("?")[0] in KEEPS_A_DECK and "keep" not in body:
+            body = {**body, "keep": False}
+        data = json.dumps(body).encode("utf-8")
         headers["content-type"] = "application/json"
     req = urllib.request.Request(url, data=data, method=probe.get("method") or ("POST" if data else "GET"), headers=headers)
     try:
