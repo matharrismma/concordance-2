@@ -38,7 +38,7 @@ BATTERY = os.path.join(HERE, "eval", "family_questions.json")
 
 def ask(base, q, timeout=90):
     req = urllib.request.Request(
-        base.rstrip("/") + "/ask", data=json.dumps({"text": q}).encode("utf-8"),
+        base.rstrip("/") + "/ask", data=json.dumps({"text": q, "keep": False}).encode("utf-8"),  # a probe keeps no deck
         headers={"Content-Type": "application/json"}, method="POST")
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read().decode("utf-8", "replace"))

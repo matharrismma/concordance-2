@@ -2,6 +2,16 @@
 
 ## 2026-12-13
 
+- A probe keeps no deck. `/ask` and `/console` keep a person's words in a deck unless the request says
+  `{"keep": false}`, and recall then counts that deck as a conversation. The live assay's 19 `/ask` probes and three
+  probe tools (`ask_probe`, `family_battery`, `probe_usefulness`) did not say it. On the box, 8,641 of the 9,979 decks
+  (52.7 of 57.4 MB) held nothing but their questions, 874 of the 881 opened this month among them. Recall counted
+  them as people: at least 16 of its 65 cards at the group tier stand there only on the probes' count, and 9 more are
+  lifted to useful (a deck is counted as a probe's only when every question in it is one of these tools'). The assay's wire now sends `keep: false` on those two doors unless a probe says otherwise, and each tool
+  says it in its own request. `tests/test_probes_keep_nothing.py` reads the doors that keep a deck from the routes, so
+  a new one cannot be missed. The decks and the recall counts already on the box are unchanged: removing them is the
+  owner's call, on a list.
+
 - The onboard Bible. The owner asked for an onboard copy of the Bible with a word numbering tool, so our language can
   be built from a source, and set the first rule: the Words in Red come first, and where Jesus does not speak we go
   down the chain. `src/concordance/onboard.py` reads one pinned edition, the World English Bible (Updated, American

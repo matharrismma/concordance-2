@@ -89,7 +89,7 @@ def _ask_local(q):
 
 def _ask_live(q):
     req = urllib.request.Request("https://narrowhighway.com/ask",
-                                 data=json.dumps({"text": q}).encode(),
+                                 data=json.dumps({"text": q, "keep": False}).encode(),  # a probe keeps no deck
                                  headers={"content-type": "application/json"})
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.load(r)
