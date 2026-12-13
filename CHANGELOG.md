@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-13
+
+- The onboard Bible. The owner asked for an onboard copy of the Bible with a word numbering tool, so our language can
+  be built from a source, and set the first rule: the Words in Red come first, and where Jesus does not speak we go
+  down the chain. `src/concordance/onboard.py` reads one pinned edition, the World English Bible (Updated, American
+  spelling, eBible's `engwebp_usfm.zip`), and refuses any zip whose sha256 is not the pinned one. It never extracts or
+  edits the text. Every word gets an address, BOOK.chapter.verse.n (JHN.3.16.2 is "God"); footnotes, headings and
+  introductions take no number, and a Psalm's title is verse 0. Each word carries the source's own Words in Red flag.
+  `tools/onboard_bible.py` builds the index and reads it: a word's every use with the Words in Red first, the first
+  rule for a word, one verse, one address. From the pinned zip: 66 books, 31,098 verses holding words (five verse
+  markers hold only a footnote), 757,243 words, 40,896 of them in red across 2,059 verses. The first rule here reads
+  the use of a word, never a ruling on a topic. The source's Strong's tags are a machine alignment with many wrong
+  links; they are kept as given and every read of them says so. The built index is derived data under
+  `data/onboard/` and is not committed. Nothing on the site reads it yet.
+
 ## 2026-12-12
 
 - The decomposer. The hive could dig, fill, connect and cut, and nothing judged whether a part of the village still fits,

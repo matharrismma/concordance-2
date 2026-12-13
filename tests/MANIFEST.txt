@@ -371,5 +371,6 @@ test_mcp_messages.py
 test_store_whole.py
 test_outbound.py
 test_what_is_kept.py
+test_onboard.py
 test_one_checker.py
 test_one_request.py
