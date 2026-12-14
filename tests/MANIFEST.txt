@@ -297,6 +297,7 @@ test_theology_doctrine.py
 test_theory_map_interactive.py
 test_thesaurus.py
 test_threads.py
+test_threads_keep.py
 test_tickstick.py
 test_timeline.py
 test_tortoise_reader.py

@@ -235,7 +235,7 @@ the feature switches the box turns on (`STIGMERGY`, `QUORUM`, `FLOCK`, `ELDERSHI
 or OneDrive. Nothing from `.env` goes in a commit, a CI log, or a chat; rotate anything exposed.
 
 Two settings have no value there and take their defaults. `CONCORDANCE_THREADS_KEEP_DAYS`: a conversation nobody has added
-to for that many days is forgotten (unset: kept until whoever holds its id forgets it). `CONCORDANCE_DERIVATION_BUDGET_S`:
+to for that many days is forgotten, unless it is bound to a person's key (unset: kept until whoever holds its id forgets it). `CONCORDANCE_DERIVATION_BUDGET_S`:
 the seconds one request's steps may take in all (30).
 
 **Before a push, the scan.** `python tools/secret_scan.py` reads every line the commits no remote has yet

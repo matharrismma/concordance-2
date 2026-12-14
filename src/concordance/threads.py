@@ -235,7 +235,8 @@ def delete(thread_id: str) -> bool:
 
 def _retain() -> None:
     """CONCORDANCE_THREADS_KEEP_DAYS=90 forgets every deck nobody has added to for 90 days, looked for once a day beside a
-    new conversation. Unset, a deck is kept until whoever holds its id forgets it."""
+    new conversation. Unset, a deck is kept until whoever holds its id forgets it. A deck bound to a person's key is
+    theirs and is never forgotten by age (the owner, 2026-12-14: unowned threads after 90 days)."""
     global _retained_at
     try:
         days = float(os.environ.get("CONCORDANCE_THREADS_KEEP_DAYS") or 0)
@@ -246,14 +247,32 @@ def _retain() -> None:
         threading.Thread(target=prune, kwargs={"max_age_days": days}, daemon=True).start()
 
 
+def expirable(max_age_days: float, *, now: Optional[float] = None) -> List[Dict[str, Any]]:
+    """The decks age would forget today: last added to more than max_age_days ago and bound to nobody's key. Reads
+    only, so the count can be seen before anything is forgotten. A deck whose owner cannot be read is kept."""
+    from . import binding
+    cutoff = (time.time() if now is None else float(now)) - float(max_age_days) * 86400.0
+    out: List[Dict[str, Any]] = []
+    for t in list_threads(limit=10 ** 9):
+        tid = t.get("thread_id")
+        if not _valid_id(tid) or t.get("updated_at", 0) >= cutoff:
+            continue
+        try:
+            owned = binding.owner_of(tid) is not None
+        except Exception:  # noqa: BLE001 - an unreadable binding is not a licence to forget
+            owned = True
+        if not owned:
+            out.append(t)
+    return out
+
+
 def prune(max_age_days: Optional[float] = None, keep_per_surface: Optional[int] = None) -> int:
-    """Deck hygiene: drop decks older than max_age_days and/or keep only the newest
-    keep_per_surface per surface. Returns the number removed. (Operator/retention policy.)"""
+    """Deck hygiene: drop decks older than max_age_days that are bound to nobody's key (`expirable`), and/or keep
+    only the newest keep_per_surface per surface. Returns the number removed. (Operator/retention policy.)"""
     removed = 0
     if max_age_days is not None:
-        cutoff = time.time() - float(max_age_days) * 86400.0
-        for t in list_threads(limit=10 ** 9):
-            if t.get("updated_at", 0) < cutoff and delete(t["thread_id"]):
+        for t in expirable(max_age_days):
+            if delete(t["thread_id"]):
                 removed += 1
     if keep_per_surface is not None:
         from collections import defaultdict
