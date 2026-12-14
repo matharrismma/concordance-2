@@ -235,7 +235,7 @@ the feature switches the box turns on (`STIGMERGY`, `QUORUM`, `FLOCK`, `ELDERSHI
 or OneDrive. Nothing from `.env` goes in a commit, a CI log, or a chat; rotate anything exposed.
 
 Two settings have no value there and take their defaults. `CONCORDANCE_THREADS_KEEP_DAYS`: a conversation nobody has added
-to for that many days is forgotten, unless it is bound to a person's key (unset: kept until whoever holds its id forgets it). `CONCORDANCE_DERIVATION_BUDGET_S`:
+to for that many days is moved to the shelf named by `CONCORDANCE_THREADS_ARCHIVE_DIR`, unless it is bound to a person's key. Age never deletes a conversation: with no shelf named, or the days unset, nothing moves, and a conversation is kept until whoever holds its id forgets it. On the box both are set (90 days, `/home/nh/archive/threads-aged`); the shelf's `archived.tsv` lists every file moved, and moving a file back to `data/threads/` restores it. `CONCORDANCE_DERIVATION_BUDGET_S`:
 the seconds one request's steps may take in all (30).
 
 **Before a push, the scan.** `python tools/secret_scan.py` reads every line the commits no remote has yet
