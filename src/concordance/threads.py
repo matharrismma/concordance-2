@@ -219,7 +219,10 @@ def forgotten(thread_id: str) -> bool:
 
 def delete(thread_id: str) -> bool:
     """Forget a deck entirely (right-to-be-forgotten): its exchanges and what was pinned from them. Returns True if it
-    existed. The pins were left behind until 2026-12-10, each one holding the person's own words."""
+    existed. The pins were left behind until 2026-12-10, each one holding the person's own words.
+
+    A person's "forget it" reaches the shelf too: a deck age moved there is still their words on our server, and the
+    page says it is forgotten. Only the one who holds the id can ask this; age and the operator's look never do."""
     if not _valid_id(thread_id):
         return False
     from . import pins
@@ -228,11 +231,23 @@ def delete(thread_id: str) -> bool:
             del _FORGOTTEN[old]
         _FORGOTTEN[thread_id] = time.monotonic()
         pins.forget(thread_id)
+        existed = False
+        shelf = _archive_dir()
+        if shelf is not None:
+            at = _path(shelf / "threads", thread_id)
+            for f in [at, *at.parent.glob(at.stem + ".*.json"), shelf / "pins" / (thread_id + ".json"),
+                      *(shelf / "pins").glob(thread_id + ".*.json")]:
+                try:
+                    if f.is_file():
+                        f.unlink()
+                        existed = existed or f.parent == at.parent
+                except OSError:
+                    pass
         p = _path(_threads_dir(), thread_id)
-        if not p.exists():
-            return False
-        p.unlink()
-        return True
+        if p.exists():
+            p.unlink()
+            existed = True
+        return existed
 
 
 def _retain() -> None:

@@ -169,6 +169,22 @@ def test_a_person_can_still_forget_their_own_deck_for_good(store):
     assert not shelved(store, mine).exists()                                     # forgotten is not shelved
 
 
+def test_forget_it_reaches_a_deck_age_already_shelved(store):
+    """The page says "That conversation is forgotten". It must be true of a deck that moved to the shelf."""
+    old, other = deck(120), deck(120)
+    pin = pins._path(old)
+    pin.parent.mkdir(parents=True, exist_ok=True)
+    pin.write_text("[]", encoding="utf-8")
+    threads.archive(old)
+    threads._write(threads._new_record(old))                                     # began again, shelved again
+    threads.archive(old)
+    threads.archive(other)
+    assert threads.delete(old) is True
+    left = [n for n in every_file(store / "shelf") if n != "archived.tsv"]
+    assert left == [f"threads/{other[:2]}/{other[2:]}.json"]                     # every copy of theirs, nobody else's
+    assert threads.delete(old) is False
+
+
 # ---- the daily look ----------------------------------------------------------------------------------------------
 
 class Once:
