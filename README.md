@@ -71,7 +71,9 @@ EngineConfig("witness").identity   # the witness — the foundation named
   each check said, with personal details taken out, and none of the text around them.
 - **A conversation** with the Coach or the Console, and anything sent to `POST /ask`, is kept: your words and the answers,
   under an id only the caller holds. `DELETE /thread?id=…` forgets it and the reminders pinned from it; the pages carry the
-  button. `"keep": false` keeps none. `CONCORDANCE_THREADS_KEEP_DAYS` sets how long one nobody adds to may stand.
+  button. `"keep": false` keeps none. One nobody adds to for a set number of days
+  (`CONCORDANCE_THREADS_KEEP_DAYS`; 90 on our server) is moved off the live path to an archive on the same server. It
+  is not deleted by age, and `DELETE /thread` still forgets it there.
 - **A search** that finds nothing here sends its words to the Library of Congress, the Internet Archive and Project
   Gutenberg. With no connection they go on the public list of wants instead (`WEB_FIND_DISABLED=1` keeps every search
   inside). `GET /search` also writes the query in the operator's own log.

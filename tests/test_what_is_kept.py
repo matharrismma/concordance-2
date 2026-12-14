@@ -103,7 +103,8 @@ def test_a_page_that_sends_text_to_be_sealed_does_not_say_nothing_is_stored():
         assert not re.search("stored nowhere|(nothing is|store)[ -](stored|nothing)", html), page
 
 
-def test_a_deck_nobody_adds_to_is_forgotten_when_the_operator_sets_a_term(holding, monkeypatch):
+def test_a_deck_nobody_adds_to_is_shelved_when_the_operator_sets_a_term_and_never_deleted(holding, monkeypatch, tmp_path_factory):
+    shelf = tmp_path_factory.mktemp("shelf")
     old = threads.new_thread("secular")["thread_id"]
     threads.append(old, f"remember {WORD}", {"kind": "note"}, surface="secular")
     pins.add(old, "list", WORD)
@@ -115,8 +116,18 @@ def test_a_deck_nobody_adds_to_is_forgotten_when_the_operator_sets_a_term(holdin
     time.sleep(0.2)
     assert threads.get(old)
     monkeypatch.setenv("CONCORDANCE_THREADS_KEEP_DAYS", "90")
+    threads.new_thread("secular")                            # a term and no shelf: age cannot delete, so nothing moves
+    time.sleep(0.2)
+    assert threads.get(old)
+    monkeypatch.setattr(threads, "_retained_at", 0.0)
+    monkeypatch.setenv("CONCORDANCE_THREADS_ARCHIVE_DIR", str(shelf))
     kept = threads.new_thread("secular")["thread_id"]
+    on_shelf = lambda: sorted(p.relative_to(shelf).parts[0] for p in shelf.rglob("*.json")   # noqa: E731
+                              if WORD.encode() in p.read_bytes())
     until = time.time() + 5
-    while threads.get(old) and time.time() < until:
+    while on_shelf() != ["pins", "threads"] and time.time() < until:
         time.sleep(0.02)
     assert threads.get(old) is None and threads.get(kept) and holding() == []
+    assert on_shelf() == ["pins", "threads"]                 # moved with what was pinned from it, not deleted
+    assert api.dispatch("DELETE", "/thread", {"id": old}, None, C)[1] == {"deleted": True}
+    assert on_shelf() == []                                  # the person's own "forget it" reaches the shelf
