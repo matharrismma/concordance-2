@@ -27,7 +27,9 @@ Storage layout:
 Environment:
     CONCORDANCE_THREADS_DIR — override the store path
     CONCORDANCE_DATA_DIR    — parent for the default path (<data>/threads)
-    CONCORDANCE_THREADS_KEEP_DAYS — forget a deck this many days after its last exchange (unset: never)
+    CONCORDANCE_THREADS_KEEP_DAYS — shelve a deck this many days after its last exchange (unset: never)
+    CONCORDANCE_THREADS_ARCHIVE_DIR — the shelf an aged deck is moved to. Age never deletes: with no shelf named,
+                              the days setting does nothing.
 """
 from __future__ import annotations
 
@@ -234,22 +236,23 @@ def delete(thread_id: str) -> bool:
 
 
 def _retain() -> None:
-    """CONCORDANCE_THREADS_KEEP_DAYS=90 forgets every deck nobody has added to for 90 days, looked for once a day beside a
-    new conversation. Unset, a deck is kept until whoever holds its id forgets it. A deck bound to a person's key is
-    theirs and is never forgotten by age (the owner, 2026-12-14: unowned threads after 90 days)."""
+    """CONCORDANCE_THREADS_KEEP_DAYS=90 moves every deck nobody has added to for 90 days to the shelf named by
+    CONCORDANCE_THREADS_ARCHIVE_DIR, looked for once a day beside a new conversation. The owner, 2026-12-14: unowned
+    threads after 90 days, and "Archive them": age moves a deck, it never deletes one. A deck bound to a person's key
+    is theirs and stays. With either setting unset, nothing is moved."""
     global _retained_at
     try:
         days = float(os.environ.get("CONCORDANCE_THREADS_KEEP_DAYS") or 0)
     except ValueError:
         return
-    if days > 0 and time.time() - _retained_at > 86400:
+    if days > 0 and _archive_dir() is not None and time.time() - _retained_at > 86400:
         _retained_at = time.time()
         threading.Thread(target=prune, kwargs={"max_age_days": days}, daemon=True).start()
 
 
 def expirable(max_age_days: float, *, now: Optional[float] = None) -> List[Dict[str, Any]]:
-    """The decks age would forget today: last added to more than max_age_days ago and bound to nobody's key. Reads
-    only, so the count can be seen before anything is forgotten. A deck whose owner cannot be read is kept."""
+    """The decks age would shelve today: last added to more than max_age_days ago and bound to nobody's key. Reads
+    only, so the count can be seen before anything moves. A deck whose owner cannot be read is kept."""
     from . import binding
     cutoff = (time.time() if now is None else float(now)) - float(max_age_days) * 86400.0
     out: List[Dict[str, Any]] = []
@@ -266,13 +269,62 @@ def expirable(max_age_days: float, *, now: Optional[float] = None) -> List[Dict[
     return out
 
 
+def _archive_dir() -> Optional[Path]:
+    env = os.environ.get("CONCORDANCE_THREADS_ARCHIVE_DIR", "").strip()
+    return Path(env) if env else None
+
+
+def archive(thread_id: str) -> bool:
+    """Move a deck to the shelf, with what was pinned from it. Nothing is deleted: the deck's bytes are the same on
+    the shelf, and one line in the shelf's archived.tsv says which file it is (path, id, sha256, bytes, when). Returns
+    True if it moved. With no shelf named, or a shelf that cannot take it, the deck stays where it is.
+
+    The shelf mirrors the store: <shelf>/threads/<id[:2]>/<id[2:]>.json and <shelf>/pins/<id>.json. If a deck of the
+    same id is already there (its holder came back and began again), the newcomer is kept beside it under a dated name.
+    """
+    import hashlib
+    from . import pins
+    shelf = _archive_dir()
+    if shelf is None or not _valid_id(thread_id):
+        return False
+    with _THREADS_LOCK:
+        src = _path(_threads_dir(), thread_id)
+        if not src.is_file():
+            return False
+        stamp = int(time.time())
+        try:
+            data = src.read_bytes()
+            dst = _path(shelf / "threads", thread_id)
+            if dst.exists():
+                dst = dst.with_name(f"{dst.stem}.{stamp}.json")
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            os.replace(src, dst)                       # a rename on one disk; across disks it raises and nothing moves
+        except OSError:
+            return False
+        try:
+            pin = pins._path(thread_id)
+            if pin.is_file():
+                pdst = shelf / "pins" / pin.name
+                if pdst.exists():
+                    pdst = pdst.with_name(f"{pin.stem}.{stamp}.json")
+                pdst.parent.mkdir(parents=True, exist_ok=True)
+                os.replace(pin, pdst)
+            with open(shelf / "archived.tsv", "a", encoding="utf-8", newline="\n") as fh:
+                fh.write("\t".join((dst.relative_to(shelf).as_posix(), thread_id, hashlib.sha256(data).hexdigest(),
+                                    str(len(data)), str(stamp))) + "\n")
+        except OSError:
+            pass                                       # the deck is safe on the shelf; a missing line loses no deck
+        return True
+
+
 def prune(max_age_days: Optional[float] = None, keep_per_surface: Optional[int] = None) -> int:
-    """Deck hygiene: drop decks older than max_age_days that are bound to nobody's key (`expirable`), and/or keep
-    only the newest keep_per_surface per surface. Returns the number removed. (Operator/retention policy.)"""
+    """Deck hygiene. max_age_days: every deck older than that and bound to nobody's key (`expirable`) is MOVED to
+    the shelf (`archive`), never deleted; with no shelf named none moves. keep_per_surface: an operator's own call,
+    which deletes all but the newest that many per surface. Returns the number moved or removed."""
     removed = 0
     if max_age_days is not None:
         for t in expirable(max_age_days):
-            if delete(t["thread_id"]):
+            if archive(t["thread_id"]):
                 removed += 1
     if keep_per_surface is not None:
         from collections import defaultdict
