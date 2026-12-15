@@ -129,6 +129,7 @@ test_frontdoor.py
 test_frozen_cache.py
 test_frozen_cache_integration.py
 test_gate.py
+test_gate_lock.py
 test_gateway.py
 test_gauge_and_vortex.py
 test_governance_moral.py

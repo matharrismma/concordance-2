@@ -16,6 +16,8 @@ import os
 import subprocess
 import sys
 
+from harness import _pid_alive  # the one liveness probe for the one .gate.lock (see _take_the_floor)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENV = dict(os.environ, PYTHONPATH=os.path.join(ROOT, "src"))
 CORE = "*/cas.py,*/ledger.py,*/record.py,*/signing.py,*/validate.py,*/receipts.py,*/derivation.py"
@@ -64,6 +66,13 @@ def _suite_is_whole() -> int:
 # failed on a 30-second localhost timeout — a false failure costing a full re-run to disprove.
 # The test is right; it measures the wire. The DISCIPLINE was what kept breaking, so it stops
 # being a discipline and becomes a mechanism.
+#
+# NEVER os.kill(pid, 0) ON WINDOWS (found 2026-11-01): there signal 0 IS CTRL_C_EVENT, so the
+# "probe" called GenerateConsoleCtrlEvent on the holder. It raised — a live holder read as dead and
+# its lock reclaimed beside it, so the gate did not run alone — or it delivered a Ctrl+C to the
+# holder's console group. Liveness is now tools/harness.py's `_pid_alive` (OpenProcess +
+# GetExitCodeProcess on Windows, signal 0 only on POSIX): the harness takes this same lock, and
+# one lock gets one answer to "is the holder alive".
 _LOCK = os.path.join(ROOT, ".gate.lock")
 
 
@@ -75,14 +84,7 @@ def _take_the_floor() -> bool:
                 pid = int((fh.read().split() or ["0"])[0])
         except (OSError, ValueError):
             pid = 0
-        alive = False
-        if pid:
-            try:
-                os.kill(pid, 0)                     # signal 0: does that process exist?
-                alive = True
-            except OSError:
-                alive = False
-        if alive:
+        if _pid_alive(pid):                         # never a signal — see the note above _LOCK
             print(f"ANOTHER HEAVY JOB HOLDS THE FLOOR (pid {pid}). The gate runs alone — "
                   f"contention has produced three false failures. Wait, or remove {_LOCK} "
                   f"if you know it is dead.", flush=True)
