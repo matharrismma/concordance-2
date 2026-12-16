@@ -244,10 +244,10 @@ no password, no profile beyond a display name you choose. Nothing records who re
 ## For agents (MCP) — add one URL
 A live remote MCP server (Streamable HTTP, JSON-RPC, no auth, no SDK):
 
-    https://narrowhighway.com/mcp
+    https://api.narrowhighway.com/mcp
 
 - Claude (claude.ai / desktop): Settings → Connectors → Add custom connector → paste the URL.
-- Claude Code: `claude mcp add --transport http narrow-highway https://narrowhighway.com/mcp`
+- Claude Code: `claude mcp add --transport http narrow-highway https://api.narrowhighway.com/mcp`
 - Tools include `verify` (verdict + trail + sealed receipt), `search`, `seal_fetch` (re-check any
   receipt by hash), `redact` (strip PII before it travels), `capabilities` (the live statement),
   cards/graph/grid/daily and more. For the exact count on each surface, call `capabilities` or

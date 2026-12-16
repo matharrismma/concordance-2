@@ -6,7 +6,7 @@
   "repository": { "url": "https://github.com/matharrismma/concordance", "source": "github" },
   "websiteUrl": "https://narrowhighway.com",
   "remotes": [
-    { "type": "streamable-http", "url": "https://narrowhighway.com/mcp" },
+    { "type": "streamable-http", "url": "https://api.narrowhighway.com/mcp" },
     { "type": "streamable-http", "url": "https://narrowhighway.org/mcp" }
   ]
 }
