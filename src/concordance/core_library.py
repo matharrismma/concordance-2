@@ -1,5 +1,5 @@
 """What this engine's library answers when the checker asks it (concordance_core/library.py): how a word sounds, where it
-came from, and what Strong's lexicon says of a number.
+came from, what Strong's lexicon says of a number, and the words of a cited passage.
 
 The core computes and ships no text. This is ours, handed over once by verifiers/__init__.py. Every answer is read off a
 shelf or out of the lexicon, and None means it is not there. When it cannot look at all it raises, which the core reports
@@ -74,3 +74,16 @@ class TheLibrary:
         entry = {k: study.get(k) or "" for k in ("word", "transliteration", "derivation")}
         entry["definition"] = " ".join(filter(None, (study.get("definition"), study.get("kjv_def"))))
         return dict(entry, **{k: study[k] for k in ("occurrence_count", "counted_in") if k in study})
+
+    def passage(self, ref: str) -> Optional[Tuple[str, str]]:
+        """The words of a cited passage ("John 1:1", "Genesis 1:1-3") in the English Bible this engine reads by default,
+        with that translation's name, for the checker's quotation check. A reference it does not hold is None; a Bible
+        that is not provisioned raises, which the checker reports as a failure of ours."""
+        from .verifiers import scripture
+        p = scripture.read_passage(ref, "en")
+        if p.get("status") == "source_missing":
+            raise LookupError(p.get("detail") or "the Bible is not provisioned")
+        if p.get("status") != "ok" or p.get("lang") != "en":
+            return None
+        words = " ".join(str(v.get("text") or "").strip() for v in p.get("verses") or []).strip()
+        return (words, str(p.get("translation") or "the World English Bible")) if words else None
