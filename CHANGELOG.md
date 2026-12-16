@@ -2,19 +2,20 @@
 
 ## 2026-12-16
 
-- Matt's books as a statement bank, a vocabulary, a reading and a conversation (`novel.py`, `site/novel.html`). The
-  owner: "create a bank of statements and a vocabulary. It should be able to read a book to you or have a discussion."
-  `tools/seed_novel.py <id> <folder>` reads the episode scripts he prepared for his voice (`[CHAPTER]`, `[BREAK]`,
-  `[HOLD n]`, production notes dropped) into `data/novels/<id>/`, which is gitignored: the books are unpublished and
-  both repositories are public. Apokalypsis measured: 12 episodes, 47 chapters, 5,150 statements, 71,504 words
-  (3,820 distinct), 372,922 characters to voice. Doors: `/novel`, `/novel/statements`, `/novel/word`, `/novel/read`
-  (pieces of at most 1,200 characters, split between sentences, and the markers as seconds of silence) and
-  `/novel/ask` (the book's own statements ranked by shared words, cited, and two questions back built from its own
-  sentences; it says when the book does not use the question's words). The reading goes through `/speak`, so its
-  paid-door rule holds: the operator's first hearing pays for a piece once, everyone after hears it free, and anyone
-  hears the browser's voice until then. A book answers the operator alone (the Helm token) until it is seeded with
-  `--public`, because a door that hands out every statement publishes the book; to anyone else a private book is not
-  held. Tests use an invented two-chapter script.
+- The statement bank: language as found statements and the words they use (`bank.py`, `site/bank.html`). The owner:
+  "create a bank of statements and a vocabulary. It should be able to read a book to you or have a discussion", and
+  then "I meant for language overall." One bank for every text a node holds. `tools/seed_bank.py` feeds a source into
+  `data/bank/<id>/` (gitignored): `bible` (the WEB, one statement per verse, public), `script` (episode scripts made
+  for a voice: `[CHAPTER]`, `[BREAK]`, `[HOLD n]`, production notes dropped) and `text` (plain text, sections at
+  "Chapter N" or "# Heading" lines). Each statement is verbatim and placed (a verse, or episode, chapter and
+  paragraph). The vocabulary counts every word per source and names the statements that hold it, with the dictionary's
+  meaning where the node has one. Doors: `/bank`, `/bank/statements`, `/bank/word`, `/bank/read` (pieces of at most
+  1,200 characters, split between sentences, markers as seconds of silence) and `/bank/ask` (statements from every
+  visible source ranked by shared words, cited, plus two questions back built from those statements; it says when the
+  bank does not use the question's words). Reading goes through `/speak`, so the paid-door rule holds. A source is
+  private to the operator (the Helm token) unless seeded `--public`; to anyone else it is not held. Measured on one
+  script source, Apokalypsis (not committed): 12 sections, 5,150 statements, 71,504 words (3,820 distinct). Tests use
+  invented texts.
 
 ## 2026-12-13
 

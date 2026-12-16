@@ -200,11 +200,11 @@ ROUTES = [
     {"path": "/timeline", "methods": ("GET",), "api": True},
     {"path": "/backmatter", "methods": ("GET",), "api": True},
     {"path": "/places", "methods": ("GET",), "api": True},
-    {"path": "/novel", "methods": ("GET",), "api": True},   # Matt's books: the bank, the vocabulary (2026-12-16)
-    {"path": "/novel/statements", "methods": ("GET",), "api": True},
-    {"path": "/novel/word", "methods": ("GET",), "api": True},
-    {"path": "/novel/read", "methods": ("GET",), "api": True},
-    {"path": "/novel/ask", "methods": ("GET",), "api": True, "rl": "read"},   # ranks every statement per request
+    {"path": "/bank", "methods": ("GET",), "api": True},   # the statement bank: every text as found statements (2026-12-16)
+    {"path": "/bank/statements", "methods": ("GET",), "api": True},
+    {"path": "/bank/word", "methods": ("GET",), "api": True, "rl": "read"},   # sums the vocabulary over every source
+    {"path": "/bank/read", "methods": ("GET",), "api": True},
+    {"path": "/bank/ask", "methods": ("GET",), "api": True, "rl": "read"},   # ranks every statement per request
     {"path": "/narratives", "methods": ("GET",), "api": True},
     {"path": "/study_find", "methods": ("GET",), "api": True},
     {"path": "/capabilities", "methods": ("GET",), "api": True},
