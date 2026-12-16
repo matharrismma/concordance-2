@@ -114,3 +114,43 @@ def test_a_lexicon_that_cannot_be_read_says_so(monkeypatch):
     monkeypatch.setattr(lexicon.Concordance, "word_study", lambda *_a, **_k: 1 / 0)
     with pytest.raises(LookupError):
         TheLibrary().strongs("H430")
+
+
+# ── the words of a cited passage, for the checker's quotation check (Concordance-V3 #32) ─────────────────────
+VERSES = [{"book": "John", "chapter": 1, "verse": 1,
+           "text": "In the beginning was the Word, and the Word was with God, and the Word was God."},
+          {"book": "John", "chapter": 1, "verse": 2, "text": "The same was in the beginning with God."}]
+
+
+@pytest.fixture
+def a_small_bible(monkeypatch):
+    from concordance.verifiers import scripture
+    monkeypatch.setattr(scripture, "_DEFAULT", scripture.Bible(VERSES))
+    monkeypatch.setattr(scripture, "_LANGUAGES", [{"lang": "en", "translation": "the test edition"}])
+
+
+def test_a_passage_is_its_verses_and_the_translation_named(a_small_bible):
+    words, edition = TheLibrary().passage("John 1:1-2")
+    assert words.startswith("In the beginning was the Word") and words.endswith("in the beginning with God.")
+    assert edition == "the test edition"
+    assert TheLibrary().passage("John 9:9") is None and TheLibrary().passage("Nowhere 1:1") is None
+
+
+def test_a_bible_that_is_not_there_is_a_failure_of_ours(monkeypatch):
+    from concordance.verifiers import scripture
+    monkeypatch.setattr(scripture, "_DEFAULT", scripture.Bible([]))
+    with pytest.raises(LookupError):
+        TheLibrary().passage("John 1:1")
+
+
+def test_the_checker_holds_a_quotation_to_the_passage(a_small_bible):
+    from concordance_core.audit import audit
+    from concordance_core.config import EngineConfig as CoreConfig
+    library_api = pytest.importorskip("concordance_core.library")
+    if not hasattr(library_api, "passage"):
+        pytest.skip("the pinned checker reads no passages")
+    cfg = CoreConfig(skip_schema_validation=True)
+    held = audit('"In the beginning was the Word" (John 1:1)', cfg, seal=False)
+    assert held["verdict"] == "HOLDS", held
+    other = audit('"In the beginning was the Logos" (John 1:1)', cfg, seal=False)
+    assert other["verdict"] == "INCOMPLETE" and other["broken"] == 0, other
