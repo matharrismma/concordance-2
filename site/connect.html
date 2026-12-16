@@ -66,13 +66,13 @@
 
   <div class="step"><b>Claude (claude.ai / desktop)</b><br>
     Settings → Connectors → <i>Add custom connector</i> → paste:
-    <pre>https://narrowhighway.com/mcp</pre></div>
+    <pre>https://api.narrowhighway.com/mcp</pre></div>
 
   <div class="step"><b>Claude Code</b>
-    <pre>claude mcp add --transport http narrow-highway https://narrowhighway.com/mcp</pre></div>
+    <pre>claude mcp add --transport http narrow-highway https://api.narrowhighway.com/mcp</pre></div>
 
   <div class="step"><b>Any MCP client</b> — Streamable HTTP, JSON-RPC, no auth:
-    <pre>POST https://narrowhighway.com/mcp</pre></div>
+    <pre>POST https://api.narrowhighway.com/mcp</pre></div>
 
   <p class="sub">Your agent gains <code>verify</code> (verdict + trail + sealed receipt),
   <code>audit</code> (<a href="/checkit.html">every checkable claim in a whole text</a>, one sealed

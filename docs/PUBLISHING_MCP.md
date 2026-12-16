@@ -12,7 +12,7 @@ listing. This is an external step (accounts / PRs the operator makes); everythin
 
 - The registry manifest is committed at **`site/.well-known/mcp.json`** and served (auto-discovery) at
   **`https://narrowhighway.com/.well-known/mcp.json`**. It follows the official registry `server.json`
-  shape (name `io.github.matharrismma/narrow-highway`, `remotes[].url = https://narrowhighway.com/mcp`,
+  shape (name `io.github.matharrismma/narrow-highway`, `remotes[].url = https://api.narrowhighway.com/mcp`,
   transport `streamable-http`).
 
 ## Where to list it (highest-leverage first)
@@ -39,7 +39,7 @@ listing. This is an external step (accounts / PRs the operator makes); everythin
 > **Narrow Highway** — a deterministic verification engine for AI agents. Hand it a claim; get a
 > verdict, the worked trail, and a permanent, re-checkable receipt. No model in the loop. Stops an
 > agent's answers from being taken on faith — every one can carry proof. Free, one URL, no key:
-> `https://narrowhighway.com/mcp`.
+> `https://api.narrowhighway.com/mcp`.
 
 ## Keep it honest
 

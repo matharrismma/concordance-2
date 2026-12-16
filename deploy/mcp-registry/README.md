@@ -2,7 +2,7 @@
 
 > **LISTED (checked 2026-11-23).** The public registry already holds the server:
 > `GET https://registry.modelcontextprotocol.io/v0/servers?search=narrowhighway` returns
-> **`com.narrowhighway/concordance` v2.0.0, status `active`, one remote: `https://narrowhighway.com/mcp`**
+> **`com.narrowhighway/concordance` v2.0.0, status `active`, one remote: `https://api.narrowhighway.com/mcp`**
 > (streamable HTTP). The `com.narrowhighway` namespace is verified by the domain key served at
 > `https://narrowhighway.com/.well-known/mcp-registry-auth`.
 >
