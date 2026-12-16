@@ -29,6 +29,9 @@ SITE = ROOT / "site"
 # Routes that exist for AGENTS and machines, not for a page. Each is reachable through the MCP
 # tool surface, llms.txt, or a documented HTTP call — a human page would add nothing.
 AGENT_ONLY = {
+    # Matt's books (2026-12-16): novel.html reads /novel, /novel/read and /novel/ask; the statement and word doors are
+    # the bank and vocabulary themselves, for agents and later pages
+    "/novel/statements", "/novel/word",
     # THE CUT of 2026-08-05 (lever 5): these routes' pages were retired — 31 pages earned
     # fewer than 12 human visits in a week while agents kept calling the ROUTES (MCP tools
     # map onto many). The features remain as agent/API surface; humans reach the substance
@@ -174,6 +177,7 @@ AGENT_ONLY = {
 # Pages reachable by design without an in-site link: entered by URL, by QR, by an app shell,
 # or deliberately quiet. Named so "unlinked" is a decision, never an accident.
 UNLISTED_PAGES = {
+    "novel.html",         # Matt's books, read aloud and talked through (2026-12-16): a book answers the operator alone until he seeds it public, so no public page links it; reached by direct URL (?book=)
     "coach.html",         # Coach (the audio-native desk; internal codename console) — reached by voice / direct URL / home-screen install, an E-Ink-first tool, not a page on the public witness nav
     "tv.html",            # narrowhighway.tv (the museum/broadcast shell) — reached by direct URL / the .tv domain, curated to what the viewer seeks, not a page on the witness nav
     "helm.html",          # THE HELM — the operator's panel (the vacuum-tube computer, live + on trend), noindex; renamed from bridge.html 2026-11-22 because "bridge" already meant a thing that joins two things in four other places; reached by direct URL, token-gated, and /keep* + /bridge* still open it

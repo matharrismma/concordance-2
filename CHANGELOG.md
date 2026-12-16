@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-16
+
+- Matt's books as a statement bank, a vocabulary, a reading and a conversation (`novel.py`, `site/novel.html`). The
+  owner: "create a bank of statements and a vocabulary. It should be able to read a book to you or have a discussion."
+  `tools/seed_novel.py <id> <folder>` reads the episode scripts he prepared for his voice (`[CHAPTER]`, `[BREAK]`,
+  `[HOLD n]`, production notes dropped) into `data/novels/<id>/`, which is gitignored: the books are unpublished and
+  both repositories are public. Apokalypsis measured: 12 episodes, 47 chapters, 5,150 statements, 71,504 words
+  (3,820 distinct), 372,922 characters to voice. Doors: `/novel`, `/novel/statements`, `/novel/word`, `/novel/read`
+  (pieces of at most 1,200 characters, split between sentences, and the markers as seconds of silence) and
+  `/novel/ask` (the book's own statements ranked by shared words, cited, and two questions back built from its own
+  sentences; it says when the book does not use the question's words). The reading goes through `/speak`, so its
+  paid-door rule holds: the operator's first hearing pays for a piece once, everyone after hears it free, and anyone
+  hears the browser's voice until then. A book answers the operator alone (the Helm token) until it is seeded with
+  `--public`, because a door that hands out every statement publishes the book; to anyone else a private book is not
+  held. Tests use an invented two-chapter script.
+
 ## 2026-12-13
 
 - A probe keeps no deck. `/ask` and `/console` keep a person's words in a deck unless the request says

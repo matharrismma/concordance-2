@@ -21,6 +21,8 @@ data/characters/
 data/prophecy/
 data/curriculum/
 data/audio/
+# Matt's unpublished books, as seeded by tools/seed_novel.py: box-side only, both repos are public.
+data/novels/
 data/geo/
 data/groups/
 data/seeds/
