@@ -237,6 +237,21 @@ def get_graph(req):
     if scope == "calltree":
         # walk the library's call-tree: section -> shelf -> drawer -> folder -> card
         return ok(_graph.calltree(req.query.get("prefix") or ""))
+    if scope in ("sky", "light", "path"):
+        # the sky (site/sky.html): sampled lights and lines, one light's own lines, or the chain joining two
+        from ... import sky as _sky
+        if scope == "sky":
+            return ok(_sky.sky(req.query.get("cap") or _sky.DEFAULT_CAP))
+        if scope == "light":
+            cid = (req.query.get("id") or "").strip()
+            if not cid:
+                return err(400, "id required")
+            r = _sky.light(cid)
+            return ok(r) if r is not None else err(404, "card not found")
+        a, b = (req.query.get("from") or "").strip(), (req.query.get("to") or "").strip()
+        if not a or not b:
+            return err(400, "from and to required")
+        return ok(_sky.path(a, b))
     if scope == "formats":
         # the media plane — the keeping grouped by artifact format (maps, data, audio, film...)
         return ok(_graph.formats())

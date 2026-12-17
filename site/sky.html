@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en" data-nh-section="find">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/shell.js"></script>
+<title>The Sky</title>
+<meta name="description" content="The keeping as lights you can fly through: sort them by the canon, join two of them, and open what each one holds, with the commentary on its verse.">
+<link rel="stylesheet" href="/look.css">
+<style>
+/* the one look: the sky is drawn in the page's tokens (read at draw time); the layer colours are the legend's own */
+:root{ --l-scripture:#8ec5ff; --l-commentary:#5ad1e6; --l-words:#8f9dff; --l-places:#6fb0c9;
+  --l-history:#4fcf93; --l-teaching:#f2a65a; --l-wider:#9a8fb8; }
+html,body{height:100%; margin:0; overflow:hidden; background:var(--bg); color:var(--ink); font-family:var(--sans)}
+#sky{position:fixed; inset:0; width:100vw; height:100vh; display:block; cursor:grab; touch-action:none}
+#sky.drag{cursor:grabbing}
+.top{position:fixed; top:68px; left:16px; z-index:5; display:flex; align-items:baseline; gap:.8rem; pointer-events:none}
+.top a,.top h1{pointer-events:auto}
+.top a{font-family:var(--mono); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--soft); text-decoration:none}
+.top h1{font-family:var(--serif); font-weight:500; font-size:1.25rem; margin:0}
+#count{position:fixed; top:98px; left:16px; z-index:5; font-size:.76rem; color:var(--faint); max-width:46ch}
+.tools{position:fixed; bottom:18px; left:50%; transform:translateX(-50%); z-index:6; display:flex; gap:.2rem;
+  padding:.3rem; border-radius:12px; background:color-mix(in srgb,var(--panel) 88%,transparent); border:1px solid var(--line); backdrop-filter:blur(8px)}
+.tools button{font:inherit; font-size:.9rem; color:var(--soft); background:none; border:0; padding:.5rem .85rem; border-radius:8px; cursor:pointer}
+.tools button[aria-expanded=true]{background:var(--ink); color:var(--bg)}
+.fly{position:fixed; right:16px; bottom:18px; z-index:6; padding:.6rem .7rem; border-radius:12px; font-size:.74rem; color:var(--soft);
+  background:color-mix(in srgb,var(--panel) 88%,transparent); border:1px solid var(--line)}
+.fly kbd{font-family:var(--mono); font-size:.66rem; padding:.05rem .3rem; border-radius:4px; border:1px solid var(--line); margin-right:.15rem}
+.fly .row{display:flex; align-items:center; gap:.3rem; margin:.18rem 0}
+.fly .btns{display:flex; gap:.3rem; margin-top:.45rem}
+.fly .btns button{font:inherit; min-width:2rem; padding:.25rem .45rem; border-radius:6px; border:1px solid var(--line); background:none; color:var(--ink); cursor:pointer}
+aside{position:fixed; top:56px; right:0; bottom:0; width:min(420px,92vw); z-index:7; overflow:auto; padding:1.4rem 1.4rem 5rem;
+  background:var(--panel); border-left:1px solid var(--line); transform:translateX(105%); transition:transform .25s}
+aside.open{transform:none}
+aside .x{position:absolute; top:.9rem; right:.9rem; font:inherit; font-size:1.1rem; border:1px solid var(--line); background:none; color:var(--ink); border-radius:8px; width:2.2rem; height:2.2rem; cursor:pointer}
+aside h2{font-family:var(--serif); font-weight:500; font-size:1.7rem; margin:.2rem 0 .4rem}
+aside h3{font-family:var(--mono); font-weight:400; font-size:.68rem; letter-spacing:.18em; text-transform:uppercase; color:var(--soft); margin:1.4rem 0 .5rem}
+aside p{color:var(--soft); font-size:.9rem; line-height:1.5; margin:.3rem 0 .7rem}
+.opt{display:block; width:100%; text-align:left; font:inherit; color:var(--ink); background:none; border:0; border-radius:10px; padding:.55rem .7rem; cursor:pointer}
+.opt b{display:block; font-family:var(--serif); font-weight:500; font-size:1.08rem}
+.opt span{display:block; font-size:.82rem; color:var(--soft)}
+.opt[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.opt:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.chips{display:flex; flex-wrap:wrap; gap:.3rem; margin:.2rem 0 .6rem}
+.chip{font:inherit; font-size:.8rem; padding:.25rem .55rem; border-radius:999px; border:1px solid var(--line); background:none; color:var(--ink); cursor:pointer}
+.chip.part{font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink); color:var(--bg)}
+.dot{display:inline-block; width:.6rem; height:.6rem; border-radius:50%; margin-right:.55rem; vertical-align:middle}
+input.q{width:100%; box-sizing:border-box; font:inherit; padding:.7rem .8rem; border-radius:9px; border:1px solid var(--line); background:var(--bg); color:var(--ink); margin:.3rem 0}
+label.ql{font-family:var(--mono); font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; color:var(--faint)}
+.res{list-style:none; padding:0; margin:.3rem 0}
+.res li{padding:.4rem .5rem; border-radius:8px; cursor:pointer; font-size:.9rem}
+.res li:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.res li small{color:var(--faint); margin-left:.4rem}
+.chain li{cursor:pointer}
+.chain .via{display:block; font-family:var(--mono); font-size:.68rem; color:var(--faint); margin:.1rem 0 .1rem 1rem}
+.body{white-space:pre-wrap; font-size:.9rem; color:var(--ink); line-height:1.5}
+.comm{border-left:2px solid var(--line); padding-left:.7rem; margin:.5rem 0; font-size:.88rem; color:var(--ink); white-space:pre-wrap}
+.cite{font-size:.74rem; color:var(--faint)}
+.rang{border:1px solid var(--line); border-radius:10px; padding:.2rem .9rem .5rem; margin:.6rem 0}
+.rang p{color:var(--ink); font-size:.88rem}
+.rang.breaks{border-color:var(--partial,#d99a3c)}
+.nav{display:flex; gap:.4rem; margin:.6rem 0}
+.nav button{font:inherit; padding:.35rem .8rem; border-radius:8px; border:1px solid var(--line); background:none; color:var(--ink); cursor:pointer}
+#tip{position:fixed; z-index:8; pointer-events:none; font-size:.8rem; padding:.25rem .5rem; border-radius:6px; background:var(--panel); border:1px solid var(--line); display:none; max-width:40ch}
+#status{position:fixed; inset:0; display:flex; align-items:center; justify-content:center; z-index:4; font-family:var(--mono); font-size:.8rem; letter-spacing:.16em; text-transform:uppercase; color:var(--soft); pointer-events:none}
+@media(max-width:640px){ .fly{display:none} .tools button{padding:.45rem .55rem; font-size:.82rem} }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-label="The sky: every light is a card in the keeping, every line a link it holds"></canvas>
+<div class="top"><h1>The Sky</h1><a href="/map.html">&larr; The map</a></div>
+<div id="count"></div>
+<div id="status">Opening the sky&hellip;</div>
+<div id="tip"></div>
+
+<div class="fly" aria-label="Keys that move the view">
+  <div class="row"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Fly</div>
+  <div class="row"><kbd>Q</kbd><kbd>E</kbd> Turn</div>
+  <div class="row"><kbd>R</kbd><kbd>F</kbd> Up and down</div>
+  <div class="btns">
+    <button id="home" title="Back to the whole sky">&#8982;</button>
+    <button id="closer" title="Closer">+</button>
+    <button id="farther" title="Farther">&minus;</button>
+    <button id="pause" title="Stop the motion">&#10074;&#10074;</button>
+  </div>
+</div>
+
+<div class="tools" role="toolbar" aria-label="The sky's tools">
+  <button data-panel="sort" aria-expanded="false">Sort</button>
+  <button data-panel="guide" aria-expanded="false">Guide</button>
+  <button data-panel="connect" aria-expanded="false">Connect</button>
+  <button data-panel="layers" aria-expanded="false">Layers</button>
+  <button data-panel="search" aria-expanded="false">Search</button>
+</div>
+
+<aside id="panel" aria-label="The sky"><button class="x" id="close" aria-label="Close">&times;</button><div id="pbody"></div></aside>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});};
+var css=function(){return getComputedStyle(document.documentElement);};
+var tok=function(n,f){return (css().getPropertyValue(n)||"").trim()||f;};
+function getJSON(u){return fetch(u,{headers:{"Accept":"application/json"}}).then(function(r){if(!r.ok) throw new Error(r.status); return r.json();});}
+
+// ── state ─────────────────────────────────────────────────────────────────────────────────────
+var SKY=null, N=0, L=[], LINES=[], KINDS=[], LAYERS=[], PARTS=[], BOOKS=[];
+var X,Y,Z, TX,TY,TZ, RR,RA,RY,RW, LINE_MODE=null;  // current pos, target pos, ring radius/angle/height/speed
+var showLayer="all", sel=-1, hover=-1, chainSet=null, chain=null, guide=null, paused=false, order="unsorted", focusSet=null;
+var cam={fx:0,fy:0,fz:0, yaw:0.6, pitch:0.35, dist:2600}, HOME={fx:0,fy:0,fz:0,yaw:0.6,pitch:0.35,dist:2600};
+var camGoal=null, keys={}, t0=performance.now(), clock=0;
+var PX,PY,PS; // projected
+var NEIGH=null;
+
+function hash(s){ var h=2166136261>>>0; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h; }
+function rnd(h,k){ var x=Math.sin((h%100000)+k*12.9898)*43758.5453; return x-Math.floor(x); }
+function layerColor(k){ return tok("--l-"+k,"#9ab"); }
+
+// ── load ──────────────────────────────────────────────────────────────────────────────────────
+getJSON("/graph?scope=sky").then(function(d){
+  SKY=d; L=d.lights; LINES=d.lines; KINDS=d.line_kinds; LAYERS=d.layers; PARTS=d.parts; BOOKS=d.books; N=L.length;
+  X=new Float32Array(N);Y=new Float32Array(N);Z=new Float32Array(N);TX=new Float32Array(N);TY=new Float32Array(N);TZ=new Float32Array(N);
+  RR=new Float32Array(N);RA=new Float32Array(N);RY=new Float32Array(N);RW=new Float32Array(N);PX=new Float32Array(N);PY=new Float32Array(N);PS=new Float32Array(N);
+  NEIGH=new Array(N); for(var i=0;i<N;i++) NEIGH[i]=[];
+  LINES.forEach(function(e){ NEIGH[e[0]].push(e[1]); NEIGH[e[1]].push(e[0]); });
+  layout("unsorted", true);
+  $("count").textContent=N.toLocaleString()+" lights in this sample of "+d.linked_total.toLocaleString()+
+    " linked cards in the keeping; every line is a link the keeping holds. Search reaches the wider keeping.";
+  $("status").style.display="none";
+  readHash();
+}).catch(function(){ $("status").textContent="The sky could not be read just now."; });
+
+// ── layouts: every light gets a target; rings turn, the nearest fastest ───────────────────────
+var LAYER_IX={}; 
+function layerIndex(k){ if(!(k in LAYER_IX)) LAYER_IX[k]=LAYERS.findIndex(function(x){return x.key===k;}); return LAYER_IX[k]; }
+function partOf(b){ for(var i=0;i<PARTS.length;i++) if(b>=PARTS[i].from&&b<=PARTS[i].to) return i; return -1; }
+function setRing(i,r,a,y){ RR[i]=r; RA[i]=a; RY[i]=y; RW[i]=r>0? 0.9*Math.pow(600/Math.max(r,300),1.5)*0.05 : 0; }
+function bookFrac(l){ return (l[3]-1 + Math.min(l[4],150)/151 + (l[5]?Math.min(l[5],176)/177/151:0))/66; }
+
+function layout(mode, instant){
+  order=mode; LINE_MODE=null; focusSet=null;
+  var FAR=3400;
+  for(var i=0;i<N;i++){
+    var l=L[i], h=hash(l[0]), li=Math.max(0,layerIndex(l[2]));
+    if(mode==="unsorted"){
+      // each layer a cloud in its own quarter of the sky; within it, a light's place is fixed by its id
+      var th=li*2.39996, ph=Math.acos(1-2*((li+0.5)/LAYERS.length));
+      var cx=Math.sin(ph)*Math.cos(th)*1100, cy=Math.cos(ph)*700, cz=Math.sin(ph)*Math.sin(th)*1100;
+      var u=rnd(h,1),v=rnd(h,2),w=Math.cbrt(rnd(h,3))*520, a1=u*6.2832, a2=Math.acos(2*v-1);
+      setRing(i,0,0,0);
+      TX[i]=cx+w*Math.sin(a2)*Math.cos(a1); TY[i]=cy+w*Math.cos(a2)*0.8; TZ[i]=cz+w*Math.sin(a2)*Math.sin(a1);
+    } else if(mode==="kind"){
+      // one ring per layer; the layer with the fewest lights nearest the center
+      var byCount=LAYERS.slice().sort(function(a,b){return a.shown-b.shown;}).map(function(x){return x.key;});
+      var ri=byCount.indexOf(l[2]);
+      setRing(i, 420+ri*330+rnd(h,4)*120, rnd(h,5)*6.2832, (rnd(h,6)-0.5)*90);
+    } else if(mode==="book"){
+      // one ring per part of the canon, in the Bible's order from the center out; a light with no book outside
+      var p=l[3]?partOf(l[3]):-1, pr=p<0?PARTS.length+1:p;
+      var span=p<0?rnd(h,7):((l[3]-PARTS[p].from)+Math.min(l[4],150)/151+rnd(h,7)*0.006)/(PARTS[p].to-PARTS[p].from+1);
+      setRing(i, 380+pr*240+rnd(h,4)*70, span*6.2832, (rnd(h,6)-0.5)*70);
+    } else if(mode==="testament"){
+      var t=!l[3]?2:(l[3]<=39?0:1);
+      var f=!l[3]?rnd(h,7):(t===0?(l[3]-1+Math.min(l[4],150)/151)/39:(l[3]-40+Math.min(l[4],150)/151)/27);
+      setRing(i, 700+t*900+rnd(h,4)*140, f*6.2832, (rnd(h,6)-0.5)*90);
+    }
+    if(instant&&RR[i]===0){ X[i]=TX[i]; Y[i]=TY[i]; Z[i]=TZ[i]; }
+  }
+  if(instant) for(var j=0;j<N;j++) if(RR[j]>0){ X[j]=Math.cos(RA[j])*RR[j]; Y[j]=RY[j]; Z[j]=Math.sin(RA[j])*RR[j]; }
+  void FAR;
+}
+
+// a line through the center: the chosen lights in order; every other light to a far ring
+function lineLayout(idx){
+  LINE_MODE=idx; focusSet=new Set(idx);
+  var n=idx.length, step=Math.min(260, 4200/Math.max(n,1));
+  for(var i=0;i<N;i++){ if(!focusSet.has(i)){ setRing(i, 3600+rnd(hash(L[i][0]),4)*500, rnd(hash(L[i][0]),5)*6.2832, (rnd(hash(L[i][0]),6)-0.5)*200); } }
+  idx.forEach(function(i,k){ setRing(i,0,0,0); TX[i]=(k-(n-1)/2)*step; TY[i]=0; TZ[i]=0; });
+  goCam({fx:0,fy:0,fz:0,yaw:0,pitch:0.25,dist:Math.max(900,n*step*0.9)});
+}
+
+
+// ── the Tonnetz: a triangle lattice whose three axes are three kinds of link ───────────────────
+// As in the music grid (fifths one way, the two thirds the others), each axis stands for one kind of
+// relation, so a step along an axis says which kind joined the two lights. Placement is found, not
+// meant: start at one light, walk its lines breadth-first, and set each neighbour one step along the
+// axis of the line that reached it (the nearest free cell if that one is taken). Lines of any other
+// kind still place their neighbour, but off-axis. Lights the walk does not reach go to a far ring.
+var AXES=[{key:"canon",label:"The canon",interval:"the fifth, 3:2",sub:"Scripture to Scripture: both ends carry a reference"},
+          {key:"words",label:"Words",interval:"the major third, 5:4",sub:"a line that touches the lexicon, dictionary or a word's roots"},
+          {key:"commentary",label:"Commentary",interval:"the minor third, 6:5",sub:"a line that touches commentary, the Fathers or sermons"}];
+var HEX=[[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]]; // axis 0: ±(1,0); axis 1: ±(0,1); axis 2: ±(1,-1)
+var TONNETZ_CAP=900, AXIS_REACH=8, TON={center:-1,placed:0,onAxis:0,triads:0,famCount:[0,0,0,0]};
+var LINEKIND=null;
+function lineFamily(a,b,kind){
+  var la=L[a][2], lb=L[b][2];
+  if(la==="commentary"||lb==="commentary"||kind==="comments_on") return 2;
+  if(la==="words"||lb==="words") return 1;
+  if(L[a][7]==="own"&&L[b][7]==="own") return 0;
+  return 3;
+}
+function tonnetz(center){
+  if(!LINEKIND){ LINEKIND={}; LINES.forEach(function(e){ LINEKIND[e[0]+","+e[1]]=KINDS[e[2]]; LINEKIND[e[1]+","+e[0]]=KINDS[e[2]]; }); }
+  if(center==null||center<0){ center=0; for(var i=1;i<N;i++) if(L[i][6]>L[center][6]) center=i; }
+  order="tonnetz"; LINE_MODE=null; focusSet=null;
+  var S=150, occ={}, cell=new Array(N), q=[center], placed=0, onAxis=0, fam=[0,0,0,0];
+  function put(i,c){ occ[c[0]+","+c[1]]=i; cell[i]=c; placed++; }
+  function free(c){ return !((c[0]+","+c[1]) in occ); }
+  function nearestFree(c){ for(var r=1;r<40;r++){ for(var k=0;k<6;k++){ var d=HEX[k], cc=[c[0]+d[0]*r,c[1]+d[1]*r]; if(free(cc)) return cc; }
+      for(var dq=-r;dq<=r;dq++) for(var dr=-r;dr<=r;dr++){ var cc2=[c[0]+dq,c[1]+dr]; if(Math.abs(dq+dr)<=r&&free(cc2)) return cc2; } } return [c[0]+999,c[1]]; }
+  put(center,[0,0]);
+  for(var h=0;h<q.length&&placed<TONNETZ_CAP;h++){
+    var u=q[h], nb=NEIGH[u].slice().sort(function(a,b){return L[b][6]-L[a][6];});
+    for(var j=0;j<nb.length&&placed<TONNETZ_CAP;j++){
+      var v=nb[j]; if(cell[v]) continue;
+      var f=lineFamily(u,v,LINEKIND[u+","+v]), cu=cell[u], c=null; fam[f]++;
+      if(f<3){ for(var st=1;st<=AXIS_REACH&&!c;st++){ for(var sg=0;sg<2&&!c;sg++){ var d=HEX[f*2+sg], cc=[cu[0]+d[0]*st,cu[1]+d[1]*st]; if(free(cc)) c=cc; } }
+        if(c) onAxis++; }
+      if(!c){ var pref=f<3?[cu[0]+HEX[f*2][0],cu[1]+HEX[f*2][1]]:cu; c=nearestFree(pref); }
+      put(v,c); q.push(v);
+    }
+  }
+  // triads: three lights on one lattice triangle that are all joined by lines: the lattice's chords
+  var triads=0;
+  for(var i2=0;i2<N;i2++){ var c0=cell[i2]; if(!c0) continue;
+    [[[1,0],[0,1]],[[1,0],[1,-1]]].forEach(function(t){ var a=occ[(c0[0]+t[0][0])+","+(c0[1]+t[0][1])], b=occ[(c0[0]+t[1][0])+","+(c0[1]+t[1][1])];
+      if(a!=null&&b!=null&&LINEKIND[i2+","+a]&&LINEKIND[i2+","+b]&&LINEKIND[a+","+b]) triads++; }); }
+  TON={center:center,placed:placed,onAxis:onAxis,triads:triads,famCount:fam};
+  for(var n=0;n<N;n++){
+    if(cell[n]){ setRing(n,0,0,0); TX[n]=S*(cell[n][0]+cell[n][1]/2); TY[n]=0; TZ[n]=S*(cell[n][1]*0.8660254); }
+    else setRing(n, 4200+rnd(hash(L[n][0]),4)*600, rnd(hash(L[n][0]),5)*6.2832, (rnd(hash(L[n][0]),6)-0.5)*300);
+  }
+  focusSet=new Set(); for(var m=0;m<N;m++) if(cell[m]) focusSet.add(m);
+  var ext=0; for(var e=0;e<N;e++) if(cell[e]) ext=Math.max(ext,Math.abs(TX[e]),Math.abs(TZ[e]));
+  LINE_MODE=null; goCam({fx:0,fy:0,fz:0,yaw:0,pitch:1.2,dist:Math.max(900,ext*1.6)});
+}
+
+function sortKey(i){ var l=L[i]; return l[3]*1e6+l[4]*1e3+l[5]; }
+function selectPart(a,b,label){
+  var idx=[]; for(var i=0;i<N;i++) if(L[i][3]>=a&&L[i][3]<=b) idx.push(i);
+  idx.sort(function(p,q){return sortKey(p)-sortKey(q)||L[q][6]-L[p][6];});
+  order="part:"+label; lineLayout(idx); return idx;
+}
+
+// ── the camera: an orbit around a focus point you can fly ─────────────────────────────────────
+function goCam(g){ camGoal=g; }
+function camPos(){ var cp=Math.cos(cam.pitch); return [cam.fx+cam.dist*cp*Math.sin(cam.yaw), cam.fy+cam.dist*Math.sin(cam.pitch), cam.fz+cam.dist*cp*Math.cos(cam.yaw)]; }
+
+// ── the frame ─────────────────────────────────────────────────────────────────────────────────
+var cv=$("sky"), ctx=cv.getContext("2d"), W=0,H=0,DPR=1;
+function resize(){ DPR=window.devicePixelRatio||1; W=cv.clientWidth; H=cv.clientHeight; cv.width=W*DPR; cv.height=H*DPR; }
+window.addEventListener("resize",resize); resize();
+
+function frame(now){
+  var dt=Math.min(0.05,(now-t0)/1000); t0=now; if(!paused) clock+=dt;
+  // keys
+  var sp=cam.dist*0.9*dt, fwdx=-Math.sin(cam.yaw), fwdz=-Math.cos(cam.yaw), rx=Math.cos(cam.yaw), rz=-Math.sin(cam.yaw);
+  if(keys.w){cam.fx+=fwdx*sp; cam.fz+=fwdz*sp; camGoal=null;} if(keys.s){cam.fx-=fwdx*sp; cam.fz-=fwdz*sp; camGoal=null;}
+  if(keys.d){cam.fx+=rx*sp; cam.fz+=rz*sp; camGoal=null;} if(keys.a){cam.fx-=rx*sp; cam.fz-=rz*sp; camGoal=null;}
+  if(keys.r){cam.fy+=sp; camGoal=null;} if(keys.f){cam.fy-=sp; camGoal=null;}
+  if(keys.q){cam.yaw+=1.2*dt;} if(keys.e){cam.yaw-=1.2*dt;}
+  if(camGoal){ var k=1-Math.pow(0.02,dt); for(var p in camGoal) cam[p]+=(camGoal[p]-cam[p])*k;
+    if(Math.abs(camGoal.dist-cam.dist)<2&&Math.abs(camGoal.fx-cam.fx)<1) camGoal=null; }
+  draw(dt); requestAnimationFrame(frame);
+}
+
+function draw(dt){
+  if(!N){ requestAnimationFrame||0; }
+  var dark=isDark();
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.fillStyle=tok("--bg","#0b0e13"); ctx.fillRect(0,0,W,H);
+  if(!N) return;
+  var k=1-Math.pow(0.04,dt);
+  for(var i=0;i<N;i++){
+    if(RR[i]>0){ var a=RA[i]+clock*RW[i]; TX[i]=Math.cos(a)*RR[i]; TZ[i]=Math.sin(a)*RR[i]; TY[i]=RY[i]; }
+    X[i]+=(TX[i]-X[i])*k; Y[i]+=(TY[i]-Y[i])*k; Z[i]+=(TZ[i]-Z[i])*k;
+  }
+  var c=camPos(), cy=Math.cos(-cam.yaw), sy=Math.sin(-cam.yaw), cpt=Math.cos(cam.pitch), spt=Math.sin(cam.pitch), f=Math.min(W,H)*0.9;
+  for(var j=0;j<N;j++){
+    var dx=X[j]-c[0], dy=Y[j]-c[1], dz=Z[j]-c[2];
+    var x1=dx*cy+dz*sy, z1=-dx*sy+dz*cy;          // yaw
+    var y2=dy*cpt-z1*spt, z2=dy*spt+z1*cpt;        // pitch
+    var depth=-z2;
+    if(depth<20){ PS[j]=0; continue; }
+    PX[j]=W/2+f*x1/depth; PY[j]=H/2-f*y2/depth; PS[j]=f/depth;
+  }
+  var on=function(i){ return (showLayer==="all"||L[i][2]===showLayer) && (!focusSet||focusSet.has(i)); };
+  // lines
+  ctx.globalCompositeOperation="source-over";
+  ctx.lineWidth=1;
+  // the more lines, the fainter each, so the web reads as a web and not a white mass
+  var lineAlpha=(showLayer==="all"? Math.min(0.07,2.4/Math.sqrt(Math.max(1,LINES.length))) : 0.16)*(dark?0.8:0.55);
+  ctx.strokeStyle=hexA(tok("--ink","#cfd8e3"),lineAlpha); ctx.beginPath();
+  for(var e=0;e<LINES.length;e++){
+    var A=LINES[e][0],B=LINES[e][1];
+    if(!PS[A]||!PS[B]||!on(A)||!on(B)) continue;
+    if(focusSet&&!(focusSet.has(A)&&focusSet.has(B))) continue;
+    ctx.moveTo(PX[A],PY[A]); ctx.lineTo(PX[B],PY[B]);
+  }
+  ctx.stroke();
+  // the selected light's lines and the chain, strong
+  var strong=[];
+  if(sel>=0) NEIGH[sel].forEach(function(n){strong.push([sel,n]);});
+  if(chain) for(var q=1;q<chain.length;q++) strong.push([chain[q-1],chain[q]]);
+  if(strong.length){ ctx.strokeStyle=hexA(tok("--accent","#c9a24a"),0.85); ctx.lineWidth=1.4; ctx.beginPath();
+    strong.forEach(function(s){ if(PS[s[0]]&&PS[s[1]]){ ctx.moveTo(PX[s[0]],PY[s[0]]); ctx.lineTo(PX[s[1]],PY[s[1]]);} }); ctx.stroke(); }
+  // lights
+  ctx.globalCompositeOperation=dark?"lighter":"source-over";
+  var labels=[];
+  for(var n=0;n<N;n++){
+    if(!PS[n]) continue;
+    var vis=on(n), r=Math.max(dark?0.8:1.3,Math.min(9,(1.2+Math.log(1+L[n][6])*0.9)*PS[n]*0.55));
+    if(PX[n]<-20||PX[n]>W+20||PY[n]<-20||PY[n]>H+20) continue;
+    ctx.globalAlpha=vis?0.92:0.08;
+    ctx.fillStyle=layerColor(L[n][2]);
+    ctx.beginPath(); ctx.arc(PX[n],PY[n],r,0,6.2832); ctx.fill();
+    if(vis&&(r>4.2||n===sel||(focusSet&&LINE_MODE&&LINE_MODE.length<60))) labels.push([r,n]);
+  }
+  ctx.globalAlpha=1; ctx.globalCompositeOperation="source-over";
+  labels.sort(function(a,b){return b[0]-a[0];});
+  ctx.font="12px "+tok("--sans","sans-serif"); ctx.fillStyle=tok("--ink","#dde"); ctx.textAlign="left";
+  labels.slice(0,40).forEach(function(p){ var i=p[1]; ctx.fillText(short(L[i][1]),PX[i]+p[0]+4,PY[i]+4); });
+  if(sel>=0&&PS[sel]){ ctx.strokeStyle=tok("--accent","#c9a24a"); ctx.lineWidth=2; ctx.beginPath(); ctx.arc(PX[sel],PY[sel],10,0,6.2832); ctx.stroke(); }
+}
+function short(s){ return s.length>42?s.slice(0,40)+"…":s; }
+function hexA(c,a){ var m=/^#([0-9a-f]{6})$/i.exec(c); if(!m) return c; var v=parseInt(m[1],16); return "rgba("+(v>>16)+","+((v>>8)&255)+","+(v&255)+","+a+")"; }
+function isDark(){ var t=document.documentElement.getAttribute("data-theme"); if(t) return t==="dark";
+  return !!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches); }
+requestAnimationFrame(frame);
+
+// ── input ─────────────────────────────────────────────────────────────────────────────────────
+var drag=null;
+cv.addEventListener("pointerdown",function(ev){ drag={x:ev.clientX,y:ev.clientY,moved:0}; cv.classList.add("drag"); cv.setPointerCapture(ev.pointerId); });
+cv.addEventListener("pointermove",function(ev){
+  if(drag){ var dx=ev.clientX-drag.x, dy=ev.clientY-drag.y; drag.moved+=Math.abs(dx)+Math.abs(dy); drag.x=ev.clientX; drag.y=ev.clientY;
+    cam.yaw-=dx*0.005; cam.pitch=Math.max(-1.45,Math.min(1.45,cam.pitch+dy*0.005)); camGoal=null; $("tip").style.display="none"; return; }
+  var i=pick(ev.clientX,ev.clientY), tip=$("tip");
+  if(i>=0){ tip.textContent=L[i][1]+(L[i][3]&&L[i][7]==="own"?"  ·  "+refText(L[i]):""); tip.style.left=(ev.clientX+14)+"px"; tip.style.top=(ev.clientY+10)+"px"; tip.style.display="block"; }
+  else tip.style.display="none";
+});
+cv.addEventListener("pointerup",function(ev){ cv.classList.remove("drag"); if(drag&&drag.moved<5){ var i=pick(ev.clientX,ev.clientY); if(i>=0) openLight(i); } drag=null; });
+cv.addEventListener("wheel",function(ev){ ev.preventDefault(); cam.dist=Math.max(60,Math.min(12000,cam.dist*Math.exp(ev.deltaY*0.0012))); camGoal=null; },{passive:false});
+window.addEventListener("keydown",function(ev){ if(/INPUT|TEXTAREA/.test((ev.target||{}).tagName||"")) return; var k=ev.key.toLowerCase(); if("wasdqerf".indexOf(k)>=0&&k.length===1){ keys[k]=true; ev.preventDefault(); } if(k==="escape") closePanel(); });
+window.addEventListener("keyup",function(ev){ keys[ev.key.toLowerCase()]=false; });
+window.addEventListener("blur",function(){ keys={}; });
+function pick(x,y){ var best=-1,bd=144; for(var i=0;i<N;i++){ if(!PS[i]) continue; if(showLayer!=="all"&&L[i][2]!==showLayer) continue;
+  var d=(PX[i]-x)*(PX[i]-x)+(PY[i]-y)*(PY[i]-y); if(d<bd){bd=d;best=i;} } return best; }
+$("home").onclick=function(){ goCam(Object.assign({},HOME)); };
+$("closer").onclick=function(){ goCam(Object.assign({},cam,{dist:Math.max(60,cam.dist*0.6)})); };
+$("farther").onclick=function(){ goCam(Object.assign({},cam,{dist:Math.min(12000,cam.dist*1.6)})); };
+$("pause").onclick=function(){ paused=!paused; this.innerHTML=paused?"&#9654;":"&#10074;&#10074;"; this.title=paused?"Start the motion":"Stop the motion"; };
+
+function refText(l){ if(!l[3]) return ""; var s=BOOKS[l[3]-1].name; if(l[4]){ s+=" "+l[4]; if(l[5]) s+=":"+l[5]; } return s; }
+function flyTo(i){ goCam({fx:X[i],fy:Y[i],fz:Z[i],yaw:cam.yaw,pitch:cam.pitch,dist:Math.min(cam.dist,520)}); }
+
+// ── panels ────────────────────────────────────────────────────────────────────────────────────
+var current=null;
+document.querySelectorAll(".tools button").forEach(function(b){ b.onclick=function(){ var p=b.getAttribute("data-panel"); if(current===p) closePanel(); else openPanel(p); }; });
+$("close").onclick=closePanel;
+function setTools(p){ current=p; document.querySelectorAll(".tools button").forEach(function(b){ b.setAttribute("aria-expanded", String(b.getAttribute("data-panel")===p)); }); }
+function closePanel(){ $("panel").classList.remove("open"); setTools(null); }
+function show(html,p){ $("pbody").innerHTML=html; $("panel").classList.add("open"); $("panel").scrollTop=0; setTools(p||null); }
+function openPanel(p){ ({sort:sortPanel,guide:guidePanel,connect:connectPanel,layers:layersPanel,search:searchPanel})[p](); }
+
+function opt(id,title,sub,pressed){ return '<button class="opt" data-o="'+id+'" aria-pressed="'+(!!pressed)+'"><b>'+esc(title)+'</b><span>'+esc(sub)+'</span></button>'; }
+function sortPanel(){
+  if(!N) return;
+  var h='<h2>Sort</h2><p>Choose an order and every light moves to its place. Nothing is placed by meaning: a light&rsquo;s place comes from its shelf or the reference it carries.</p>'+
+    '<h3>Every light</h3><p>These orders set every light in rings. The rings turn, the nearest fastest.</p>'+
+    opt("kind","By kind","Each layer has its own ring. The layer with the fewest lights stands nearest the center.",order==="kind")+
+    opt("book","By book","Each ring holds a part of the canon, in the Bible\u2019s order from the center out. A light with no reference of its own stands with the book its lines point at most; a light with neither stands outside.",order==="book")+
+    opt("testament","By testament","The Old Testament and the New each have a ring, and the books keep the Bible\u2019s order.",order==="testament")+
+    opt("tonnetz","Tonnetz","A triangle lattice, as in the music grid: each of its three axes is one kind of link (the canon, words, commentary). The open light, or the most-linked, stands at the center; a step along an axis says which kind of link it was.",order==="tonnetz")+
+    opt("unsorted","Unsorted","Every light returns to its own place: each layer a cloud of its own.",order==="unsorted")+
+    '<h3>Parts and books</h3><p>Choose a part of the Bible or a book, and its lights stand in a line through the center in the Bible\u2019s order, chapter by chapter. Every other light moves to a far ring.</p>';
+  var counts={}; L.forEach(function(l){ if(l[3]) counts[l[3]]=(counts[l[3]]||0)+1; });
+  PARTS.forEach(function(p){
+    h+='<div class="chips"><button class="chip part" data-part="'+p.from+'-'+p.to+'" data-label="'+esc(p.label)+'">'+esc(p.label)+'</button>';
+    if(p.from!==p.to) for(var b=p.from;b<=p.to;b++) if(counts[b]) h+='<button class="chip" data-part="'+b+'-'+b+'" data-label="'+esc(BOOKS[b-1].name)+'">'+esc(BOOKS[b-1].name)+'</button>';
+    h+='</div>';
+  });
+  if(order==="tonnetz") h=h.replace('<h3>Parts and books</h3>', tonnetzNote()+'<h3>Parts and books</h3>');
+  show(h,"sort");
+  $("pbody").querySelectorAll(".opt").forEach(function(b){ b.onclick=function(){ chain=null; var o=b.getAttribute("data-o");
+    if(o==="tonnetz") tonnetz(sel); else { layout(o); goCam(Object.assign({},HOME)); } sortPanel(); setHash(); }; });
+  $("pbody").querySelectorAll(".chip").forEach(function(b){ b.onclick=function(){ var r=b.getAttribute("data-part").split("-"); chain=null; selectPart(+r[0],+r[1],b.getAttribute("data-label")); setHash(); }; });
+}
+
+function tonnetzNote(){
+  var f=TON.famCount, ctr=TON.center>=0?L[TON.center][1]:"";
+  return '<h3>The lattice</h3><p>Centered on <b>'+esc(ctr)+'</b>. '+TON.placed.toLocaleString()+' lights placed; '+TON.onAxis.toLocaleString()+
+    ' sit on the axis line of the link that reached them, the rest at the nearest free cell. '+TON.triads.toLocaleString()+' triangles are closed: three lights, every pair joined.</p>'+
+    AXES.map(function(a,k){ return '<p><b>Axis '+(k+1)+': '+esc(a.label)+'</b> &middot; '+f[k].toLocaleString()+' lines<br><span class="cite">where the music grid has '+esc(a.interval)+'. '+esc(a.sub)+'</span></p>'; }).join("")+
+    '<p class="cite">For the world itself ringing, walk the guide &ldquo;The word that rang&rdquo;: verses on creation by speech beside measurements, and where the picture breaks.</p>'+
+    '<p class="cite">Other links: '+f[3].toLocaleString()+' lines, placed off-axis. Open a light and choose Tonnetz again to center the lattice on it.</p>';
+}
+function layersPanel(){
+  if(!N) return;
+  var h='<h2>Layers</h2><p>Each colour marks a layer of the keeping, set by the shelf a card sits on. Choose one to show its lights and lines alone.</p>'+
+    '<button class="opt" data-l="all" aria-pressed="'+(showLayer==="all")+'"><b>Every light</b><span>'+N.toLocaleString()+' in this sample</span></button>';
+  LAYERS.forEach(function(x){ h+='<button class="opt" data-l="'+x.key+'" aria-pressed="'+(showLayer===x.key)+'"><b><span class="dot" style="background:'+layerColor(x.key)+'"></span>'+esc(x.label)+'</b><span>'+x.shown.toLocaleString()+' shown of '+x.linked.toLocaleString()+' linked</span></button>'; });
+  h+='<h3>The lines</h3><p>'+KINDS.length+' kinds of link join these lights: '+KINDS.slice(0,24).map(function(k){return esc(k.replace(/_/g," "));}).join(", ")+(KINDS.length>24?", \u2026":"")+'.</p>';
+  show(h,"layers");
+  $("pbody").querySelectorAll(".opt").forEach(function(b){ b.onclick=function(){ showLayer=b.getAttribute("data-l"); layersPanel(); }; });
+}
+
+function finder(inputId,listId,onPick){
+  var inp=$(inputId), list=$(listId), timer=null;
+  inp.oninput=function(){
+    var q=inp.value.trim().toLowerCase(); clearTimeout(timer);
+    if(!q){ list.innerHTML=""; return; }
+    var words=q.split(/\s+/), hits=[];
+    for(var i=0;i<N&&hits.length<400;i++){ var t=L[i][1].toLowerCase(); if(words.every(function(w){return t.indexOf(w)>=0;})) hits.push(i); }
+    hits.sort(function(a,b){return L[b][6]-L[a][6];});
+    list.innerHTML=hits.slice(0,12).map(function(i){ return '<li data-i="'+i+'"><span class="dot" style="background:'+layerColor(L[i][2])+'"></span>'+esc(L[i][1])+'<small>'+esc(refText(L[i]))+'</small></li>'; }).join("")||'<li class="cite">Not in this sample.</li>';
+    list.querySelectorAll("li[data-i]").forEach(function(li){ li.onclick=function(){ onPick(+li.getAttribute("data-i")); }; });
+    if(listId==="sres") timer=setTimeout(function(){ wider(q); },350);
+  };
+}
+function wider(q){
+  getJSON("/search?q="+encodeURIComponent(q)+"&limit=8").then(function(d){
+    var rs=(d.results||d.cards||[]); if(!rs.length) return;
+    var box=$("swider"); if(!box) return;
+    box.innerHTML='<h3>In the wider keeping</h3><ul class="res">'+rs.map(function(r){ return '<li data-id="'+esc(r.id)+'">'+esc(r.title||r.id)+'<small>'+esc(r.shelf||"")+'</small></li>'; }).join("")+'</ul>';
+    box.querySelectorAll("li").forEach(function(li){ li.onclick=function(){ openCard(li.getAttribute("data-id")); }; });
+  }).catch(function(){});
+}
+function searchPanel(){
+  show('<h2>Search</h2><input class="q" id="sq" placeholder="Moses, Jerusalem, John 1:1" autocomplete="off"><p>Type a name, a place, a word, or a verse.</p><ul class="res" id="sres"></ul><div id="swider"></div>',"search");
+  finder("sq","sres",function(i){ openLight(i); }); $("sq").focus();
+}
+
+var cFrom=-1,cTo=-1;
+function connectPanel(){
+  var h='<h2>Connect</h2><p>Choose a light to start from and a light to reach, and the sky finds the shortest chain of links that joins them. The chain stands in a line through the center; every other light moves to a far ring.</p>'+
+    '<label class="ql">From</label><input class="q" id="cf" placeholder="Melchizedek" autocomplete="off" value="'+(cFrom>=0?esc(L[cFrom][1]):"")+'"><ul class="res" id="cfl"></ul>'+
+    '<label class="ql">To</label><input class="q" id="ct" placeholder="Hebrews 7" autocomplete="off" value="'+(cTo>=0?esc(L[cTo][1]):"")+'"><ul class="res" id="ctl"></ul><div id="cout"></div>';
+  show(h,"connect");
+  finder("cf","cfl",function(i){ cFrom=i; $("cf").value=L[i][1]; $("cfl").innerHTML=""; tryChain(); });
+  finder("ct","ctl",function(i){ cTo=i; $("ct").value=L[i][1]; $("ctl").innerHTML=""; tryChain(); });
+}
+function tryChain(){
+  if(cFrom<0||cTo<0) return;
+  $("cout").innerHTML='<p class="cite">Finding the chain&hellip;</p>';
+  getJSON("/graph?scope=path&from="+encodeURIComponent(L[cFrom][0])+"&to="+encodeURIComponent(L[cTo][0])).then(function(d){
+    if(!d.found){ $("cout").innerHTML='<p>'+esc(d.why||"No chain joins them.")+'</p>'; return; }
+    chain=d.chain.map(function(c){return c.index;}); lineLayout(chain); order="chain";
+    $("cout").innerHTML='<h3>'+d.hops+' link'+(d.hops===1?"":"s")+'</h3><ul class="res chain">'+d.chain.map(function(c,k){
+      return (k?'<span class="via">'+esc(c.via.replace(/_/g," "))+'</span>':"")+'<li data-i="'+c.index+'"><span class="dot" style="background:'+layerColor(L[c.index][2])+'"></span>'+esc(c.title)+'</li>'; }).join("")+'</ul>'+
+      '<div class="nav"><button id="walk">Walk the chain</button></div>';
+    $("cout").querySelectorAll("li[data-i]").forEach(function(li){ li.onclick=function(){ openLight(+li.getAttribute("data-i")); }; });
+    $("walk").onclick=function(){ guide={title:"The chain",stops:chain.map(function(i){return {i:i};}),at:0}; stopAt(0); };
+  }).catch(function(){ $("cout").innerHTML='<p>The chain could not be read just now.</p>'; });
+}
+
+// ── guides: the storyboards charted in the Bible, and every part of the canon walked in order ──
+var STORIES=null;
+function guidePanel(){
+  var h='<h2>Guide</h2><p>Follow a guide through several lights in order, with Back and Next. The storyboards are the common narratives charted in the Bible; each stop is a verse, and its light when this sample holds it.</p><div id="glist"><p class="cite">Reading the storyboards&hellip;</p></div>'+
+    '<h3>Walk the canon</h3><p>Each part of the canon, its lights in the Bible\u2019s order.</p><div class="chips">'+
+    PARTS.map(function(p){ return '<button class="chip" data-walk="'+p.from+'-'+p.to+'" data-label="'+esc(p.label)+'">'+esc(p.label)+'</button>'; }).join("")+'</div>';
+  show(h,"guide");
+  $("pbody").querySelectorAll("[data-walk]").forEach(function(b){ b.onclick=function(){ var r=b.getAttribute("data-walk").split("-");
+    var idx=selectPart(+r[0],+r[1],b.getAttribute("data-label")); guide={title:b.getAttribute("data-label"),stops:idx.map(function(i){return {i:i};}),at:0}; if(idx.length) stopAt(0); }; });
+  (STORIES?Promise.resolve(STORIES):getJSON("/narratives").then(function(d){ STORIES=d.narratives||[]; return STORIES; })).then(function(list){
+    var g=$("glist"); if(!g) return;
+    g.innerHTML=opt("rang","The word that rang","Verses on creation by speech, each beside a measurement of the world ringing, and two places where the picture breaks. A reading, not a finding.")+
+      list.map(function(s){ return opt("story:"+s.id,s.name,s.meaning); }).join("")||'<p class="cite">No storyboards.</p>';
+    g.querySelectorAll(".opt").forEach(function(b){ b.onclick=function(){ var o=b.getAttribute("data-o"); if(o==="rang") startRang(); else startStory(o.slice(6)); }; });
+  }).catch(function(){ var g=$("glist"); if(g) g.innerHTML='<p class="cite">The storyboards could not be read just now.</p>'; });
+}
+function parseRef(s){ // "1 Samuel 1:10-11" -> [book, chapter, verse]
+  var m=/^\s*((?:[1-3]\s*)?[A-Za-z][A-Za-z .]*?)\s+(\d+)(?::(\d+))?/.exec(s||""); if(!m) return null;
+  var nm=m[1].toLowerCase().replace(/[^a-z0-9]/g,""); if(nm==="psalm") nm="psalms"; if(nm==="songofsongs") nm="songofsolomon";
+  for(var b=0;b<BOOKS.length;b++) if(BOOKS[b].name.toLowerCase().replace(/[^a-z0-9]/g,"")===nm) return [b+1,+m[2],+(m[3]||0)];
+  return null;
+}
+function lightFor(ref){ var r=parseRef(ref); if(!r) return -1; var best=-1;
+  for(var i=0;i<N;i++){ var l=L[i]; if(l[7]!=="own"||l[3]!==r[0]||l[4]!==r[1]) continue;
+    if(r[2]&&l[5]!==r[2]) continue;   // a verse asked for is that verse, never a neighbour in its chapter
+    if(l[5]===r[2]&&l[2]==="scripture") return i; if(best<0) best=i; }
+  return best; }
+function startStory(id){
+  getJSON("/narratives?id="+encodeURIComponent(id)).then(function(s){
+    var stops=[]; (s.instances||[]).forEach(function(inst){ (s.movements||[]).concat(Object.keys(inst.beats||{})).filter(function(m,k,a){return a.indexOf(m)===k;}).forEach(function(m){
+      ((inst.beats||{})[m]||[]).forEach(function(ref){ stops.push({ref:ref,who:inst.who,beat:m,i:lightFor(ref)}); }); }); });
+    var idx=stops.map(function(x){return x.i;}).filter(function(i){return i>=0;});
+    if(idx.length) lineLayout(idx.filter(function(i,k,a){return a.indexOf(i)===k;}));
+    guide={title:s.name,framing:s.framing,stops:stops,at:0}; stopAt(0);
+  }).catch(function(){});
+}
+function startRang(){
+  getJSON("/resonance").then(function(g){
+    var stops=g.stops.map(function(x){ return {ref:x.ref,who:x.theme,beat:"",i:lightFor(x.ref),rang:x}; });
+    var idx=stops.map(function(x){return x.i;}).filter(function(i){return i>=0;});
+    if(idx.length) lineLayout(idx.filter(function(i,k,a){return a.indexOf(i)===k;}));
+    guide={title:g.name,framing:g.framing,stops:stops,at:0}; stopAt(0);
+  }).catch(function(){});
+}
+function rangBox(r){
+  return '<div class="rang'+(r.breaks?' breaks':'')+'"><h3>'+(r.breaks?'Where the picture breaks':'Measured beside it')+'</h3>'+
+    r.measured.map(function(m){return '<p>'+esc(m)+'</p>';}).join("")+
+    '<p class="cite"><b>What it does not show.</b> '+esc(r.not_shown)+'</p><p class="cite">Recomputed from: '+esc(r.sources.join("; "))+'</p></div>';
+}
+function stopAt(k){
+  guide.at=Math.max(0,Math.min(guide.stops.length-1,k)); var st=guide.stops[guide.at];
+  var head='<h3>'+esc(guide.title)+' &middot; '+(guide.at+1)+' of '+guide.stops.length+'</h3>'+
+    (st.who?'<p><b>'+esc(st.who)+'</b>'+(st.beat?' &mdash; '+esc(st.beat):"")+'</p>':"")+
+    (st.rang?rangBox(st.rang):"")+
+    '<div class="nav"><button id="gb">Back</button><button id="gn">Next</button></div>';
+  if(st.i>=0) openLight(st.i,head); else showRef(st.ref,head);
+  $("gb").onclick=function(){ stopAt(guide.at-1); }; $("gn").onclick=function(){ stopAt(guide.at+1); };
+  if(guide.framing&&guide.at===0) $("pbody").insertAdjacentHTML("beforeend",'<p class="cite">'+esc(guide.framing)+'</p>');
+}
+
+// ── a light, opened: what it holds, its lines, and the commentary and cross-references on its verse ──
+function openLight(i,head){
+  sel=i; flyTo(i); setHash();
+  var l=L[i], ref=l[7]==="own"?refText(l):"";
+  show((head||"")+'<h2>'+esc(l[1])+'</h2><p><span class="dot" style="background:'+layerColor(l[2])+'"></span>'+esc(layerLabel(l[2]))+
+    (ref?' &middot; '+esc(ref):(l[3]?' &middot; nearest '+esc(BOOKS[l[3]-1].name)+' by its lines':""))+
+    ' &middot; <a href="/card/'+encodeURIComponent(l[0])+'">the card and its seal</a></p><div id="lbody"><p class="cite">Opening&hellip;</p></div>'+
+    (ref&&l[4]&&l[5]?'<div id="lcomm"></div><div id="lxref"></div>':""), current);
+  getJSON("/graph?scope=light&id="+encodeURIComponent(l[0])).then(function(d){ renderLight(d); }).catch(function(){ $("lbody").innerHTML='<p class="cite">This light could not be read just now.</p>'; });
+  if(ref&&l[4]&&l[5]) verseExtras(ref);
+}
+function openCard(id){ // a card outside the sample: shown, but not on the sky
+  var at=-1; for(var i=0;i<N;i++) if(L[i][0]===id){at=i;break;} if(at>=0) return openLight(at);
+  show('<h2>'+esc(id)+'</h2><p>Not in this sample of the sky. <a href="/card/'+encodeURIComponent(id)+'">The card and its seal</a></p><div id="lbody"></div>',current);
+  getJSON("/graph?scope=light&id="+encodeURIComponent(id)).then(function(d){ $("pbody").querySelector("h2").textContent=d.title; renderLight(d); if(d.ref) { $("pbody").insertAdjacentHTML("beforeend",'<div id="lcomm"></div><div id="lxref"></div>'); verseExtras(d.ref);} }).catch(function(){});
+}
+function showRef(ref,head){
+  sel=-1; show((head||"")+'<h2>'+esc(ref)+'</h2><p class="cite">This verse has no light in this sample.</p><div id="lcomm"></div><div id="lxref"></div>',current);
+  verseExtras(ref.replace(/-\d+$/,""));
+}
+function layerLabel(k){ var x=LAYERS.filter(function(y){return y.key===k;})[0]; return x?x.label:k; }
+function renderLight(d){
+  var box=$("lbody"); if(!box) return;
+  var byIx={}; L.forEach(function(l,i){ byIx[l[0]]=i; });
+  box.innerHTML=(d.body?'<div class="body">'+esc(d.body)+'</div>':"")+
+    '<h3>Its lines &middot; '+d.total+'</h3><ul class="res">'+d.links.map(function(x){
+      var inSky=x.id in byIx;
+      return '<li data-id="'+esc(x.id)+'"><span class="dot" style="background:'+layerColor(x.layer)+'"></span>'+esc(x.title)+
+        '<small>'+esc(x.kind.replace(/_/g," "))+(x.ref?" · "+esc(x.ref):"")+(inSky?"":" · not in this sample")+'</small></li>'; }).join("")+'</ul>'+
+    '<p class="cite">Every line is a link the keeping holds; each opens its card and seal.</p>';
+  box.querySelectorAll("li[data-id]").forEach(function(li){ li.onclick=function(){ openCard(li.getAttribute("data-id")); }; });
+}
+function verseExtras(ref){
+  getJSON("/commentary?ref="+encodeURIComponent(ref)+"&sources=1").then(function(s){
+    var srcs=(s.covering||[]); if(!srcs.length){ var c=$("lcomm"); if(c) c.innerHTML='<h3>Commentary</h3><p class="cite">No commentary held on '+esc(ref)+' yet.</p>'; return; }
+    return Promise.all(srcs.map(function(src){ return getJSON("/commentary?ref="+encodeURIComponent(ref)+"&source="+encodeURIComponent(src)).catch(function(){return null;}); }))
+      .then(function(rs){ var c=$("lcomm"); if(!c) return;
+        c.innerHTML='<h3>Commentary on '+esc(ref)+'</h3>'+rs.filter(Boolean).map(function(r){
+          var t=(r.commentary||[]).map(function(b){return b.text||"";}).join("\n\n");
+          return '<p><b>'+esc(r.author||r.attribution||r.source)+'</b></p><div class="comm">'+esc(t.length>1400?t.slice(0,1400)+"…":t)+'</div><p class="cite">'+esc(r.attribution||"")+' &middot; '+esc(r.license||"")+'</p>'; }).join(""); });
+  }).catch(function(){});
+  getJSON("/tsk?ref="+encodeURIComponent(ref)+"&limit=12").then(function(x){
+    var c=$("lxref"); if(!c||!(x.cross_references||[]).length) return;
+    c.innerHTML='<h3>Cross-references</h3><ul class="res">'+x.cross_references.map(function(r){ var i=lightFor(r.ref);
+      return '<li data-ref="'+esc(r.ref)+'"'+(i>=0?' data-i="'+i+'"':"")+'>'+esc(r.ref)+(i>=0?"":'<small>not in this sample</small>')+'</li>'; }).join("")+'</ul><p class="cite">'+esc(x.attribution||"")+' &middot; '+esc(x.license||"")+'</p>';
+    c.querySelectorAll("li").forEach(function(li){ li.onclick=function(){ var i=li.getAttribute("data-i"); if(i!=null) openLight(+i); else showRef(li.getAttribute("data-ref")); }; });
+  }).catch(function(){});
+}
+
+// ── the address: #light=<id> or #sort=book, so a view can be shared ─────────────────────────
+function setHash(){ var h=sel>=0?"light="+encodeURIComponent(L[sel][0]):(order&&order!=="unsorted"&&order.indexOf(":")<0&&order!=="chain"?"sort="+order:""); history.replaceState(null,"",h?"#"+h:location.pathname); }
+function readHash(){ var m=/light=([^&]+)/.exec(location.hash), s=/sort=(kind|book|testament|tonnetz)/.exec(location.hash);
+  if(s){ if(s[1]==="tonnetz") tonnetz(-1); else layout(s[1]); } if(m) openCard(decodeURIComponent(m[1])); }
+
+if(window.MutationObserver) new MutationObserver(function(){}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+})();
+</script>
+</body>
+</html>

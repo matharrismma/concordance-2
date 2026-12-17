@@ -228,6 +228,14 @@ def get_places(req):
     return ok(places_mod.places())
 
 
+@route("GET", "/resonance")
+def get_resonance(req):
+    # The word that rang (site/sky.html's guide): verses on creation by speech, each beside a measurement
+    # recomputed from named constants. A reading, not a finding: the pairing is marked as ours.
+    from ... import resonance
+    return ok(resonance.guide())
+
+
 @route("GET", "/narratives")
 def get_narratives(req):
     # The storyboards — the common narratives charted in the Bible; components (movements)

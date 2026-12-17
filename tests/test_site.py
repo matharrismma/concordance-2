@@ -109,6 +109,8 @@ def test_every_page_offers_a_way_home():
               # its own nav, not the shared desk control. systems.html/prophecy.html/map.html are
               # self-contained surfaces with their own nav (map.html is in the Ctrl-K palette).
               "com.html", "systems.html", "prophecy.html", "map.html",
+              # sky.html is the full-viewport sky (a canvas you fly through), linked from map.html and the palette.
+              "sky.html",
               # the reading surfaces carry their own E-Ink brand-home link, not the shared nh-home.js:
               # books.html (the Library / reading room), parable.html (the WALK door's parable), both
               # reached from the Console footer / direct URL, and reader.html (the tortoise source-reader).
