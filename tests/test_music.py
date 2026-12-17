@@ -77,3 +77,12 @@ def test_music_route_serves_levels_and_moons():
             assert [lv["key"] for lv in body["levels"]] == ["atoms", "moons", "planets"]
         else:
             assert len(body["moons"] if "moons" in body else body["tones"]) == 4
+
+
+def test_air_lines_use_the_air_index():
+    from concordance import music
+
+    air = music.measured_hz({"wl_A": 5889.95})
+    assert abs(air / (music.C / (1.000277 * 5889.95e-10)) - 1) < 1e-12
+    vac = music.measured_hz({"wl_A": 1215.67})
+    assert abs(vac / (music.C / 1215.67e-10) - 1) < 1e-12

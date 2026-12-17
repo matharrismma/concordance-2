@@ -63,9 +63,15 @@ def pitch_class(f: float) -> float:
     return (12 * math.log2(f / A4)) % 12
 
 
+N_AIR = 1.000277   # standard air; the table's lines above 2000 A are air wavelengths (as resonance.py)
+AIR_ABOVE_A = 2000.0
+
+
 def measured_hz(t: Dict[str, Any]) -> float:
+    # The frequency is what does not change between air and vacuum: f = c / (n * lambda).
     if "wl_A" in t:
-        return C / (t["wl_A"] * 1e-10)
+        n = N_AIR if t["wl_A"] > AIR_ABOVE_A else 1.0
+        return C / (n * t["wl_A"] * 1e-10)
     return 1 / (t["period_days"] * DAY_S)
 
 
