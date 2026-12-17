@@ -206,6 +206,7 @@ ROUTES = [
     {"path": "/bank/read", "methods": ("GET",), "api": True},
     {"path": "/bank/ask", "methods": ("GET",), "api": True, "rl": "read"},   # ranks every statement per request
     {"path": "/narratives", "methods": ("GET",), "api": True},
+    {"path": "/resonance", "methods": ("GET",), "api": True},   # the sky's guide: verses beside recomputed measurements (2026-12-17)
     {"path": "/study_find", "methods": ("GET",), "api": True},
     {"path": "/capabilities", "methods": ("GET",), "api": True},
     {"path": "/systems", "methods": ("GET",), "api": True, "rl": "read"},

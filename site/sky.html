@@ -57,6 +57,9 @@ label.ql{font-family:var(--mono); font-size:.66rem; letter-spacing:.14em; text-t
 .body{white-space:pre-wrap; font-size:.9rem; color:var(--ink); line-height:1.5}
 .comm{border-left:2px solid var(--line); padding-left:.7rem; margin:.5rem 0; font-size:.88rem; color:var(--ink); white-space:pre-wrap}
 .cite{font-size:.74rem; color:var(--faint)}
+.rang{border:1px solid var(--line); border-radius:10px; padding:.2rem .9rem .5rem; margin:.6rem 0}
+.rang p{color:var(--ink); font-size:.88rem}
+.rang.breaks{border-color:var(--partial,#d99a3c)}
 .nav{display:flex; gap:.4rem; margin:.6rem 0}
 .nav button{font:inherit; padding:.35rem .8rem; border-radius:8px; border:1px solid var(--line); background:none; color:var(--ink); cursor:pointer}
 #tip{position:fixed; z-index:8; pointer-events:none; font-size:.8rem; padding:.25rem .5rem; border-radius:6px; background:var(--panel); border:1px solid var(--line); display:none; max-width:40ch}
@@ -185,9 +188,9 @@ function lineLayout(idx){
 // meant: start at one light, walk its lines breadth-first, and set each neighbour one step along the
 // axis of the line that reached it (the nearest free cell if that one is taken). Lines of any other
 // kind still place their neighbour, but off-axis. Lights the walk does not reach go to a far ring.
-var AXES=[{key:"canon",label:"The canon",sub:"Scripture to Scripture: both ends carry a reference"},
-          {key:"words",label:"Words",sub:"a line that touches the lexicon, dictionary or a word's roots"},
-          {key:"commentary",label:"Commentary",sub:"a line that touches commentary, the Fathers or sermons"}];
+var AXES=[{key:"canon",label:"The canon",interval:"the fifth, 3:2",sub:"Scripture to Scripture: both ends carry a reference"},
+          {key:"words",label:"Words",interval:"the major third, 5:4",sub:"a line that touches the lexicon, dictionary or a word's roots"},
+          {key:"commentary",label:"Commentary",interval:"the minor third, 6:5",sub:"a line that touches commentary, the Fathers or sermons"}];
 var HEX=[[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]]; // axis 0: ±(1,0); axis 1: ±(0,1); axis 2: ±(1,-1)
 var TONNETZ_CAP=900, AXIS_REACH=8, TON={center:-1,placed:0,onAxis:0,triads:0,famCount:[0,0,0,0]};
 var LINEKIND=null;
@@ -389,7 +392,8 @@ function tonnetzNote(){
   var f=TON.famCount, ctr=TON.center>=0?L[TON.center][1]:"";
   return '<h3>The lattice</h3><p>Centered on <b>'+esc(ctr)+'</b>. '+TON.placed.toLocaleString()+' lights placed; '+TON.onAxis.toLocaleString()+
     ' sit on the axis line of the link that reached them, the rest at the nearest free cell. '+TON.triads.toLocaleString()+' triangles are closed: three lights, every pair joined.</p>'+
-    AXES.map(function(a,k){ return '<p><b>Axis '+(k+1)+': '+esc(a.label)+'</b> &middot; '+f[k].toLocaleString()+' lines<br><span class="cite">'+esc(a.sub)+'</span></p>'; }).join("")+
+    AXES.map(function(a,k){ return '<p><b>Axis '+(k+1)+': '+esc(a.label)+'</b> &middot; '+f[k].toLocaleString()+' lines<br><span class="cite">where the music grid has '+esc(a.interval)+'. '+esc(a.sub)+'</span></p>'; }).join("")+
+    '<p class="cite">For the world itself ringing, walk the guide &ldquo;The word that rang&rdquo;: verses on creation by speech beside measurements, and where the picture breaks.</p>'+
     '<p class="cite">Other links: '+f[3].toLocaleString()+' lines, placed off-axis. Open a light and choose Tonnetz again to center the lattice on it.</p>';
 }
 function layersPanel(){
@@ -462,8 +466,9 @@ function guidePanel(){
     var idx=selectPart(+r[0],+r[1],b.getAttribute("data-label")); guide={title:b.getAttribute("data-label"),stops:idx.map(function(i){return {i:i};}),at:0}; if(idx.length) stopAt(0); }; });
   (STORIES?Promise.resolve(STORIES):getJSON("/narratives").then(function(d){ STORIES=d.narratives||[]; return STORIES; })).then(function(list){
     var g=$("glist"); if(!g) return;
-    g.innerHTML=list.map(function(s){ return opt("story:"+s.id,s.name,s.meaning); }).join("")||'<p class="cite">No storyboards.</p>';
-    g.querySelectorAll(".opt").forEach(function(b){ b.onclick=function(){ startStory(b.getAttribute("data-o").slice(6)); }; });
+    g.innerHTML=opt("rang","The word that rang","Verses on creation by speech, each beside a measurement of the world ringing, and two places where the picture breaks. A reading, not a finding.")+
+      list.map(function(s){ return opt("story:"+s.id,s.name,s.meaning); }).join("")||'<p class="cite">No storyboards.</p>';
+    g.querySelectorAll(".opt").forEach(function(b){ b.onclick=function(){ var o=b.getAttribute("data-o"); if(o==="rang") startRang(); else startStory(o.slice(6)); }; });
   }).catch(function(){ var g=$("glist"); if(g) g.innerHTML='<p class="cite">The storyboards could not be read just now.</p>'; });
 }
 function parseRef(s){ // "1 Samuel 1:10-11" -> [book, chapter, verse]
@@ -474,7 +479,8 @@ function parseRef(s){ // "1 Samuel 1:10-11" -> [book, chapter, verse]
 }
 function lightFor(ref){ var r=parseRef(ref); if(!r) return -1; var best=-1;
   for(var i=0;i<N;i++){ var l=L[i]; if(l[7]!=="own"||l[3]!==r[0]||l[4]!==r[1]) continue;
-    if(l[5]===r[2]&&l[2]==="scripture") return i; if(best<0||(l[5]===r[2])) best=i; }
+    if(r[2]&&l[5]!==r[2]) continue;   // a verse asked for is that verse, never a neighbour in its chapter
+    if(l[5]===r[2]&&l[2]==="scripture") return i; if(best<0) best=i; }
   return best; }
 function startStory(id){
   getJSON("/narratives?id="+encodeURIComponent(id)).then(function(s){
@@ -485,10 +491,24 @@ function startStory(id){
     guide={title:s.name,framing:s.framing,stops:stops,at:0}; stopAt(0);
   }).catch(function(){});
 }
+function startRang(){
+  getJSON("/resonance").then(function(g){
+    var stops=g.stops.map(function(x){ return {ref:x.ref,who:x.theme,beat:"",i:lightFor(x.ref),rang:x}; });
+    var idx=stops.map(function(x){return x.i;}).filter(function(i){return i>=0;});
+    if(idx.length) lineLayout(idx.filter(function(i,k,a){return a.indexOf(i)===k;}));
+    guide={title:g.name,framing:g.framing,stops:stops,at:0}; stopAt(0);
+  }).catch(function(){});
+}
+function rangBox(r){
+  return '<div class="rang'+(r.breaks?' breaks':'')+'"><h3>'+(r.breaks?'Where the picture breaks':'Measured beside it')+'</h3>'+
+    r.measured.map(function(m){return '<p>'+esc(m)+'</p>';}).join("")+
+    '<p class="cite"><b>What it does not show.</b> '+esc(r.not_shown)+'</p><p class="cite">Recomputed from: '+esc(r.sources.join("; "))+'</p></div>';
+}
 function stopAt(k){
   guide.at=Math.max(0,Math.min(guide.stops.length-1,k)); var st=guide.stops[guide.at];
   var head='<h3>'+esc(guide.title)+' &middot; '+(guide.at+1)+' of '+guide.stops.length+'</h3>'+
-    (st.who?'<p><b>'+esc(st.who)+'</b> &mdash; '+esc(st.beat)+'</p>':"")+
+    (st.who?'<p><b>'+esc(st.who)+'</b>'+(st.beat?' &mdash; '+esc(st.beat):"")+'</p>':"")+
+    (st.rang?rangBox(st.rang):"")+
     '<div class="nav"><button id="gb">Back</button><button id="gn">Next</button></div>';
   if(st.i>=0) openLight(st.i,head); else showRef(st.ref,head);
   $("gb").onclick=function(){ stopAt(guide.at-1); }; $("gn").onclick=function(){ stopAt(guide.at+1); };

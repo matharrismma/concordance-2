@@ -18,6 +18,14 @@
   `/graph?scope=sky|light|path`. Measured: `tests/test_sky.py` (7) on a fixture corpus; the page was driven in
   Chromium on a 7,255-card synthetic keeping (no errors; Tonnetz placed 900, 697 on their own axis). Not yet run
   against the box's ~925k cards: the build's time and memory there are unmeasured.
+- The word that rang (`resonance.py`, `GET /resonance`, a guide on the sky): the owner asked to tie the sky to the
+  question of music and the universe. Seven verses on creation by speech, each beside a measurement recomputed from
+  named constants (CODATA 2018, NIST ASD, Planck 2018, JPL, GW170817): the Compton frequencies counted in octaves,
+  hydrogen's Balmer lines (predicted to within 0.010 nm), the acoustic peaks of the early universe, the stretch of
+  its light, the 1:2:4 resonance of Jupiter's moons, and two places the picture breaks (n_s is 8.4 sigma from the
+  flat spectrum an instant strike would give; no medium to move through has been found). Each stop says what it
+  does not show. Framed on every response as a reading, not a finding: the pairing is ours. The Tonnetz panel now
+  names the musical interval each axis stands in for. Measured: `tests/test_resonance.py` (3).
 
 ## 2026-12-16
 

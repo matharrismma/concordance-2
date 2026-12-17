@@ -107,6 +107,7 @@ GOLDEN_API_GET = {
     "/contact",  # deliberate addition — the public contact form (a JSON write, rate-limited)
     "/connect/event",  # the calendar pilot — the one on-behalf write, behind the consent lock
     "/narratives",  # deliberate addition (storyboards: common narratives charted in the Bible; movements mix and match)
+    "/resonance",  # deliberate addition (the sky's guide "The word that rang": a reading, not a finding)
     "/study_find",  # deliberate addition (the quick-find index across the whole reference section)
     "/capabilities",  # deliberate addition (the live capability statement — restored from 1.0)
     "/kernel",  # the gate kernel doctrine — the five moves + covenant, published where agents read (task #152, 2026-08-15)
