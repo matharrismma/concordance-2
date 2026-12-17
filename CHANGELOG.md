@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-17
+
+- The sky (`sky.py`, `site/sky.html`): the keeping drawn as lights you fly through (drag to turn, scroll to fly
+  closer, W A S D / Q E / R F), after the owner pointed at a 3D map of Scripture and asked for its ways of
+  organising. A light is a public card; a line is a link the keeping already holds (a connection card or a card's own
+  link such as `comments_on`); the member_of/part_of skeleton is not drawn. Sort: by kind (a ring per layer, the
+  fewest nearest the center), by book (a ring per part of the canon, in the Bible's order), by testament, a part or
+  book as a line through the center in chapter order, and the Tonnetz: a triangle lattice whose three axes are three
+  kinds of link (the canon, words, commentary), with the count of lights on their own axis and of closed triangles
+  reported. A light's book comes only from its own fields (extra.book, source.ref, a subject that is a reference, a
+  verse card's id); a light without one takes the book its lines point at most and is marked `links`. Guide walks the
+  storyboards (`/narratives`) and each part of the canon; Connect finds the shortest chain of lines between two
+  lights; Layers shows one shelf family alone; Search reaches the wider keeping. An opened verse shows its lines with
+  their seals, the commentary held on it (`/commentary`) and its cross-references (`/tsk`). The sky is a sample (the
+  most-linked lights of each layer in turn, 9,000 by default, `cap` up to 20,000), and says so. Doors:
+  `/graph?scope=sky|light|path`. Measured: `tests/test_sky.py` (7) on a fixture corpus; the page was driven in
+  Chromium on a 7,255-card synthetic keeping (no errors; Tonnetz placed 900, 697 on their own axis). Not yet run
+  against the box's ~925k cards: the build's time and memory there are unmeasured.
+
 ## 2026-12-16
 
 - The statement bank: language as found statements and the words they use (`bank.py`, `site/bank.html`). The owner:
