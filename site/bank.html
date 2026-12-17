@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/shell.js"></script>
+<title>The statement bank — read aloud and talked through — Narrow Highway</title>
+<meta name="description" content="Every text this node holds as found statements and the words they use: read aloud, looked up word by word, and talked through with each source's own sentences, cited.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/look.css">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 var(--sans)}
+  a{color:inherit}
+  .wrap{max-width:46rem; margin:0 auto; padding:2rem 1.3rem 4rem}
+  h1{font:600 2rem/1.15 var(--serif); margin:.2rem 0 .3rem}
+  h2{font:600 .82rem/1 var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--accent);
+     border-bottom:1px solid var(--line); padding-bottom:.5rem; margin:2.2rem 0 1rem}
+  .by{color:var(--soft); margin:0 0 1rem}
+  .ep{display:flex; gap:.8rem; align-items:baseline; padding:.45rem 0; border-bottom:1px solid var(--line)}
+  .ep .n{font:600 .8rem/1 var(--mono); color:var(--faint); min-width:2.2rem}
+  .ep .t{flex:1} .ep .c{display:block; color:var(--faint); font-size:.85rem}
+  button{font:inherit; border:1px solid var(--line); background:var(--panel); color:var(--ink); border-radius:7px;
+         padding:.35rem .8rem; cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  .now{position:fixed; bottom:.8rem; left:50%; transform:translateX(-50%); width:min(46rem, calc(100% - 1.6rem));
+       max-height:40vh; overflow:auto; z-index:5; background:var(--bg); border:1px solid var(--line);
+       border-left:3px solid var(--accent); border-radius:8px; padding:.8rem 1rem; font-family:var(--serif);
+       box-shadow:0 4px 18px rgba(0,0,0,.12)}
+  body{padding-bottom:12rem}
+  .now .meta{font:.78rem/1.4 var(--mono); color:var(--faint); margin-bottom:.3rem}
+  .ask{display:flex; gap:.5rem} .ask input{flex:1; font:inherit; padding:.45rem .7rem; border:1px solid var(--line);
+       border-radius:7px; background:var(--panel); color:var(--ink)}
+  .st{background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:.7rem .9rem; margin:.6rem 0}
+  .st q{font-family:var(--serif); font-size:1.05rem; quotes:"\201C" "\201D"}
+  .st .cite{display:block; font:.78rem/1.4 var(--mono); color:var(--faint); margin-top:.35rem}
+  .qback{border-left:3px solid var(--accent); padding:.3rem .8rem; margin:.6rem 0; color:var(--soft)}
+  .msg{color:var(--faint)}
+  #sources button{margin:0 .3rem .4rem 0} #sources button.on{border-color:var(--accent); font-weight:600}
+  select{font:inherit; flex:1; padding:.4rem; border:1px solid var(--line); border-radius:7px; background:var(--panel); color:var(--ink)}
+  footer{border-top:1px solid var(--line); margin-top:3rem; padding-top:1.3rem; color:var(--faint); font-size:.86rem}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div id="head"><h1>The statement bank</h1><p class="by" id="sum">Opening the bank…</p></div>
+  <div class="now" id="now" hidden><div class="meta" id="now-meta"></div><div id="now-text"></div>
+    <p style="margin:.6rem 0 0"><button id="stop" type="button">Stop</button></p></div>
+
+  <h2>Listen</h2>
+  <div id="sources"></div>
+  <div id="sections"></div>
+
+  <h2>Talk it through</h2>
+  <form class="ask" id="ask"><input id="q" placeholder="Ask in your own words" autocomplete="off">
+    <button type="submit">Ask</button></form>
+  <div id="answer"></div>
+
+  <h2>A word</h2>
+  <form class="ask" id="wordf"><input id="w" placeholder="One word" autocomplete="off">
+    <button type="submit">Look</button></form>
+  <div id="wordout"></div>
+
+  <footer>Every sentence here is found in a source and cited, never written for you. The reading is in the
+  author's voice where it has been recorded, and in your browser's voice where it has not yet.
+  <a href="/">↩ Narrow Highway</a></footer>
+</main>
+<script>
+(function(){
+  var params=new URLSearchParams(location.search), source=(params.get('source')||'').toLowerCase();
+  var $=function(id){return document.getElementById(id);};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function token(){try{return localStorage.getItem('nh_helm_token')||'';}catch(e){return '';}}
+  function hdr(){var h={},t=token(); if(t) h['X-Helm-Token']=t; return h;}   // private sources answer the operator
+  function get(path){return fetch(path,{headers:hdr()}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j;});});}
+  function q(o){return Object.keys(o).filter(function(k){return o[k];}).map(function(k){return k+'='+encodeURIComponent(o[k]);}).join('&');}
+
+  // ── the reader: each piece in the author's voice (/speak) or the browser's, each marker as silence ──
+  var run=0, audio=null;
+  function wait(ms){return new Promise(function(res){setTimeout(res,ms);});}
+  function floor(text){return new Promise(function(res){
+    if(!('speechSynthesis' in window)) return res();
+    var u=new SpeechSynthesisUtterance(text); u.rate=.95; u.onend=u.onerror=function(){res();};
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  });}
+  function voice(text,my){   // the operator's first hearing pays for a piece once; everyone after hears it free
+    return fetch('/speak?text='+encodeURIComponent(text),{headers:hdr()}).then(function(r){
+      if(!r.ok||(r.headers.get('content-type')||'').indexOf('audio')<0) throw 0;
+      return r.blob();
+    }).then(function(b){ if(my!==run) return; return new Promise(function(res){
+      var url=URL.createObjectURL(b); audio=new Audio(url);
+      audio.onended=audio.onerror=function(){URL.revokeObjectURL(url);res();}; audio.play().catch(function(){res();});
+    });}).catch(function(){ if(my===run) return floor(text); });
+  }
+  function stop(){ run++; try{audio&&audio.pause();}catch(e){} try{speechSynthesis.cancel();}catch(e){} $('now').hidden=true; }
+  $('stop').onclick=stop;
+  function play(items,label){
+    stop(); var my=++run, i=0; $('now').hidden=false;
+    (function next(){
+      if(my!==run) return;
+      if(i>=items.length){ $('now-text').textContent='The end.'; return; }
+      var x=items[i++];
+      if(x.pause!=null){ $('now-meta').textContent=label+' · silence'; return wait(x.pause*1000).then(next); }
+      $('now-meta').textContent=label+(x.place?' · '+x.place:''); $('now-text').textContent=x.say;
+      voice(x.say,my).then(next);
+    })();
+  }
+  function listen(src,sec){
+    get('/bank/read?'+q({source:src,section:sec})).then(function(d){ play(d.items,d.title+': '+d.section_title); })
+      .catch(function(e){ $('now').hidden=false; $('now-text').textContent=(e&&e.error)||'Could not open that.'; });
+  }
+
+  // ── the sources and their sections ──
+  function sections(d){
+    var secs=d.sections||[];
+    if(secs.length>60){   // a Bible has 1,189 chapters: a chooser, not a wall
+      $('sections').innerHTML='<div class="ask"><select id="sec">'+secs.map(function(s){
+        return '<option value="'+esc(s.key)+'">'+esc(s.title)+'</option>';}).join('')+'</select><button type="button" id="go">Listen</button></div>';
+      $('go').onclick=function(){ listen(d.id,$('sec').value); };
+      return;
+    }
+    $('sections').innerHTML=secs.map(function(s,i){
+      return '<div class="ep"><span class="n">'+(i+1)+'</span><span class="t">'+esc(s.title)+
+        (s.contents&&s.contents.length?'<span class="c">'+esc(s.contents.join(' · '))+'</span>':'')+
+        '</span><button type="button" data-sec="'+esc(s.key)+'">Listen</button></div>';}).join('');
+  }
+  $('sections').onclick=function(ev){ var k=ev.target.getAttribute&&ev.target.getAttribute('data-sec'); if(k!=null&&source) listen(source,k); };
+  function openSource(id){
+    source=id; history.replaceState(null,'','?source='+encodeURIComponent(id));
+    Array.prototype.forEach.call(document.querySelectorAll('[data-src]'),function(b){b.className=b.getAttribute('data-src')===id?'on':'';});
+    get('/bank?source='+encodeURIComponent(id)).then(sections)
+      .catch(function(e){ $('sections').innerHTML='<p class="msg">'+esc((e&&e.error)||'Could not open it.')+'</p>'; });
+  }
+  get('/bank').then(function(d){
+    var list=d.sources||[];
+    $('sum').textContent=list.length?(d.statements.toLocaleString()+' statements from '+list.length+' source'+(list.length>1?'s':'')):'This node holds no sources yet.';
+    $('sources').innerHTML=list.map(function(s){
+      return '<button type="button" data-src="'+esc(s.id)+'">'+esc(s.title)+(s.by?' · '+esc(s.by):'')+(s.public?'':' · private')+'</button> ';}).join('');
+    if(source||list.length) openSource(source||list[0].id);
+  }).catch(function(){ $('sum').textContent='Could not open the bank right now.'; });
+  $('sources').onclick=function(ev){ var id=ev.target.getAttribute&&ev.target.getAttribute('data-src'); if(id) openSource(id); };
+
+  // ── the conversation: the bank's own statements, cited, and questions back from its own words ──
+  function statement(s){
+    return '<div class="st"><q>'+esc(s.text)+'</q><span class="cite">'+esc(s.cite)+
+      ' · <a href="#" data-say="'+esc(s.text)+'">listen</a></span></div>';
+  }
+  $('ask').onsubmit=function(ev){
+    ev.preventDefault(); var t=$('q').value.trim(); if(!t) return;
+    $('answer').innerHTML='<p class="msg">Looking through the bank…</p>';
+    get('/bank/ask?'+q({q:t})).then(function(d){
+      var h=(d.statements||[]).map(statement).join('');
+      h+=(d.questions||[]).map(function(x){return '<p class="qback">'+esc(x.ask)+'</p>';}).join('');
+      if(d.not_in_bank&&d.not_in_bank.length) h+='<p class="msg">The bank never uses: '+esc(d.not_in_bank.join(', '))+'.</p>';
+      $('answer').innerHTML=h||'<p class="msg">'+esc(d.note)+'</p>';
+    }).catch(function(e){ $('answer').innerHTML='<p class="msg">'+esc((e&&e.error)||'Could not ask right now.')+'</p>'; });
+  };
+  $('wordf').onsubmit=function(ev){
+    ev.preventDefault(); var t=$('w').value.trim(); if(!t) return;
+    get('/bank/word?'+q({w:t,limit:'8'})).then(function(d){
+      var h='<p><b>'+esc(d.word)+'</b>: '+d.count.toLocaleString()+' times'+(d.by_source.length?' ('+d.by_source.map(function(b){
+        return esc(b.title)+' '+b.count.toLocaleString();}).join(', ')+')':'')+'</p>';
+      h+=(d.meaning||[]).map(function(m){return '<p class="qback">'+esc(m)+'</p>';}).join('');
+      h+=(d.statements||[]).map(statement).join('');
+      $('wordout').innerHTML=d.count?h:'<p class="msg">'+esc(d.note)+'</p>';
+    }).catch(function(e){ $('wordout').innerHTML='<p class="msg">'+esc((e&&e.error)||'Could not look it up.')+'</p>'; });
+  };
+  document.body.addEventListener('click',function(ev){
+    var t=ev.target.getAttribute&&ev.target.getAttribute('data-say'); if(!t) return;
+    ev.preventDefault(); play([{say:t}],'A statement');
+  });
+})();
+</script>
+</body>
+</html>

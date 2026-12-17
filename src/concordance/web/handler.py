@@ -354,7 +354,8 @@ class Handler(BaseHTTPRequestHandler):
         # Once /ask has opened the Gate (Ask/Seek/Knock) this cookie carries it through the conversation. Not a secret:
         # the gate opens on seeking, and this only remembers it.
         gate_open = "nh_gate=open" in (self.headers.get("cookie") or "")
-        operator = u.path in ("/workshop", "/workshop/status") and self._is_operator(query)
+        # a bank source is the operator's alone until it is seeded public (bank.py)
+        operator = (u.path in ("/workshop", "/workshop/status") or u.path.startswith("/bank")) and self._is_operator(query)
         status, payload = self.dispatch(method, u.path, query, body, self.config, gate_open, operator)
         if isinstance(payload, dict) and isinstance(payload.get("_sse"), list):
             return self._sse(status, payload["_sse"])

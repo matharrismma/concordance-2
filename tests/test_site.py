@@ -137,7 +137,10 @@ def test_every_page_offers_a_way_home():
               # not the shared nh-home.js; it is served at / by home_for() on both faces. helm.html is
               # the operator console with its own home control. (keep.html, once listed here, is gone:
               # /keep* is answered by api._keep with the Bridge shell — issue #20, 2026-10-16.)
-              "console.html", "helm.html"}
+              "console.html", "helm.html",
+              # bank.html — the statement bank, read aloud and talked through (2026-12-16). Its own home link; the
+              # bank is box-side only and seeded per node, so the page is reached by direct URL until it is.
+              "bank.html"}
     dead = sorted(n for n in hidden if not (SITE / n).exists())
     assert not dead, f"hidden names pages that no longer ship — drop them: {dead}"
     missing = [f.name for f in SITE.glob("*.html")
@@ -227,7 +230,10 @@ def test_the_palette_reaches_every_public_page():
                # verifier.html — the .com MVP landing, served at / on the reach face by home_for()
                # (2026-11-19 to 2026-12-07; since then the desk is, and this is its fallback). Never a
                # /verifier.html <a href>: the same surface-routing excuse as com.html and console.html.
-               "verifier.html"}
+               "verifier.html",
+               # bank.html — the statement bank, read aloud and talked through; the bank is box-side and seeded
+               # per node, so the page is reached by direct URL until a node holds one, not the palette.
+               "bank.html"}
     dead = sorted(n for n in excused if not (SITE / n).exists())
     assert not dead, f"excused names pages that no longer ship — drop them: {dead}"
     unreachable = sorted(

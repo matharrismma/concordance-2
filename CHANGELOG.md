@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-16
+
+- The statement bank: language as found statements and the words they use (`bank.py`, `site/bank.html`). The owner:
+  "create a bank of statements and a vocabulary. It should be able to read a book to you or have a discussion", and
+  then "I meant for language overall." One bank for every text a node holds. `tools/seed_bank.py` feeds a source into
+  `data/bank/<id>/` (gitignored): `bible` (the WEB, one statement per verse, public), `script` (episode scripts made
+  for a voice: `[CHAPTER]`, `[BREAK]`, `[HOLD n]`, production notes dropped) and `text` (plain text, sections at
+  "Chapter N" or "# Heading" lines). Each statement is verbatim and placed (a verse, or episode, chapter and
+  paragraph). The vocabulary counts every word per source and names the statements that hold it, with the dictionary's
+  meaning where the node has one. Doors: `/bank`, `/bank/statements`, `/bank/word`, `/bank/read` (pieces of at most
+  1,200 characters, split between sentences, markers as seconds of silence) and `/bank/ask` (statements from every
+  visible source ranked by shared words, cited, plus two questions back built from those statements; it says when the
+  bank does not use the question's words). Reading goes through `/speak`, so the paid-door rule holds. A source is
+  private to the operator (the Helm token) unless seeded `--public`; to anyone else it is not held. Measured on one
+  script source, Apokalypsis (not committed): 12 sections, 5,150 statements, 71,504 words (3,820 distinct). Tests use
+  invented texts.
+
 ## 2026-12-13
 
 - A probe keeps no deck. `/ask` and `/console` keep a person's words in a deck unless the request says

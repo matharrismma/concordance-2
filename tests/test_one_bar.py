@@ -159,6 +159,8 @@ def test_the_walk_page_shows_no_raw_counts():
 
 # Pages that are linked from nowhere on purpose, each named with why. Everything else must be reached.
 UNLINKED = {
+    "bank.html": "the statement bank, read aloud and talked through; seeded per node on the box, so nothing links it "
+                 "until a node holds one (2026-12-16)",
     "console.html": "the home of both faces until the desk (2026-12-08), and what home_for falls back to; the desk is the "
                     "one box now. The parable page still offers it",
     "helm.html": "the operator's panel (PLUMBING in docs/FIVE_DOORS_MAP.md), not a reader's page",

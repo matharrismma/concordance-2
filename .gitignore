@@ -21,6 +21,8 @@ data/characters/
 data/prophecy/
 data/curriculum/
 data/audio/
+# The statement bank, as seeded by tools/seed_bank.py: box-side only (some sources are unpublished; the repo is public).
+data/bank/
 data/geo/
 data/groups/
 data/seeds/

@@ -91,6 +91,7 @@ GOLDEN_API_GET = {
     "/timeline",  # deliberate addition (OT/NT/Church History — one spine, creation to today)
     "/backmatter",  # deliberate addition (back-matter tables: weights, names, parables, miracles, intros, topics)
     "/places",    # deliberate addition (the Atlas: real biblical place coordinates, honest uncertainty)
+    "/bank", "/bank/statements", "/bank/word", "/bank/read", "/bank/ask",  # deliberate addition (the statement bank: language as found statements + vocabulary, 2026-12-16)
     "/consent", "/consent/signable", "/consent/revoke",  # the human-authorized write path (worklist item 2)
     "/drop/signable",
     "/drop",
@@ -211,6 +212,7 @@ GOLDEN_READ_LIMITED = {
     "/status",  # THE STATUS DOOR (2026-11-25) folds the stick ledger per request — read bucket, like /chains
     "/sticks/recheck",  # THE STICK RE-CHECK (2026-11-25) reads every sealed mark's record per request — read bucket
     "/sticks/graph",  # WHERE THE STICKS POINT (2026-11-25) folds the stick ledger per request — read bucket
+    "/bank/word", "/bank/ask",  # the statement bank (2026-12-16): sum / rank over every source per request — read bucket
 }
 
 
