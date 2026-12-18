@@ -66,6 +66,11 @@ label.ql{font-family:var(--mono); font-size:.66rem; letter-spacing:.14em; text-t
 .el[aria-pressed=true]{background:var(--ink); color:var(--bg)}
 table.tones{width:100%; border-collapse:collapse; font-size:.8rem; margin:.4rem 0}
 table.tones td,table.tones th{padding:.2rem .3rem; text-align:left; border-bottom:1px solid var(--line)} table.tones th{font-weight:500; color:var(--faint)}
+.lvr{border-top:1px solid var(--line); padding:.4rem 0 .2rem; margin-top:.4rem}
+.lvr .big{font-family:var(--serif); font-size:1.15rem}
+.held{display:inline-block; font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; padding:.08rem .45rem; border-radius:99px; border:1px solid var(--line); color:var(--soft)}
+.held.law,.held.gravity{color:var(--ink); border-color:var(--ink)}
+.verse{font-family:var(--serif); font-size:.95rem; color:var(--ink); margin:.4rem 0}
 .play{font:inherit; padding:.35rem .8rem; border-radius:8px; border:1px solid var(--line); background:none; color:var(--ink); cursor:pointer; margin:.2rem .3rem .2rem 0}
 .nav{display:flex; gap:.4rem; margin:.6rem 0}
 .nav button{font:inherit; padding:.35rem .8rem; border-radius:8px; border:1px solid var(--line); background:none; color:var(--ink); cursor:pointer}
@@ -475,9 +480,10 @@ function guidePanel(){
     var idx=selectPart(+r[0],+r[1],b.getAttribute("data-label")); guide={title:b.getAttribute("data-label"),stops:idx.map(function(i){return {i:i};}),at:0}; if(idx.length) stopAt(0); }; });
   (STORIES?Promise.resolve(STORIES):getJSON("/narratives").then(function(d){ STORIES=d.narratives||[]; return STORIES; })).then(function(list){
     var g=$("glist"); if(!g) return;
-    g.innerHTML=opt("rang","The word that rang","Verses on creation by speech, each beside a measurement of the world ringing, and two places where the picture breaks. A reading, not a finding.")+
+    g.innerHTML=opt("levels","Levels: atom to galaxy","The same simple ratios looked for at five levels, from the atom to the Milky Way: what holds each one there, and how often chance would land as close. Hear each one.")+
+      opt("rang","The word that rang","Verses on creation by speech, each beside a measurement of the world ringing, and two places where the picture breaks. A reading, not a finding.")+
       list.map(function(s){ return opt("story:"+s.id,s.name,s.meaning); }).join("")||'<p class="cite">No storyboards.</p>';
-    g.querySelectorAll(".opt").forEach(function(b){ b.onclick=function(){ var o=b.getAttribute("data-o"); if(o==="rang") startRang(); else startStory(o.slice(6)); }; });
+    g.querySelectorAll(".opt").forEach(function(b){ b.onclick=function(){ var o=b.getAttribute("data-o"); if(o==="rang") startRang(); else if(o==="levels") startLevels(); else startStory(o.slice(6)); }; });
   }).catch(function(){ var g=$("glist"); if(g) g.innerHTML='<p class="cite">The storyboards could not be read just now.</p>'; });
 }
 function parseRef(s){ // "1 Samuel 1:10-11" -> [book, chapter, verse]
@@ -515,16 +521,60 @@ function rangBox(r){
     (r.play&&r.play.planets?'<p><button class="play" data-hear-pl="1">Hear the planets&rsquo; years</button></p>':"")+
     '<p class="cite"><b>What it does not show.</b> '+esc(r.not_shown)+'</p><p class="cite">Recomputed from: '+esc(r.sources.join("; "))+'</p></div>';
 }
+// ── the levels tour: atom to galaxy, the same simple ratios looked for at every level (GET /music?scope=tour) ──
+function startLevels(){
+  getJSON("/music?scope=tour").then(function(t){
+    var stops=t.stops.map(function(x){ return {ref:x.ref,who:x.theme+" \u00b7 "+x.label,beat:"",i:lightFor(x.ref),lv:x}; });
+    stops.push({ref:t.closing_ref,who:"What repeats",beat:"",i:lightFor(t.closing_ref),lvsum:t});
+    guide={title:t.name,framing:t.framing,stops:stops,at:0}; stopAt(0);
+  }).catch(function(){ show('<h2>Levels</h2><p class="cite">The tour could not be read just now.</p>',current); });
+}
+var HELD={law:"held by a law", gravity:"held by gravity", "nothing known":"nothing known holds it", unknown:"can\u2019t tell"};
+function signed(c){ return (c>0?"+":"")+c; }
+function levelBox(x,verse){
+  return '<div class="rang'+(x.breaks?' breaks':'')+'"><p class="cite">'+esc(x.size)+'</p>'+(verse?'<div class="verse" data-verse="'+esc(x.ref)+'"></div>':"")+
+    '<h3>'+(x.breaks?'Where the picture breaks':'Measured')+'</h3>'+x.measured.map(function(m){return '<p>'+esc(m)+'</p>';}).join("")+
+    x.ratios.map(function(r){
+      var exact=r.law&&r.law===r.near;
+      return '<div class="lvr"><p><b>'+esc(r.pair)+'</b>: <span class="big">'+r.ratio+'</span> &middot; '+(r.uncertain_cents?'somewhere near <b>'+esc(r.near)+'</b>':(exact?'':'near ')+'<b>'+esc(r.near)+'</b>')+' <span class="held '+esc(r.held_by.replace(/ /g,""))+'">'+esc(HELD[r.held_by]||r.held_by)+'</span></p>'+
+        (r.sounds_like&&!r.uncertain_cents?'<p class="cite">'+esc(r.near)+' sounds like '+esc(r.sounds_like)+'.</p>':"")+
+        (r.uncertain_cents?'<p>The measurement could move it '+r.uncertain_cents+' cents either way (100 cents is one piano key).</p>':
+          (exact?'<p>The law says exactly <b>'+esc(r.law)+'</b>; the measured light is off it by '+signed(r.law_off_cents)+' cents (100 cents is one piano key).</p>':
+          '<p>Off by '+signed(r.off_cents)+' cents (100 cents is one piano key).'+(r.law?' The law says it is exactly <b>'+esc(r.law)+'</b>, and the light is off that by '+signed(r.law_off_cents)+' cents.':"")+'</p>'))+
+        (r.chance_words?'<p class="cite">Chance: a random ratio lands this close to a fraction this simple '+esc(r.chance_words)+(/^about/.test(r.chance_words)?' times':' of the time')+'.</p>':"")+
+        '<p>'+esc(r.why)+'</p><p><button class="play" data-pair="'+r.play_hz.join(",")+'">Hear it: one, the other, then both</button></p></div>';
+    }).join("")+
+    '<p class="cite"><b>What it does not show.</b> '+esc(x.not_shown)+'</p><p class="cite">Recomputed from data/sky_tones.json: '+esc(x.sources.join("; "))+'</p></div>';
+}
+function levelSum(t,verse){
+  return '<div class="rang">'+(verse?'<div class="verse" data-verse="'+esc(t.closing_ref)+'"></div>':"")+'<h3>The same ratios, level by level</h3>'+
+    t.repeats.map(function(rp){ return '<p><b>'+esc(rp.near)+'</b>, '+esc(rp.sounds_like)+':</p><table class="tones"><tr><th>Level</th><th>Pair</th><th>Off</th><th></th></tr>'+
+      rp.where.map(function(w){ return '<tr><td>'+esc(w.level)+'</td><td>'+esc(w.pair)+'</td><td>'+signed(w.off_cents)+'&cent;</td><td>'+esc(w.law?"the law says "+w.law:(HELD[w.held_by]||w.held_by))+'</td></tr>'; }).join("")+'</table>'; }).join("")+
+    '<p>'+esc(t.summary)+'</p><p class="cite">'+esc(t.chance_means)+'</p></div>';
+}
+function playPair(a,b){
+  playTones([{hz:a,audible:true,loud:1},{hz:b,audible:true,loud:1}],{arp:0.9,hold:0.8});
+  setTimeout(function(){ playTones([{hz:a,audible:true,loud:1},{hz:b,audible:true,loud:1}],{hold:2.5}); },2000);
+}
+function bindLevel(st){
+  if(!st.lv&&!st.lvsum) return;
+  $("pbody").querySelectorAll("[data-pair]").forEach(function(b){ b.onclick=function(){ var hz=b.getAttribute("data-pair").split(",").map(Number); playPair(hz[0],hz[1]); }; });
+  var v=$("pbody").querySelector("[data-verse]"); if(!v) return;
+  getJSON("/passage?ref="+encodeURIComponent(v.getAttribute("data-verse"))).then(function(p){
+    if(!(p.verses||[]).length) return;
+    v.textContent=(p.verses||[]).map(function(x){return x.text;}).join(" ")+" ("+(p.ref||"")+", "+(p.translation||"WEB")+")"; }).catch(function(){});
+}
 function stopAt(k){
   guide.at=Math.max(0,Math.min(guide.stops.length-1,k)); var st=guide.stops[guide.at];
   var head='<h3>'+esc(guide.title)+' &middot; '+(guide.at+1)+' of '+guide.stops.length+'</h3>'+
     (st.who?'<p><b>'+esc(st.who)+'</b>'+(st.beat?' &mdash; '+esc(st.beat):"")+'</p>':"")+
-    (st.rang?rangBox(st.rang):"")+
+    (st.rang?rangBox(st.rang):"")+(st.lv?levelBox(st.lv,st.i<0):"")+(st.lvsum?levelSum(st.lvsum,st.i<0):"")+
     '<div class="nav"><button id="gb">Back</button><button id="gn">Next</button></div>';
   if(st.i>=0) openLight(st.i,head); else showRef(st.ref,head);
   $("gb").onclick=function(){ stopAt(guide.at-1); }; $("gn").onclick=function(){ stopAt(guide.at+1); };
   var he=$("pbody").querySelector("[data-hear-el]"), hp=$("pbody").querySelector("[data-hear-pl]");
   if(he) he.onclick=function(){ var s2=he.getAttribute("data-hear-el"); getJSON("/music?scope=element&symbol="+encodeURIComponent(s2)).then(function(e){ playTones(e.tones); }); };
+  bindLevel(st);
   if(hp) hp.onclick=function(){ getJSON("/music?scope=planets").then(function(d){ playTones(d.planets.map(function(p){return {hz:p.hz,audible:p.audible,loud:1};}),{arp:0.7,hold:1.2}); }); };
   if(guide.framing&&guide.at===0) $("pbody").insertAdjacentHTML("beforeend",'<p class="cite">'+esc(guide.framing)+'</p>');
 }
@@ -549,12 +599,12 @@ function playTones(tones, opts){
 var MUSIC=null, PLANETS=null;
 function listenPanel(sym){
   var h='<h2>Listen</h2><p>Measured frequencies, moved by whole octaves into hearing. Every ratio is nature&rsquo;s; nothing is composed. A note name is only the nearest piano key, with how far off it is in cents.</p>'+
-    '<h3>Every level, one rule</h3><p>Atoms, Jupiter&rsquo;s moons, the planets: each level is moved by one whole number of octaves, the one that centres it on A 440, so pitch is exact and the levels sit together. The wheel is the octave: each dot a tone, placed by its note.</p>'+
-    '<canvas id="wheel" width="340" height="340" style="width:100%;max-width:340px;display:block;margin:.3rem auto"></canvas><div id="lvout"><p class="cite">Reading the levels&hellip;</p></div>'+
+    '<h3>Every level, one rule</h3><p>Atoms, the Sun, Jupiter&rsquo;s moons, the planets, the Milky Way: each level is moved by one whole number of octaves, the one that centres it on A 440, so pitch is exact and the levels sit together. The wheel is the octave: each dot a tone, placed by its note.</p>'+
+    '<p><button class="play" id="golevels">Walk the levels, atom to galaxy</button></p><canvas id="wheel" width="340" height="340" style="width:100%;max-width:340px;display:block;margin:.3rem auto"></canvas><div id="lvout"><p class="cite">Reading the levels&hellip;</p></div>'+
     '<h3>The elements</h3><p>Each element&rsquo;s persistent spectral lines (NIST), every line moved by the atoms&rsquo; one shift. Loudness follows how strongly the line shines.</p><div class="elgrid" id="elgrid"><p class="cite">Reading the lines&hellip;</p></div><div id="elout"></div>'+
     '<h3>The planets</h3><p>Each planet&rsquo;s year as a frequency (NASA), every orbit moved by the planets&rsquo; one shift.</p><div id="plout"><p class="cite">Reading the orbits&hellip;</p></div>'+
     '<p class="cite"><button class="play" id="hush">Stop the sound</button></p>';
-  show(h,"listen"); $("hush").onclick=hush;
+  show(h,"listen"); $("hush").onclick=hush; $("golevels").onclick=startLevels;
   (MUSIC?Promise.resolve(MUSIC):getJSON("/music").then(function(d){MUSIC=d;return d;})).then(function(d){
     var g=$("elgrid"); if(!g) return;
     g.innerHTML=d.elements.map(function(e){ return '<button class="el" data-s="'+esc(e.symbol)+'"><small>'+e.Z+'</small><b>'+esc(e.symbol)+'</b></button>'; }).join("");
@@ -565,7 +615,7 @@ function listenPanel(sym){
   getJSON("/music?scope=levels").then(function(L){ LEVELS_T=L; drawWheel(); var o=$("lvout"); if(!o) return;
     o.innerHTML=L.levels.map(function(lv,i){ return '<p><span class="dot" style="background:'+LVCOL[i]+'"></span><b>'+esc(lv.label)+'</b> &middot; '+lv.tones.length+' tones &middot; moved '+(lv.shift_octaves<0?"down "+(-lv.shift_octaves):"up "+lv.shift_octaves)+' octaves'+
         (lv.key!=="atoms"?' <button class="play" data-lv="'+lv.key+'">Play</button>':' <span class="cite">(choose an element below)</span>')+'</p>'; }).join("")+
-      '<button class="play" id="lvall">Play the levels together</button><span class="cite"> the chosen element, the moons and the planets at once</span>'+
+      '<button class="play" id="lvall">Play the levels together</button><span class="cite"> the chosen element and every other level at once</span>'+
       L.shared.map(function(sh){ return '<p class="cite">'+esc(sh.levels.join(" and "))+': '+sh.count+' pairs of tones within '+L.shared_within_cents+' cents of the same note; '+sh.expected_by_chance+' expected by chance.</p>'; }).join("")+
       '<p class="cite">'+esc(L.not_shown)+'</p>';
     o.querySelectorAll("[data-lv]").forEach(function(b){ b.onclick=function(){ var lv=L.levels.filter(function(x){return x.key===b.getAttribute("data-lv");})[0]; playTones(lv.tones.map(function(t){return {hz:t.hz,audible:t.audible,loud:1};}),{hold:4}); }; });
@@ -583,13 +633,14 @@ function listenPanel(sym){
     $("plwalk").onclick=function(){ playTones(d.planets.map(function(p){return {hz:p.hz,audible:p.audible,loud:1};}),{arp:0.7,hold:1.2}); };
   }).catch(function(){});
 }
-var LEVELS_T=null, CUR_EL="H", LVCOL=["#8ec5ff","#f2a65a","#4fcf93"];
+var LEVELS_T=null, CUR_EL="H", LVCOL=["#8ec5ff","#e8d16a","#f2a65a","#4fcf93","#c49bff"];
 function drawWheel(){
   var cv=$("wheel"); if(!cv||!LEVELS_T) return; var c=cv.getContext("2d"), W=cv.width, R=W/2;
   c.clearRect(0,0,W,W); c.strokeStyle=tok("--line","#334"); c.fillStyle=tok("--soft","#9ab"); c.font="12px "+tok("--sans","sans-serif"); c.textAlign="center"; c.textBaseline="middle";
   var names=["A","A\u266f","B","C","C\u266f","D","D\u266f","E","F","F\u266f","G","G\u266f"];
   for(var i=0;i<12;i++){ var a=i/12*6.2832-Math.PI/2; c.beginPath(); c.moveTo(R+Math.cos(a)*40,R+Math.sin(a)*40); c.lineTo(R+Math.cos(a)*(R-22),R+Math.sin(a)*(R-22)); c.stroke(); c.fillText(names[i],R+Math.cos(a)*(R-10),R+Math.sin(a)*(R-10)); }
-  LEVELS_T.levels.forEach(function(lv,li){ var rad=70+li*48;
+  var nl=LEVELS_T.levels.length;
+  LEVELS_T.levels.forEach(function(lv,li){ var rad=nl>1?48+li*(R-36-48)/(nl-1):R/2;
     c.strokeStyle=tok("--line","#334"); c.beginPath(); c.arc(R,R,rad,0,6.2832); c.stroke();
     lv.tones.forEach(function(t){ var hl=lv.key==="atoms"&&t.group===CUR_EL, a=t.pc/12*6.2832-Math.PI/2;
       c.globalAlpha=lv.key==="atoms"&&!hl?0.25:0.95; c.fillStyle=LVCOL[li]; c.beginPath(); c.arc(R+Math.cos(a)*rad,R+Math.sin(a)*rad,hl||lv.key!=="atoms"?5:3,0,6.2832); c.fill(); });

@@ -1,5 +1,5 @@
 {
- "about": "One table of measured frequencies, in levels from the atom to the solar system, for hearing them. Shared by site/sky.html (src/concordance/music.py) and the sky-synth plugin. Raw measurements only; the tones are derived by the rule.",
+ "about": "One table of measured frequencies, in levels from the atom to the galaxy, for hearing them. Shared by site/sky.html (src/concordance/music.py) and the sky-synth plugin. Raw measurements only; the tones are derived by the rule.",
  "rule": {
   "text": "A tone is a measured frequency times 2^k, k a whole number. Each level has one k: the whole number that puts the level's geometric-mean frequency nearest 440 Hz. Pitch class is exact, every interval inside a level is exact, and every level sits in the same register, so the levels can be heard together.",
   "a4_hz": 440.0,
@@ -1720,6 +1720,49 @@
    ]
   },
   {
+   "key": "star",
+   "label": "The Sun",
+   "what": "the Sun's 5-minute ringing (sound waves trapped inside it)",
+   "measure": "freq_uHz",
+   "unit_note": "frequency in microhertz. The Sun rings in many overtones spaced evenly, like a pipe's: nu_max is where they are loudest and the large separation is the even step between them. The tones are the comb those two measurements set (nu_max + k x step), not individual modes.",
+   "sources": {
+    "ringing": "Kjeldsen & Bedding 1995, A&A 293, 87 (solar nu_max 3090 uHz, large separation 134.9 uHz)"
+   },
+   "measured": {
+    "nu_max_uHz": 3090.0,
+    "large_separation_uHz": 134.9
+   },
+   "groups": [
+    {
+     "key": "sun",
+     "label": "Sun",
+     "source": "Kjeldsen & Bedding 1995",
+     "tones": [
+      {
+       "name": "2 steps below the loudest",
+       "freq_uHz": 2820.2
+      },
+      {
+       "name": "1 step below the loudest",
+       "freq_uHz": 2955.1
+      },
+      {
+       "name": "the loudest (nu_max)",
+       "freq_uHz": 3090.0
+      },
+      {
+       "name": "1 step above the loudest",
+       "freq_uHz": 3224.9
+      },
+      {
+       "name": "2 steps above the loudest",
+       "freq_uHz": 3359.8
+      }
+     ]
+    }
+   ]
+  },
+  {
    "key": "moons",
    "label": "Jupiter's moons",
    "what": "orbital periods of the Galilean moons",
@@ -1800,6 +1843,35 @@
       {
        "name": "Pluto",
        "period_days": 90560.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "galaxy",
+   "label": "The Milky Way",
+   "what": "how fast the Sun goes round the galaxy, and how fast the galaxy's central bar turns",
+   "measure": "angular_speed_km_s_kpc",
+   "unit_note": "angular speed in km/s per kiloparsec (one turn = 2 pi radians); err = one standard deviation, as published. These are known to about 1% (the Sun) and 9% (the bar), far looser than any other level.",
+   "sources": {
+    "sun": "Reid & Brunthaler 2020, ApJ 892, 39 (Sgr A* proper motion: (Theta0+V_sun)/R0 = 30.32 +/- 0.27 km/s/kpc)",
+    "bar": "Portail et al. 2017, MNRAS 465, 1621 (bar pattern speed 39.0 +/- 3.5 km/s/kpc)"
+   },
+   "groups": [
+    {
+     "key": "milky_way",
+     "label": "Milky Way",
+     "tones": [
+      {
+       "name": "Sun's orbit",
+       "omega_km_s_kpc": 30.32,
+       "err": 0.27
+      },
+      {
+       "name": "Central bar",
+       "omega_km_s_kpc": 39.0,
+       "err": 3.5
       }
      ]
     }

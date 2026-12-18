@@ -240,7 +240,7 @@ def get_resonance(req):
 def get_music(req):
     # Hear the elements and the planets (site/sky.html's Listen panel): NIST persistent lines moved down by
     # whole octaves, NASA orbital periods moved up; one shift per level (data/sky_tones.json).
-    # scope=elements (default) | element&symbol= | planets | moons | levels.
+    # scope=elements (default) | element&symbol= | planets | moons | levels | tour (atom to galaxy).
     from ... import music
     scope = (req.query.get("scope") or "elements").strip()
     if scope == "planets":
@@ -249,6 +249,8 @@ def get_music(req):
         return ok(music.moons())
     if scope == "levels":
         return ok(music.levels())
+    if scope == "tour":
+        return ok(music.tour())
     if scope == "element":
         r = music.element(req.query.get("symbol") or "")
         return ok(r) if r is not None else err(404, "element not found")
