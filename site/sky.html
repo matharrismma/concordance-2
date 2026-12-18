@@ -603,6 +603,7 @@ function listenPanel(sym){
     '<p><button class="play" id="golevels">Walk the levels, atom to galaxy</button></p><canvas id="wheel" width="340" height="340" style="width:100%;max-width:340px;display:block;margin:.3rem auto"></canvas><div id="lvout"><p class="cite">Reading the levels&hellip;</p></div>'+
     '<h3>The elements</h3><p>Each element&rsquo;s persistent spectral lines (NIST), every line moved by the atoms&rsquo; one shift. Loudness follows how strongly the line shines.</p><div class="elgrid" id="elgrid"><p class="cite">Reading the lines&hellip;</p></div><div id="elout"></div>'+
     '<h3>The planets</h3><p>Each planet&rsquo;s year as a frequency (NASA), every orbit moved by the planets&rsquo; one shift.</p><div id="plout"><p class="cite">Reading the orbits&hellip;</p></div>'+
+    '<h3>Simple ratios</h3><p>Where two tones of one group (an element&rsquo;s lines, the moons, the planets) stand in a simple whole-number ratio such as 2 : 1 or 3 : 2, and whether that happens more often than it would for random tones.</p><div id="raout"><p class="cite">Counting the ratios and running the chance test&hellip;</p></div>'+
     '<p class="cite"><button class="play" id="hush">Stop the sound</button></p>';
   show(h,"listen"); $("hush").onclick=hush; $("golevels").onclick=startLevels;
   (MUSIC?Promise.resolve(MUSIC):getJSON("/music").then(function(d){MUSIC=d;return d;})).then(function(d){
@@ -632,6 +633,34 @@ function listenPanel(sym){
     $("plchord").onclick=function(){ playTones(d.planets.map(function(p){return {hz:p.hz,audible:p.audible,loud:1};}),{hold:4}); };
     $("plwalk").onclick=function(){ playTones(d.planets.map(function(p){return {hz:p.hz,audible:p.audible,loud:1};}),{arp:0.7,hold:1.2}); };
   }).catch(function(){});
+  ratiosPanel();
+}
+function ratiosPanel(){
+  getJSON("/music?scope=ratios").then(function(d){ var o=$("raout"); if(!o) return;
+    var pc=function(p){ return p<0.001?"under 0.001":String(p); };
+    var row=function(lab,r){ return '<tr><td>'+esc(lab)+'</td><td>'+r.hits+'</td><td>'+r.expected_by_chance+'</td><td>'+pc(r.p_more)+'</td><td><b>'+esc(r.reading)+'</b></td></tr>'; };
+    var st=d.setting, shown=d.hits.filter(function(h){return h.level!=="atoms";}).concat(d.hits.filter(function(h){return h.level==="atoms";}).slice(0,8));
+    o.innerHTML='<p class="cite">Ratios sought: '+esc(d.ratios_sought.join(", "))+', each within '+st.within_cents+' cents (about '+(Math.round((Math.pow(2,st.within_cents/1200)-1)*1000)/10)+'%).</p>'+
+      '<table class="tones"><tr><th>Level</th><th>Found</th><th>Chance gives</th><th>p</th><th>Reading</th></tr>'+
+      d.levels.map(function(lv){ return row(lv.label+" ("+lv.pairs+" pairs)",lv); }).join("")+row("All the data",d.all)+'</table>'+
+      '<p class="cite">p is the share of '+st.trials.toLocaleString()+' random skies with at least as many. Under 0.05 reads as more than chance.</p>'+
+      '<p><b>The ratios found</b> (the moons and planets, then the closest atom pairs). Ratios are of frequencies, higher to lower.</p>'+
+      '<table class="tones"><tr><th>Pair</th><th>Ratio</th><th>Near</th><th>Off by</th><th></th></tr>'+shown.map(function(h,i){
+        return '<tr><td>'+esc(h.pair)+'</td><td>'+h.ratio+'</td><td>'+esc(h.near)+'</td><td>'+(h.cents_off>=0?'+':'')+h.cents_off+'&cent;</td><td><button class="play" data-ra="'+i+'">Hear</button></td></tr>'; }).join("")+'</table>'+
+      '<p class="cite">'+(d.hits.length-shown.length)+' more atom pairs were found; all are in /music?scope=ratios.</p>'+
+      '<p><b>Hydrogen: the exact case.</b> '+esc(d.hydrogen.means)+'</p>'+
+      '<table class="tones"><tr><th>Line</th><th>n</th><th>Exact, to the red line</th><th>Measured</th><th>Off by</th></tr>'+d.hydrogen.lines.map(function(x){
+        return '<tr><td>'+esc(x.line)+'</td><td>'+x.n+'</td><td>'+esc(x.exact)+'</td><td>'+x.measured+'</td><td>'+x.cents_off+'&cent;</td></tr>'; }).join("")+'</table>'+
+      '<p><b>Other settings.</b> The same test with smaller or larger whole numbers and a tighter or looser match.</p>'+
+      '<table class="tones"><tr><th>Up to</th><th>Within</th><th>Atoms</th><th>Moons</th><th>Planets</th><th>All</th></tr>'+(d.grid||[]).map(function(g){
+        var c=function(r){ return r.hits+' / '+r.expected_by_chance+(r.reading==="about what chance gives"?"":' <b>'+esc(r.reading)+'</b>'); };
+        return '<tr><td>'+g.max_term+'</td><td>'+g.within_cents+'&cent;</td><td>'+c(g.atoms)+'</td><td>'+c(g.moons)+'</td><td>'+c(g.planets)+'</td><td>'+c(g.all)+'</td></tr>'; }).join("")+'</table>'+
+      '<p class="cite">Each cell: found / chance gives. '+esc(d.atoms_note)+'</p>'+
+      '<p class="cite">'+esc(d.how)+' '+esc(d.not_shown)+'</p>';
+    o.querySelectorAll("[data-ra]").forEach(function(b){ b.onclick=function(){ var h=shown[+b.getAttribute("data-ra")];
+      var j=Math.round(Math.log2(440/Math.sqrt(h.play_hz[0]*h.play_hz[1])));   // both moved by the same octaves: the ratio is kept
+      playTones(h.play_hz.map(function(z){ return {hz:z*Math.pow(2,j),audible:true,loud:1}; }),{hold:3.5}); }; });
+  }).catch(function(){ var o=$("raout"); if(o) o.innerHTML='<p class="cite">The ratios could not be read just now.</p>'; });
 }
 var LEVELS_T=null, CUR_EL="H", LVCOL=["#8ec5ff","#e8d16a","#f2a65a","#4fcf93","#c49bff"];
 function drawWheel(){

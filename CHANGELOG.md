@@ -16,6 +16,19 @@
   shift +17) and the Milky Way (Reid & Brunthaler 2020 Sun 30.32 +/- 0.27 km/s/kpc; Portail et al. 2017 bar 39.0 +/- 3.5;
   shift +61). A tone whose published error is wider than the 25-cent window (the bar: 149 cents) is left out of the
   shared-pitch-class count. The Listen wheel draws all five levels.
+- The ratio finder (`ratio_finder.py`, `GET /music?scope=ratios`, "Simple ratios" in the sky's Listen panel): within
+  each group of `data/sky_tones.json` (an element's lines, Jupiter's four moons, the nine planets) every pair of tones
+  is checked for a simple ratio p : q (p up to 6, within 17 cents, unison left out), and the count is set beside a
+  measured chance: the same number of random tones over the same span (log scale), 2,000 times, seed 1. Measured:
+  atoms 32 found / 39.6 by chance (p 0.91), moons 2 / 0.7 (p 0.14), planets 2 / 2.0 (p 0.60), all 36 / 42.4 (p 0.86):
+  about what chance gives at the headline setting. Across six settings (p up to 4/6/9, 10 or 17 cents) the moons beat
+  chance once (up to 4, 17 cents: 2 / 0.3, p 0.04, the Laplace 1 : 2 : 4 lock), and atoms come out under chance at the
+  looser settings (close fine-structure pairs never count); with 18 tries one small p is about chance. Found and named:
+  Neptune : Pluto 3 : 2 (+5.3 cents), Io : Europa 2 : 1 (+6.3), Jupiter : Saturn 5 : 2 (-11.6), Europa : Ganymede 2 : 1
+  (+12.7). Hydrogen checked apart as the exact case: every Balmer line meets Rydberg's whole-number ratio to the red
+  line within 0.01 cent (27 : 20, 189 : 125, 8 : 5, 81 : 49, 27 : 16). The Sun and the Milky Way (added the same day by the levels tour) are left out of the count: the Sun's
+  overtones are evenly spaced by construction and its span is too narrow for the null, and the bar's error (149 cents)
+  is wider than the window. `tests/test_ratio_finder.py` (6).
 
 ## 2026-12-17
 
