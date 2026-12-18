@@ -120,3 +120,14 @@ def test_reference_parsing():
     assert sky.parse_ref("John 3") == (43, 3, 0)
     assert sky.parse_ref("The Lamb of God 3") is None
     assert sky.parse_ref("Melchizedek") is None
+
+
+def test_the_title_sits_below_the_site_bar_however_tall():
+    """On .org the site bar carries a second row (the door's rooms), which covered a title fixed at 68px: the landing's
+    "The heavens declare" was hidden. The page measures the bar and places the title, the count and the panel below it."""
+    from pathlib import Path
+    page = (Path(__file__).resolve().parents[1] / "site" / "sky.html").read_text(encoding="utf-8")
+    fit = page[page.index("function fitTop("):page.index('window.addEventListener("resize",fitTop)')]
+    assert 'querySelector(".nhs")' in fit and "getBoundingClientRect().bottom" in fit
+    assert 'querySelector(".top")' in fit and '$("count")' in fit and 'querySelector("aside")' in fit
+    assert 'window.addEventListener("resize",fitTop); fitTop();' in page
