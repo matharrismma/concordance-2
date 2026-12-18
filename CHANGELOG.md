@@ -18,8 +18,8 @@
   NIST persistent and Balmer lines, 51 groups), Jupiter's four moons (JPL periods) and the nine planets (NASA periods)
   share one table and one rule: a tone is the measured frequency times 2^k, one whole k per level, the k that puts the
   level's geometric mean nearest A 440. Measured: atoms k = -41, moons +28, planets +37. Pitch class is exact. Shared
-  pitch classes within 25 cents, against chance: atoms-moons 37 (35.8 expected), atoms-planets 72 (80.6), moons-planets
-  3 (1.5); counted, not interpreted. Listen panel: an octave wheel with the three levels as rings, a Play per level,
+  pitch classes within 25 cents, against chance: atoms-moons 37 (35.8 expected), atoms-planets 71 (80.6), moons-planets
+  3 (1.5); counted, not interpreted. Air lines (above 2000 A) are read as f = c/(n_air·λ), n_air 1.000277, as in resonance.py. Listen panel: an octave wheel with the three levels as rings, a Play per level,
   and the levels played together. The same table is the source for the separate plug-in work.
 
 - The sky (`sky.py`, `site/sky.html`): the keeping drawn as lights you fly through (drag to turn, scroll to fly
