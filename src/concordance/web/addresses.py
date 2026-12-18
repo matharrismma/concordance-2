@@ -573,6 +573,12 @@ def home_for(surface: str, site, path: str) -> str:
             return "/desk.html"
         if surface == "secular" and resolve_site_file(site, "/verifier.html"):
             return "/verifier.html"
+        # THE HEAVENS DECLARE (the owner, 2026-12-18, "Yes, .org opens on the Sky"): the witness face lands on the sky,
+        # which opens on the levels tour (atom to galaxy, a verse at each level; sky.html reads "/" as the tour). The
+        # checker stays the .com front door. NH_ORG_HOME=console in the box's .env (and a restart) puts the Console back.
+        org_home = _os.environ.get("NH_ORG_HOME", "sky").strip().lower()
+        if surface != "secular" and org_home == "sky" and resolve_site_file(site, "/sky.html"):
+            return "/sky.html"
         if resolve_site_file(site, "/console.html"):
             return "/console.html"
         if surface == "secular":

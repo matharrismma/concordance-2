@@ -735,9 +735,16 @@ function verseExtras(ref){
   }).catch(function(){});
 }
 
+// ── the landing: on narrowhighway.org/ the sky opens as the home page, under Psalm 19:1 ──
+function welcome(){ var h=document.querySelector(".top h1"); if(h) h.textContent="The heavens declare";
+  var a=document.querySelector(".top a"); if(a) a.insertAdjacentHTML("afterend",' <span class="cite">Psalm 19:1 &middot; the measured sky, atom to galaxy, each level with its verse. Tap &ldquo;Hear it&rdquo; to listen.</span>');
+  document.title="The heavens declare · Narrow Highway"; }
+
 // ── the address: #light=<id> or #sort=book, so a view can be shared ─────────────────────────
 function setHash(){ var h=sel>=0?"light="+encodeURIComponent(L[sel][0]):(order&&order!=="unsorted"&&order.indexOf(":")<0&&order!=="chain"?"sort="+order:""); history.replaceState(null,"",h?"#"+h:location.pathname); }
 function readHash(){ var m=/light=([^&]+)/.exec(location.hash), s=/sort=(kind|book|testament|tonnetz)/.exec(location.hash);
+  // #tour, or the sky served as a home page (narrowhighway.org/), opens on the levels tour: "The heavens declare" (Psalm 19:1)
+  if(/(^|[#&])tour\b/.test(location.hash)||location.pathname==="/"){ if(location.pathname==="/") welcome(); startLevels(); return; }
   if(s){ if(s[1]==="tonnetz") tonnetz(-1); else layout(s[1]); } if(m) openCard(decodeURIComponent(m[1])); }
 
 if(window.MutationObserver) new MutationObserver(function(){}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
