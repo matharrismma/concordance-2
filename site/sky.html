@@ -266,6 +266,14 @@ function camPos(){ var cp=Math.cos(cam.pitch); return [cam.fx+cam.dist*cp*Math.s
 var cv=$("sky"), ctx=cv.getContext("2d"), W=0,H=0,DPR=1;
 function resize(){ DPR=window.devicePixelRatio||1; W=cv.clientWidth; H=cv.clientHeight; cv.width=W*DPR; cv.height=H*DPR; }
 window.addEventListener("resize",resize); resize();
+// The title sits just below the site bar, however tall it is: on .org the bar carries a second row (the rooms of the
+// door), which covered a title fixed at 68px. Measured, not assumed; re-measured when the bar changes or the window does.
+function fitTop(){ var bar=document.querySelector(".nhs"), t=document.querySelector(".top"), c=$("count");
+  var y=bar?Math.max(56,Math.round(bar.getBoundingClientRect().bottom)):56;
+  if(t) t.style.top=(y+12)+"px"; if(c) c.style.top=(y+42)+"px";
+  var s=document.querySelector("aside"); if(s) s.style.top=y+"px"; }
+window.addEventListener("resize",fitTop); fitTop(); setTimeout(fitTop,300);
+if(window.MutationObserver) new MutationObserver(fitTop).observe(document.body,{childList:true});
 
 function frame(now){
   var dt=Math.min(0.05,(now-t0)/1000); t0=now; if(!paused) clock+=dt;
