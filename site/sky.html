@@ -577,7 +577,10 @@ function bindLevel(st){
   var v=$("pbody").querySelector("[data-verse]"); if(!v) return;
   getJSON("/passage?ref="+encodeURIComponent(v.getAttribute("data-verse"))).then(function(p){
     if(!(p.verses||[]).length) return;
-    v.textContent=(p.verses||[]).map(function(x){return x.text;}).join(" ")+" ("+(p.ref||"")+", "+(p.translation||"WEB")+")"; }).catch(function(){});
+    v.textContent=(p.verses||[]).map(function(x){return x.text;}).join(" ")+" ("+(p.ref||"")+", "+(p.translation||"WEB")+") ";
+    // the verse is the address every layer shares: read it whole, with its places and the rest, on the Word page
+    var a=document.createElement("a"); a.href="/bible.html?ref="+encodeURIComponent(p.ref||v.getAttribute("data-verse")); a.textContent="Read it";
+    v.appendChild(a); }).catch(function(){});
 }
 function stopAt(k){
   guide.at=Math.max(0,Math.min(guide.stops.length-1,k)); var st=guide.stops[guide.at];

@@ -208,6 +208,7 @@ ROUTES = [
     {"path": "/narratives", "methods": ("GET",), "api": True},
     {"path": "/music", "methods": ("GET",), "api": True},   # the sky's Listen panel: element lines and orbits moved by octaves (2026-12-17)
     {"path": "/resonance", "methods": ("GET",), "api": True},   # the sky's guide: verses beside recomputed measurements (2026-12-17)
+    {"path": "/here", "methods": ("GET",), "api": True},   # every layer at one passage: land, sky, village, check (2026-12-18)
     {"path": "/study_find", "methods": ("GET",), "api": True},
     {"path": "/capabilities", "methods": ("GET",), "api": True},
     {"path": "/systems", "methods": ("GET",), "api": True, "rl": "read"},

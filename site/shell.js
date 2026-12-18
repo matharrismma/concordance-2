@@ -97,6 +97,7 @@
     ],
     walk: [
       { label: "Right now",     href: "/situations.html" },
+      { label: "The village",   href: "/village.html" },
       { label: "The coach",     href: "/coach.html" },
       { label: "The halls",     href: "/halls.html" },
       { label: "The patterns",  href: "/explore.html?view=strategy" },
@@ -126,7 +127,7 @@
       "/concordance.html": "check", "/checkit.html": "check", "/proof.html": "check", "/com.html": "check",
       "/connect.html": "check", "/gateway.html": "check", "/live.html": "check", "/completeness.html": "check",
       "/verifier.html": "check", "/gates.html": "walk",
-      "/explore.html": "find", "/reader.html": "find", "/map.html": "find", "/sky.html": "find", "/land.html": "find", "/theories.html": "find",
+      "/explore.html": "find", "/reader.html": "find", "/map.html": "find", "/sky.html": "find", "/land.html": "find", "/village.html": "walk", "/theories.html": "find",
       "/torus.html": "find", "/tv.html": "find", "/books.html": "find",
       "/situations.html": "walk", "/coach.html": "walk", "/halls.html": "walk", "/golf.html": "walk",
       "/grappling.html": "walk", "/music.html": "walk", "/provision.html": "walk", "/systems.html": "walk",
