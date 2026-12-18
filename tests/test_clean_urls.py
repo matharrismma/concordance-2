@@ -61,8 +61,9 @@ def test_the_reach_face_lands_on_the_desk_and_the_witness_in_the_console():
     # reaches every door and names the MCP endpoint on the page. The witness face is untouched.
     assert home_for("secular", SITE, "/") == "/desk.html"
     assert home_for("secular", SITE, "/index.html") == "/desk.html"
-    assert home_for("witness", SITE, "/") == "/console.html"
-    assert home_for("witness", SITE, "/index.html") == "/console.html"
+    # THE HEAVENS DECLARE (the owner, 2026-12-18): the witness face lands on the sky, opened on the levels tour.
+    assert home_for("witness", SITE, "/") == "/sky.html"
+    assert home_for("witness", SITE, "/index.html") == "/sky.html"
 
 
 def test_the_reach_face_falls_back_to_the_verifier_without_the_desk(tmp_path):
@@ -95,6 +96,15 @@ def test_the_reach_face_falls_back_to_the_console_without_the_verifier(tmp_path)
     (tmp_path / "console.html").write_text("x", encoding="utf-8")
     assert home_for("secular", tmp_path, "/") == "/console.html"
     assert home_for("witness", tmp_path, "/") == "/console.html"
+
+
+def test_the_org_home_is_a_setting_and_falls_back_to_the_console(monkeypatch, tmp_path):
+    monkeypatch.setenv("NH_ORG_HOME", "console")
+    assert home_for("witness", SITE, "/") == "/console.html"
+    monkeypatch.delenv("NH_ORG_HOME")
+    (tmp_path / "console.html").write_text("x", encoding="utf-8")
+    assert home_for("witness", tmp_path, "/") == "/console.html"      # no sky.html: the Console, never a 500
+    assert home_for("secular", SITE, "/") == "/desk.html"             # .com is untouched
 
 
 def test_home_leaves_every_other_path_untouched():

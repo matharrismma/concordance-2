@@ -2,6 +2,9 @@
 
 ## 2026-12-18
 
+- narrowhighway.org opens on the sky (the owner: "Yes, .org opens on the Sky"): `home_for` lands the witness face on
+  `sky.html`, which reads `/` (or `#tour`) as the levels tour and heads the page "The heavens declare" (Psalm 19:1). The
+  .com front door is unchanged. `NH_ORG_HOME=console` puts the Console back. `tests/test_clean_urls.py` (+1).
 - Levels tour, atom to galaxy (`music.tour()`, `GET /music?scope=tour`, sky.html Guide and Listen): five levels, each
   with a verse, a size, and the ratios between its measured frequencies set beside the simplest fraction near them,
   what holds each one there (a law, gravity, or nothing known) and its chance (the share of its octave as close to a

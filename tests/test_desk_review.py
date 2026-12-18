@@ -101,7 +101,7 @@ def test_the_desk_home_is_a_setting_and_the_desk_stays(monkeypatch):
     for off in ("0", "false", "off", "no", " OFF "):
         monkeypatch.setenv("NH_DESK_HOME", off)
         assert home_for("secular", SITE, "/") == "/verifier.html", off
-        assert home_for("witness", SITE, "/") == "/console.html"
+        assert home_for("witness", SITE, "/") == "/sky.html"
     assert (SITE / "desk.html").is_file()          # what ask's links open is still served
 
 
