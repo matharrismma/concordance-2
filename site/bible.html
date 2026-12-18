@@ -87,6 +87,9 @@
     .hear{margin-left:0}
     .xref{white-space:normal}
   }
+.here{margin:1.6rem 0 0; padding:1rem 1.1rem; border:1px solid var(--line); border-radius:.6rem}
+  .here h3{margin:.1rem 0 .6rem; font-size:1rem} .here h4{margin:.8rem 0 .2rem; font-size:.78rem; letter-spacing:.08em; text-transform:uppercase; color:var(--dim, #777)}
+  .here p{margin:.25rem 0}
 </style>
 </head>
 <body>
@@ -181,6 +184,43 @@ async function read(){
             '<div class="study" data-for="' + esc(v.ref) + '"></div>';
   });
   passageEl.innerHTML = html;
+  loadHere(d.ref);
+}
+
+// ── HERE: every layer of the project at this passage (GET /here) — the land it names, the sky stops at its
+// verses, the face its words fit, and its numbers checked. An empty layer says so; nothing is hidden.
+async function loadHere(ref){
+  const box = document.createElement('div'); box.className='here'; box.id='here';
+  const old = document.getElementById('here'); if(old) old.remove();
+  passageEl.appendChild(box);
+  box.innerHTML = '<h3>At this passage, across the project</h3><p class="dim">gathering&hellip;</p>';
+  const h = await getJSON('/here?ref=' + encodeURIComponent(ref));
+  if(!h || h.status !== 'ok'){ box.remove(); return; }
+  const none = '<p class="dim">Nothing here yet.</p>';
+  let html = '<h3>At this passage, across the project</h3>';
+  html += '<h4>The land</h4>' + (h.land.length ? h.land.map(function(p){
+    return '<p><b>' + esc(p.name) + '</b> <span class="dim">' + esc(p.why) + (p.status !== 'located' ? ' &middot; ' + esc(p.status) : '') + '</span>' +
+      (p.earth ? ' &middot; <a href="' + esc(p.earth) + '" target="_blank" rel="noopener">See it in Google Earth</a>' : '') +
+      (p.candidates ? '<br><span class="dim">Candidates: ' + esc(p.candidates.join('; ')) + '</span>' : '') + '</p>';
+  }).join('') : none);
+  html += '<h4>The sky</h4>' + (h.sky.length ? h.sky.map(function(s){
+    return '<p><a href="' + esc(s.open) + '">' + esc(s.walk) + ': ' + esc(s.stop || s.ref) + '</a> <span class="dim">(' + esc(s.ref) + ')</span></p>';
+  }).join('') : none);
+  html += '<h4>The village</h4>' + (h.village ? '<p>This passage&rsquo;s words fit <b>the ' + esc(h.village.name) + '</b>: ' +
+      esc(h.village.scope) + ' <a href="/desk.html">Ask</a></p>' : none);
+  html += '<h4>The numbers</h4><p><button class="hear" id="herecheck">Check the numbers in this passage</button> <span class="dim" id="hereout"></span></p>';
+  box.innerHTML = html;
+  document.getElementById('herecheck').addEventListener('click', async function(){
+    const out = document.getElementById('hereout'); out.textContent = 'checking…';
+    try {
+      const r = await fetch('https://narrowhighway.com/audit?seal=0', {method:'POST', headers:{'Content-Type':'application/json'},
+                                                                      body: JSON.stringify({text: h.check.text})});
+      const a = await r.json();
+      const c = (a.coverage || {}).sentence_counts || {};
+      out.textContent = (a.verdict || '?') + (c.checked ? ' · ' + c.checked + ' checked' : '') + (c.not_read ? ' · ' + c.not_read + ' not read' : '') +
+        (a.claims_found === 0 ? ' · no number here the checker can recompute' : '');
+    } catch(e){ out.innerHTML = 'The checker could not be reached; paste it at <a href="https://narrowhighway.com/">narrowhighway.com</a>.'; }
+  });
 }
 
 function editionLines(d, edName){

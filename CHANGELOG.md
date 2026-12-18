@@ -2,6 +2,11 @@
 
 ## 2026-12-18
 
+- Here: every layer at one passage (`here.py`, `GET /here?ref=`, bible.html "At this passage, across the project"). The
+  land: places the passage names or that carry its chapter (`bible_places`), with a Google Earth link where a place has
+  coordinates; a disputed place stays marked disputed with its candidates, an unlocated one gets no pin. The sky: the
+  levels tour and "The word that rang" stops in its chapter. The village: the face its words fit (`faces.route`), or
+  none. The numbers: a button hands the passage to the checker. Adds no data and no store. `tests/test_here.py` (5).
 - narrowhighway.org opens on the sky (the owner: "Yes, .org opens on the Sky"): `home_for` lands the witness face on
   `sky.html`, which reads `/` (or `#tour`) as the levels tour and heads the page "The heavens declare" (Psalm 19:1). The
   .com front door is unchanged. `NH_ORG_HOME=console` puts the Console back. `tests/test_clean_urls.py` (+1).

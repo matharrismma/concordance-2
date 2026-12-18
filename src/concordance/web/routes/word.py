@@ -228,6 +228,17 @@ def get_places(req):
     return ok(places_mod.places())
 
 
+@route("GET", "/here")
+def get_here(req):
+    # Every layer at one passage (here.py): the places it names, the sky stops at its verses, the face its words fit,
+    # and its text for the checker. Witness content, like /places and /resonance.
+    ref = (req.query.get("ref") or "").strip()
+    if not ref:
+        return err(400, "ref required")
+    from ... import here as here_mod
+    return ok(here_mod.here(ref))
+
+
 @route("GET", "/resonance")
 def get_resonance(req):
     # The word that rang (site/sky.html's guide): verses on creation by speech, each beside a measurement
