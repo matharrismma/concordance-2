@@ -2,6 +2,18 @@
 
 ## 2026-12-17
 
+- Sky Synth (`plugins/sky-synth/`, Rust, nih-plug): a VST3 and CLAP instrument that plays a body's chord: 51
+  elements, hydrogen's three series (Rydberg), the Sun's 5-minute ringing, the solar system, each planet with its spin
+  and moons, the early universe's peaks. Reads `data/sky_tones.json` at build time; `plugins/sky-synth/data/extra.json`
+  adds only what that table lacks. Tones move by whole octaves only. Levels nest: a tone holds its child level's chord
+  in the octave above it, up to four levels (elements, H-alpha, the series, their lines); a "Snap levels to parent"
+  switch pulls children onto the parent's pitch classes, and `FIT.md` lists how far they sit without it, beside chance.
+  Modes: chord on the key, chord in the body's own key, snap a key to the body's notes. Measured: 10 Rust tests (H
+  lines against NIST to 0.02 nm, Laplace lock, Mercury 3:2, Neptune-Pluto 3:2, exact nesting, rendered partials);
+  clap-validator: 32 pass, 8 skipped, 4 fail; the 4 are state tests nih-plug's own example fails the same way. Workflow "Sky Synth"
+  builds Windows, macOS and Linux bundles. A Tuning switch plays a body as measured, moved to the nearest simple
+  ratios (5-limit just intonation), or moved to the nearest piano keys, so the three can be heard side by side.
+
 - Every level, one tone rule (`music.py`, `data/sky_tones.json`, `GET /music?scope=levels|moons`): the atoms (215
   NIST persistent and Balmer lines, 51 groups), Jupiter's four moons (JPL periods) and the nine planets (NASA periods)
   share one table and one rule: a tone is the measured frequency times 2^k, one whole k per level, the k that puts the
