@@ -199,7 +199,7 @@ async function loadHere(ref){
   const none = '<p class="dim">Nothing here yet.</p>';
   let html = '<h3>At this passage, across the project</h3>';
   html += '<h4>The land</h4>' + (h.land.length ? h.land.map(function(p){
-    return '<p><b>' + esc(p.name) + '</b> <span class="dim">' + esc(p.why) + (p.status !== 'located' ? ' &middot; ' + esc(p.status) : '') + '</span>' +
+    return '<p><a href="/land.html?place=' + encodeURIComponent(p.name) + '"><b>' + esc(p.name) + '</b></a> <span class="dim">' + esc(p.why) + (p.status !== 'located' ? ' &middot; ' + esc(p.status) : '') + '</span>' +
       (p.earth ? ' &middot; <a href="' + esc(p.earth) + '" target="_blank" rel="noopener">See it in Google Earth</a>' : '') +
       (p.candidates ? '<br><span class="dim">Candidates: ' + esc(p.candidates.join('; ')) + '</span>' : '') + '</p>';
   }).join('') : none);
