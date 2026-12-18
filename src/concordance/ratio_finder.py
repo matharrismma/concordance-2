@@ -19,6 +19,11 @@ constant (Rydberg), so any two lines are an exact ratio. A few come out small (H
 the finder does count), most do not (H-beta : H-alpha = 27 : 20); all are checked separately, measured against
 predicted.
 
+Two levels of the table are left out on purpose. The Sun's ringing is one evenly spaced row of overtones
+(134.9 uHz apart), so its ratios are n : m by construction, and random tones over its narrow span (about a
+minor third) almost never reach a simple ratio, which would read as "more than chance" for no reason; the
+levels tour reads it instead. The Milky Way's bar is known only to 149 cents, wider than any window here.
+
 What this does not show: why a ratio is there, or that it means anything. A survived chance test says the
 count is unusual for random tones over the same span; it does not say the ratio is a law, and with several
 settings tried, one small p is roughly what chance alone would give.
@@ -52,10 +57,15 @@ def simple_ratios(max_term: int) -> List[Fraction]:
     return sorted({Fraction(p, q) for p in range(2, max_term + 1) for q in range(1, p)})
 
 
+LEVELS = ("atoms", "moons", "planets")
+
+
 def _groups() -> List[Dict[str, Any]]:
-    """Every group of the table as (level, group, tones), each tone with a label and its frequency."""
+    """Every group of the counted levels as (level, group, tones), each tone with a label and its frequency."""
     out = []
     for lv in music._data()["levels"]:
+        if lv["key"] not in LEVELS:
+            continue
         for g in lv["groups"]:
             tones = []
             for t in g["tones"]:

@@ -1,0 +1,480 @@
+{
+ "about": "What the plugin adds to data/sky_tones.json (the shared table of measurements, at the repo root): the Sun's ringing, each planet's spin and moons, hydrogen's series recomputed from the Rydberg constant, and the early universe's peaks. A tone with \"ref\" takes its measurement from sky_tones.json (level/group/name or index), so nothing is written down twice. The tree (which level sits inside which tone) is built in src/levels.rs.",
+ "constants": {
+  "c_m_per_s": 299792458.0,
+  "rydberg_hydrogen_per_m": 10967758.3,
+  "n_air": 1.000277,
+  "a4_hz": 440.0
+ },
+ "sun_tone": {
+  "label": "the Sun's ringing (nu_max)",
+  "value": 3090.0,
+  "unit": "uhz",
+  "child": "sun"
+ },
+ "nodes": [
+  {
+   "id": "sun",
+   "name": "Sun: 5-minute ringing",
+   "level": "star",
+   "tones": [
+    {
+     "label": "nu_max + 0 x 134.9 uHz",
+     "value": 3090.0,
+     "unit": "uhz"
+    },
+    {
+     "label": "nu_max - 2 x 134.9 uHz",
+     "value": 2820.2,
+     "unit": "uhz"
+    },
+    {
+     "label": "nu_max - 1 x 134.9 uHz",
+     "value": 2955.1,
+     "unit": "uhz"
+    },
+    {
+     "label": "nu_max + 1 x 134.9 uHz",
+     "value": 3224.9,
+     "unit": "uhz"
+    },
+    {
+     "label": "nu_max + 2 x 134.9 uHz",
+     "value": 3359.8,
+     "unit": "uhz"
+    }
+   ],
+   "source": "Kjeldsen & Bedding 1995 (nu_max 3090 uHz, large separation 134.9 uHz); the comb the p-modes sit on, not individual modes"
+  },
+  {
+   "id": "mercury",
+   "name": "Mercury",
+   "level": "planet and moons",
+   "tones": [
+    {
+     "label": "orbit",
+     "ref": "planets/solar_system/Mercury"
+    },
+    {
+     "label": "rotation",
+     "value": 58.646,
+     "unit": "period_days"
+    }
+   ],
+   "source": "JPL Solar System Dynamics (orbital, rotation and satellite periods)"
+  },
+  {
+   "id": "venus",
+   "name": "Venus",
+   "level": "planet and moons",
+   "tones": [
+    {
+     "label": "orbit",
+     "ref": "planets/solar_system/Venus"
+    },
+    {
+     "label": "rotation (retrograde)",
+     "value": 243.025,
+     "unit": "period_days"
+    }
+   ],
+   "source": "JPL Solar System Dynamics (orbital, rotation and satellite periods)"
+  },
+  {
+   "id": "earth",
+   "name": "Earth",
+   "level": "planet and moons",
+   "tones": [
+    {
+     "label": "orbit",
+     "ref": "planets/solar_system/Earth"
+    },
+    {
+     "label": "day (sidereal)",
+     "value": 23.9345,
+     "unit": "period_hours"
+    },
+    {
+     "label": "Moon",
+     "value": 27.3217,
+     "unit": "period_days"
+    }
+   ],
+   "source": "JPL Solar System Dynamics (orbital, rotation and satellite periods)"
+  },
+  {
+   "id": "mars",
+   "name": "Mars",
+   "level": "planet and moons",
+   "tones": [
+    {
+     "label": "orbit",
+     "ref": "planets/solar_system/Mars"
+    },
+    {
+     "label": "rotation",
+     "value": 24.6229,
+     "unit": "period_hours"
+    },
+    {
+     "label": "Phobos",
+     "value": 0.31891,
+     "unit": "period_days"
+    },
+    {
+     "label": "Deimos",
+     "value": 1.26244,
+     "unit": "period_days"
+    }
+   ],
+   "source": "JPL Solar System Dynamics (orbital, rotation and satellite periods)"
+  },
+  {
+   "id": "jupiter",
+   "name": "Jupiter",
+   "level": "planet and moons",
+   "tones": [
+    {
+     "label": "orbit",
+     "ref": "planets/solar_system/Jupiter"
+    },
+    {
+     "label": "rotation",
+     "value": 9.925,
+     "unit": "period_hours"
+    },
+    {
+     "label": "Io",
+     "ref": "moons/galilean/Io"
+    },
+    {
+     "label": "Europa",
+     "ref": "moons/galilean/Europa"
+    },
+    {
+     "label": "Ganymede",
+     "ref": "moons/galilean/Ganymede"
+    },
+    {
+     "label": "Callisto",
+     "ref": "moons/galilean/Callisto"
+    }
+   ],
+   "source": "JPL Solar System Dynamics (orbital, rotation and satellite periods)"
+  },
+  {
+   "id": "saturn",
+   "name": "Saturn",
+   "level": "planet and moons",
+   "tones": [
+    {
+     "label": "orbit",
+     "ref": "planets/solar_system/Saturn"
+    },
+    {
+     "label": "rotation",
+     "value": 10.5606,
+     "unit": "period_hours"
+    },
+    {
+     "label": "Mimas",
+     "value": 0.942422,
+     "unit": "period_days"
+    },
+    {
+     "label": "Enceladus",
+     "value": 1.370218,
+     "unit": "period_days"
+    },
+    {
+     "label": "Tethys",
+     "value": 1.887802,
+     "unit": "period_days"
+    },
+    {
+     "label": "Dione",
+     "value": 2.736915,
+     "unit": "period_days"
+    },
+    {
+     "label": "Rhea",
+     "value": 4.518212,
+     "unit": "period_days"
+    },
+    {
+     "label": "Titan",
+     "value": 15.945421,
+     "unit": "period_days"
+    }
+   ],
+   "source": "JPL Solar System Dynamics (orbital, rotation and satellite periods); Mankovich et al. 2019 (Saturn rotation)"
+  },
+  {
+   "id": "uranus",
+   "name": "Uranus",
+   "level": "planet and moons",
+   "tones": [
+    {
+     "label": "orbit",
+     "ref": "planets/solar_system/Uranus"
+    },
+    {
+     "label": "rotation",
+     "value": 17.24,
+     "unit": "period_hours"
+    },
+    {
+     "label": "Miranda",
+     "value": 1.413479,
+     "unit": "period_days"
+    },
+    {
+     "label": "Ariel",
+     "value": 2.520379,
+     "unit": "period_days"
+    },
+    {
+     "label": "Umbriel",
+     "value": 4.144177,
+     "unit": "period_days"
+    },
+    {
+     "label": "Titania",
+     "value": 8.705872,
+     "unit": "period_days"
+    },
+    {
+     "label": "Oberon",
+     "value": 13.463239,
+     "unit": "period_days"
+    }
+   ],
+   "source": "JPL Solar System Dynamics (orbital, rotation and satellite periods)"
+  },
+  {
+   "id": "neptune",
+   "name": "Neptune",
+   "level": "planet and moons",
+   "tones": [
+    {
+     "label": "orbit",
+     "ref": "planets/solar_system/Neptune"
+    },
+    {
+     "label": "rotation",
+     "value": 16.11,
+     "unit": "period_hours"
+    },
+    {
+     "label": "Triton",
+     "value": 5.876854,
+     "unit": "period_days"
+    }
+   ],
+   "source": "JPL Solar System Dynamics (orbital, rotation and satellite periods)"
+  },
+  {
+   "id": "hydrogen",
+   "name": "Hydrogen (three series)",
+   "level": "atom",
+   "tones": [
+    {
+     "label": "Balmer alpha (n 3 to 2)",
+     "value": [
+      2,
+      3
+     ],
+     "unit": "rydberg",
+     "child": "balmer"
+    },
+    {
+     "label": "Lyman alpha (n 2 to 1)",
+     "value": [
+      1,
+      2
+     ],
+     "unit": "rydberg",
+     "child": "lyman"
+    },
+    {
+     "label": "Paschen alpha (n 4 to 3)",
+     "value": [
+      3,
+      4
+     ],
+     "unit": "rydberg",
+     "child": "paschen"
+    }
+   ],
+   "source": "Recomputed from the Rydberg constant for hydrogen (CODATA 2018)"
+  },
+  {
+   "id": "balmer",
+   "name": "Hydrogen: Balmer series (visible)",
+   "level": "atom",
+   "tones": [
+    {
+     "label": "n 3 to 2",
+     "value": [
+      2,
+      3
+     ],
+     "unit": "rydberg"
+    },
+    {
+     "label": "n 4 to 2",
+     "value": [
+      2,
+      4
+     ],
+     "unit": "rydberg"
+    },
+    {
+     "label": "n 5 to 2",
+     "value": [
+      2,
+      5
+     ],
+     "unit": "rydberg"
+    },
+    {
+     "label": "n 6 to 2",
+     "value": [
+      2,
+      6
+     ],
+     "unit": "rydberg"
+    },
+    {
+     "label": "n 7 to 2",
+     "value": [
+      2,
+      7
+     ],
+     "unit": "rydberg"
+    }
+   ],
+   "source": "Recomputed from the Rydberg constant for hydrogen (CODATA 2018)"
+  },
+  {
+   "id": "lyman",
+   "name": "Hydrogen: Lyman series (ultraviolet)",
+   "level": "atom",
+   "tones": [
+    {
+     "label": "n 2 to 1",
+     "value": [
+      1,
+      2
+     ],
+     "unit": "rydberg"
+    },
+    {
+     "label": "n 3 to 1",
+     "value": [
+      1,
+      3
+     ],
+     "unit": "rydberg"
+    },
+    {
+     "label": "n 4 to 1",
+     "value": [
+      1,
+      4
+     ],
+     "unit": "rydberg"
+    },
+    {
+     "label": "n 5 to 1",
+     "value": [
+      1,
+      5
+     ],
+     "unit": "rydberg"
+    },
+    {
+     "label": "n 6 to 1",
+     "value": [
+      1,
+      6
+     ],
+     "unit": "rydberg"
+    }
+   ],
+   "source": "Recomputed from the Rydberg constant for hydrogen (CODATA 2018)"
+  },
+  {
+   "id": "paschen",
+   "name": "Hydrogen: Paschen series (infrared)",
+   "level": "atom",
+   "tones": [
+    {
+     "label": "n 4 to 3",
+     "value": [
+      3,
+      4
+     ],
+     "unit": "rydberg"
+    },
+    {
+     "label": "n 5 to 3",
+     "value": [
+      3,
+      5
+     ],
+     "unit": "rydberg"
+    },
+    {
+     "label": "n 6 to 3",
+     "value": [
+      3,
+      6
+     ],
+     "unit": "rydberg"
+    },
+    {
+     "label": "n 7 to 3",
+     "value": [
+      3,
+      7
+     ],
+     "unit": "rydberg"
+    },
+    {
+     "label": "n 8 to 3",
+     "value": [
+      3,
+      8
+     ],
+     "unit": "rydberg"
+    }
+   ],
+   "source": "Recomputed from the Rydberg constant for hydrogen (CODATA 2018)"
+  },
+  {
+   "id": "early_universe",
+   "name": "Early universe: sound peaks",
+   "level": "universe",
+   "absolute": false,
+   "tones": [
+    {
+     "label": "peak 1 (multipole 220.0)",
+     "value": 220.0,
+     "unit": "multipole"
+    },
+    {
+     "label": "peak 2 (multipole 537.5)",
+     "value": 537.5,
+     "unit": "multipole"
+    },
+    {
+     "label": "peak 3 (multipole 810.8)",
+     "value": 810.8,
+     "unit": "multipole"
+    }
+   ],
+   "source": "Planck 2018 results VI (temperature power spectrum peak multipoles). Angular, not temporal: only the ratios carry over."
+  }
+ ]
+}

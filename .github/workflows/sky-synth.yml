@@ -1,0 +1,39 @@
+name: Sky Synth
+
+# Builds the VST3 and CLAP plugin on Windows, macOS and Linux and keeps the bundles as artifacts.
+# Runs only when the plugin changes.
+on:
+  push:
+    paths: ["plugins/sky-synth/**", ".github/workflows/sky-synth.yml"]
+  pull_request:
+    paths: ["plugins/sky-synth/**", ".github/workflows/sky-synth.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: plugins/sky-synth
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: plugins/sky-synth
+      - name: Linux build dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libgl-dev libjack-dev libx11-xcb-dev libxcb1-dev libxcb-dri2-0-dev libxcb-icccm4-dev libxcursor-dev libxkbcommon-dev libxcb-shape0-dev libxcb-xfixes0-dev
+      - name: Tests
+        run: cargo test --locked
+      - name: Bundle VST3 and CLAP
+        run: cargo xtask bundle sky_synth --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sky-synth-${{ runner.os }}
+          path: plugins/sky-synth/target/bundled/
