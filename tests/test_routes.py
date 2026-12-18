@@ -109,6 +109,7 @@ GOLDEN_API_GET = {
     "/narratives",  # deliberate addition (storyboards: common narratives charted in the Bible; movements mix and match)
     "/music",  # deliberate addition (hear the elements and the planets: measured frequencies moved by octaves)
     "/resonance",  # deliberate addition (the sky's guide "The word that rang": a reading, not a finding)
+    "/here",  # deliberate addition (every layer at one passage: land, sky, village, check; 2026-12-18)
     "/study_find",  # deliberate addition (the quick-find index across the whole reference section)
     "/capabilities",  # deliberate addition (the live capability statement — restored from 1.0)
     "/kernel",  # the gate kernel doctrine — the five moves + covenant, published where agents read (task #152, 2026-08-15)

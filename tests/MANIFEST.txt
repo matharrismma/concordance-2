@@ -145,6 +145,7 @@ test_growth.py
 test_guard.py
 test_hardening.py
 test_harmony.py
+test_here.py
 test_harness.py
 test_hive_cycle.py
 test_house_ending.py

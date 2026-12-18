@@ -44,6 +44,7 @@ DOOR_VIEWS: Dict[str, List[Dict[str, str]]] = {
         {'label': 'The torus', 'href': '/torus.html'},
         {'label': 'The channels', 'href': '/tv.html'}],
     'WALK': [
+        {'label': 'The village', 'href': '/village.html'},
         {'label': 'The coach', 'href': '/coach.html'},
         {'label': 'The halls', 'href': '/halls.html'},
         {'label': 'The patterns', 'href': '/explore.html?view=strategy'},

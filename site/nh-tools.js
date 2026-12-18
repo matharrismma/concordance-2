@@ -19,6 +19,7 @@
     { h: '/',                n: 'Write',            k: 'ask new page home chat conversation start' },
     { h: '/desk.html',       n: 'The Desk',         k: 'desk bring anything every tool all doors check find walk keep word capabilities one box' },
     { h: '/bible.html',      n: 'Scripture',        k: 'bible verse passage read canon testament word' },
+    { h: '/village.html',    n: 'The village',      k: 'village faces servants shepherd scholar bard tutor gardener builder planner bookkeeper coach counsel physician ask expert' },
     { h: '/read.html',       n: 'Study for a test', k: 'learn school lesson coach tutor curriculum practice' },
     { h: '/characters.html', n: 'Dictionary',       k: 'define meaning people names who character lexicon' },
     { h: '/connect.html',    n: 'Connect an agent',  k: 'api mcp developer integrate build llm tool' },
