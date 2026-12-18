@@ -207,7 +207,7 @@ async function loadHere(ref){
     return '<p><a href="' + esc(s.open) + '">' + esc(s.walk) + ': ' + esc(s.stop || s.ref) + '</a> <span class="dim">(' + esc(s.ref) + ')</span></p>';
   }).join('') : none);
   html += '<h4>The village</h4>' + (h.village ? '<p>This passage&rsquo;s words fit <b>the ' + esc(h.village.name) + '</b>: ' +
-      esc(h.village.scope) + ' <a href="/desk.html">Ask</a></p>' : none);
+      esc(h.village.scope) + ' <a href="/village.html?face=' + encodeURIComponent(h.village.id) + '">Ask the ' + esc(h.village.name) + '</a></p>' : none);
   html += '<h4>The numbers</h4><p><button class="hear" id="herecheck">Check the numbers in this passage</button> <span class="dim" id="hereout"></span></p>';
   box.innerHTML = html;
   document.getElementById('herecheck').addEventListener('click', async function(){
@@ -359,9 +359,6 @@ async function loadRibbon(){
 // ── events (delegation) ─────────────────────────────────────────────
 document.getElementById('readbtn').addEventListener('click', read);
 refEl.addEventListener('keydown', e => { if(e.key === 'Enter') read(); });
-// An address opens its passage: /bible.html?ref=Mark%201:21 (or #ref=...), so every other layer can link here by verse.
-(function(){ const q = new URLSearchParams(location.search).get('ref') || (/[#&]ref=([^&]+)/.exec(location.hash) || [])[1];
-  if(q){ refEl.value = decodeURIComponent(q); read(); } })();
 
 /* A link that names a passage opens that passage (the shared adopter in nh-home.js calls this).
    468 cards cite a verse — "Revelation 5", "John 3:16" — and until now the reference was dropped

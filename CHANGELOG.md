@@ -2,6 +2,10 @@
 
 ## 2026-12-18
 
+- The village has a page (`site/village.html`, palette and the Walk door): the 18 faces from `GET /faces`, each with what it
+  keeps; pick one (or let the words choose) and ask, through `POST /face`; a cry for help gets the help lines first. The
+  passage panel links the face a passage fits (`/village.html?face=`). Each sky tour stop's verse now ends in "Read it"
+  (`/bible.html?ref=`), so Word and Sky link both ways.
 - Here: every layer at one passage (`here.py`, `GET /here?ref=`, bible.html "At this passage, across the project"). The
   land: places the passage names or that carry its chapter (`bible_places`), with a Google Earth link where a place has
   coordinates; a disputed place stays marked disputed with its candidates, an unlocated one gets no pin. The sky: the

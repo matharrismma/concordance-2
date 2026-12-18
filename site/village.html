@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/shell.js"></script>
+<title>The village — Narrow Highway</title>
+<meta name="description" content="The servants of the village: each one arranges what the keeping holds for one part of life, checks what can be checked, and never generates. Ask one by name.">
+<link rel="stylesheet" href="/look.css">
+<style>
+  main.wrap{max-width:52rem; margin:0 auto; padding:5.5rem 1.2rem 3rem; line-height:1.55}
+  .kicker{font-size:.75rem; letter-spacing:.18em; text-transform:uppercase; color:var(--accent)}
+  h1{font-weight:400; margin:.4rem 0 .8rem} .lede{color:var(--soft); max-width:42rem}
+  .faces{display:grid; grid-template-columns:repeat(auto-fill,minmax(15rem,1fr)); gap:.8rem; margin:1.2rem 0}
+  .face{border:1px solid var(--line); border-radius:.6rem; padding:.8rem 1rem; cursor:pointer; background:transparent; text-align:left; font:inherit; color:inherit}
+  .face[aria-pressed="true"]{border-color:var(--accent)}
+  .face b{display:block; margin-bottom:.2rem}
+  .face span{color:var(--soft); font-size:.9rem}
+  textarea{box-sizing:border-box; width:100%; min-height:6rem; font:inherit; color:inherit; background:transparent; border:1px solid var(--line); border-radius:.4rem; padding:.6rem}
+  .answer{border-left:2px solid var(--line); padding:.2rem 1rem; margin:1rem 0}
+  .answer p{margin:.4rem 0} .dim{color:var(--soft)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="kicker">The village</div>
+  <h1>Who serves you here</h1>
+  <p class="lede">Each servant keeps one part of life: it gathers what the keeping holds for that part, checks what can be
+  checked, and says plainly where it cannot. None of them writes an answer of its own. Pick one, or let your words choose.</p>
+  <div class="faces" id="faces"><p class="dim">Gathering the village&hellip;</p></div>
+  <label for="ask" class="dim" id="asklabel">What do you bring?</label>
+  <textarea id="ask" placeholder="A question, a worry, a plan, a passage..."></textarea>
+  <p><button class="hear" id="go">Ask</button> <span class="dim" id="busy"></span></p>
+  <div id="out"></div>
+  <p class="dim" style="margin-top:2rem">In danger or thinking of harming yourself? Call or text <a href="tel:988">988</a> (US, 24/7), or
+  <a href="https://findahelpline.com">find a line in your country</a>.</p>
+</main>
+<script>
+(function(){
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ var d=document.createElement('div'); d.textContent=String(s==null?"":s); return d.innerHTML; }
+  var chosen = new URLSearchParams(location.search).get('face') || (/[#&]face=([^&]+)/.exec(location.hash)||[])[1] || "";
+  function cap(n){ n=String(n||''); return n.charAt(0).toUpperCase()+n.slice(1); }
+  // the manner reads "the bookkeeper — count the cost plainly ...": show what follows the dash, to its first full stop
+  function gist(m){ m=String(m||''); var i=m.indexOf('\u2014'); if(i>=0) m=m.slice(i+1); m=m.trim(); var j=m.search(/[.;]\s/); return j>0?m.slice(0,j)+'.':m; }
+  var ORDER = ["receive","name","found","gap","holds","broken","incomplete","offering","witness","boundary","refer","beyond","close"];
+  fetch('/faces').then(function(r){ return r.json(); }).then(function(d){
+    var g = $('faces');
+    g.innerHTML = (d.faces||[]).map(function(f){
+      return '<button class="face" data-id="'+esc(f.id)+'" aria-pressed="'+(f.id===chosen)+'"><b>'+esc(cap(f.name))+'</b><span>'+esc(gist(f.manner))+'</span></button>';
+    }).join('');
+    g.querySelectorAll('.face').forEach(function(b){ b.onclick=function(){
+      var on = b.getAttribute('aria-pressed')!=='true';
+      g.querySelectorAll('.face').forEach(function(x){ x.setAttribute('aria-pressed','false'); });
+      b.setAttribute('aria-pressed', String(on)); chosen = on ? b.getAttribute('data-id') : "";
+      $('asklabel').textContent = on ? 'What do you bring to ' + b.querySelector('b').textContent.replace(/^The /,'the ') + '?' : 'What do you bring?';
+      history.replaceState(null, '', chosen ? '?face=' + encodeURIComponent(chosen) : location.pathname);
+      $('ask').focus(); }; });
+  }).catch(function(){ $('faces').innerHTML = '<p class="dim">The village could not be read just now.</p>'; });
+
+  $('go').onclick = function(){
+    var text = $('ask').value.trim(); if(!text) return;
+    $('busy').textContent = 'asking…'; $('out').innerHTML = '';
+    fetch('/face', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(chosen ? {text:text, face:chosen} : {text:text})})
+      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+      .then(function(res){
+        $('busy').textContent = '';
+        var a = res.j || {};
+        if(!res.ok){ $('out').innerHTML = '<p class="dim">' + esc((a.error && (a.error.message || a.error)) || a.detail || 'No servant fits this yet.') +
+          ' Try <a href="/desk.html">the desk</a>.</p>'; return; }
+        if(a.kind === 'crisis'){ $('out').innerHTML = '<div class="answer" role="alert"><p><b>This sounds like it may be about someone&rsquo;s safety.</b> ' +
+          'Please call or text <a href="tel:988">988</a> (US, 24/7), or <a href="https://findahelpline.com">find a line in your country</a>, now.</p></div>'; return; }
+        var v = a.voice || {};
+        var html = '<div class="answer"><p class="dim">' + esc(cap(a.name || a.face)) + '</p>' +
+          ORDER.filter(function(k){ return v[k]; }).map(function(k){ return '<p>' + esc(v[k]) + '</p>'; }).join('');
+        var g = (a.gathered || []).slice(0, 6);
+        if(g.length) html += '<p class="dim">From the keeping:</p><ul>' + g.map(function(c){ return '<li>' + esc(c.title || c.id) + '</li>'; }).join('') + '</ul>';
+        html += '</div>';
+        $('out').innerHTML = html;
+      }).catch(function(){ $('busy').textContent = ''; $('out').innerHTML = '<p class="dim">The village could not be reached just now.</p>'; });
+  };
+})();
+</script>
+<script src="/nh-home.js"></script>
+<script src="/nh-tools.js"></script>
+</body>
+</html>
