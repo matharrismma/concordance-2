@@ -359,6 +359,9 @@ async function loadRibbon(){
 // ── events (delegation) ─────────────────────────────────────────────
 document.getElementById('readbtn').addEventListener('click', read);
 refEl.addEventListener('keydown', e => { if(e.key === 'Enter') read(); });
+// An address opens its passage: /bible.html?ref=Mark%201:21 (or #ref=...), so every other layer can link here by verse.
+(function(){ const q = new URLSearchParams(location.search).get('ref') || (/[#&]ref=([^&]+)/.exec(location.hash) || [])[1];
+  if(q){ refEl.value = decodeURIComponent(q); read(); } })();
 
 /* A link that names a passage opens that passage (the shared adopter in nh-home.js calls this).
    468 cards cite a verse — "Revelation 5", "John 3:16" — and until now the reference was dropped
