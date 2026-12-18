@@ -1,0 +1,1809 @@
+{
+ "about": "One table of measured frequencies, in levels from the atom to the solar system, for hearing them. Shared by site/sky.html (src/concordance/music.py) and the sky-synth plugin. Raw measurements only; the tones are derived by the rule.",
+ "rule": {
+  "text": "A tone is a measured frequency times 2^k, k a whole number. Each level has one k: the whole number that puts the level's geometric-mean frequency nearest 440 Hz. Pitch class is exact, every interval inside a level is exact, and every level sits in the same register, so the levels can be heard together.",
+  "a4_hz": 440.0,
+  "shift": "whole octaves only, one per level"
+ },
+ "license": "Measurements of nature from U.S. Government sources (NIST, NASA, JPL): public domain.",
+ "read": "2026-12-17",
+ "levels": [
+  {
+   "key": "atoms",
+   "label": "Atoms",
+   "what": "persistent spectral lines of neutral atoms",
+   "measure": "wavelength_A",
+   "unit_note": "wavelength in angstroms (air above 2000 A, vacuum below); A = transition probability in 1e8 per second; accuracy = NIST's grade; resonance = lower level in the ground term",
+   "sources": {
+    "persistent_lines": "https://www.nist.gov/pml/atomic-spectroscopy-compendium-basic-ideas-notation-data-and-formulas/atomic-spectroscopy/atomic",
+    "hydrogen": "https://physics.nist.gov/cgi-bin/ASD/lines1.pl?spectra=H+I&low_w=380&upp_w=750&unit=1"
+   },
+   "groups": [
+    {
+     "key": "H",
+     "label": "Hydrogen",
+     "Z": 1,
+     "source": "NIST Atomic Spectra Database, H I lines 380-750 nm (the Balmer series)",
+     "tones": [
+      {
+       "wl_A": 6562.79,
+       "A_1e8_per_s": 0.44101,
+       "accuracy": "AAA",
+       "resonance": false
+      },
+      {
+       "wl_A": 4861.35,
+       "A_1e8_per_s": 0.084193,
+       "accuracy": "AAA",
+       "resonance": false
+      },
+      {
+       "wl_A": 4340.472,
+       "A_1e8_per_s": 0.025304,
+       "accuracy": "AAA",
+       "resonance": false
+      },
+      {
+       "wl_A": 4101.734,
+       "A_1e8_per_s": 0.009732,
+       "accuracy": "AAA",
+       "resonance": false
+      },
+      {
+       "wl_A": 3970.075,
+       "A_1e8_per_s": 0.0043889,
+       "accuracy": "AAA",
+       "resonance": false
+      },
+      {
+       "wl_A": 3889.064,
+       "A_1e8_per_s": 0.0022148,
+       "accuracy": "AAA",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "He",
+     "label": "Helium",
+     "Z": 2,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 537.03,
+       "A_1e8_per_s": 5.663,
+       "accuracy": "AA",
+       "resonance": true
+      },
+      {
+       "wl_A": 584.33,
+       "A_1e8_per_s": 17.99,
+       "accuracy": "AA",
+       "resonance": true
+      },
+      {
+       "wl_A": 3888.6,
+       "A_1e8_per_s": 0.09475,
+       "accuracy": "AA",
+       "resonance": false
+      },
+      {
+       "wl_A": 4026.2,
+       "A_1e8_per_s": 0.116,
+       "accuracy": "AA",
+       "resonance": false
+      },
+      {
+       "wl_A": 4471.5,
+       "A_1e8_per_s": 0.2458,
+       "accuracy": "AA",
+       "resonance": false
+      },
+      {
+       "wl_A": 5875.7,
+       "A_1e8_per_s": 0.707,
+       "accuracy": "AA",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "Li",
+     "label": "Lithium",
+     "Z": 3,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 3232.7,
+       "A_1e8_per_s": 0.01002,
+       "accuracy": "A",
+       "resonance": true
+      },
+      {
+       "wl_A": 4602.9,
+       "A_1e8_per_s": 0.233,
+       "accuracy": "B",
+       "resonance": false
+      },
+      {
+       "wl_A": 6103.6,
+       "A_1e8_per_s": 0.686,
+       "accuracy": "AA",
+       "resonance": false
+      },
+      {
+       "wl_A": 6707.8,
+       "A_1e8_per_s": 0.3691,
+       "accuracy": "AA",
+       "resonance": true
+      }
+     ]
+    },
+    {
+     "key": "Be",
+     "label": "Beryllium",
+     "Z": 4,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 2348.6,
+       "A_1e8_per_s": 5.547,
+       "accuracy": "AA",
+       "resonance": true
+      },
+      {
+       "wl_A": 2650.6,
+       "A_1e8_per_s": 4.24,
+       "accuracy": "AA",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "B",
+     "label": "Boron",
+     "Z": 5,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 1825.9,
+       "A_1e8_per_s": 1.76,
+       "accuracy": "B",
+       "resonance": true
+      },
+      {
+       "wl_A": 1826.4,
+       "A_1e8_per_s": 2.11,
+       "accuracy": "B",
+       "resonance": true
+      },
+      {
+       "wl_A": 2496.8,
+       "A_1e8_per_s": 0.864,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 2497.7,
+       "A_1e8_per_s": 1.73,
+       "accuracy": "C",
+       "resonance": true
+      }
+     ]
+    },
+    {
+     "key": "C",
+     "label": "Carbon",
+     "Z": 6,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 1561.4,
+       "A_1e8_per_s": 1.18,
+       "accuracy": "A",
+       "resonance": true
+      },
+      {
+       "wl_A": 1657.0,
+       "A_1e8_per_s": 2.52,
+       "accuracy": "A",
+       "resonance": true
+      },
+      {
+       "wl_A": 1930.9,
+       "A_1e8_per_s": 3.51,
+       "accuracy": "B+",
+       "resonance": false
+      },
+      {
+       "wl_A": 2478.6,
+       "A_1e8_per_s": 0.34,
+       "accuracy": "B+",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "N",
+     "label": "Nitrogen",
+     "Z": 7,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 1199.6,
+       "A_1e8_per_s": 4.01,
+       "accuracy": "B+",
+       "resonance": true
+      },
+      {
+       "wl_A": 1492.6,
+       "A_1e8_per_s": 3.13,
+       "accuracy": "B+",
+       "resonance": false
+      },
+      {
+       "wl_A": 4935.1,
+       "A_1e8_per_s": 0.0176,
+       "accuracy": "B",
+       "resonance": false
+      },
+      {
+       "wl_A": 7468.3,
+       "A_1e8_per_s": 0.193,
+       "accuracy": "B+",
+       "resonance": false
+      },
+      {
+       "wl_A": 8216.3,
+       "A_1e8_per_s": 0.223,
+       "accuracy": "B+",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "O",
+     "label": "Oxygen",
+     "Z": 8,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 1302.2,
+       "A_1e8_per_s": 3.41,
+       "accuracy": "A",
+       "resonance": true
+      },
+      {
+       "wl_A": 4368.2,
+       "A_1e8_per_s": 0.00758,
+       "accuracy": "B-",
+       "resonance": false
+      },
+      {
+       "wl_A": 5436.9,
+       "A_1e8_per_s": 0.018,
+       "accuracy": "C+",
+       "resonance": false
+      },
+      {
+       "wl_A": 7156.7,
+       "A_1e8_per_s": 0.505,
+       "accuracy": "B",
+       "resonance": false
+      },
+      {
+       "wl_A": 7771.9,
+       "A_1e8_per_s": 0.369,
+       "accuracy": "A",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "F",
+     "label": "Fluorine",
+     "Z": 9,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 954.83,
+       "A_1e8_per_s": 5.77,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 6856.0,
+       "A_1e8_per_s": 0.494,
+       "accuracy": "C",
+       "resonance": false
+      },
+      {
+       "wl_A": 7398.7,
+       "A_1e8_per_s": 0.285,
+       "accuracy": "C+",
+       "resonance": false
+      },
+      {
+       "wl_A": 7754.7,
+       "A_1e8_per_s": 0.382,
+       "accuracy": "C+",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "Ne",
+     "label": "Neon",
+     "Z": 10,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 735.9,
+       "A_1e8_per_s": 6.11,
+       "accuracy": "B",
+       "resonance": true
+      },
+      {
+       "wl_A": 743.72,
+       "A_1e8_per_s": 0.486,
+       "accuracy": "B",
+       "resonance": true
+      },
+      {
+       "wl_A": 5852.5,
+       "A_1e8_per_s": 0.682,
+       "accuracy": "B",
+       "resonance": false
+      },
+      {
+       "wl_A": 6402.2,
+       "A_1e8_per_s": 0.514,
+       "accuracy": "B",
+       "resonance": false
+      },
+      {
+       "wl_A": 6074.3,
+       "A_1e8_per_s": 0.603,
+       "accuracy": "B",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "Na",
+     "label": "Sodium",
+     "Z": 11,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 5890.0,
+       "A_1e8_per_s": 0.611,
+       "accuracy": "AA",
+       "resonance": true
+      },
+      {
+       "wl_A": 5895.9,
+       "A_1e8_per_s": 0.61,
+       "accuracy": "AA",
+       "resonance": true
+      },
+      {
+       "wl_A": 5682.6,
+       "A_1e8_per_s": 0.103,
+       "accuracy": "C",
+       "resonance": false
+      },
+      {
+       "wl_A": 8183.3,
+       "A_1e8_per_s": 0.453,
+       "accuracy": "C",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "Mg",
+     "label": "Magnesium",
+     "Z": 12,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 2025.8,
+       "A_1e8_per_s": 0.84,
+       "accuracy": "D",
+       "resonance": true
+      },
+      {
+       "wl_A": 2852.1,
+       "A_1e8_per_s": 4.95,
+       "accuracy": "B",
+       "resonance": true
+      },
+      {
+       "wl_A": 4703.0,
+       "A_1e8_per_s": 0.255,
+       "accuracy": "C",
+       "resonance": false
+      },
+      {
+       "wl_A": 5183.6,
+       "A_1e8_per_s": 0.575,
+       "accuracy": "B",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "Al",
+     "label": "Aluminium",
+     "Z": 13,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 3082.2,
+       "A_1e8_per_s": 0.63,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 3092.7,
+       "A_1e8_per_s": 0.74,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 3944.0,
+       "A_1e8_per_s": 0.493,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 3961.5,
+       "A_1e8_per_s": 0.98,
+       "accuracy": "C",
+       "resonance": true
+      }
+     ]
+    },
+    {
+     "key": "Si",
+     "label": "Silicon",
+     "Z": 14,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 2506.9,
+       "A_1e8_per_s": 0.466,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 2516.1,
+       "A_1e8_per_s": 1.21,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 2881.6,
+       "A_1e8_per_s": 1.89,
+       "accuracy": "C",
+       "resonance": false
+      },
+      {
+       "wl_A": 5006.1,
+       "A_1e8_per_s": 0.028,
+       "accuracy": "D",
+       "resonance": false
+      },
+      {
+       "wl_A": 5948.5,
+       "A_1e8_per_s": 0.022,
+       "accuracy": "D",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "P",
+     "label": "Phosphorus",
+     "Z": 15,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 1775.0,
+       "A_1e8_per_s": 2.17,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 1782.9,
+       "A_1e8_per_s": 2.14,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 2136.2,
+       "A_1e8_per_s": 2.83,
+       "accuracy": "C",
+       "resonance": false
+      },
+      {
+       "wl_A": 2535.6,
+       "A_1e8_per_s": 0.95,
+       "accuracy": "C",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "S",
+     "label": "Sulfur",
+     "Z": 16,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 1474.0,
+       "A_1e8_per_s": 1.6,
+       "accuracy": "D",
+       "resonance": true
+      },
+      {
+       "wl_A": 1666.7,
+       "A_1e8_per_s": 6.3,
+       "accuracy": "C",
+       "resonance": false
+      },
+      {
+       "wl_A": 1807.3,
+       "A_1e8_per_s": 3.8,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 4694.1,
+       "A_1e8_per_s": 0.0067,
+       "accuracy": "D",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "Cl",
+     "label": "Chlorine",
+     "Z": 17,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 1347.2,
+       "A_1e8_per_s": 4.19,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 1351.7,
+       "A_1e8_per_s": 3.23,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 4526.2,
+       "A_1e8_per_s": 0.051,
+       "accuracy": "C",
+       "resonance": false
+      },
+      {
+       "wl_A": 7256.6,
+       "A_1e8_per_s": 0.15,
+       "accuracy": "C",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "Ar",
+     "label": "Argon",
+     "Z": 18,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 1048.2,
+       "A_1e8_per_s": 5.32,
+       "accuracy": "B",
+       "resonance": true
+      },
+      {
+       "wl_A": 4158.6,
+       "A_1e8_per_s": 0.014,
+       "accuracy": "B",
+       "resonance": false
+      },
+      {
+       "wl_A": 4259.4,
+       "A_1e8_per_s": 0.0398,
+       "accuracy": "B",
+       "resonance": false
+      },
+      {
+       "wl_A": 7635.1,
+       "A_1e8_per_s": 0.245,
+       "accuracy": "C",
+       "resonance": false
+      },
+      {
+       "wl_A": 7948.2,
+       "A_1e8_per_s": 0.186,
+       "accuracy": "C",
+       "resonance": false
+      },
+      {
+       "wl_A": 8115.3,
+       "A_1e8_per_s": 0.331,
+       "accuracy": "C",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "K",
+     "label": "Potassium",
+     "Z": 19,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 4044.1,
+       "A_1e8_per_s": 0.0124,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 4047.2,
+       "A_1e8_per_s": 0.0124,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 7664.9,
+       "A_1e8_per_s": 0.387,
+       "accuracy": "B+",
+       "resonance": true
+      },
+      {
+       "wl_A": 7699.0,
+       "A_1e8_per_s": 0.382,
+       "accuracy": "B+",
+       "resonance": true
+      }
+     ]
+    },
+    {
+     "key": "Ca",
+     "label": "Calcium",
+     "Z": 20,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 4226.7,
+       "A_1e8_per_s": 2.18,
+       "accuracy": "B+",
+       "resonance": true
+      },
+      {
+       "wl_A": 4302.5,
+       "A_1e8_per_s": 1.36,
+       "accuracy": "C+",
+       "resonance": false
+      },
+      {
+       "wl_A": 5588.8,
+       "A_1e8_per_s": 0.49,
+       "accuracy": "D",
+       "resonance": false
+      },
+      {
+       "wl_A": 6162.2,
+       "A_1e8_per_s": 0.354,
+       "accuracy": "C",
+       "resonance": false
+      },
+      {
+       "wl_A": 6439.1,
+       "A_1e8_per_s": 0.53,
+       "accuracy": "D",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "Sc",
+     "label": "Scandium",
+     "Z": 21,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 3907.5,
+       "A_1e8_per_s": 1.28,
+       "accuracy": "C+",
+       "resonance": true
+      },
+      {
+       "wl_A": 3911.8,
+       "A_1e8_per_s": 1.37,
+       "accuracy": "C+",
+       "resonance": true
+      },
+      {
+       "wl_A": 4020.4,
+       "A_1e8_per_s": 1.65,
+       "accuracy": "C+",
+       "resonance": true
+      },
+      {
+       "wl_A": 4023.7,
+       "A_1e8_per_s": 1.44,
+       "accuracy": "C+",
+       "resonance": true
+      }
+     ]
+    },
+    {
+     "key": "Ti",
+     "label": "Titanium",
+     "Z": 22,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 3642.7,
+       "A_1e8_per_s": 0.774,
+       "accuracy": "B",
+       "resonance": true
+      },
+      {
+       "wl_A": 3653.5,
+       "A_1e8_per_s": 0.754,
+       "accuracy": "C+",
+       "resonance": true
+      },
+      {
+       "wl_A": 3998.6,
+       "A_1e8_per_s": 0.408,
+       "accuracy": "B",
+       "resonance": true
+      },
+      {
+       "wl_A": 4981.7,
+       "A_1e8_per_s": 0.66,
+       "accuracy": "C+",
+       "resonance": false
+      },
+      {
+       "wl_A": 5210.4,
+       "A_1e8_per_s": 0.0357,
+       "accuracy": "C+",
+       "resonance": true
+      }
+     ]
+    },
+    {
+     "key": "V",
+     "label": "Vanadium",
+     "Z": 23,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 3183.4,
+       "A_1e8_per_s": 2.4,
+       "accuracy": "C+",
+       "resonance": true
+      },
+      {
+       "wl_A": 4111.8,
+       "A_1e8_per_s": 1.01,
+       "accuracy": "B",
+       "resonance": false
+      },
+      {
+       "wl_A": 4379.2,
+       "A_1e8_per_s": 1.1,
+       "accuracy": "C",
+       "resonance": false
+      },
+      {
+       "wl_A": 4384.7,
+       "A_1e8_per_s": 1.1,
+       "accuracy": "C",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "Cr",
+     "label": "Chromium",
+     "Z": 24,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 3578.7,
+       "A_1e8_per_s": 1.48,
+       "accuracy": "B",
+       "resonance": true
+      },
+      {
+       "wl_A": 3593.5,
+       "A_1e8_per_s": 1.5,
+       "accuracy": "B",
+       "resonance": true
+      },
+      {
+       "wl_A": 3605.3,
+       "A_1e8_per_s": 1.62,
+       "accuracy": "B",
+       "resonance": true
+      },
+      {
+       "wl_A": 4254.3,
+       "A_1e8_per_s": 0.315,
+       "accuracy": "B",
+       "resonance": true
+      },
+      {
+       "wl_A": 4274.8,
+       "A_1e8_per_s": 0.307,
+       "accuracy": "B",
+       "resonance": true
+      },
+      {
+       "wl_A": 5208.4,
+       "A_1e8_per_s": 0.506,
+       "accuracy": "B",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "Mn",
+     "label": "Manganese",
+     "Z": 25,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 2794.8,
+       "A_1e8_per_s": 3.7,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 2798.3,
+       "A_1e8_per_s": 3.6,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 2801.1,
+       "A_1e8_per_s": 3.7,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 4030.8,
+       "A_1e8_per_s": 0.17,
+       "accuracy": "C+",
+       "resonance": true
+      },
+      {
+       "wl_A": 4033.1,
+       "A_1e8_per_s": 0.165,
+       "accuracy": "C+",
+       "resonance": true
+      },
+      {
+       "wl_A": 4034.4,
+       "A_1e8_per_s": 0.158,
+       "accuracy": "C+",
+       "resonance": true
+      }
+     ]
+    },
+    {
+     "key": "Fe",
+     "label": "Iron",
+     "Z": 26,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 3581.2,
+       "A_1e8_per_s": 1.02,
+       "accuracy": "B+",
+       "resonance": false
+      },
+      {
+       "wl_A": 3719.9,
+       "A_1e8_per_s": 0.162,
+       "accuracy": "B+",
+       "resonance": true
+      },
+      {
+       "wl_A": 3734.9,
+       "A_1e8_per_s": 0.901,
+       "accuracy": "B+",
+       "resonance": false
+      },
+      {
+       "wl_A": 3745.6,
+       "A_1e8_per_s": 0.115,
+       "accuracy": "B+",
+       "resonance": true
+      },
+      {
+       "wl_A": 3859.9,
+       "A_1e8_per_s": 0.0969,
+       "accuracy": "B+",
+       "resonance": true
+      },
+      {
+       "wl_A": 4045.8,
+       "A_1e8_per_s": 0.862,
+       "accuracy": "B+",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "Co",
+     "label": "Cobalt",
+     "Z": 27,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 3405.1,
+       "A_1e8_per_s": 1.0,
+       "accuracy": "C+",
+       "resonance": false
+      },
+      {
+       "wl_A": 3453.5,
+       "A_1e8_per_s": 1.1,
+       "accuracy": "C+",
+       "resonance": false
+      },
+      {
+       "wl_A": 3502.3,
+       "A_1e8_per_s": 0.8,
+       "accuracy": "C+",
+       "resonance": false
+      },
+      {
+       "wl_A": 3569.4,
+       "A_1e8_per_s": 1.6,
+       "accuracy": "C",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "Ni",
+     "label": "Nickel",
+     "Z": 28,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 3101.6,
+       "A_1e8_per_s": 0.63,
+       "accuracy": "C+",
+       "resonance": false
+      },
+      {
+       "wl_A": 3134.1,
+       "A_1e8_per_s": 0.73,
+       "accuracy": "C+",
+       "resonance": false
+      },
+      {
+       "wl_A": 3369.6,
+       "A_1e8_per_s": 0.18,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 3414.8,
+       "A_1e8_per_s": 0.55,
+       "accuracy": "C",
+       "resonance": false
+      },
+      {
+       "wl_A": 3524.5,
+       "A_1e8_per_s": 1.0,
+       "accuracy": "C",
+       "resonance": false
+      },
+      {
+       "wl_A": 3619.4,
+       "A_1e8_per_s": 0.66,
+       "accuracy": "C",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "Cu",
+     "label": "Copper",
+     "Z": 29,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 2178.9,
+       "A_1e8_per_s": 0.913,
+       "accuracy": "B",
+       "resonance": true
+      },
+      {
+       "wl_A": 3247.5,
+       "A_1e8_per_s": 1.39,
+       "accuracy": "B",
+       "resonance": true
+      },
+      {
+       "wl_A": 3274.0,
+       "A_1e8_per_s": 1.37,
+       "accuracy": "B",
+       "resonance": true
+      },
+      {
+       "wl_A": 5218.2,
+       "A_1e8_per_s": 0.75,
+       "accuracy": "C",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "Zn",
+     "label": "Zinc",
+     "Z": 30,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 2138.6,
+       "A_1e8_per_s": 7.09,
+       "accuracy": "B",
+       "resonance": true
+      },
+      {
+       "wl_A": 3302.6,
+       "A_1e8_per_s": 1.2,
+       "accuracy": "B",
+       "resonance": false
+      },
+      {
+       "wl_A": 3345.0,
+       "A_1e8_per_s": 1.7,
+       "accuracy": "B",
+       "resonance": false
+      },
+      {
+       "wl_A": 6362.3,
+       "A_1e8_per_s": 0.474,
+       "accuracy": "C",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "Ga",
+     "label": "Gallium",
+     "Z": 31,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 2874.2,
+       "A_1e8_per_s": 1.2,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 2943.6,
+       "A_1e8_per_s": 1.4,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 4033.0,
+       "A_1e8_per_s": 0.49,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 4172.0,
+       "A_1e8_per_s": 0.92,
+       "accuracy": "C",
+       "resonance": true
+      }
+     ]
+    },
+    {
+     "key": "Ge",
+     "label": "Germanium",
+     "Z": 32,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 2651.6,
+       "A_1e8_per_s": 0.85,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 2709.6,
+       "A_1e8_per_s": 2.8,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 2754.6,
+       "A_1e8_per_s": 1.1,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 3039.1,
+       "A_1e8_per_s": 2.8,
+       "accuracy": "C",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "As",
+     "label": "Arsenic",
+     "Z": 33,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 1890.4,
+       "A_1e8_per_s": 2.0,
+       "accuracy": "D",
+       "resonance": true
+      },
+      {
+       "wl_A": 1937.6,
+       "A_1e8_per_s": 2.0,
+       "accuracy": "D",
+       "resonance": true
+      },
+      {
+       "wl_A": 2288.1,
+       "A_1e8_per_s": 2.8,
+       "accuracy": "D",
+       "resonance": false
+      },
+      {
+       "wl_A": 2349.8,
+       "A_1e8_per_s": 3.1,
+       "accuracy": "D",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "Br",
+     "label": "Bromine",
+     "Z": 35,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 1488.5,
+       "A_1e8_per_s": 1.2,
+       "accuracy": "D",
+       "resonance": true
+      },
+      {
+       "wl_A": 1540.7,
+       "A_1e8_per_s": 1.4,
+       "accuracy": "D",
+       "resonance": true
+      },
+      {
+       "wl_A": 7348.5,
+       "A_1e8_per_s": 0.12,
+       "accuracy": "D",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "Kr",
+     "label": "Krypton",
+     "Z": 36,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 5570.3,
+       "A_1e8_per_s": 0.021,
+       "accuracy": "D",
+       "resonance": false
+      },
+      {
+       "wl_A": 5870.9,
+       "A_1e8_per_s": 0.018,
+       "accuracy": "D",
+       "resonance": false
+      },
+      {
+       "wl_A": 7601.5,
+       "A_1e8_per_s": 0.31,
+       "accuracy": "D",
+       "resonance": false
+      },
+      {
+       "wl_A": 8112.9,
+       "A_1e8_per_s": 0.36,
+       "accuracy": "D",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "Rb",
+     "label": "Rubidium",
+     "Z": 37,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 4201.8,
+       "A_1e8_per_s": 0.018,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 4215.5,
+       "A_1e8_per_s": 0.015,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 7800.3,
+       "A_1e8_per_s": 0.37,
+       "accuracy": "B",
+       "resonance": true
+      },
+      {
+       "wl_A": 7947.6,
+       "A_1e8_per_s": 0.34,
+       "accuracy": "B",
+       "resonance": true
+      }
+     ]
+    },
+    {
+     "key": "Sr",
+     "label": "Strontium",
+     "Z": 38,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 2428.1,
+       "A_1e8_per_s": 0.17,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 4607.3,
+       "A_1e8_per_s": 2.01,
+       "accuracy": "B",
+       "resonance": true
+      }
+     ]
+    },
+    {
+     "key": "Ag",
+     "label": "Silver",
+     "Z": 47,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 3280.7,
+       "A_1e8_per_s": 1.4,
+       "accuracy": "B",
+       "resonance": true
+      },
+      {
+       "wl_A": 3382.9,
+       "A_1e8_per_s": 1.3,
+       "accuracy": "B",
+       "resonance": true
+      },
+      {
+       "wl_A": 5209.1,
+       "A_1e8_per_s": 0.75,
+       "accuracy": "D",
+       "resonance": false
+      },
+      {
+       "wl_A": 5465.5,
+       "A_1e8_per_s": 0.86,
+       "accuracy": "D",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "Cd",
+     "label": "Cadmium",
+     "Z": 48,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 2288.0,
+       "A_1e8_per_s": 5.3,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 3466.2,
+       "A_1e8_per_s": 1.2,
+       "accuracy": "D",
+       "resonance": false
+      },
+      {
+       "wl_A": 3610.5,
+       "A_1e8_per_s": 1.3,
+       "accuracy": "D",
+       "resonance": false
+      },
+      {
+       "wl_A": 5085.8,
+       "A_1e8_per_s": 0.56,
+       "accuracy": "C",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "In",
+     "label": "Indium",
+     "Z": 49,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 3039.4,
+       "A_1e8_per_s": 1.3,
+       "accuracy": "D",
+       "resonance": true
+      },
+      {
+       "wl_A": 3256.1,
+       "A_1e8_per_s": 1.3,
+       "accuracy": "D",
+       "resonance": true
+      },
+      {
+       "wl_A": 4101.8,
+       "A_1e8_per_s": 0.56,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 4511.3,
+       "A_1e8_per_s": 1.02,
+       "accuracy": "C",
+       "resonance": true
+      }
+     ]
+    },
+    {
+     "key": "Sn",
+     "label": "Tin",
+     "Z": 50,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 2840.0,
+       "A_1e8_per_s": 1.7,
+       "accuracy": "D",
+       "resonance": true
+      },
+      {
+       "wl_A": 3034.1,
+       "A_1e8_per_s": 2.0,
+       "accuracy": "D",
+       "resonance": true
+      },
+      {
+       "wl_A": 3175.1,
+       "A_1e8_per_s": 1.0,
+       "accuracy": "D",
+       "resonance": true
+      },
+      {
+       "wl_A": 3262.3,
+       "A_1e8_per_s": 2.7,
+       "accuracy": "D",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "I",
+     "label": "Iodine",
+     "Z": 53,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 1782.8,
+       "A_1e8_per_s": 2.71,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 1830.4,
+       "A_1e8_per_s": 0.16,
+       "accuracy": "D",
+       "resonance": true
+      }
+     ]
+    },
+    {
+     "key": "Xe",
+     "label": "Xenon",
+     "Z": 54,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 1192.0,
+       "A_1e8_per_s": 6.2,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 1295.6,
+       "A_1e8_per_s": 2.5,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 1469.6,
+       "A_1e8_per_s": 2.8,
+       "accuracy": "B",
+       "resonance": true
+      },
+      {
+       "wl_A": 4671.2,
+       "A_1e8_per_s": 0.01,
+       "accuracy": "D",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "Cs",
+     "label": "Caesium",
+     "Z": 55,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 3876.1,
+       "A_1e8_per_s": 0.0038,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 4555.3,
+       "A_1e8_per_s": 0.0188,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 4593.2,
+       "A_1e8_per_s": 0.008,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 8521.1,
+       "A_1e8_per_s": 0.3276,
+       "accuracy": "AA",
+       "resonance": true
+      },
+      {
+       "wl_A": 8943.5,
+       "A_1e8_per_s": 0.287,
+       "accuracy": "A",
+       "resonance": true
+      }
+     ]
+    },
+    {
+     "key": "Ba",
+     "label": "Barium",
+     "Z": 56,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 5535.5,
+       "A_1e8_per_s": 1.19,
+       "accuracy": "B",
+       "resonance": true
+      },
+      {
+       "wl_A": 6498.8,
+       "A_1e8_per_s": 0.54,
+       "accuracy": "D",
+       "resonance": false
+      },
+      {
+       "wl_A": 7059.9,
+       "A_1e8_per_s": 0.5,
+       "accuracy": "D",
+       "resonance": false
+      },
+      {
+       "wl_A": 7280.3,
+       "A_1e8_per_s": 0.32,
+       "accuracy": "D",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "Au",
+     "label": "Gold",
+     "Z": 79,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 2428.0,
+       "A_1e8_per_s": 1.99,
+       "accuracy": "B+",
+       "resonance": true
+      },
+      {
+       "wl_A": 2676.0,
+       "A_1e8_per_s": 1.64,
+       "accuracy": "B+",
+       "resonance": true
+      }
+     ]
+    },
+    {
+     "key": "Hg",
+     "label": "Mercury",
+     "Z": 80,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 2536.5,
+       "A_1e8_per_s": 0.08,
+       "accuracy": "B",
+       "resonance": true
+      },
+      {
+       "wl_A": 3125.7,
+       "A_1e8_per_s": 0.656,
+       "accuracy": "B",
+       "resonance": false
+      },
+      {
+       "wl_A": 4358.3,
+       "A_1e8_per_s": 0.557,
+       "accuracy": "B",
+       "resonance": false
+      },
+      {
+       "wl_A": 5460.7,
+       "A_1e8_per_s": 0.487,
+       "accuracy": "B",
+       "resonance": false
+      }
+     ]
+    },
+    {
+     "key": "Tl",
+     "label": "Thallium",
+     "Z": 81,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 2767.9,
+       "A_1e8_per_s": 1.26,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 3519.2,
+       "A_1e8_per_s": 1.24,
+       "accuracy": "C",
+       "resonance": true
+      },
+      {
+       "wl_A": 3775.7,
+       "A_1e8_per_s": 0.625,
+       "accuracy": "B",
+       "resonance": true
+      },
+      {
+       "wl_A": 5350.5,
+       "A_1e8_per_s": 0.705,
+       "accuracy": "B",
+       "resonance": true
+      }
+     ]
+    },
+    {
+     "key": "Pb",
+     "label": "Lead",
+     "Z": 82,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 2802.0,
+       "A_1e8_per_s": 1.6,
+       "accuracy": "D",
+       "resonance": true
+      },
+      {
+       "wl_A": 2833.1,
+       "A_1e8_per_s": 0.58,
+       "accuracy": "D",
+       "resonance": true
+      },
+      {
+       "wl_A": 3683.5,
+       "A_1e8_per_s": 1.5,
+       "accuracy": "D",
+       "resonance": true
+      },
+      {
+       "wl_A": 4057.8,
+       "A_1e8_per_s": 0.89,
+       "accuracy": "D",
+       "resonance": true
+      }
+     ]
+    },
+    {
+     "key": "Bi",
+     "label": "Bismuth",
+     "Z": 83,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 2228.3,
+       "A_1e8_per_s": 0.89,
+       "accuracy": "D",
+       "resonance": true
+      },
+      {
+       "wl_A": 2898.0,
+       "A_1e8_per_s": 1.53,
+       "accuracy": "C",
+       "resonance": false
+      },
+      {
+       "wl_A": 2989.0,
+       "A_1e8_per_s": 0.55,
+       "accuracy": "C",
+       "resonance": false
+      },
+      {
+       "wl_A": 3067.7,
+       "A_1e8_per_s": 2.07,
+       "accuracy": "C",
+       "resonance": true
+      }
+     ]
+    },
+    {
+     "key": "U",
+     "label": "Uranium",
+     "Z": 92,
+     "source": "NIST, Atomic Spectroscopy compendium: transition probabilities of persistent lines of neutral atoms",
+     "tones": [
+      {
+       "wl_A": 3566.6,
+       "A_1e8_per_s": 0.24,
+       "accuracy": "B",
+       "resonance": true
+      },
+      {
+       "wl_A": 3571.6,
+       "A_1e8_per_s": 0.13,
+       "accuracy": "C",
+       "resonance": false
+      },
+      {
+       "wl_A": 3584.9,
+       "A_1e8_per_s": 0.18,
+       "accuracy": "B",
+       "resonance": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "moons",
+   "label": "Jupiter's moons",
+   "what": "orbital periods of the Galilean moons",
+   "measure": "period_days",
+   "sources": {
+    "periods": "https://ssd.jpl.nasa.gov/sats/elem/ (JPL Solar System Dynamics, mean orbital elements)"
+   },
+   "groups": [
+    {
+     "key": "galilean",
+     "label": "Io, Europa, Ganymede, Callisto",
+     "tones": [
+      {
+       "name": "Io",
+       "period_days": 1.769137786
+      },
+      {
+       "name": "Europa",
+       "period_days": 3.551181041
+      },
+      {
+       "name": "Ganymede",
+       "period_days": 7.15455296
+      },
+      {
+       "name": "Callisto",
+       "period_days": 16.6890184
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "planets",
+   "label": "Planets",
+   "what": "sidereal orbital periods",
+   "measure": "period_days",
+   "sources": {
+    "periods": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/ (NASA Planetary Fact Sheet)"
+   },
+   "groups": [
+    {
+     "key": "solar_system",
+     "label": "Mercury to Pluto",
+     "tones": [
+      {
+       "name": "Mercury",
+       "period_days": 87.969
+      },
+      {
+       "name": "Venus",
+       "period_days": 224.701
+      },
+      {
+       "name": "Earth",
+       "period_days": 365.256
+      },
+      {
+       "name": "Mars",
+       "period_days": 686.98
+      },
+      {
+       "name": "Jupiter",
+       "period_days": 4332.589
+      },
+      {
+       "name": "Saturn",
+       "period_days": 10759.22
+      },
+      {
+       "name": "Uranus",
+       "period_days": 30685.4
+      },
+      {
+       "name": "Neptune",
+       "period_days": 60189.0
+      },
+      {
+       "name": "Pluto",
+       "period_days": 90560.0
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

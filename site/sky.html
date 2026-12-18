@@ -60,10 +60,18 @@ label.ql{font-family:var(--mono); font-size:.66rem; letter-spacing:.14em; text-t
 .rang{border:1px solid var(--line); border-radius:10px; padding:.2rem .9rem .5rem; margin:.6rem 0}
 .rang p{color:var(--ink); font-size:.88rem}
 .rang.breaks{border-color:var(--partial,#d99a3c)}
+.elgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(3.1rem,1fr)); gap:.3rem; margin:.4rem 0 .8rem}
+.el{font:inherit; padding:.35rem 0; border-radius:8px; border:1px solid var(--line); background:none; color:var(--ink); cursor:pointer; text-align:center}
+.el b{display:block; font-family:var(--serif); font-size:1.05rem} .el small{display:block; font-size:.62rem; color:var(--faint)}
+.el[aria-pressed=true]{background:var(--ink); color:var(--bg)}
+table.tones{width:100%; border-collapse:collapse; font-size:.8rem; margin:.4rem 0}
+table.tones td,table.tones th{padding:.2rem .3rem; text-align:left; border-bottom:1px solid var(--line)} table.tones th{font-weight:500; color:var(--faint)}
+.play{font:inherit; padding:.35rem .8rem; border-radius:8px; border:1px solid var(--line); background:none; color:var(--ink); cursor:pointer; margin:.2rem .3rem .2rem 0}
 .nav{display:flex; gap:.4rem; margin:.6rem 0}
 .nav button{font:inherit; padding:.35rem .8rem; border-radius:8px; border:1px solid var(--line); background:none; color:var(--ink); cursor:pointer}
 #tip{position:fixed; z-index:8; pointer-events:none; font-size:.8rem; padding:.25rem .5rem; border-radius:6px; background:var(--panel); border:1px solid var(--line); display:none; max-width:40ch}
 #status{position:fixed; inset:0; display:flex; align-items:center; justify-content:center; z-index:4; font-family:var(--mono); font-size:.8rem; letter-spacing:.16em; text-transform:uppercase; color:var(--soft); pointer-events:none}
+body.panel-open .tools{left:calc((100vw - min(420px,92vw))/2)}
 @media(max-width:640px){ .fly{display:none} .tools button{padding:.45rem .55rem; font-size:.82rem} }
 </style>
 </head>
@@ -92,6 +100,7 @@ label.ql{font-family:var(--mono); font-size:.66rem; letter-spacing:.14em; text-t
   <button data-panel="connect" aria-expanded="false">Connect</button>
   <button data-panel="layers" aria-expanded="false">Layers</button>
   <button data-panel="search" aria-expanded="false">Search</button>
+  <button data-panel="listen" aria-expanded="false">Listen</button>
 </div>
 
 <aside id="panel" aria-label="The sky"><button class="x" id="close" aria-label="Close">&times;</button><div id="pbody"></div></aside>
@@ -360,9 +369,9 @@ var current=null;
 document.querySelectorAll(".tools button").forEach(function(b){ b.onclick=function(){ var p=b.getAttribute("data-panel"); if(current===p) closePanel(); else openPanel(p); }; });
 $("close").onclick=closePanel;
 function setTools(p){ current=p; document.querySelectorAll(".tools button").forEach(function(b){ b.setAttribute("aria-expanded", String(b.getAttribute("data-panel")===p)); }); }
-function closePanel(){ $("panel").classList.remove("open"); setTools(null); }
-function show(html,p){ $("pbody").innerHTML=html; $("panel").classList.add("open"); $("panel").scrollTop=0; setTools(p||null); }
-function openPanel(p){ ({sort:sortPanel,guide:guidePanel,connect:connectPanel,layers:layersPanel,search:searchPanel})[p](); }
+function closePanel(){ $("panel").classList.remove("open"); document.body.classList.remove("panel-open"); setTools(null); }
+function show(html,p){ $("pbody").innerHTML=html; $("panel").classList.add("open"); document.body.classList.add("panel-open"); $("panel").scrollTop=0; setTools(p||null); }
+function openPanel(p){ ({sort:sortPanel,guide:guidePanel,connect:connectPanel,layers:layersPanel,search:searchPanel,listen:listenPanel})[p](); }
 
 function opt(id,title,sub,pressed){ return '<button class="opt" data-o="'+id+'" aria-pressed="'+(!!pressed)+'"><b>'+esc(title)+'</b><span>'+esc(sub)+'</span></button>'; }
 function sortPanel(){
@@ -502,6 +511,8 @@ function startRang(){
 function rangBox(r){
   return '<div class="rang'+(r.breaks?' breaks':'')+'"><h3>'+(r.breaks?'Where the picture breaks':'Measured beside it')+'</h3>'+
     r.measured.map(function(m){return '<p>'+esc(m)+'</p>';}).join("")+
+    (r.play&&r.play.element?'<p><button class="play" data-hear-el="'+esc(r.play.element)+'">Hear it: '+esc(r.play.element==="H"?"hydrogen's lines":r.play.element)+'</button></p>':"")+
+    (r.play&&r.play.planets?'<p><button class="play" data-hear-pl="1">Hear the planets&rsquo; years</button></p>':"")+
     '<p class="cite"><b>What it does not show.</b> '+esc(r.not_shown)+'</p><p class="cite">Recomputed from: '+esc(r.sources.join("; "))+'</p></div>';
 }
 function stopAt(k){
@@ -512,7 +523,87 @@ function stopAt(k){
     '<div class="nav"><button id="gb">Back</button><button id="gn">Next</button></div>';
   if(st.i>=0) openLight(st.i,head); else showRef(st.ref,head);
   $("gb").onclick=function(){ stopAt(guide.at-1); }; $("gn").onclick=function(){ stopAt(guide.at+1); };
+  var he=$("pbody").querySelector("[data-hear-el]"), hp=$("pbody").querySelector("[data-hear-pl]");
+  if(he) he.onclick=function(){ var s2=he.getAttribute("data-hear-el"); getJSON("/music?scope=element&symbol="+encodeURIComponent(s2)).then(function(e){ playTones(e.tones); }); };
+  if(hp) hp.onclick=function(){ getJSON("/music?scope=planets").then(function(d){ playTones(d.planets.map(function(p){return {hz:p.hz,audible:p.audible,loud:1};}),{arp:0.7,hold:1.2}); }); };
   if(guide.framing&&guide.at===0) $("pbody").insertAdjacentHTML("beforeend",'<p class="cite">'+esc(guide.framing)+'</p>');
+}
+
+
+// ── Listen: the elements' light and the planets' years, moved by whole octaves into hearing ───────
+var AC=null, VOICES=[];
+function audio(){ if(!AC){ var A=window.AudioContext||window.webkitAudioContext; if(!A) return null; AC=new A(); } if(AC.state==="suspended") AC.resume(); return AC; }
+function hush(){ VOICES.forEach(function(v){ try{ v.g.gain.cancelScheduledValues(AC.currentTime); v.g.gain.setTargetAtTime(0,AC.currentTime,0.05); v.o.stop(AC.currentTime+0.3);}catch(e){} }); VOICES=[]; }
+function playTones(tones, opts){
+  var ac=audio(); if(!ac) return; hush(); opts=opts||{};
+  var hear=tones.filter(function(t){return t.audible;}), sum=hear.reduce(function(a,t){return a+(t.loud||1);},0)||1;
+  var t0=ac.currentTime+0.05, step=opts.arp?opts.arp:0, hold=opts.hold||3.2;
+  hear.forEach(function(t,k){
+    var o=ac.createOscillator(), g=ac.createGain(), at=t0+k*step, peak=0.22*(t.loud||1)/Math.max(1,step?1:sum)*(step?1:1);
+    o.type="sine"; o.frequency.value=t.hz;
+    g.gain.setValueAtTime(0,at); g.gain.linearRampToValueAtTime(peak,at+0.04); g.gain.setTargetAtTime(0,at+(step?Math.min(hold,step*1.6):hold),0.35);
+    o.connect(g); g.connect(ac.destination); o.start(at); o.stop(at+(step?Math.min(hold,step*1.6):hold)+2);
+    VOICES.push({o:o,g:g});
+  });
+}
+var MUSIC=null, PLANETS=null;
+function listenPanel(sym){
+  var h='<h2>Listen</h2><p>Measured frequencies, moved by whole octaves into hearing. Every ratio is nature&rsquo;s; nothing is composed. A note name is only the nearest piano key, with how far off it is in cents.</p>'+
+    '<h3>Every level, one rule</h3><p>Atoms, Jupiter&rsquo;s moons, the planets: each level is moved by one whole number of octaves, the one that centres it on A 440, so pitch is exact and the levels sit together. The wheel is the octave: each dot a tone, placed by its note.</p>'+
+    '<canvas id="wheel" width="340" height="340" style="width:100%;max-width:340px;display:block;margin:.3rem auto"></canvas><div id="lvout"><p class="cite">Reading the levels&hellip;</p></div>'+
+    '<h3>The elements</h3><p>Each element&rsquo;s persistent spectral lines (NIST), every line moved by the atoms&rsquo; one shift. Loudness follows how strongly the line shines.</p><div class="elgrid" id="elgrid"><p class="cite">Reading the lines&hellip;</p></div><div id="elout"></div>'+
+    '<h3>The planets</h3><p>Each planet&rsquo;s year as a frequency (NASA), every orbit moved by the planets&rsquo; one shift.</p><div id="plout"><p class="cite">Reading the orbits&hellip;</p></div>'+
+    '<p class="cite"><button class="play" id="hush">Stop the sound</button></p>';
+  show(h,"listen"); $("hush").onclick=hush;
+  (MUSIC?Promise.resolve(MUSIC):getJSON("/music").then(function(d){MUSIC=d;return d;})).then(function(d){
+    var g=$("elgrid"); if(!g) return;
+    g.innerHTML=d.elements.map(function(e){ return '<button class="el" data-s="'+esc(e.symbol)+'"><small>'+e.Z+'</small><b>'+esc(e.symbol)+'</b></button>'; }).join("");
+    g.querySelectorAll(".el").forEach(function(b){ b.onclick=function(){ showElement(b.getAttribute("data-s"),true); }; });
+    $("elout").insertAdjacentHTML("beforeend",'<p class="cite">'+esc(d.not_shown)+' Source: '+esc(d.license)+', read '+esc(d.read)+'.</p>');
+    if(sym) showElement(sym,false);
+  }).catch(function(){ var g=$("elgrid"); if(g) g.innerHTML='<p class="cite">The lines could not be read just now.</p>'; });
+  getJSON("/music?scope=levels").then(function(L){ LEVELS_T=L; drawWheel(); var o=$("lvout"); if(!o) return;
+    o.innerHTML=L.levels.map(function(lv,i){ return '<p><span class="dot" style="background:'+LVCOL[i]+'"></span><b>'+esc(lv.label)+'</b> &middot; '+lv.tones.length+' tones &middot; moved '+(lv.shift_octaves<0?"down "+(-lv.shift_octaves):"up "+lv.shift_octaves)+' octaves'+
+        (lv.key!=="atoms"?' <button class="play" data-lv="'+lv.key+'">Play</button>':' <span class="cite">(choose an element below)</span>')+'</p>'; }).join("")+
+      '<button class="play" id="lvall">Play the levels together</button><span class="cite"> the chosen element, the moons and the planets at once</span>'+
+      L.shared.map(function(sh){ return '<p class="cite">'+esc(sh.levels.join(" and "))+': '+sh.count+' pairs of tones within '+L.shared_within_cents+' cents of the same note; '+sh.expected_by_chance+' expected by chance.</p>'; }).join("")+
+      '<p class="cite">'+esc(L.not_shown)+'</p>';
+    o.querySelectorAll("[data-lv]").forEach(function(b){ b.onclick=function(){ var lv=L.levels.filter(function(x){return x.key===b.getAttribute("data-lv");})[0]; playTones(lv.tones.map(function(t){return {hz:t.hz,audible:t.audible,loud:1};}),{hold:4}); }; });
+    $("lvall").onclick=function(){ var e=(MUSIC&&MUSIC.elements||[]).filter(function(x){return x.symbol===(CUR_EL||"H");})[0]; var ts=(e?e.tones:[]).slice();
+      L.levels.forEach(function(lv){ if(lv.key!=="atoms") lv.tones.forEach(function(t){ ts.push({hz:t.hz,audible:t.audible,loud:0.7}); }); }); playTones(ts,{hold:5}); };
+  }).catch(function(){ var o=$("lvout"); if(o) o.innerHTML='<p class="cite">The levels could not be read just now.</p>'; });
+  (PLANETS?Promise.resolve(PLANETS):getJSON("/music?scope=planets").then(function(d){PLANETS=d;return d;})).then(function(d){
+    var o=$("plout"); if(!o) return;
+    o.innerHTML='<button class="play" id="plchord">Play them together</button><button class="play" id="plwalk">Walk out from the Sun</button>'+
+      '<table class="tones"><tr><th>Planet</th><th>Year</th><th>Tone</th><th>Nearest key</th></tr>'+d.planets.map(function(p){
+        return '<tr><td>'+esc(p.name)+'</td><td>'+p.period_days.toLocaleString()+' d</td><td>'+(p.audible?p.hz.toLocaleString()+' Hz':'<span class="cite">'+p.hz+' Hz, below hearing</span>')+'</td><td>'+esc(p.note.name)+' '+(p.note.cents>=0?'+':'')+p.note.cents+'&cent;</td></tr>'; }).join("")+'</table>'+
+      d.ratios.map(function(r){ return '<p><b>'+esc(r.pair)+'</b> = '+r.ratio+' (near '+esc(r.near)+'): '+esc(r.why)+'.</p>'; }).join("")+
+      '<p class="cite">'+esc(d.not_shown)+' Source: '+esc(d.source)+'.</p>';
+    $("plchord").onclick=function(){ playTones(d.planets.map(function(p){return {hz:p.hz,audible:p.audible,loud:1};}),{hold:4}); };
+    $("plwalk").onclick=function(){ playTones(d.planets.map(function(p){return {hz:p.hz,audible:p.audible,loud:1};}),{arp:0.7,hold:1.2}); };
+  }).catch(function(){});
+}
+var LEVELS_T=null, CUR_EL="H", LVCOL=["#8ec5ff","#f2a65a","#4fcf93"];
+function drawWheel(){
+  var cv=$("wheel"); if(!cv||!LEVELS_T) return; var c=cv.getContext("2d"), W=cv.width, R=W/2;
+  c.clearRect(0,0,W,W); c.strokeStyle=tok("--line","#334"); c.fillStyle=tok("--soft","#9ab"); c.font="12px "+tok("--sans","sans-serif"); c.textAlign="center"; c.textBaseline="middle";
+  var names=["A","A\u266f","B","C","C\u266f","D","D\u266f","E","F","F\u266f","G","G\u266f"];
+  for(var i=0;i<12;i++){ var a=i/12*6.2832-Math.PI/2; c.beginPath(); c.moveTo(R+Math.cos(a)*40,R+Math.sin(a)*40); c.lineTo(R+Math.cos(a)*(R-22),R+Math.sin(a)*(R-22)); c.stroke(); c.fillText(names[i],R+Math.cos(a)*(R-10),R+Math.sin(a)*(R-10)); }
+  LEVELS_T.levels.forEach(function(lv,li){ var rad=70+li*48;
+    c.strokeStyle=tok("--line","#334"); c.beginPath(); c.arc(R,R,rad,0,6.2832); c.stroke();
+    lv.tones.forEach(function(t){ var hl=lv.key==="atoms"&&t.group===CUR_EL, a=t.pc/12*6.2832-Math.PI/2;
+      c.globalAlpha=lv.key==="atoms"&&!hl?0.25:0.95; c.fillStyle=LVCOL[li]; c.beginPath(); c.arc(R+Math.cos(a)*rad,R+Math.sin(a)*rad,hl||lv.key!=="atoms"?5:3,0,6.2832); c.fill(); });
+    c.globalAlpha=1; });
+}
+function showElement(sym,play){
+  CUR_EL=sym; drawWheel();
+  var e=(MUSIC.elements||[]).filter(function(x){return x.symbol===sym;})[0]; if(!e) return;
+  $("elgrid").querySelectorAll(".el").forEach(function(b){ b.setAttribute("aria-pressed",String(b.getAttribute("data-s")===sym)); });
+  $("elout").innerHTML='<p><b>'+esc(e.name)+'</b> &middot; '+e.tones.length+' lines <button class="play" id="elchord">Play the chord</button><button class="play" id="elarp">One line at a time</button></p>'+
+    '<table class="tones"><tr><th>Light</th><th>Tone</th><th>Nearest key</th><th>Strength</th></tr>'+e.tones.map(function(t){
+      return '<tr><td>'+t.wl_nm+' nm</td><td>'+t.hz.toLocaleString()+' Hz</td><td>'+esc(t.note.name)+' '+(t.note.cents>=0?'+':'')+t.note.cents+'&cent;</td><td>'+Math.round(t.loud*100)+'%</td></tr>'; }).join("")+'</table><p class="cite">'+esc(e.source)+'</p>';
+  $("elchord").onclick=function(){ playTones(e.tones); }; $("elarp").onclick=function(){ playTones(e.tones,{arp:0.45,hold:1}); };
+  if(play) playTones(e.tones);
 }
 
 // ── a light, opened: what it holds, its lines, and the commentary and cross-references on its verse ──

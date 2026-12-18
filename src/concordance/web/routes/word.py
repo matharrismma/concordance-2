@@ -236,6 +236,25 @@ def get_resonance(req):
     return ok(resonance.guide())
 
 
+@route("GET", "/music")
+def get_music(req):
+    # Hear the elements and the planets (site/sky.html's Listen panel): NIST persistent lines moved down by
+    # whole octaves, NASA orbital periods moved up; one shift per level (data/sky_tones.json).
+    # scope=elements (default) | element&symbol= | planets | moons | levels.
+    from ... import music
+    scope = (req.query.get("scope") or "elements").strip()
+    if scope == "planets":
+        return ok(music.planets())
+    if scope == "moons":
+        return ok(music.moons())
+    if scope == "levels":
+        return ok(music.levels())
+    if scope == "element":
+        r = music.element(req.query.get("symbol") or "")
+        return ok(r) if r is not None else err(404, "element not found")
+    return ok(music.elements())
+
+
 @route("GET", "/narratives")
 def get_narratives(req):
     # The storyboards — the common narratives charted in the Bible; components (movements)

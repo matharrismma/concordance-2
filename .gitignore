@@ -171,3 +171,5 @@ site/library/*.epub
 
 # the corpus cache (corpus_cache.py): derived from the keeping, rebuilt on any change — never tracked
 data/.cache/
+# The one tone table (sky Listen panel, music.py, the plug-in): measured public-domain values — CONTENT (git-tracked).
+!data/sky_tones.json

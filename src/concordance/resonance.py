@@ -70,6 +70,7 @@ def stops() -> List[Dict[str, Any]]:
                      "as a string sounds only its harmonics. 1/\u03bb = R(1/4 \u2212 1/n\u00b2):"] + rows +
                     [f"Largest difference: {worst:.3f} nm."],
         "within": round(worst, 3),
+        "play": {"element": "H"},
         "not_shown": "The formula is a hundred years old and exact for hydrogen alone; it shows that bound "
                      "waves have fixed notes, not where the notes came from.",
         "sources": ["CODATA 2018 (Rydberg constant)", "NIST Atomic Spectra Database (measured lines in air)"],
@@ -136,6 +137,7 @@ def stops() -> List[Dict[str, Any]]:
         "not_shown": "Resonance is gravity settling orbits into whole-number ratios over long ages; "
                      "it is a chord in time, not a sound anyone hears.",
         "sources": ["JPL Solar System Dynamics (orbital periods)"],
+        "play": {"planets": True},
     })
 
     # 7. where the picture breaks: no medium to move through
