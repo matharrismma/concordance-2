@@ -18,7 +18,7 @@ interpreted.
 What this does not show: that atoms, moons or planets make sound. Light and orbits are not sound;
 whole-octave shifts keep their ratios and make them hearable, nothing more.
 
-Served by GET /music (scope=levels|elements|element|moons|planets) and played on site/sky.html.
+Served by GET /music (scope=levels|elements|element|moons|planets; ratios is ratio_finder.py) and played on site/sky.html.
 """
 from __future__ import annotations
 
