@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-18
+
+- Levels tour, atom to galaxy (`music.tour()`, `GET /music?scope=tour`, sky.html Guide and Listen): five levels, each
+  with a verse, a size, and the ratios between its measured frequencies set beside the simplest fraction near them,
+  what holds each one there (a law, gravity, or nothing known) and its chance (the share of its octave as close to a
+  fraction as simple). Hear each pair one after the other, then together, at one whole-octave shift. Measured:
+  hydrogen H-alpha:H-beta 27:20 and H-beta:H-delta 32:27 to 0.01 cent of the Rydberg law; H-alpha:H-gamma is 13.8 cents
+  off a fifth and on the law's 189:125. Sun: overtones 134.9 uHz apart, loudest ~22.9 steps up (neighbours ~24:23).
+  Europa:Io +6.3 and Ganymede:Europa +12.7 cents off 2:1, held by gravity (chance 1 in 48, 1 in 24); Callisto:Ganymede
+  -0.5 cents off 7:3 (1 in 146), nothing known holds it. Pluto:Neptune +5.3 off 3:2, held (1 in 57); Earth:Venus +0.6
+  off 13:8 (1 in 49), Saturn:Jupiter -11.6 off 5:2 (1 in 13), Neptune:Uranus -33.7 off 2:1 (1 in 18), none held. Galaxy:
+  bar:Sun 1.29 +/- 0.12, a band holding 6:5, 5:4, 9:7, 4:3 and 7:5; the measurement cannot tell, and the tour says so.
+- `data/sky_tones.json` gains two levels: the Sun's ringing (Kjeldsen & Bedding 1995, nu_max 3090 uHz, step 134.9 uHz;
+  shift +17) and the Milky Way (Reid & Brunthaler 2020 Sun 30.32 +/- 0.27 km/s/kpc; Portail et al. 2017 bar 39.0 +/- 3.5;
+  shift +61). A tone whose published error is wider than the 25-cent window (the bar: 149 cents) is left out of the
+  shared-pitch-class count. The Listen wheel draws all five levels.
+
 ## 2026-12-17
 
 - Every level, one tone rule (`music.py`, `data/sky_tones.json`, `GET /music?scope=levels|moons`): the atoms (215
