@@ -532,6 +532,25 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
       if (str(body.hint || body.what_to_do)) card.appendChild(el("p", "soft", str(body.hint || body.what_to_do)));
     } else {
       renderShape(card, body);
+      // THE LAND: when the question names a place of the Bible, each one opens in Google Earth, with the distance between them
+      var land = obj(body.role && body.role.land) || obj(body.land) || {};
+      if (Array.isArray(land.places) && land.places.length) {
+        var lw = el("div", "land"); lw.appendChild(el("p", "soft", "On the land"));
+        var lu = el("ul", "items");
+        land.places.forEach(function (p) {
+          var li = el("li"), a = p.earth ? linkTo(p.earth, "See " + str(p.name) + " in Google Earth", "t") : null;
+          li.appendChild(a || el("span", "t", str(p.name) + " (no secure location)"));
+          if (Array.isArray(p.refs)) li.appendChild(el("div", "d", p.refs.join(" · ")));
+          lu.appendChild(li);
+        });
+        lw.appendChild(lu);
+        (Array.isArray(land.between) ? land.between : []).forEach(function (b2) {
+          lw.appendChild(el("p", "soft", str(b2.from) + " to " + str(b2.to) + ": about " + Math.round(b2.km) + " km in a straight line, about " + b2.walk_days + " days on foot (the road is longer)."));
+        });
+        var jr = land.journey;
+        if (jr && jr.id) { var aj = linkTo("/land.html?journey=" + encodeURIComponent(jr.id), str(jr.name) + ": the whole journey, about " + Math.round(jr.km) + " km", "t"); if (aj) lw.appendChild(aj); }
+        card.appendChild(lw);
+      }
     }
 
     // the ending: the seal, or the choice to make one, and the one next step

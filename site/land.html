@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en" data-nh-section="find">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/shell.js"></script>
+<title>The Land</title>
+<meta name="description" content="The land under the sky: the places of the Bible on the globe, each with its verses and a link that opens it in Google Earth, and the journeys between them measured.">
+<link rel="stylesheet" href="/look.css">
+<style>
+html,body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); line-height:1.55}
+.wrap{max-width:980px; margin:0 auto; padding:84px clamp(1rem,3.5vw,2rem) 3rem}
+h1,h2,h3{font-family:var(--serif); font-weight:500; letter-spacing:-.01em}
+h1{font-size:clamp(1.8rem,4vw,2.5rem); margin:.2rem 0}
+.eyebrow{font-family:var(--mono); font-size:.7rem; letter-spacing:.18em; text-transform:uppercase; color:var(--soft)}
+.eyebrow a{color:inherit}
+.verse{font-family:var(--serif); font-size:1.05rem; margin:.4rem 0 1rem}
+.cite{font-size:.78rem; color:var(--faint)}
+#map{width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:12px; background:var(--panel); margin:.6rem 0}
+#map circle{cursor:pointer} #map circle.on{stroke:var(--ink); stroke-width:2}
+#map polyline{fill:none; stroke:var(--accent); stroke-width:1.5; stroke-dasharray:4 3}
+.bar{display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; margin:.6rem 0}
+.bar input{font:inherit; flex:1 1 16rem; padding:.45rem .7rem; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--ink)}
+button,.btn{font:inherit; font-size:.9rem; padding:.4rem .8rem; border-radius:8px; border:1px solid var(--line); background:none; color:var(--ink); cursor:pointer; text-decoration:none; display:inline-block}
+.places{display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:.6rem}
+.pl{border:1px solid var(--line); border-radius:10px; padding:.6rem .8rem}
+.pl.on{border-color:var(--ink)}
+.pl h3{margin:0; font-size:1.05rem} .pl p{margin:.25rem 0; font-size:.86rem}
+.tag{font-size:.66rem; letter-spacing:.08em; text-transform:uppercase; padding:.05rem .4rem; border-radius:99px; border:1px solid var(--line); color:var(--soft); margin-left:.3rem}
+.tag.disputed{color:var(--partial,#d99a3c); border-color:currentColor}
+.jr{border:1px solid var(--line); border-radius:10px; padding:.6rem .9rem; margin:.5rem 0}
+.jr.on{border-color:var(--ink)}
+.jr h3{margin:0 0 .2rem; font-size:1.05rem}
+.jr ol{margin:.3rem 0; padding-left:1.3rem; font-size:.88rem}
+.jr .miss{color:var(--faint)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow"><a href="/sky.html">&larr; The sky</a> &middot; the land under it</p>
+  <h1>The Land</h1>
+  <div class="verse" id="verse" data-verse="Psalm 24:1">The earth is Yahweh&rsquo;s, with its fullness. (Psalm 24:1)</div>
+  <p>The places of the Bible on the globe. Each one opens in Google Earth, free, in a browser or the app. A place is pinned only where it stood is secure; a disputed place names its candidates, and a place nobody can find is listed with no pin.</p>
+
+  <svg id="map" viewBox="0 0 900 420" role="img" aria-label="Map of the places: each dot a place"></svg>
+  <p class="cite" id="count">Reading the places&hellip;</p>
+
+  <div class="bar">
+    <input id="find" type="search" placeholder="Find a place, or paste a sentence: Nazareth to Bethlehem" aria-label="Find a place">
+    <button id="kml" title="One file with every place, for Google Earth">Download for Google Earth</button>
+  </div>
+  <div id="between"></div>
+
+  <h2>Journeys</h2>
+  <p class="cite">Straight lines over the globe between the stops held here. A road or a sea lane is always longer. A stop not held yet is named and not guessed.</p>
+  <div id="journeys"><p class="cite">Reading the journeys&hellip;</p></div>
+
+  <h2>Places</h2>
+  <div class="places" id="places"></div>
+  <h2>No one can find them</h2>
+  <div class="places" id="blank"></div>
+  <p class="cite" id="note"></p>
+</main>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function getJSON(u){return fetch(u,{headers:{"Accept":"application/json"}}).then(function(r){if(!r.ok) throw new Error(r.status); return r.json();});}
+function earth(p,range){ return "https://earth.google.com/web/@"+p.lat+","+p.lon+",0a,"+(range||6000)+"d,35y,0h,55t,0r"; }
+var PLACES=[], JOURNEYS=[], params=new URLSearchParams(location.search);
+
+// the map: a plain projection of the region the places span (longitude scaled by the mid latitude)
+var W=900,H=420,box=null;
+function project(p){ var x=(p.lon-box.w)*box.k*box.c, y=(box.n-p.lat)*box.k; return [x+box.ox, y+box.oy]; }
+function fitBox(ps){
+  var w=Math.min.apply(null,ps.map(function(p){return p.lon;})), e=Math.max.apply(null,ps.map(function(p){return p.lon;})),
+      s=Math.min.apply(null,ps.map(function(p){return p.lat;})), n=Math.max.apply(null,ps.map(function(p){return p.lat;}));
+  w-=1.5; e+=1.5; s-=1.5; n+=1.5;
+  var c=Math.cos((n+s)/2*Math.PI/180), k=Math.min((W-20)/((e-w)*c),(H-20)/(n-s));
+  box={w:w,n:n,c:c,k:k,ox:(W-(e-w)*c*k)/2,oy:(H-(n-s)*k)/2};
+}
+function drawMap(line){
+  var held=PLACES.filter(function(p){return p.lat!=null;});
+  var dots=held.map(function(p){ var xy=project(p);
+    return '<circle data-n="'+esc(p.name)+'" cx="'+xy[0].toFixed(1)+'" cy="'+xy[1].toFixed(1)+'" r="4.5" fill="'+(p.status==="disputed"?"var(--partial,#d99a3c)":"var(--accent)")+'"><title>'+esc(p.name)+'</title></circle>'; }).join("");
+  var LAB={"Jerusalem":1,"Rome":1,"Babylon":1,"Athens":1,"Ephesus":1,"Damascus":1,"Patmos":1,"Malta (Melita)":1,"Memphis (Noph)":1,"Nineveh":1,"Susa (Shushan)":1};
+  dots+=held.filter(function(p){return LAB[p.name];}).map(function(p){ var xy=project(p);
+    return '<text x="'+(xy[0]+7).toFixed(1)+'" y="'+(xy[1]+4).toFixed(1)+'" font-size="12" fill="var(--soft)">'+esc(p.name.split(" (")[0])+'</text>'; }).join("");
+  var pl=line&&line.length>1?'<polyline points="'+line.map(function(p){return project(p).map(function(v){return v.toFixed(1);}).join(",");}).join(" ")+'"/>':"";
+  $("map").innerHTML='<rect width="'+W+'" height="'+H+'" fill="none"/>'+pl+dots;
+  $("map").querySelectorAll("circle").forEach(function(c){ c.onclick=function(){ pick(c.getAttribute("data-n"),true); }; });
+}
+
+function card(p){
+  return '<div class="pl" data-n="'+esc(p.name)+'"><h3>'+esc(p.name)+(p.status==="disputed"?'<span class="tag disputed">disputed</span>':"")+'</h3>'+
+    (p.modern?'<p>'+esc(p.modern)+'</p>':"")+
+    '<p class="cite">'+p.refs.map(function(r){return '<a href="/bible.html?ref='+encodeURIComponent(r)+'">'+esc(r)+'</a>';}).join(" &middot; ")+'</p>'+
+    (p.candidates?'<p class="cite">Candidates: '+p.candidates.map(esc).join("; ")+'</p>':"")+
+    (p.note?'<p class="cite">'+esc(p.note)+'</p>':"")+
+    (p.lat!=null?'<p><a class="btn" target="_blank" rel="noopener" href="'+earth(p)+'">See it in Google Earth</a></p>':"")+'</div>';
+}
+function renderPlaces(filter){
+  var f=(filter||"").toLowerCase();
+  var keep=function(p){ return !f||p.name.toLowerCase().indexOf(f)>=0||(p.modern||"").toLowerCase().indexOf(f)>=0||p.refs.join(" ").toLowerCase().indexOf(f)>=0; };
+  $("places").innerHTML=PLACES.filter(function(p){return p.lat!=null&&keep(p);}).map(card).join("")||'<p class="cite">No place by that name here.</p>';
+  $("blank").innerHTML=PLACES.filter(function(p){return p.lat==null&&keep(p);}).map(card).join("");
+}
+function pick(name,scroll){
+  document.querySelectorAll(".pl.on,#map circle.on").forEach(function(e){e.classList.remove("on");});
+  document.querySelectorAll('[data-n="'+name.replace(/"/g,'')+'"]').forEach(function(e){e.classList.add("on");});
+  var el=document.querySelector('.pl[data-n="'+name.replace(/"/g,'')+'"]'); if(el&&scroll) el.scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+function renderJourneys(){
+  $("journeys").innerHTML=JOURNEYS.map(function(j){
+    return '<div class="jr" id="j-'+esc(j.id)+'"><h3>'+esc(j.name)+'</h3><p class="cite">'+j.refs.map(esc).join(" &middot; ")+(j.note?' &middot; '+esc(j.note):"")+'</p><ol>'+
+      j.stops.map(function(s){ return s.lat!=null?'<li><a target="_blank" rel="noopener" href="'+s.earth+'">'+esc(s.name)+'</a></li>':'<li class="miss">'+esc(s.name)+' (not held here yet)</li>'; }).join("")+'</ol>'+
+      '<p>About <b>'+Math.round(j.km).toLocaleString()+' km</b> in straight lines'+(j.walk_days?', about <b>'+j.walk_days+' days</b> on foot '+esc(j.walk_means):"")+'.</p>'+
+      '<p><button data-show="'+esc(j.id)+'">Show on the map</button> <button data-tour="'+esc(j.id)+'">Fly it in Google Earth</button></p></div>';
+  }).join("");
+  $("journeys").querySelectorAll("[data-show]").forEach(function(b){ b.onclick=function(){ showJourney(b.getAttribute("data-show")); }; });
+  $("journeys").querySelectorAll("[data-tour]").forEach(function(b){ b.onclick=function(){ var j=byId(b.getAttribute("data-tour")); download(kml(j.name,[],j),"journey-"+j.id+".kml"); }; });
+}
+function byId(id){ return JOURNEYS.filter(function(j){return j.id===id;})[0]; }
+function showJourney(id){
+  var j=byId(id); if(!j) return;
+  document.querySelectorAll(".jr.on").forEach(function(e){e.classList.remove("on");}); $("j-"+id).classList.add("on");
+  drawMap(j.stops.filter(function(s){return s.lat!=null;})); $("map").scrollIntoView({behavior:"smooth"});
+}
+
+// Google Earth file, made here in the page: pins with their verses, and for a journey a tour that flies it
+function x(s){ return esc(s); }
+function pin(p){
+  var d='<p>'+x(p.modern||"")+'</p><p>'+(p.refs||[]).map(x).join(" &middot; ")+'</p>'+(p.candidates?'<p>Disputed. Candidates: '+p.candidates.map(x).join("; ")+'</p>':"");
+  return '<Placemark><name>'+x(p.name)+'</name><styleUrl>#'+(p.status==="disputed"?"d":"l")+'</styleUrl><description><![CDATA['+d+']]></description><Point><coordinates>'+p.lon+','+p.lat+',0</coordinates></Point></Placemark>';
+}
+function kml(title,places,j){
+  var body;
+  if(j){
+    var held=j.stops.filter(function(s){return s.lat!=null;}).map(function(s){ var p=PLACES.filter(function(q){return q.name===s.name;})[0]||s; return p; });
+    body='<Folder><name>Stops</name>'+held.map(pin).join("")+'</Folder>'+
+      '<Placemark><name>'+x(j.name)+'</name><LineString><tessellate>1</tessellate><coordinates>'+held.map(function(p){return p.lon+","+p.lat+",0";}).join(" ")+'</coordinates></LineString><Style><LineStyle><color>ff4aa2c9</color><width>3</width></LineStyle></Style></Placemark>'+
+      '<gx:Tour><name>Fly it: '+x(j.name)+'</name><gx:Playlist>'+held.map(function(p){return '<gx:FlyTo><gx:duration>4</gx:duration><gx:flyToMode>smooth</gx:flyToMode><LookAt><longitude>'+p.lon+'</longitude><latitude>'+p.lat+'</latitude><range>12000</range><tilt>55</tilt></LookAt></gx:FlyTo><gx:Wait><gx:duration>2</gx:duration></gx:Wait>';}).join("")+'</gx:Playlist></gx:Tour>';
+  } else {
+    var held2=places.filter(function(p){return p.lat!=null;});
+    var grp=function(name,test){ return '<Folder><name>'+name+'</name>'+held2.filter(test).map(pin).join("")+'</Folder>'; };
+    body=grp("Old Testament",function(p){return p.period!=="NT";})+grp("New Testament",function(p){return p.period!=="OT";})+
+      '<Folder><name>No one can find them</name><description><![CDATA['+places.filter(function(p){return p.lat==null;}).map(function(p){return x(p.name)+" ("+p.refs.map(x).join(", ")+")";}).join("<br>")+']]></description></Folder>';
+  }
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2"><Document><name>'+x(title)+'</name>'+
+    '<description>From narrowhighway.org/land.html. Pinned only where the place is secure; disputed places name their candidates.</description>'+
+    '<Style id="l"><IconStyle><Icon><href>http://maps.google.com/mapfiles/kml/paddle/ylw-circle.png</href></Icon></IconStyle></Style>'+
+    '<Style id="d"><IconStyle><Icon><href>http://maps.google.com/mapfiles/kml/paddle/orange-blank.png</href></Icon></IconStyle></Style>'+body+'</Document></kml>';
+}
+function download(text,name){
+  var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type:"application/vnd.google-earth.kml+xml"})); a.download=name;
+  document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1000);
+}
+
+// a sentence in the box: the places it names, and the distance from each to the next
+var timer=null;
+function onFind(){
+  var v=$("find").value; renderPlaces(v.length<30?v:""); clearTimeout(timer);
+  if(v.trim().split(/\s+/).length<2){ $("between").innerHTML=""; return; }
+  timer=setTimeout(function(){ getJSON("/places?q="+encodeURIComponent(v)).then(function(r){
+    if(!r.between){ $("between").innerHTML=""; return; }
+    $("between").innerHTML='<div class="jr on">'+r.between.map(function(b){return '<p><b>'+esc(b.from)+'</b> to <b>'+esc(b.to)+'</b>: about '+Math.round(b.km)+' km in a straight line, about '+b.walk_days+' days on foot.</p>';}).join("")+'<p class="cite">'+esc(r.means)+'</p></div>';
+    drawMap(r.places.map(function(p){return PLACES.filter(function(q){return q.name===p.name;})[0];}).filter(function(p){return p&&p.lat!=null;}));
+  }).catch(function(){}); },350);
+}
+
+getJSON("/places").then(function(d){
+  PLACES=d.places; fitBox(PLACES.filter(function(p){return p.lat!=null;}));
+  $("count").textContent=d.by_status.located+" secure, "+d.by_status.disputed+" disputed, "+d.by_status.unlocated+" that no one can find. Green dots are secure, orange are disputed. Tap a dot to find it below.";
+  $("note").textContent=d.note; drawMap(); renderPlaces("");
+  $("kml").onclick=function(){ download(kml("The land under the sky: places of the Bible",PLACES),"bible-places.kml"); };
+  $("find").oninput=onFind;
+  if(params.get("place")) pick(params.get("place"),true);
+  return getJSON("/places?journeys=1");
+}).then(function(j){
+  if(!j) return; JOURNEYS=j.journeys; renderJourneys();
+  if(params.get("journey")) showJourney(params.get("journey"));
+}).catch(function(){ $("count").textContent="The places could not be read just now."; });
+
+getJSON("/passage?ref="+encodeURIComponent("Psalm 24:1")).then(function(p){
+  if((p.verses||[]).length) $("verse").textContent=p.verses.map(function(v){return v.text;}).join(" ")+" (Psalm 24:1, "+(p.translation||"WEB")+")";
+}).catch(function(){});
+})();
+</script>
+<script src="/nh-home.js"></script>
+<script src="/nh-tools.js"></script>
+</body>
+</html>
