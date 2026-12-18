@@ -11,7 +11,8 @@
   Modes: chord on the key, chord in the body's own key, snap a key to the body's notes. Measured: 10 Rust tests (H
   lines against NIST to 0.02 nm, Laplace lock, Mercury 3:2, Neptune-Pluto 3:2, exact nesting, rendered partials);
   clap-validator: 32 pass, 8 skipped, 4 fail; the 4 are state tests nih-plug's own example fails the same way. Workflow "Sky Synth"
-  builds Windows, macOS and Linux bundles.
+  builds Windows, macOS and Linux bundles. A Tuning switch plays a body as measured, moved to the nearest simple
+  ratios (5-limit just intonation), or moved to the nearest piano keys, so the three can be heard side by side.
 
 - Every level, one tone rule (`music.py`, `data/sky_tones.json`, `GET /music?scope=levels|moons`): the atoms (215
   NIST persistent and Balmer lines, 51 groups), Jupiter's four moons (JPL periods) and the nine planets (NASA periods)

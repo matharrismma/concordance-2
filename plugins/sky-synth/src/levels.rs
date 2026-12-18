@@ -356,3 +356,50 @@ pub fn chance(parent: usize) -> f64 {
     let gaps = pcs.windows(2).map(|w| w[1] - w[0]).chain(std::iter::once(1200.0 - pcs[pcs.len() - 1] + pcs[0]));
     gaps.map(|g| g * g / 4.0).sum::<f64>() / 1200.0
 }
+
+/// How the chord's intervals are tuned. `Measured` is the data as it is; the other two move each note
+/// so you can hear what the measurement is being compared with.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Tuning {
+    /// Exactly the measured ratios (octave moves only).
+    Measured,
+    /// Each interval above the root moved to the nearest simple whole-number ratio (5-limit just
+    /// intonation: 1/1, 16/15, 9/8, 6/5, 5/4, 4/3, 45/32, 3/2, 8/5, 5/3, 9/5, 15/8).
+    SimpleRatios,
+    /// Each interval moved to the nearest piano key (12 equal steps per octave).
+    PianoKeys,
+}
+
+/// The 5-limit just-intonation ratios within one octave, as (numerator, denominator).
+pub const JUST: [(u32, u32); 12] =
+    [(1, 1), (16, 15), (9, 8), (6, 5), (5, 4), (4, 3), (45, 32), (3, 2), (8, 5), (5, 3), (9, 5), (15, 8)];
+
+/// `cents` (above the root) moved to the nearest note of `tuning`, keeping its octave.
+pub fn tune(cents: f64, tuning: Tuning) -> f64 {
+    let octave = (cents / 1200.0).floor() * 1200.0;
+    let within = cents - octave;
+    let target = match tuning {
+        Tuning::Measured => return cents,
+        Tuning::PianoKeys => (within / 100.0).round() * 100.0,
+        Tuning::SimpleRatios => JUST
+            .iter()
+            .map(|&(n, d)| 1200.0 * (n as f64 / d as f64).log2())
+            .chain(std::iter::once(1200.0))
+            .min_by(|a, b| (a - within).abs().total_cmp(&(b - within).abs()))
+            .unwrap(),
+    };
+    octave + target
+}
+
+/// The simple ratio nearest an interval, and how many cents the measurement sits from it.
+pub fn nearest_ratio(cents: f64) -> ((u32, u32), f64) {
+    let within = pc(cents);
+    let mut best = ((1, 1), within);
+    for &(n, d) in JUST.iter().chain(std::iter::once(&(2, 1))) {
+        let c = 1200.0 * (n as f64 / d as f64).log2();
+        if (within - c).abs() < best.1.abs() {
+            best = ((n, d), within - c);
+        }
+    }
+    best
+}

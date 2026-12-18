@@ -1,5 +1,5 @@
 //! Render a body to a WAV so it can be heard without a DAW, and print how its levels fit.
-//! cargo run --release --example render -- <body id> [depth] [out.wav]
+//! cargo run --release --example render -- <body id> [depth] [out.wav] [measured|ratios|piano]
 use sky_synth::engine::{Engine, Mode, Settings};
 use sky_synth::levels::{self, levels};
 use std::io::Write;
@@ -16,8 +16,13 @@ fn main() {
     let node = l.index(&a[1]).expect("unknown body id (run with no arguments for the list)");
     let depth: u8 = a.get(2).map(|d| d.parse().unwrap()).unwrap_or(2);
     let out = a.get(3).cloned().unwrap_or(format!("{}.wav", a[1]));
+    let tuning = match a.get(4).map(|s| s.as_str()) {
+        Some("ratios") => levels::Tuning::SimpleRatios,
+        Some("piano") => levels::Tuning::PianoKeys,
+        _ => levels::Tuning::Measured,
+    };
     let sr = 48_000u32;
-    let s = Settings { node, depth, snap_levels: false, mode: Mode::TrueKey, attack_s: 0.4, release_s: 2.0, brightness: 0.15 };
+    let s = Settings { node, depth, snap_levels: false, mode: Mode::TrueKey, attack_s: 0.4, release_s: 2.0, brightness: 0.15, tuning };
     let mut e = Engine::new(sr as f32);
     let mut pcm: Vec<i16> = Vec::new();
     e.note_on(&s, 57, 0, None, 0.9);

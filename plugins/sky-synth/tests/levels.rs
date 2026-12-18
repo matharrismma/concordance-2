@@ -1,5 +1,5 @@
 use sky_synth::engine::{midi_hz, notes_for_key, Engine, Mode, Settings};
-use sky_synth::levels::{self, cents, levels, pc, pc_dist, voicing, Partial, MAX_PARTIALS};
+use sky_synth::levels::{self, Tuning, tune, nearest_ratio, cents, levels, pc, pc_dist, voicing, Partial, MAX_PARTIALS};
 
 fn idx(id: &str) -> usize {
     levels().index(id).unwrap_or_else(|| panic!("{id}"))
@@ -115,7 +115,7 @@ fn snap_levels_puts_children_on_parent_pitch_classes() {
 fn snap_mode_moves_a_key_less_than_half_the_widest_gap() {
     let mut scratch = [Partial::default(); MAX_PARTIALS];
     let mut out = [(0.0, 0.0); MAX_PARTIALS];
-    let s = Settings { node: idx("na"), depth: 1, snap_levels: false, mode: Mode::Snap, attack_s: 0.01, release_s: 0.1, brightness: 0.0 };
+    let s = Settings { node: idx("na"), depth: 1, snap_levels: false, mode: Mode::Snap, attack_s: 0.01, release_s: 0.1, brightness: 0.0, tuning: Tuning::Measured };
     for key in 40..90u8 {
         assert_eq!(notes_for_key(&s, key, &mut scratch, &mut out), 1);
         assert!(cents(out[0].0, midi_hz(key as f64)).abs() <= 600.0);
@@ -136,7 +136,7 @@ fn goertzel(x: &[f32], sr: f32, f: f32) -> f32 {
 #[test]
 fn renders_the_chord_it_says() {
     let sr = 48_000.0;
-    let s = Settings { node: idx("balmer"), depth: 1, snap_levels: false, mode: Mode::Chord, attack_s: 0.005, release_s: 0.2, brightness: 0.0 };
+    let s = Settings { node: idx("balmer"), depth: 1, snap_levels: false, mode: Mode::Chord, attack_s: 0.005, release_s: 0.2, brightness: 0.0, tuning: Tuning::Measured };
     let mut e = Engine::new(sr);
     e.note_on(&s, 57, 0, None, 1.0);
     let mut x = Vec::new();
@@ -187,4 +187,30 @@ fn names_and_ids_are_unique() {
     names.dedup();
     ids.dedup();
     assert_eq!((names.len(), ids.len()), (a, b));
+}
+
+#[test]
+fn tuning_moves_notes_to_ratios_or_keys_and_measured_moves_nothing() {
+    assert_eq!(tune(386.3, Tuning::Measured), 386.3);
+    // 5/4 is 386.31 cents; a measured 380 goes there, the piano key is 400
+    assert!((tune(380.0, Tuning::SimpleRatios) - 386.3137).abs() < 1e-3);
+    assert_eq!(tune(380.0, Tuning::PianoKeys), 400.0);
+    // the octave is kept
+    assert!((tune(1200.0 + 700.0, Tuning::SimpleRatios) - (1200.0 + 701.955)).abs() < 1e-3);
+    assert_eq!(tune(1190.0, Tuning::PianoKeys), 1200.0);
+    // Mercury: spin against orbit is 3:2, a fifth, within a few cents
+    let ((n, d), off) = nearest_ratio(cents(hz("mercury", 1), hz("mercury", 0)));
+    assert_eq!((n, d), (3, 2));
+    assert!(off.abs() < 3.0, "{off}");
+    // every tuned note of every body lands on its grid
+    let mut scratch = [Partial::default(); MAX_PARTIALS];
+    let mut out = [(0.0, 0.0); MAX_PARTIALS];
+    for node in 0..levels().nodes.len() {
+        let s = Settings { node, depth: 2, snap_levels: false, mode: Mode::Chord, attack_s: 0.01, release_s: 0.1, brightness: 0.0, tuning: Tuning::PianoKeys };
+        let n = notes_for_key(&s, 60, &mut scratch, &mut out);
+        for &(f, _) in &out[..n] {
+            let c = cents(f, midi_hz(60.0));
+            assert!(((c / 100.0).round() * 100.0 - c).abs() < 1e-6, "{c}");
+        }
+    }
 }

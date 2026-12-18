@@ -45,6 +45,7 @@ Where a child's other tones do not land on the parent's pitch classes, nothing i
 | Body | Which chord |
 | Depth (levels) | 1 to 4 levels sounding. A chord holds at most 64 notes, filled a whole level at a time, so the finest level is what gets left out |
 | Mode | *Chord on the key*: root on the key you play. *Chord in its own key*: root at the body's true pitch nearest the key you play. *Snap key to its notes*: one note, the key you play moved to the nearest note the body has (a tuning mode) |
+| Tuning | *Measured*: the notes exactly as measured. *Simple ratios*: every note moved to the nearest simple whole-number ratio with the root (1:1, 5:4, 4:3, 3:2 and the rest of 5-limit just intonation), the "pure" intervals that ring without beating. *Piano keys*: every note moved to the nearest piano key. Switch between them to hear how close the measurement sits to each |
 | Snap levels to parent | Child tones moved onto the parent's pitch classes |
 | Attack, Release, Brightness, Gain | The sound |
 
@@ -59,7 +60,7 @@ GitHub Actions also builds it on every change here (workflow "Sky Synth"); the W
 `sky-synth-Windows` artifact on the run.
 
 Hear a body without a DAW: `cargo run --release --example render -- jupiter 2 jupiter.wav`
-(no arguments lists the bodies).
+(no arguments lists the bodies). Add `ratios` or `piano` after the file name to hear the other tunings.
 
 Cost: the heaviest chord (all 51 elements plus detail, 64 notes) renders about 20 times faster than
 real time per voice on a small cloud machine; 12 voices of it is near the limit, ordinary bodies (3 to

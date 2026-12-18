@@ -19,6 +19,16 @@ pub enum PlayMode {
     Snap,
 }
 
+#[derive(Enum, Debug, PartialEq, Eq, Clone, Copy)]
+pub enum TuningChoice {
+    #[name = "Measured"]
+    Measured,
+    #[name = "Simple ratios"]
+    SimpleRatios,
+    #[name = "Piano keys"]
+    PianoKeys,
+}
+
 #[derive(Params)]
 pub struct SkyParams {
     #[id = "body"]
@@ -27,6 +37,8 @@ pub struct SkyParams {
     pub depth: IntParam,
     #[id = "mode"]
     pub mode: EnumParam<PlayMode>,
+    #[id = "tuning"]
+    pub tuning: EnumParam<TuningChoice>,
     #[id = "snaplv"]
     pub snap_levels: BoolParam,
     #[id = "attack"]
@@ -58,6 +70,7 @@ impl Default for SkyParams {
                 })),
             depth: IntParam::new("Depth (levels)", 2, IntRange::Linear { min: 1, max: 4 }),
             mode: EnumParam::new("Mode", PlayMode::Chord),
+            tuning: EnumParam::new("Tuning", TuningChoice::Measured),
             snap_levels: BoolParam::new("Snap levels to parent", false),
             attack: FloatParam::new("Attack", 20.0, FloatRange::Skewed { min: 1.0, max: 4000.0, factor: FloatRange::skew_factor(-2.0) })
                 .with_unit(" ms"),
@@ -103,6 +116,11 @@ impl SkySynth {
             attack_s: p.attack.value() / 1000.0,
             release_s: p.release.value() / 1000.0,
             brightness: p.brightness.value(),
+            tuning: match p.tuning.value() {
+                TuningChoice::Measured => levels::Tuning::Measured,
+                TuningChoice::SimpleRatios => levels::Tuning::SimpleRatios,
+                TuningChoice::PianoKeys => levels::Tuning::PianoKeys,
+            },
         }
     }
 }

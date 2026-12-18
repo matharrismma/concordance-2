@@ -1,7 +1,7 @@
 //! The sound: a small polyphonic additive synth with no host dependency, so tests and the
 //! offline renderer drive exactly what the plugin plays.
 
-use crate::levels::{self, Partial, MAX_PARTIALS};
+use crate::levels::{self, Partial, Tuning, MAX_PARTIALS};
 
 pub const VOICES: usize = 12;
 const TABLE: usize = 2048;
@@ -25,6 +25,7 @@ pub struct Settings {
     pub attack_s: f32,
     pub release_s: f32,
     pub brightness: f32,
+    pub tuning: Tuning,
 }
 
 #[derive(Clone, Copy)]
@@ -82,6 +83,9 @@ pub fn midi_hz(note: f64) -> f64 {
 pub fn notes_for_key(s: &Settings, key: u8, scratch: &mut [Partial; MAX_PARTIALS], out: &mut [(f64, f32); MAX_PARTIALS]) -> usize {
     let l = levels::levels();
     let n = levels::voicing(s.node, s.depth.max(1), s.snap_levels, scratch);
+    for p in scratch.iter_mut().take(n) {
+        p.cents = levels::tune(p.cents, s.tuning);
+    }
     let key_hz = midi_hz(key as f64);
     let absolute = l.nodes[s.node].absolute;
     match s.mode {
