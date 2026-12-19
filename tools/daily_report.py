@@ -7,7 +7,11 @@ The owner, 2026-12-12: "Build the report." It only reads, and it reads what is a
   * /health on each port, the one read-only probe (a probe never writes);
   * each timer's last run and its result, held to the job's own period;
   * the nightly data backup, the decomposer's round, the benchmarks' regression flag;
-  * memory and disk.
+  * memory and disk;
+  * and THE FRUIT, the owner's real question (2026-12-19, "we judge on the fruit"): who came in the last 24 hours
+    (people, agents, bots, from tools/traffic_rollup.py's record), what came through the doors this week from anyone
+    but us, how many checks were sealed in the last 24 hours and how they came out, new messages at the contact box,
+    and what shipped since the last report (each repository's commits on the box since the HEAD the last report saw).
 Then ONE push through ntfy, sent by tools/uptime.py's send_push, called and not copied: "all well" at low priority, or
 "N things need you" at high priority, so it sounds. A known gap that has not changed (the off-site copy not set up yet)
 is listed under "Still open" and does not raise the priority: a report that is never "all well" teaches you to ignore it.
@@ -85,6 +89,23 @@ LOW_MEMORY_MB = 700
 LOW_DISK_GB = 8.0
 SITE = {"narrowhighway.com": ".com", "api.narrowhighway.com": "api", "narrowhighway.org": ".org",
         "narrowhighway.tv": ".tv"}
+
+# The fruit. Each seal store: (what it is, its CAS folder). A seal is <cas>/<2 hex>/<62 hex>.json, content-addressed, so a
+# check re-run with the same content adds nothing: these are NEW seals, not requests.
+SEAL_STORES = (
+    ("the checker", "/home/nh/concordance-3/data/cas"),
+    ("the house", "/home/nh/concordance-2/data/cas"),
+)
+SEALS_READ = 2000                       # past this many new seals in a day the verdicts are tallied from a sample
+# What runs on the box, each a git checkout: what shipped is its commits since the HEAD the last report saw.
+REPOS = (
+    ("engine", "/home/nh/concordance-2"),
+    ("checker", "/home/nh/concordance-3"),
+    (".org", "/home/nh/witness"),
+)
+SHIPPED_SHOWN = 4
+ACTIVITY_TAIL = 40000                   # the engine's activity log grows for good (251k lines, 29 MB on 2026-12-19): read its end
+TRAFFIC_STALE = 2 * DAY                 # nh-traffic rolls up the access logs nightly; older than this, its numbers are not today's
 
 
 # ------------------------------------------------------------------------------------------ the box, read only
@@ -207,6 +228,8 @@ def measure(box: Box, data_dir: str, now: float) -> Dict[str, Any]:
         except (OSError, ValueError, AttributeError, TypeError):
             m["unread"].append("the benchmarks record")
 
+    m["fruit"] = measure_fruit(box, data_dir, now)
+
     try:
         mem = {k.strip(): int(v.split()[0]) for k, v in
                (line.split(":", 1) for line in box.read("/proc/meminfo").splitlines() if ":" in line)}
@@ -227,6 +250,164 @@ def measure(box: Box, data_dir: str, now: float) -> Dict[str, Any]:
     return m
 
 
+def _first_verdict(obj: Any) -> Optional[str]:
+    """The verdict a seal carries (details.verdict, under its gate). The first one found, depth first."""
+    if isinstance(obj, dict):
+        v = obj.get("verdict")
+        if isinstance(v, str):
+            return v
+        children = obj.values()
+    elif isinstance(obj, list):
+        children = obj
+    else:
+        return None
+    for c in children:
+        v = _first_verdict(c)
+        if v:
+            return v
+    return None
+
+
+def measure_fruit(box: Box, data_dir: str, now: float) -> Dict[str, Any]:
+    """What the work bore: visitors, the doors, new seals, messages, what shipped. Advisory, like the traffic record it
+    reads; a part that cannot be read is said, but the fruit never raises the priority on its own (a quiet day is not
+    a fault), except a new message, which is a person waiting."""
+    f: Dict[str, Any] = {"unread": []}
+
+    p = os.path.join(data_dir, "traffic.json")
+    f["traffic"] = None
+    if box.exists(p):
+        try:
+            t = json.loads(box.read(p))
+            by = ((t.get("last_24h") or {}).get("by_class")) or {}
+            fr = t.get("fruit") or {}
+            f["traffic"] = {"at": float(t.get("generated_at") or 0),
+                            "day": {c: sum(by.get(c) or []) for c in ("human", "agent", "bot")},
+                            "week": dict(fr.get("external") or {}),
+                            "window": int(fr.get("window_days") or t.get("window_days") or 7),
+                            "mcp_clients": fr.get("mcp_distinct_clients")}
+        except (OSError, ValueError, AttributeError, TypeError):
+            f["unread"].append("the traffic record")
+    else:
+        f["unread"].append("the traffic record")
+
+    f["seals"] = []
+    for name, cas in SEAL_STORES:
+        if not box.exists(cas):
+            continue
+        # find, not a glob and a stat each: the house's store holds hundreds of thousands of seals.
+        new = [x for x in box.run(["find", cas, "-mindepth", "2", "-maxdepth", "2", "-name", "*.json",
+                                   "-mmin", f"-{DAY // MIN}"]).splitlines() if x.strip()]
+        verdicts: Dict[str, int] = {}
+        for path in sorted(new)[:SEALS_READ]:
+            try:
+                v = _first_verdict(json.loads(box.read(path))) or "no verdict"
+            except (OSError, ValueError):
+                v = "unreadable"
+            verdicts[v] = verdicts.get(v, 0) + 1
+        f["seals"].append({"name": name, "new": len(new), "verdicts": verdicts, "sampled": len(new) > SEALS_READ})
+
+    # What the engine was asked to do, from its own activity log (every caller, our own watchman's checks included).
+    p = os.path.join(data_dir, "activity.jsonl")
+    f["activity"] = None
+    if box.exists(p):
+        acts: Dict[str, int] = {}
+        for line in box.run(["tail", "-n", str(ACTIVITY_TAIL), p]).splitlines():
+            try:
+                ev = json.loads(line)
+                if now - float(ev.get("t") or 0) <= DAY:
+                    a = str(ev.get("action") or "?")
+                    acts[a] = acts.get(a, 0) + 1
+            except (ValueError, AttributeError, TypeError):
+                continue
+        f["activity"] = acts
+
+    p = os.path.join(data_dir, "contact_inbox.jsonl")
+    f["messages"] = {"waiting": 0, "new": 0}
+    if box.exists(p):
+        try:
+            for line in box.read(p).splitlines():
+                if not line.strip():
+                    continue
+                f["messages"]["waiting"] += 1
+                try:
+                    if now - float(json.loads(line).get("at") or 0) <= DAY:
+                        f["messages"]["new"] += 1
+                except (ValueError, AttributeError, TypeError):
+                    pass
+        except OSError:
+            f["unread"].append("the contact box")
+
+    f["heads"] = {}
+    for name, repo in REPOS:
+        head = box.run(["git", "-C", repo, "rev-parse", "HEAD"]).strip()
+        if re.fullmatch(r"[0-9a-f]{40}", head):
+            f["heads"][name] = head
+    return f
+
+
+def shipped(box: Box, previous_heads: Dict[str, str], heads: Dict[str, str]) -> List[str]:
+    """Each repository's commits on the box since the HEAD the last report saw, newest first. First-parent only, so a
+    merged pull request reads as its one merge line. Nothing is said the first morning: there is no "since" yet."""
+    out: List[str] = []
+    for name, repo in REPOS:
+        was, now_ = previous_heads.get(name), heads.get(name)
+        if not was or not now_ or was == now_:
+            continue
+        log = box.run(["git", "-C", repo, "log", "--first-parent", "--format=%s", f"{was}..{now_}"]).splitlines()
+        log = [x.strip() for x in log if x.strip()]
+        if not log:                                 # rolled back, or the old HEAD is gone: say the move, not a list
+            out.append(f"{name}: now {now_[:7]} (was {was[:7]})")
+            continue
+        shown = "; ".join(x[:70] for x in log[:SHIPPED_SHOWN])
+        more = f" (+{len(log) - SHIPPED_SHOWN} more)" if len(log) > SHIPPED_SHOWN else ""
+        out.append(f"{name} {now_[:7]}: {shown}{more}")
+    return out
+
+
+def say_fruit(f: Dict[str, Any], now: float, previous_heads: Dict[str, str], box: Optional[Box],
+              needs: List[str], still: List[str]) -> List[str]:
+    """The fruit, in a few lines. Only a new message and a record that stopped being written go to "Needs you"."""
+    lines: List[str] = []
+    needs.extend(f"could not read {what}" for what in f.get("unread", []) if what != "the traffic record")
+    t = f.get("traffic")
+    if t is None:
+        still.append("visitors: no traffic record on the box (nh-traffic writes it)")
+    else:
+        age = now - t["at"]
+        if age > TRAFFIC_STALE:
+            needs.append(f"the visitor count is {ago(age)} old: nh-traffic is not running")
+        else:
+            d, w = t["day"], t["week"]
+            lines.append(f"Came, last 24 h: {d.get('human', 0):,} people · {d.get('agent', 0):,} AI agents · "
+                         f"{d.get('bot', 0):,} bots (requests)")
+            doors = " · ".join(f"{k} {w[k]:,}" for k in ("audit", "verify", "mcp", "search") if k in w)
+            mcp = f"; {t['mcp_clients']:,} different MCP clients" if t.get("mcp_clients") else ""
+            if doors:
+                lines.append(f"Doors, last {t['window']} days, outside use only: {doors}{mcp}")
+    for s in f.get("seals", []):
+        if not s["new"]:
+            lines.append(f"Sealed, last 24 h, {s['name']}: none new")
+            continue
+        v = sorted(s["verdicts"].items(), key=lambda kv: -kv[1])
+        how = ", ".join(f"{n} {k}" for k, n in v[:5]) + (" (of a sample)" if s["sampled"] else "")
+        lines.append(f"Sealed, last 24 h, {s['name']}: {s['new']:,} new ({how})")
+    acts = f.get("activity")
+    if acts:
+        top = sorted(acts.items(), key=lambda kv: -kv[1])[:6]
+        lines.append(f"Asked of the engine, last 24 h (our own checks included): {sum(acts.values()):,} "
+                     f"({', '.join(f'{k} {n:,}' for k, n in top)})")
+    msg = f.get("messages") or {}
+    if msg.get("new"):
+        needs.append(f"{msg['new']} new message{'s' if msg['new'] > 1 else ''} at the contact box")
+    if msg.get("waiting"):
+        lines.append(f"Contact box: {msg['waiting']} message{'s' if msg['waiting'] != 1 else ''} kept")
+    if box is not None:
+        went = shipped(box, previous_heads, f.get("heads") or {})
+        lines.append("Shipped since the last report: " + ("; ".join(went) if went else "nothing new on the box"))
+    return lines
+
+
 # ------------------------------------------------------------------------------------------ saying it
 
 def ago(seconds: float) -> str:
@@ -244,9 +425,10 @@ class Report(NamedTuple):
     body: str
     needs: List[str]
     restarts: Dict[str, int]
+    heads: Dict[str, str] = {}
 
 
-def compose(m: Dict[str, Any], previous: Optional[Dict[str, Any]] = None) -> Report:
+def compose(m: Dict[str, Any], previous: Optional[Dict[str, Any]] = None, box: Optional[Box] = None) -> Report:
     now = m["now"]
     needs: List[str] = [f"could not read {what}" for what in m["unread"]]
     still: List[str] = []
@@ -357,19 +539,24 @@ def compose(m: Dict[str, Any], previous: Optional[Dict[str, Any]] = None) -> Rep
     if srv:
         lines.append("Server: " + " · ".join(srv))
 
+    fruit = say_fruit(m["fruit"], now, (previous or {}).get("heads") or {}, box, needs, still) if m.get("fruit") else []
+
     n = len(needs)
     title = "Narrow Highway: all well" if not n else f"Narrow Highway: {n} thing{'s' if n > 1 else ''} need{'s' if n == 1 else ''} you"
     parts = []
     if needs:
         shown = needs[:NEEDS_SHOWN] + ([f"and {n - NEEDS_SHOWN} more"] if n > NEEDS_SHOWN else [])
         parts.append("Needs you:\n" + "\n".join(f"- {x}" for x in shown))
+    if fruit:
+        parts.append("\n".join(fruit))
     parts.append("\n".join(lines))
     if still:
         parts.append("Still open:\n" + "\n".join(f"- {x}" for x in still))
     body = "\n\n".join(p for p in parts if p)
     if len(body.encode("utf-8")) > BODY_LIMIT:
         body = body.encode("utf-8")[:BODY_LIMIT - 20].decode("utf-8", "ignore").rstrip() + "\n… (cut to fit)"
-    return Report(title, "high" if n else "low", body, needs, restarts)
+    heads = dict((m.get("fruit") or {}).get("heads") or {})
+    return Report(title, "high" if n else "low", body, needs, restarts, heads)
 
 
 # ------------------------------------------------------------------------------------------ sending
@@ -387,7 +574,7 @@ def record(path: str, rep: Report, now: float, sent: bool) -> None:
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
         json.dump({"at": int(now), "sent": sent, "title": rep.title, "priority": rep.priority, "needs": rep.needs,
-                   "restarts": rep.restarts}, fh, ensure_ascii=False, indent=1)
+                   "restarts": rep.restarts, "heads": rep.heads}, fh, ensure_ascii=False, indent=1)
     os.replace(tmp, path)
 
 
@@ -408,7 +595,7 @@ def main(argv: Optional[Sequence[str]] = None, *, environ: Optional[Dict[str, st
             previous = json.loads(box.read(state))
         except (OSError, ValueError):
             previous = None
-    rep = compose(measure(box, args.data, t), previous)
+    rep = compose(measure(box, args.data, t), previous, box)
     print(rep.title)
     print(rep.body)
     if args.dry_run:
