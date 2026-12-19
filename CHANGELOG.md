@@ -2,6 +2,11 @@
 
 ## 2026-12-19
 
+- Keep is each person's own database (the owner, 2026-12-19): opening Your keeping with your verses joins this browser's
+  kept list with the one in your signed profile, and from then on both keep it. The profile holds it LOCKED
+  (`kept_locked`, AES-GCM; the key is SHA-256 of your own Ed25519 signature over one fixed sentence, so only your
+  verses make it): a reader who knows your fingerprint sees a locked box, never the passages or quotes. "Let go" while
+  open lets go in both. Measured in three fresh browsers on one key: kept on one, read on the next, let go there, gone on the third.
 - Other work (the owner: "Yes, one Other work door"): `site/other.html` lists the pages that do other good work than
   the one question (practice, everyday tools, agent builders, the engine explaining itself, the workshop). They leave the
   bar's rooms and the doors' views (`shell.js` ROOMS, `doors.py` DOOR_VIEWS); every address still opens. Linked from the

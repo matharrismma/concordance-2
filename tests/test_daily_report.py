@@ -92,10 +92,13 @@ class Fake:
             if args[0] == "log":
                 return "".join(s + "\n" for s in self.logs.get((repo, args[-1]), []))
             raise AssertionError(cmd)
-        if cmd[0] == "find":                               # find <cas> -mindepth 2 -maxdepth 2 -name *.json -mmin -N
+        if cmd[0] == "find":                               # find <dir> ... [-path P] -name *.json -mmin -N
             root, minutes = cmd[1], int(cmd[-1].lstrip("-"))
-            return "".join(p + "\n" for p in self.glob(os.path.join(root, "??", "*.json"))
-                           if NOW - self.mtimes.get(p, NOW) < minutes * 60)
+            depth = "??/*.json" if "-mindepth" in cmd else "*.json"
+            pat = cmd[cmd.index("-path") + 1] if "-path" in cmd else None
+            return "".join(p + "\n" for p in self.glob(os.path.join(root, depth))
+                           if NOW - self.mtimes.get(p, NOW) < minutes * 60
+                           and (pat is None or fnmatch(p, pat)) and p.count("/") == os.path.join(root, depth).count("/"))
         if cmd[0] == "tail":
             return self.files.get(cmd[-1], "")
         assert cmd[:3] == ["systemctl", "show", "--timestamp=unix"], cmd
@@ -453,6 +456,23 @@ def test_new_seals_are_counted_by_verdict_and_old_ones_are_not(fake):
     rep = report(fake)
     assert "Sealed, last 24 h, the checker: 3 new (2 HOLDS, 1 BROKEN)" in rep.body
     assert "the house" not in rep.body                       # a store that is not on the box is not spoken of
+
+
+def test_only_the_hash_folders_are_seals_and_the_memo_is_its_own_count(fake):
+    cas = dr.SEAL_STORES[0][1]
+    fake.present.update({cas, os.path.join(cas, "bucket")})
+    _seal(fake, cas, "1" * 64, "HOLDS", dr.HOUR)
+    for i, (folder, body) in enumerate((("specs", {"FIN_VERIFY": {}}), ("attest", {"x": 1}))):
+        path = os.path.join(cas, folder, f"{i}.json")         # inputs: not seals, whatever their folder's length
+        fake.files[path], fake.mtimes[path] = json.dumps(body), NOW - 60
+    path = os.path.join(cas, "traces", "1" * 64, "t.json")    # provenance, a folder deeper
+    fake.files[path], fake.mtimes[path] = json.dumps({"seal": "1" * 64}), NOW - 60
+    for i, st in enumerate(("CONFIRMED", "CONFIRMED", "MISMATCH")):
+        path = os.path.join(cas, "bucket", f"k{i}.json")
+        fake.files[path], fake.mtimes[path] = json.dumps({"status": st}), NOW - 60
+    rep = report(fake)
+    assert "Sealed, last 24 h, the checker: 1 new (1 HOLDS); worked fresh: 3 (2 CONFIRMED, 1 MISMATCH)" in rep.body
+    assert "no verdict" not in rep.body
 
 
 def test_what_the_engine_was_asked_comes_from_its_activity_log(fake):

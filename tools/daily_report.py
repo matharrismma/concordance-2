@@ -268,6 +268,22 @@ def _first_verdict(obj: Any) -> Optional[str]:
     return None
 
 
+def _hash_folder(cas: str) -> str:
+    """find -path pattern for a seal: <cas>/<two hex>/<rest>.json."""
+    return os.path.join(cas, "[0-9a-f][0-9a-f]", "*")
+
+
+def _tally(box: Box, paths: List[str], read: Callable[[Any], Optional[str]], none: str) -> Dict[str, Any]:
+    out: Dict[str, int] = {}
+    for path in sorted(paths)[:SEALS_READ]:
+        try:
+            v = read(json.loads(box.read(path))) or none
+        except (OSError, ValueError):
+            v = "unreadable"
+        out[str(v)] = out.get(str(v), 0) + 1
+    return {"verdicts": out}
+
+
 def measure_fruit(box: Box, data_dir: str, now: float) -> Dict[str, Any]:
     """What the work bore: visitors, the doors, new seals, messages, what shipped. Advisory, like the traffic record it
     reads; a part that cannot be read is said, but the fruit never raises the priority on its own (a quiet day is not
@@ -295,17 +311,21 @@ def measure_fruit(box: Box, data_dir: str, now: float) -> Dict[str, Any]:
     for name, cas in SEAL_STORES:
         if not box.exists(cas):
             continue
-        # find, not a glob and a stat each: the house's store holds hundreds of thousands of seals.
-        new = [x for x in box.run(["find", cas, "-mindepth", "2", "-maxdepth", "2", "-name", "*.json",
-                                   "-mmin", f"-{DAY // MIN}"]).splitlines() if x.strip()]
-        verdicts: Dict[str, int] = {}
-        for path in sorted(new)[:SEALS_READ]:
-            try:
-                v = _first_verdict(json.loads(box.read(path))) or "no verdict"
-            except (OSError, ValueError):
-                v = "unreadable"
-            verdicts[v] = verdicts.get(v, 0) + 1
-        f["seals"].append({"name": name, "new": len(new), "verdicts": verdicts, "sampled": len(new) > SEALS_READ})
+        # find, not a glob and a stat each: the house's store holds hundreds of thousands of seals. Only the hash
+        # folders hold seals; the store's other folders (specs/ and attest/ the checks' inputs, traces/ provenance,
+        # bucket/ the memo) are not seals, and counting them read 270 inputs and memo entries as "no verdict".
+        new = [x for x in box.run(["find", cas, "-mindepth", "2", "-maxdepth", "2", "-path", _hash_folder(cas),
+                                   "-name", "*.json", "-mmin", f"-{DAY // MIN}"]).splitlines() if x.strip()]
+        f["seals"].append({"name": name, "new": len(new), "sampled": len(new) > SEALS_READ,
+                           **_tally(box, new, _first_verdict, "no verdict")})
+        # The memo (bucket/): one entry per check the engine worked fresh, its outcome under "status".
+        bucket = os.path.join(cas, "bucket")
+        if box.exists(bucket):
+            worked = [x for x in box.run(["find", bucket, "-maxdepth", "1", "-name", "*.json",
+                                          "-mmin", f"-{DAY // MIN}"]).splitlines() if x.strip()]
+            f["seals"][-1]["worked"] = {"new": len(worked), "sampled": len(worked) > SEALS_READ,
+                                        **_tally(box, worked, lambda d: d.get("status") if isinstance(d, dict)
+                                                 else None, "no status")}
 
     # What the engine was asked to do, from its own activity log (every caller, our own watchman's checks included).
     p = os.path.join(data_dir, "activity.jsonl")
@@ -385,13 +405,17 @@ def say_fruit(f: Dict[str, Any], now: float, previous_heads: Dict[str, str], box
             mcp = f"; {t['mcp_clients']:,} different MCP clients" if t.get("mcp_clients") else ""
             if doors:
                 lines.append(f"Doors, last {t['window']} days, outside use only: {doors}{mcp}")
+    def counted(d: Dict[str, Any]) -> str:
+        v = sorted(d["verdicts"].items(), key=lambda kv: -kv[1])
+        return ", ".join(f"{n} {k}" for k, n in v[:5]) + (" (of a sample)" if d["sampled"] else "")
+
     for s in f.get("seals", []):
-        if not s["new"]:
-            lines.append(f"Sealed, last 24 h, {s['name']}: none new")
-            continue
-        v = sorted(s["verdicts"].items(), key=lambda kv: -kv[1])
-        how = ", ".join(f"{n} {k}" for k, n in v[:5]) + (" (of a sample)" if s["sampled"] else "")
-        lines.append(f"Sealed, last 24 h, {s['name']}: {s['new']:,} new ({how})")
+        line = (f"Sealed, last 24 h, {s['name']}: {s['new']:,} new ({counted(s)})" if s["new"]
+                else f"Sealed, last 24 h, {s['name']}: none new")
+        w = s.get("worked")
+        if w and w["new"]:
+            line += f"; worked fresh: {w['new']:,} ({counted(w)})"
+        lines.append(line)
     acts = f.get("activity")
     if acts:
         top = sorted(acts.items(), key=lambda kv: -kv[1])[:6]

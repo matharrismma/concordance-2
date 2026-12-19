@@ -67,8 +67,11 @@
   <!-- KEPT IN THIS BROWSER -->
   <div class="card" id="kept">
     <h2>What you kept</h2>
-    <div class="hint">Kept in this browser only, from "Keep this passage" on the Word and "Keep this check" on a checked quote. Nothing here is sent anywhere.</div>
+    <div class="hint">From "Keep this passage" on the Word and "Keep this check" on a checked quote. Until you open your
+      keeping, this list lives in this browser only. Open it with your verses and it is kept with you too: locked with a key
+      only your verses make, so the server holds it but cannot read it, and it follows you to any device you open it from.</div>
     <div id="keptList"></div>
+    <div class="status" id="keptStatus"></div>
   </div>
 
   <!-- LOGIN -->
@@ -156,6 +159,60 @@ async function loadProfile(){
   const p = (r.body && r.body.profile) || {};
   $("name").value = p.display_name || "";
   $("wants").value = Array.isArray(p.wants) ? p.wants.join("\n") : "";
+  return p;
+}
+
+/* KEEP: each person's own database. What you kept travels inside your signed keeping, LOCKED: the lock's key is
+   derived from your own signing key (an Ed25519 signature is deterministic, so signing one fixed sentence gives the
+   same 32 bytes every time, and only your verses can make them). The server stores the locked box and cannot read it;
+   a reader who knows your fingerprint sees only that box. */
+let KEEPKEY = null;
+const KEEP_SENTENCE = "narrowhighway/keep/v1: the key to my own keeping";
+function b64uBytes(s){ s = String(s).replace(/-/g,"+").replace(/_/g,"/"); while(s.length % 4) s += "="; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
+async function keepKey(){
+  if(KEEPKEY) return KEEPKEY;
+  const a = await crypto.subtle.sign("Ed25519", PRIV, enc.encode(KEEP_SENTENCE));
+  const b = await crypto.subtle.sign("Ed25519", PRIV, enc.encode(KEEP_SENTENCE));
+  if(b64u(a) !== b64u(b)) throw new Error("this browser signs differently each time, so it can't open your locked list");
+  KEEPKEY = await crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", a), "AES-GCM", false, ["encrypt","decrypt"]);
+  return KEEPKEY;
+}
+async function lockKept(list){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({name:"AES-GCM", iv}, await keepKey(), enc.encode(JSON.stringify(list)));
+  return {v:1, iv:b64u(iv), ct:b64u(ct)};
+}
+async function unlockKept(box){
+  if(!box || box.v !== 1 || !box.iv || !box.ct) return [];
+  const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64uBytes(box.iv)}, await keepKey(), b64uBytes(box.ct));
+  const list = JSON.parse(new TextDecoder().decode(pt));
+  return Array.isArray(list) ? list : [];
+}
+function localKept(){ try { const l = JSON.parse(localStorage.getItem("nh-kept") || "[]"); return Array.isArray(l) ? l : []; } catch(e) { return []; } }
+function setLocalKept(list){ try { localStorage.setItem("nh-kept", JSON.stringify(list)); } catch(e) {} }
+async function putKept(list){
+  const st = $("keptStatus"); st.className = "status"; st.textContent = "Keeping it with you…";
+  try{
+    const patch = {kept_locked: await lockKept(list)};
+    const nonce = newNonce(), ts = Math.floor(Date.now()/1000);
+    const sg = await api("POST", "/profile/signable", {public_key:PUB, patch, nonce, op:"put", ts});
+    if(sg.status!==200 || !sg.body.signable) throw new Error(sg.body.error||"could not prepare the write");
+    const signature = await signStr(sg.body.signable);
+    const r = await api("POST", "/profile/save", {public_key:PUB, patch, nonce, op:"put", ts, signature});
+    if(r.status===200 && r.body.ok){ st.className="status ok"; st.textContent = list.length ? "Kept with you, locked by your key." : "Your kept list is empty."; }
+    else throw new Error(r.body.error === "patch too large" ? "too much to keep in one place; let go of a long quote or two" : (r.body.error || "refused"));
+  }catch(e){ st.className="status err"; st.textContent = "Kept in this browser only: " + ((e&&e.message)||String(e)); }
+}
+/* Bring the two lists together: everything in this browser, then what your keeping holds that this browser lacks.
+   The joined list is what both keep from then on. */
+async function syncKept(box){
+  let remote = [];
+  try { remote = await unlockKept(box); }
+  catch(e){ const st=$("keptStatus"); st.className="status err"; st.textContent = "Your kept list could not be opened here: " + ((e&&e.message)||String(e)); return; }
+  const local = localKept(), seen = new Set(local.map(k => k.ref));
+  const joined = local.concat(remote.filter(k => k && k.ref && !seen.has(k.ref)));
+  setLocalKept(joined); showKept();
+  if(JSON.stringify(joined) !== JSON.stringify(remote)) await putKept(joined);
 }
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
 async function loadServed(){
@@ -255,9 +312,9 @@ async function open_(){
     const k = await deriveKey($("verses").value);
     PRIV = k.priv; PUB = k.pub; FP = await fingerprint(PUB);
     $("fp").textContent = FP;
-    await loadProfile();
+    const prof = await loadProfile();
     $("login").classList.add("hidden"); $("profile").classList.remove("hidden");
-    loadServed(); loadPath(); loadCommunity();
+    loadServed(); loadPath(); loadCommunity(); syncKept(prof.kept_locked);
 
     $("verses").value = "";   // clear the phrase from the page once the key is in memory
   }catch(e){
@@ -296,7 +353,7 @@ async function forget(){
     else { st.className="status err"; st.textContent=r.body.error||"refused"; }
   }catch(e){ st.className="status err"; st.textContent=(e&&e.message)||String(e); }
 }
-function signout(){ PRIV=null; PUB=null; FP=null; $("profile").classList.add("hidden"); $("login").classList.remove("hidden"); $("saveStatus").textContent=""; }
+function signout(){ PRIV=null; PUB=null; FP=null; KEEPKEY=null; $("keptStatus").textContent=""; $("profile").classList.add("hidden"); $("login").classList.remove("hidden"); $("saveStatus").textContent=""; }
 
 function showKept(){
   let list = [];
@@ -319,6 +376,7 @@ function showKept(){
       const rest = list.filter(function(o){ return o.ref !== k.ref; });
       try { localStorage.setItem("nh-kept", JSON.stringify(rest)); } catch(e) {}
       showKept();
+      if(PRIV) putKept(rest);       // open: let go of it in your keeping too
     });
     row.appendChild(a); row.appendChild(when); row.appendChild(x); box.appendChild(row);
   });
