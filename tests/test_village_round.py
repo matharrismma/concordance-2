@@ -123,7 +123,7 @@ assert REG[SHEPHERD].get("paths") == [CREEDS], "the fixture below reads the Shep
 
 
 def _path_search(seen=None):
-    """A search that returns a creed only when the walked cards ride it — as the keeping's own does."""
+    """A search that returns a creed only when the walked cards ride it — as the library's own does."""
     def search(q, shelves=None, limit=6, also=None):
         if seen is not None:
             seen.append(also)
@@ -475,7 +475,7 @@ def test_the_village_is_walked_last_so_nothing_is_behind_it_to_lose():
     ONE STEP STANDS BEHIND IT SINCE 2026-12-12, and the reason above is why that one may: `decompose` loads no
     keeping and runs no search (tests/test_decomposer.py), and it judges from the report this step writes. Lost
     with the village, it loses only a round that would have read a stale walk. The village stays the last step
-    that loads the keeping, and nothing else may follow it."""
+    that loads the library, and nothing else may follow it."""
     hc = _hive()
     keys = [s["key"] for s in hc.STEPS]
     assert keys[-2:] == ["village", "decompose"], f"only the decomposer may follow the village: {keys}"

@@ -1,4 +1,4 @@
-"""The sky (site/sky.html) — lights are public cards, lines are links the keeping holds, books come
+"""The sky (site/sky.html) — lights are public cards, lines are links the library holds, books come
 from the card's own reference or are marked as taken from its links. Hermetic fixture corpus."""
 from concordance import corpus, sky
 

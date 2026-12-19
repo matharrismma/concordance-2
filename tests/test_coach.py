@@ -223,11 +223,11 @@ def test_guidance_states_the_boundary():
 
 def test_journey_is_for_any_age_starts_youngest_and_climbs_into_the_keeping():
     """One lifelong arc: it opens 'for any age', begins at the very first letter, and ends by
-    opening the keeping (the Word, the floor) — it never graduates the learner out."""
+    opening the library (the Word, the floor) — it never graduates the learner out."""
     j = coach.journey([])
     assert j["for_any_age"] is True and "any age" in j["opening"].lower()
     kinds = [s["kind"] for s in j["stages"]]
-    assert kinds[0] == "subject" and "keeping" in kinds          # starts in a subject, opens the keeping
+    assert kinds[0] == "subject" and "keeping" in kinds          # starts in a subject, opens the library
     refs = [s.get("ref") for s in j["stages"] if s["kind"] == "keeping"]
     assert "/bible.html" in refs and "/explore.html" in refs       # the Word, then the whole floor
     # nothing done -> the very first step is the youngest one

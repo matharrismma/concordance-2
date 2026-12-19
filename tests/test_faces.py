@@ -1,7 +1,7 @@
 """The expert faces — a face is a deterministic COMPOSER over existing specialists, never a generator.
 
 Pins the Phase 3 contract (docs/EXPERT_FACES.md): route to the right servant; crisis outranks the
-servant; the served path gathers from the keeping + turns the eye upward; verifiers run only on a
+servant; the served path gathers from the library + turns the eye upward; verifiers run only on a
 checkable claim in the face's domain (honest GAP otherwise); it never crashes and never authors.
 Runs with pytest OR directly; all dependencies injected, so no corpus/model is touched.
 """
@@ -55,7 +55,7 @@ def test_served_path_gathers_and_turns_the_eye_upward():
                         search_fn=lambda q, shelves=None, limit=6: cards,
                         discern_fn=lambda t: {"kind": "guidance", "claim": None})
     assert out["kind"] == "served" and out["name"] == "the Bookkeeper"   # task determines title (2026-10-08)
-    assert [g["id"] for g in out["gathered"]] == ["card_a", "card_b"]   # the keeping's substance
+    assert [g["id"] for g in out["gathered"]] == ["card_a", "card_b"]   # the library's substance
     assert "never" in out["manner"].lower()                            # steward never executes
     assert "upward" in out["means"]                                    # points beyond itself
     assert out["verify"] is None                                       # no checkable claim → honest GAP
@@ -121,7 +121,7 @@ def test_coach_is_a_separate_servant_without_worldview_calibration():
 
 
 def test_bard_retells_the_found_parable_and_never_invents():
-    """The Bard tells the truth back as the fitting parable from the keeping; the manner itself
+    """The Bard tells the truth back as the fitting parable from the library; the manner itself
     forbids invention (the no-generate covenant). A parable is not a checkable claim -> honest GAP."""
     out = faces.compose("face_bard", "put it in a parable — tell me the story as a fable",
                         crisis_fn=lambda t: False,
@@ -137,7 +137,7 @@ def test_bard_retells_the_found_parable_and_never_invents():
 
 
 def test_scholar_presents_the_word_at_depth_cited_never_invented():
-    """The Scholar presents the Word at academic depth from the keeping — each thing cited, never
+    """The Scholar presents the Word at academic depth from the library — each thing cited, never
     invented — and shows the calibration (it handles the Word). No checkable claim here -> honest GAP."""
     out = faces.compose("face_scholar", "show me the original Greek word and the commentary",
                         crisis_fn=lambda t: False,
@@ -152,7 +152,7 @@ def test_scholar_presents_the_word_at_depth_cited_never_invented():
 
 
 def test_nutrition_informs_but_is_not_your_doctor():
-    """The Nutritionist informs on food and diet from the keeping, discernment off, and keeps the
+    """The Nutritionist informs on food and diet from the library, discernment off, and keeps the
     Steward-shaped boundary: it is not a doctor and points a medical question to a professional."""
     out = faces.compose("face_nutrition", "how much protein should be in a balanced diet",
                         crisis_fn=lambda t: False,

@@ -22,13 +22,13 @@ INTENTS: List[Dict[str, Any]] = [
      "engages": ["audit.extract", "derivation.verify_derivation", "verifiers.run_for_domain", "ask.is_crisis", "receipts.attach"],
      "engages_note": "receipts.attach only when seal=True; the crisis net runs first on every text",
      "must_not": ["corpus.default_corpus", "corpus.Corpus.search", "faces.compose", "coach.check_answer"],
-     "must_not_note": "a cold check never builds the keeping (a shelf lookup says it is not loaded); a verifier never "
+     "must_not_note": "a cold check never builds the library (a shelf lookup says it is not loaded); a verifier never "
                       "ranks; a check is not a face and not a lesson",
      "stages": ["antenna", "preselector", "mixer + local oscillator", "IF filter", "limiter", "discriminator", "AGC", "audio stage", "squelch"]},
-    {"intent": "FIND", "purpose": "find it in the keeping: a word, a card, a found fact",
+    {"intent": "FIND", "purpose": "find it in the library: a word, a card, a found fact",
      "entry": "dictionary.define",
      "engages": ["dictionary.define", "lookup.lookup", "corpus.Corpus.search", "corpus.Corpus.full"],
-     "engages_note": "the keeping is FIND's own instrument",
+     "engages_note": "the library is FIND's own instrument",
      "must_not": ["derivation.verify_derivation", "receipts.attach", "ledger.seal_to_ledger", "coach.check_answer"],
      "must_not_note": "a find never judges, never seals, never grades",
      "stages": ["antenna", "mixer + local oscillator", "audio stage", "power supply (cathode)"]},
@@ -47,7 +47,7 @@ INTENTS: List[Dict[str, Any]] = [
      "engages": ["receipts.attach", "cas.store", "ledger.seal_to_ledger"],
      "engages_note": "the index step is deferrable (index=False on a cold mint)",
      "must_not": ["corpus.default_corpus", "derivation.verify_derivation", "coach.check_answer"],
-     "must_not_note": "a cold mint never builds the keeping; a keep seals what was verified, it does not verify again",
+     "must_not_note": "a cold mint never builds the library; a keep seals what was verified, it does not verify again",
      "stages": ["audio stage", "duplexer"]},
     {"intent": "WORD", "purpose": "Scripture at depth: the passage, the cross-references, the original words",
      "entry": "verifiers.scripture.read_passage",
@@ -68,7 +68,7 @@ INTENTS: List[Dict[str, Any]] = [
      "engages": ["systems.report", "receiver.status"],
      "engages_note": "pure over files and the import graph",
      "must_not": ["corpus.default_corpus", "derivation.verify_derivation", "receipts.attach"],
-     "must_not_note": "the report never loads the keeping, never verifies, never seals",
+     "must_not_note": "the report never loads the library, never verifies, never seals",
      "stages": ["speaker"]},
 ]
 

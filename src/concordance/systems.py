@@ -61,7 +61,7 @@ SUBSYSTEMS: List[Dict[str, Any]] = [
      # supported now: a relevance guard on the pulled lead prevents a shared-word mis-selection from
      # leading confidently (it falls to an honest gap instead). Still degraded until selection improves.
      "issues": [{"what": "pull can mis-select a tangential source", "supported": True}]},
-    {"name": "The Keeping / Corpus", "slug": "keeping", "degraded": True,
+    {"name": "The Library / Corpus", "slug": "keeping", "degraded": True,
      "modules": ["corpus", "corpus_db", "graph", "decks", "wayfind", "growth"],
      # 2026-09-02: corpus.SUBSTANCE_WEIGHT landed (32ed21a) — within whatever tier the subject
      # partition already admits a card to, a real answer (body >= ops.STUB_BODY_CHARS) now

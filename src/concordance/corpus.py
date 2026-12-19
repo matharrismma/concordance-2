@@ -1,4 +1,4 @@
-"""Corpus ranker — IDF inverted-index retrieval over the keeping (floor primitive #7).
+"""Corpus ranker — IDF inverted-index retrieval over the library (floor primitive #7).
 
 The same distinctiveness-floored IDF ranker as 1.0 (api/cards.py): a card surfaces only
 if it matches a genuinely DISTINCTIVE query token, so common words don't drag in
@@ -113,7 +113,7 @@ SUBJECT_TIER = 1000.0
 THEORY_WEIGHT = 4.0
 
 # THE RANKER WAS BLIND TO SUBSTANCE VS HEADWORD (docs/SOP/subsystems/keeping.md's own "Refine" —
-# the highest-leverage open item, 2026-09-02). ~67% of the keeping are stubs (a pronunciation
+# the highest-leverage open item, 2026-09-02). ~67% of the library are stubs (a pronunciation
 # guide, a bare title+link — ops.STUB_BODY_CHARS defines the line), and the subject partition
 # above is lexical presence only: it can tell "about this" from "not about this," never a thin
 # gloss from a real excerpt that answers the question. A weight, not a tier, like THEORY_WEIGHT —
@@ -372,7 +372,7 @@ def shelve(card: dict) -> dict:
     what it already carries (shelf, box, title, bands). IDEMPOTENT: a card that already carries a
     call/facets is left untouched, so a pre-classified keeping pays nothing on reload. This is the
     one gate every card crosses at load (load_cards._keep) and at runtime mint (Corpus.add_card),
-    so a card is shelved the moment it enters the keeping — no separate pass, no seeder to forget.
+    so a card is shelved the moment it enters the library — no separate pass, no seeder to forget.
     (tools/classify_keeping is the BULK tool that re-derives and PERSISTS these into the JSONL when
     the rules change; shelve only fills what is missing.)"""
     if not card.get("call"):
@@ -480,7 +480,7 @@ class Corpus:
         # COMPARISON rung; one answer runs several searches on the SAME text at different limits (main +
         # scripture weave + also-in-keeping). Cache the top-K scored list per (query, shelves, witness) and
         # slice it for each limit — the merge/supplement only APPEND below, so a top-K slice equals a direct
-        # limit search. Cleared on any add_card (the keeping changed). Fresh copies out, so it is read-only.
+        # limit search. Cleared on any add_card (the library changed). Fresh copies out, so it is read-only.
         self._search_cache: Dict[Any, tuple] = {}
         self._search_lock = threading.Lock()
         # THE ADD LOCK (2026-11-15): every live add (add_cards) holds it, so writers are serialized; the
@@ -704,7 +704,7 @@ class Corpus:
 
     def cids_for_call(self, prefix: str) -> List[str]:
         """Card ids at or under a call prefix, in stable order — gathered from the grouped index
-        (bounded by the number of distinct call numbers, not the size of the keeping)."""
+        (bounded by the number of distinct call numbers, not the size of the library)."""
         p = (prefix or "").strip().lower().rstrip(".")
 
         def _gather(items) -> List[str]:
@@ -884,7 +884,7 @@ class Corpus:
                 bisect.insort(self._public_sorted, cid, key=self._sort_key)
                 self._n_public += 1
             self._n = max(1, self._n_public + len(self._frozen))
-            self._search_cache.clear()        # the keeping changed — drop any cached scorings
+            self._search_cache.clear()        # the library changed — drop any cached scorings
             if self is _DEFAULT:
                 from . import ops as _ops
                 _ops.substance_note(notes)    # the memo follows the default corpus, under this lock
@@ -1032,7 +1032,7 @@ class Corpus:
         maximal rarity, so without the present-form step a typo or a plural would always win the
         seat and then partition out everything (the Southern Baptists failure).
 
-        A TIE IS SETTLED BY THE KEEPING, THEN BY THE SPELLING — NEVER BY THE ORDER THE WORDS ARRIVE IN.
+        A TIE IS SETTLED BY THE LIBRARY, THEN BY THE SPELLING — NEVER BY THE ORDER THE WORDS ARRIVE IN.
         This was `max()` over a set: among words equally rare it returned whichever the set yielded
         first, and that order follows the hash seed, so it re-rolled on every restart — the same
         heisenbug `_candidates` had, one function over. Measured 2026-12-01 on 11,599 real cards, 69
@@ -1042,7 +1042,7 @@ class Corpus:
         were the semantic supplement's appended hits: its expanded query carries stems no card holds
         ("longsuffer", "meeknes", "tempt"), every absent word reads as maximally rare, and they tie.
 
-        The order is the one `_candidates` already walks: the rarest form the keeping HOLDS first, a
+        The order is the one `_candidates` already walks: the rarest form the library HOLDS first, a
         word it does not hold last, then the spelling. So among absent words the seat goes to one
         whose present form exists ("tempt" -> "tempts") before one that seats nobody, and a seat
         nobody holds is taken only when every tied word is such. Nothing here is a weight: a word
@@ -1126,9 +1126,9 @@ class Corpus:
 
     def search(self, query: str, limit: int = 25, include_witness: bool = True,
                shelves: Optional[set] = None, also: Optional[frozenset] = None) -> List[dict]:
-        """Ranked search over the keeping.
+        """Ranked search over the library.
 
-        The keeping is ONE SHARED library: by default BOTH surfaces draw the whole thing
+        The library is ONE SHARED library: by default BOTH surfaces draw the whole thing
         — the .com includes the religious cards too (Matt, 2026-06-26: "the religious
         cards can be included"; "we are not hiding anything"). `include_witness=False`
         gives an optional scrubbed view if a caller ever wants secular-only results.
@@ -1188,7 +1188,7 @@ class Corpus:
         q_exact = {qn} | {r.lower() for r in _growth.refs_in_text(query or "")}
         from . import stigmergy as _stig     # the pheromone layer (gated OFF by default → boost is 1.0)
         from . import repellent as _rep       # the no-entry pheromone (gated OFF → damp is 1.0)
-        from . import alignment as _align     # gate the keeping by agreement (gated OFF → keep, damp = True, 1.0)
+        from . import alignment as _align     # gate the library by agreement (gated OFF → keep, damp = True, 1.0)
         align_ctx = _align.context(query)     # the subjects the query explicitly names (empty when off)
         scored = []
 
@@ -1425,7 +1425,7 @@ EXTRA_CARD_SOURCES = (
     # Acquired: history — dated events from Wikidata (CC0), stub -> the full record.
     "history_spine.jsonl", "history_cards.jsonl",
     # The study tables (Harmony of the Gospels + the OT/NT/Church-History
-    # Timeline) carded, so the events are IN the keeping — findable by /search,
+    # Timeline) carded, so the events are IN the library — findable by /search,
     # walkable in the graph/brain, routable by wayfinding — and not marooned
     # behind their own two routes. Minted by tools/card_study_tables.py.
     "study_spines.jsonl", "study_cards.jsonl",
@@ -1656,7 +1656,7 @@ def load_cards(path: Optional[Path] = None,
     #                           on github, not only in the code
     if path is None:
         #   works_cards.jsonl — The Works: every worked, engine-sealed demonstration carded as a
-        #                       seed in the keeping (minted by compendium.build_all, data-only)
+        #                       seed in the library (minted by compendium.build_all, data-only)
         for extra in EXTRA_CARD_SOURCES:
             xp = p.parent / extra
             if not xp.exists():
@@ -1722,7 +1722,7 @@ def load_cards(path: Optional[Path] = None,
 
 def _signpost_card(rec: dict) -> Optional[dict]:
     """A prophecy signpost record {id, title, verdict, verification, wisdom, triggers, domains, category}
-    shaped as a card for the keeping: the body is the record's own two paragraphs (the verification —
+    shaped as a card for the library: the body is the record's own two paragraphs (the verification —
     what was found — then the wisdom — where it points), nothing added. Returns None for a record with
     no id or title."""
     if not isinstance(rec, dict) or not rec.get("id") or not rec.get("title"):
@@ -1932,7 +1932,7 @@ def add_to_default(card: dict) -> None:
         _DEFAULT.add_card(card)
 
 
-# ── THE FOLLOWER (2026-11-15): the keeping's append-only card logs, counted while the engine runs ─────────────────
+# ── THE FOLLOWER (2026-11-15): the library's append-only card logs, counted while the engine runs ─────────────────
 # Owner, 2026-11-15: "it should be set to update automatically". A card another process writes (a cold mint, the
 # other engine's warm seal, shepherd_rounds --choose) used to reach this process only at its next restart. The
 # follower reads exactly the three append-only card logs beside the main cards file as the load resolves them, from
@@ -2417,7 +2417,7 @@ def search(query: str, limit: int = 25, include_witness: bool = True,
 def _search_impl(corpus: "Corpus", query: str, limit: int = 25, include_witness: bool = True,
                  shelves: Optional[set] = None, also: Optional[frozenset] = None) -> List[dict]:
     """Ranked search over the default corpus (cards.jsonl) — the floor's retrieval primitive.
-    The keeping is shared across both surfaces by default (the .com includes the religious
+    The library is shared across both surfaces by default (the .com includes the religious
     cards too); pass include_witness=False for an optional secular-only view. `shelves` scopes
     the search to a deck (the Hare fast-path).
 
@@ -2594,7 +2594,7 @@ def search_question(query: str, limit: int = 25, include_witness: bool = True,
             break
         _take(src)
 
-    # ROMANIZATION (2026-10-02): the keeping holds Legge's "Tao Teh King" (Gutenberg 216) and Carus's
+    # ROMANIZATION (2026-10-02): the library holds Legge's "Tao Teh King" (Gutenberg 216) and Carus's
     # "Tao-teh-king"; a reader asks for the "Tao Te Ching" or the "Daodejing" — Wade-Giles, pinyin and
     # the older spellings never met, so the classic was in the house and unreachable (measured: ask
     # "what does the tao te ching say about the way" -> nothing). Each alias group is one work or one
@@ -2648,7 +2648,7 @@ def get_card(card_id: str) -> Optional[dict]:
 
 def browse(shelf: Optional[str] = None, limit: int = 20, offset: int = 0,
            call: Optional[str] = None, facet: Optional[str] = None) -> Dict[str, Any]:
-    """Paginated browse over the keeping. Filter by shelf, by CALL-NUMBER prefix (walk the Dewey
+    """Paginated browse over the library. Filter by shelf, by CALL-NUMBER prefix (walk the Dewey
     tree, e.g. call='classics.augustine'), or by controlled FACET ('verse', or 'person:david').
     Returns briefs PLUS the call-tree children under the current prefix, so a reader can walk a
     shelf down one level at a time."""
@@ -2784,7 +2784,7 @@ def locate(q: str, limit: int = 5) -> Dict[str, Any]:
 
 
 def health() -> Dict[str, Any]:
-    """Corpus health — is the keeping loaded and sound (whole keeping: resident + frozen index)."""
+    """Corpus health — is the library loaded and sound (whole keeping: resident + frozen index)."""
     cp = default_corpus()
     ids = cp._public_sorted
     n = len(ids)
@@ -2793,7 +2793,7 @@ def health() -> Dict[str, Any]:
            "with_body": resident_body + len(cp._frozen),   # frozen bodies ride the shard
            "shelves": len({cp._shelf_of(cid) for cid in ids}),
            "surfaces": sorted({cp._surface_of(cid) for cid in ids})}
-    # THE PHEROMONE TRAIL — the paths the keeping has worn smooth (ACO / Soai autocatalysis applied to
+    # THE PHEROMONE TRAIL — the paths the library has worn smooth (ACO / Soai autocatalysis applied to
     # recall). Off by default: reported as {enabled: false}, nothing else. On: how many trails are alive
     # and the strongest few — the aggregate concentration per card, never who/what/that-anyone-read.
     try:

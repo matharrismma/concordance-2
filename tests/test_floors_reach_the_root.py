@@ -1,4 +1,4 @@
-"""Every Floor roots in the Floor of Discovery — pinned at the seed AND in the keeping.
+"""Every Floor roots in the Floor of Discovery — pinned at the seed AND in the library.
 
 The card-graph audit (issue #25, 2026-10-16) found two of the 67 Floors — `card_floor_the_instruments` and
 `card_floor_the_solve_path` — stored with `connections: []`: their spines rooted in the Floor of Discovery,
@@ -7,8 +7,8 @@ Every healthy Floor seeder gives its Floor one bridge row `FLOOR -part_of-> card
 these two did not. The fix is in the seeders; this file pins the CLASS so a new Floor cannot be born unrooted:
 
   1. at the seed — every `tools/seed_*.py` that mints a Floor card gives it an edge up (inline on the card
-     or as a bridge row from it) to the Floor of Discovery or to another Floor; runs without the keeping;
-  2. in the keeping — every id in `chains.FLOORS` walks up to the root over the upward relationships
+     or as a bridge row from it) to the Floor of Discovery or to another Floor; runs without the library;
+  2. in the library — every id in `chains.FLOORS` walks up to the root over the upward relationships
      (`roots._to_floor`'s set + rests_on/instance_of); measures the real keeping, skips if it is absent.
 
 `tests/test_nothing_is_isolated.py` pins that no card lacks a connection; this pins that a Floor's
@@ -118,15 +118,15 @@ def _walk_up(cid: str, get_card, floors: set, depth: int = 0, seen=None) -> bool
 
 def test_every_floor_in_the_keeping_walks_up_to_the_root():
     """The ratchet over the real keeping: a Floor minted anywhere (a seeder, a stick, by hand) must reach
-    the root. Skips, visibly, when the keeping is not present (CI); the box gate runs it on the real one."""
+    the root. Skips, visibly, when the library is not present (CI); the box gate runs it on the real one."""
     if not (ROOT / "data" / "cards.jsonl").is_file():
-        pytest.skip("the keeping is not present — run on a checkout with data/")
+        pytest.skip("the library is not present — run on a checkout with data/")
     from conftest import real_cards
     cards = real_cards()
     missing = [f for f in chains.FLOORS if f not in cards]
     unrooted = [f for f in chains.FLOORS if f in cards and not _walk_up(f, cards.get, _floors())]
     assert not unrooted, (
-        f"{len(unrooted)} Floor(s) in the keeping cannot be walked up to {GLOBAL_FLOOR}: {unrooted}. "
+        f"{len(unrooted)} Floor(s) in the library cannot be walked up to {GLOBAL_FLOOR}: {unrooted}. "
         f"Re-run that Floor's seeder (idempotent) after giving it the edge up.")
     if missing:
         print(f"  (Floors not in this keeping, so not measured: {missing})")

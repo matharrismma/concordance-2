@@ -35,7 +35,7 @@ def test_relevance_ranks_the_right_card():
 
 
 def test_keeping_is_shared_includes_religious_cards():
-    # the keeping is one shared library — the .com includes the religious cards too
+    # the library is one shared library — the .com includes the religious cards too
     # (Matt, 2026-06-26: "the religious cards can be included"; "we are not hiding")
     res = _corpus().search("Trinity Father Spirit God")
     assert any(r["id"] == "c2" for r in res), "the shared keeping should include the witness card"

@@ -150,7 +150,7 @@ def test_VI_a_theory_outranks_an_incidental_mention():
 
 def test_VII_substance_outranks_a_bare_pointer_that_holds_the_same_subject():
     """docs/SOP/subsystems/keeping.md's own 'Refine': within the subject tier, a card that
-    ANSWERS the question must outrank one that merely NAMES it. ~67% of the keeping are stubs
+    ANSWERS the question must outrank one that merely NAMES it. ~67% of the library are stubs
     (a pronunciation guide, a bare title+link); the subject partition alone can tell "about this"
     from "not about this," never a thin gloss from a real excerpt. Padded with 20 unrelated decoy
     cards so the subject token's idf is meaningfully positive — with too small a fixture (as in

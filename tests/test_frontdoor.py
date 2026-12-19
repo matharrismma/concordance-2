@@ -63,7 +63,7 @@ def test_shipped_claims_have_no_false_positives(tmp_path):
     assert s["false_positives"] == 0, [r for r in s["rows"] if r["false_positive"]]
     assert s["false_negatives"] == [], s["false_negatives"]
     assert s["reached"] >= 31, s["missed"]          # 27 (the 2026-10-07 fix) + the four square roots
-    # the found column (lookup facts: boiling points, half-lives) needs the keeping's sourced tables, which
+    # the found column (lookup facts: boiling points, half-lives) needs the library's sourced tables, which
     # are gitignored and absent in a bare checkout / CI. When present it is exercised (the box frontdoor
     # gate proves it too); when absent, those claims fall to 'missed' and that is not this test's failure.
     if s["found"]:

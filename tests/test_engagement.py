@@ -1,7 +1,7 @@
 """THE BAND SWITCH (Matt, 2026-10-08: "engages only the correct components for the intended purpose"): every intent in
 engagement.INTENTS runs with its forbidden components ARMED TO RAISE. If a door reaches for a component it must not
 engage, the test fails there, by name. No corpus (an empty data dir): a cold process, which is also the proof that a
-check never builds the keeping."""
+check never builds the library."""
 from __future__ import annotations
 
 import json

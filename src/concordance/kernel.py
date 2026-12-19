@@ -62,7 +62,7 @@ FIVE_MOVES = (
     "never silently upgrade authority",
 )
 AGENT_COVENANT = (
-    "retrieve from the keeping first",
+    "retrieve from the library first",
     "distinguish citation from proof",
     "quarantine generated material",
     "request human authorization before writes",

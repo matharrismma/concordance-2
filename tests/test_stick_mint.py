@@ -7,7 +7,7 @@ hash as an isolated run mints it, in the gate on Windows and in CI on Linux, so 
 Where a promise is Linux's own (oom_score_adj, nice, ionice, the address-space cap), the test runs on Linux, in CI, and
 says that it skips anywhere else. No test waits on a clock that load can run out: a wait is for a process to end, with a
 generous bound only a broken run reaches. Every test that runs the unit is `told`: a failure carries each run's output,
-its results and the stand-in box's files. The keeping is read back here by the engine's own readers with explicit
+its results and the stand-in box's files. The library is read back here by the engine's own readers with explicit
 directories (cas.verify, ledger.verify_chain, tickstick.fold), never through the unit's own predicate."""
 from __future__ import annotations
 
@@ -904,7 +904,7 @@ def test_retract_withdraws_only_the_marks_a_mint_recorded_as_new_and_appends_not
     assert box.run("mint", "beta")[1]["status"] == "minted"              # a mark on the same stick, not alpha's
     minted = box.run("mint", "alpha")[1]
     assert minted["status"] == "minted"
-    # the keeping holds the receipt spine card since beta's mint, so alpha's names none, yet reads it back; the cold
+    # the library holds the receipt spine card since beta's mint, so alpha's names none, yet reads it back; the cold
     # path writes it again before the first receipt card of each process, and the result says so
     assert [i for i in minted["would_add"] if i["item"] == "receipt spine card"] == []
     assert [i["ok"] for i in minted["read_back"] if i["item"] == "receipt spine card"] == [True]

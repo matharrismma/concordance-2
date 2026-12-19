@@ -9,7 +9,7 @@ Two rules, and they are the whole module:
 **1. NOTHING HERE IS EVER STORED.** A card holds facts — `url`, `sha256`, `fetched_at`,
 `drop_kind`, `reach`. It never holds "🔗", "youtube.com", or "3 minutes ago". Presentation written
 into a record goes stale the instant it is written (a "2 minutes ago" from last March), and it
-bloats every copy of the card on every device and every shard. The keeping is a substrate, not a
+bloats every copy of the card on every device and every shard. The library is a substrate, not a
 skin. `derive()` reads a card and returns a *separate* block; the caller may attach it under
 `presentation` for this response only.
 

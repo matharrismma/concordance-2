@@ -1,4 +1,4 @@
-"""FIND: what the keeping holds, and where."""
+"""FIND: what the library holds, and where."""
 from __future__ import annotations
 
 from typing import Any
@@ -69,7 +69,7 @@ def cards_stats(args: dict, call: Call) -> Any:
 @tool("daily_card")
 def daily_card(args: dict, call: Call) -> Any:
     c = corpus.daily(args.get("seed"))
-    return c if c is not None else {"error": "the keeping is empty"}
+    return c if c is not None else {"error": "the library is empty"}
 
 
 @tool("grid_axis")

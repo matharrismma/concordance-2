@@ -368,7 +368,7 @@ def test_an_unheld_source_is_refused_not_guessed():
 
 
 def test_the_decode_rule_is_shared_by_writer_and_reader():
-    """If these two ever differ, every offset in the keeping silently means something else."""
+    """If these two ever differ, every offset in the library silently means something else."""
     from concordance import craft
     raw = "sanctification — a second work".encode("utf-8")
     assert craft.decode(raw) == raw.decode("utf-8")

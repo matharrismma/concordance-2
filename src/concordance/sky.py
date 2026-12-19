@@ -1,10 +1,10 @@
-"""The sky — the keeping drawn as lights you can fly through, sort by the canon, and join.
+"""The sky — the library drawn as lights you can fly through, sort by the canon, and join.
 
-FOUND data only, like graph.py: a light is a public card, a line is a link the keeping already holds
+FOUND data only, like graph.py: a light is a public card, a line is a link the library already holds
 (a connection card, or a card's own non-structural link such as `comments_on`). Nothing is placed by
 meaning or by a model. Where a light sits is decided by fields the card carries:
 
-  layer   — from its shelf (the table _LAYERS below; "the wider keeping" for every other shelf)
+  layer   — from its shelf (the table _LAYERS below; "the wider library" for every other shelf)
   book    — from the card's own reference: extra.book/chapter/verse, source.ref, a subject that is a
             plain reference, or a verse card's id. A light with no reference of its own takes the book
             its sampled links point at most, and says so (`by: "links"`), so it is never mistaken for

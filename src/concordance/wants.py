@@ -9,7 +9,7 @@ Matt, 2026-08-01, three sentences that are the whole design:
 This module is the QUEEN — and true to the design, she is not smart. She is an append-only ledger
 that enforces the covenant mechanically: a want is opened by an explicit human ask (never
 auto-logged from bot noise); foragers append OPTION cells — found, attributed sources, and only
-sources; nothing enters the keeping from here until a NAMED person chooses, and the choosing
+sources; nothing enters the library from here until a NAMED person chooses, and the choosing
 happens elsewhere (the curate machinery / the shepherd's --choose). Coherence lives at the
 return-point, never in the forager.
 
@@ -176,7 +176,7 @@ def open_want(query: str = "", kind: str = "missing", card_id: str = "",
             return {"ok": False, "error": "expand needs the card_id it is about"}
         from . import corpus
         if corpus.get_card(card_id) is None:
-            return {"ok": False, "error": "no such card in the keeping"}
+            return {"ok": False, "error": "no such card in the library"}
         key = card_id
     else:
         nq = _norm(query)

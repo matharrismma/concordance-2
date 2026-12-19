@@ -48,13 +48,13 @@ MAGIC = b"NHCORPUS\x00\x01"
 PREFIX = "corpus-"
 SUFFIX = ".marshal"
 CHUNK = 20_000                      # cards per record: ~16 MB of transient bytes a side, never the whole keeping
-_IDX = "I"                          # index arrays: unsigned 32-bit — the keeping is far below 4.29 billion ids
+_IDX = "I"                          # index arrays: unsigned 32-bit — the library is far below 4.29 billion ids
 _ITEMSIZE = array(_IDX).itemsize
 _REC = struct.Struct(">BQ")         # record kind + payload length
 _K_OBJ, _K_RAW = 0, 1
 _STALE_TMP_S = 2 * 3600             # a .tmp older than this is a crashed writer's leftover, safe to prune
 
-# card fields whose VALUES repeat across the keeping (shelf names, surfaces, kinds, call numbers, bridge
+# card fields whose VALUES repeat across the library (shelf names, surfaces, kinds, call numbers, bridge
 # relationships and evidence, source labels) — interned on the way out so a loaded keeping holds one object per
 # distinct value, not one per card. Equality is untouched; only identity is shared.
 _INTERN_VALUES = frozenset({"shelf", "surface", "kind", "box", "visibility", "lifecycle_stage", "volatility",

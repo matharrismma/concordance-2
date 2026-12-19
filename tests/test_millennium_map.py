@@ -1,6 +1,6 @@
 """THE ONE MAP (Matt, 2026-10-09: "Put them on one map, but make it the one map for the project. We want to map
 reality as we know it and these fall on that."). The seven Millennium questions and their joints are nodes and edges
-of the keeping's connection graph - the same two files, the same floor logic, the same /chains door and map page as
+of the library's connection graph - the same two files, the same floor logic, the same /chains door and map page as
 the Standard-Model chain. Pinned here on the seeds alone (no corpus build): the floor reads seven open ends and ten
 joints; each pair of questions meets at the hub the literature names, or is recorded as a miss with the indirect path
 shown; the Standard-Model floor still meets at Weinberg; the seeder MERGES into the shared files without losing the

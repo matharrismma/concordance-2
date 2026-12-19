@@ -3,7 +3,7 @@
 The goal Matt named is community, serving, developing disciples. This is the serving bridge: the front
 of the shepherd loop. A member states a need in their profile (`wants`); this OPENS a real want in the
 communal hive (`wants.open_want`) so the library's own misses drive its growth (the tortoise goes and
-fetches the gap, cards it, and the keeping grows). Then, when the keeping holds an answer, it RETURNS to
+fetches the gap, cards it, and the library grows). Then, when the library holds an answer, it RETURNS to
 the member — their want, met.
 
 Two honest halves:

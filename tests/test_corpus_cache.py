@@ -158,7 +158,7 @@ def test_miss_then_hit_is_the_same_corpus(world, monkeypatch):
             assert key_obj[cid] is cid
     for cid in c2._public_sorted:
         assert key_obj[cid] is cid
-    # dict keys interned on the way out: one object per distinct key across the keeping
+    # dict keys interned on the way out: one object per distinct key across the library
     k1 = next(k for k in c2.cards["c1"] if k == "title")
     k3 = next(k for k in c2.cards["c3"] if k == "title")
     assert k1 is k3

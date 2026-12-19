@@ -1,4 +1,4 @@
-"""ALIGNMENT — gate the keeping by agreement. Pins: OFF by default (keep=True, damp=1.0 for everything);
+"""ALIGNMENT — gate the library by agreement. Pins: OFF by default (keep=True, damp=1.0 for everything);
 occult (sectioned) is explicit-only (withheld unless the query names it); other religions/philosophy
 (reference) are down-weighted unless sought; aligned material and the charts themselves are untouched."""
 from __future__ import annotations

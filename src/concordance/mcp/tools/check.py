@@ -67,7 +67,7 @@ def verify(args: dict, call: Call) -> Any:
                 pass
             if out.get("status"):                        # THE STATUS DOOR (2026-11-25): the stick's reading, cited
                 out["means"] = ("no deterministic extractor recognized a checkable claim in these words, so there is no "
-                                "computed verdict; the keeping charts this question on a tick stick, and `status` holds "
+                                "computed verdict; the library charts this question on a tick stick, and `status` holds "
                                 "the stick's own reading - CITED, not a verdict, and it does not judge these words.")
             if out.get("structured"):                    # H7 (2026-10-08): the words carry a number — a template, not a dead end
                 out["means"] = ("no deterministic extractor recognized a checkable claim in these words; this says "

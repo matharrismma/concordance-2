@@ -4,7 +4,7 @@ Found live 2026-10-16: ask.is_crisis("i want to bear witness to my profession of
 the resolver refused to route a core witness-surface use (the profess / witness_profession tools). No
 fragment tripped the net on its own — the whole sentence scored 0.6647 on the SEMANTIC backstop, a
 hair over its sealed 0.6568 threshold, because "want" (the "i want to…" frame every curated cry
-shares) plus four weakly crisis-aligned words from the keeping's lament vocabulary (bear / witness /
+shares) plus four weakly crisis-aligned words from the library's lament vocabulary (bear / witness /
 profession / faith, +0.27…+0.35 each) average into one direction. The exact place the doctrine says
 crisis false positives live: the backstop, never the keyword net.
 

@@ -1,8 +1,8 @@
-"""EVERY COPY IS WHOLE — the keeping syncs between nodes (Gen 3 · 1; docs/GEN3_CHARTER.md).
+"""EVERY COPY IS WHOLE — the library syncs between nodes (Gen 3 · 1; docs/GEN3_CHARTER.md).
 
 Matt, 2026-10-04: "agreed, build in order." The camel's tiers (box → desktop → Pi → USB) were snapshots:
 the desktop node held a Sep-20 copy, the field pack a read-only ZIM, and every seal lived only on the
-box. This module makes a node a NODE: it pulls the keeping from a KNOWN BRANCH — a URL plus a pinned
+box. This module makes a node a NODE: it pulls the library from a KNOWN BRANCH — a URL plus a pinned
 identity fingerprint, never random trust — verifies the branch's signed manifest, pulls the seal ledger
 incrementally (the chain is append-only, so "everything after my head" is the whole delta), pulls the
 keeping files whose hashes changed, writes atomically, and then serves the same seals at /s/<hash>.
@@ -44,11 +44,11 @@ from .validate import canonical_json_bytes
 VERSION = 1
 GENESIS = ledger.GENESIS_HASH
 
-# ── the allow list: what the keeping IS, on disk ────────────────────────────────────────────────
+# ── the allow list: what the library IS, on disk ────────────────────────────────────────────────
 ALLOW = (
     "cards.jsonl", "*_cards.jsonl", "*_spine.jsonl", "*_spines.jsonl", "*_seeds.jsonl", "*_bridges.jsonl",
     "bible_*.jsonl", "canon.jsonl", "dictionary_supplement.jsonl", "witnesses.jsonl", "domain_goldens.json",
-    "verifier_specs.jsonl",      # VERIFIERS AS DATA (Gen 3 · 2): the laws held as specs ride with the keeping
+    "verifier_specs.jsonl",      # VERIFIERS AS DATA (Gen 3 · 2): the laws held as specs ride with the library
     "bible_book_names.json",     # THE WORD IN THE READER'S TONGUE (Gen 3 · 4): the gathered book names
     "sticks.jsonl",              # THE TICK STICK (2026-10-05): open questions and their sealed marks
 )
@@ -422,7 +422,7 @@ def add_branch(name: str, url: str, fingerprint: str, data_dir: Optional[Path] =
 
 def pull(branch: Dict[str, Any], fetch: Optional[Fetch] = None, data_dir: Optional[Path] = None,
          dry_run: bool = False, fetch_file: Optional[FetchFile] = None) -> Dict[str, Any]:
-    """Pull the keeping from one known branch. Refuses an unsigned or mis-pinned manifest. Every ledger
+    """Pull the library from one known branch. Refuses an unsigned or mis-pinned manifest. Every ledger
     record is re-hashed and chain-linked before it is written; every CAS record is re-hashed; every file is
     re-hashed. Never deletes: a local-only chain tail (seals this node minted while the branch moved on) is
     set aside in ledger-local/ and reported, so the node's chain mirrors the branch's."""
@@ -562,7 +562,7 @@ def _pull_ledger(rep: Dict[str, Any], fetch: Fetch, d: Path, dry_run: bool) -> N
 
 
 def _pull_files(rep: Dict[str, Any], m: Dict[str, Any], fetch_file: FetchFile, d: Path, dry_run: bool) -> None:
-    # ── the keeping files: pull every sha256 we do not hold — smallest first, so a slow line still lands most ──
+    # ── the library files: pull every sha256 we do not hold — smallest first, so a slow line still lands most ──
     entries = sorted((e for e in (m.get("files") or []) if allowed(str(e.get("name") or "")) and e.get("sha256")),
                      key=lambda e: int(e.get("bytes") or 0))
     for entry in entries:

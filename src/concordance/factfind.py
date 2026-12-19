@@ -7,7 +7,7 @@ and the door used to answer NOTHING_TO_CHECK and hand back three unrelated cards
 a phase-theory card and two lexicon entries for the melting point of iron). This module makes that answer honest,
 in three shapes, never blurred with a computed verdict and never minting a receipt:
 
-  1. a FOUND FACT — the keeping's own sourced table holds the property — and whether it AGREES with the
+  1. a FOUND FACT — the library's own sourced table holds the property — and whether it AGREES with the
      claimed number. Found, cited, not computed. Tables today: an element's standard atomic weight and
      atomic number (IUPAC); an isotope's half-life (ENSDF evaluations, 2026-10-07); a pure substance's
      normal boiling point at 101.325 kPa (CRC Handbook, 2026-10-07).
@@ -15,7 +15,7 @@ in three shapes, never blurred with a computed verdict and never minting a recei
      reader is never handed a lexicon entry for a metallurgy question.
   3. NOT HELD YET — plainly, with a WANT OFFERED (never opened on the engine's own: "nothing records a want on
      its own — bot noise must never write the acquisition queue"). The reader or agent opens it with one call,
-     and the library goes to find a public-domain source. The keeping grows by its misses.
+     and the library goes to find a public-domain source. The library grows by its misses.
 
 HOW A FOUND FACT AGREES (2026-10-07). A measured value carries its source's uncertainty; a claim carries the
 precision the person STATED (verifiers.base.stated_precision — half a unit in the last written place, two or
@@ -44,7 +44,7 @@ _HELD = {
     "atomic number": ("atomic_number", ("exact", 0), "IUPAC element identity (verifiers/periodic_table)"),
     "protons": ("atomic_number", ("exact", 0), "IUPAC element identity (verifiers/periodic_table)"),
 }
-# properties a reader asks about that the keeping does NOT hold as a sourced table for an ELEMENT (yet) — named
+# properties a reader asks about that the library does NOT hold as a sourced table for an ELEMENT (yet) — named
 # honestly. "boiling point"/"half-life" stay here for the subjects their tables below do not list (gold's
 # boiling point; an isotope not yet tabled): the table exists, the entry does not, and the note says which.
 _NOT_HELD = ("melting point", "melts", "boiling point", "boils", "density", "electronegativity",
@@ -123,7 +123,7 @@ _ISO_TIGHT = re.compile(r"\b(\d{1,3})([A-Z][a-z]?)\b")        # 14C
 # the spread a careful reader meets across editions, not a measurement figure; metals carry more of it.
 # Deliberately absent: substances with no normal boiling point (carbon dioxide sublimes at 1 atm) and metals
 # whose tabulated boiling points differ by more than a few percent between standard sources (gold, tungsten,
-# platinum) — the keeping does not hold what the sources do not agree on.
+# platinum) — the library does not hold what the sources do not agree on.
 _BP_SOURCE = "CRC Handbook of Chemistry and Physics, normal boiling point at 101.325 kPa"
 _BOILING_POINTS: Dict[str, Tuple[float, float]] = {
     "water": (99.97, 0.05),
@@ -325,7 +325,7 @@ def _find_boiling_point(claim: str) -> Optional[Dict[str, Any]]:
 
 def find_fact(claim: str) -> Optional[Dict[str, Any]]:
     """A found fact (an isotope's half-life, a substance's normal boiling point, an element's atomic weight or
-    number), or 'not held' for a property the keeping lacks, or None when the claim names no subject or no
+    number), or 'not held' for a property the library lacks, or None when the claim names no subject or no
     property the tables know."""
     ff = _find_half_life(claim) or _find_boiling_point(claim)
     if ff:
@@ -374,17 +374,17 @@ def fact_sentence(ff: Dict[str, Any]) -> str:
 def verify_fallback(claim: str, checked: Optional[str] = None,
                     search: Optional[Callable[..., List[Dict[str, Any]]]] = None) -> Dict[str, Any]:
     """The honest answer when claims_found is 0: {found_fact} | {found: on-subject briefs} | {found: [], want}.
-    `search(query, limit=3)` defaults to the keeping's question search; `checked` is the airlocked text."""
+    `search(query, limit=3)` defaults to the library's question search; `checked` is the airlocked text."""
     from . import ask as _ask, corpus as _corpus
     search = search or (lambda q, limit=3: _corpus.search_question(q, limit=limit))
     out: Dict[str, Any] = {}
     ff = find_fact(claim)
     if ff and ff.get("field"):
         out["found_fact"] = ff
-        out["note"] = (f"No computable claim to prove here — but the keeping's own sourced table holds this: "
+        out["note"] = (f"No computable claim to prove here — but the library's own sourced table holds this: "
                        f"{fact_sentence(ff)}. FOUND and cited, not a computed verdict; no receipt.")
         return out
-    # THE STATUS DOOR (2026-11-25): a question the keeping charts on a tick stick, named plainly, is answered by the
+    # THE STATUS DOOR (2026-11-25): a question the library charts on a tick stick, named plainly, is answered by the
     # stick's own reading - CITED, not a computed verdict, no receipt - instead of three cards or a want.
     try:
         from . import status as _status
@@ -408,7 +408,7 @@ def verify_fallback(claim: str, checked: Optional[str] = None,
     if on_subject:
         out["found"] = [_corpus._brief(c) for c in on_subject]
         out["note"] = ("No computable claim to prove here — the engine proves numbers, formulas and constants "
-                       "with a receipt. The keeping does hold this subject, FOUND and cited below (not a computed "
+                       "with a receipt. The library does hold this subject, FOUND and cited below (not a computed "
                        "verdict, no receipt): read the source and decide. For a question rather than a claim, use /ask.")
         return out
     # H7 (2026-10-08): words that carry arithmetic go to the STRUCTURED form with a template — a want is for a
@@ -430,18 +430,18 @@ def verify_fallback(claim: str, checked: Optional[str] = None,
     want_q = f"{subject} {ff['property']}" if ff and ff.get("property") else (claim or "").strip()[:200]
     out["found"] = []
     out["want"] = {"query": want_q,
-                   "offer": "The keeping holds nothing on this yet. Open a want and the library goes to find a "
-                            "public-domain source for it; the keeping grows by its misses.",
+                   "offer": "The library holds nothing on this yet. Open a want and the library goes to find a "
+                            "public-domain source for it; the library grows by its misses.",
                    "how": "POST /want {query, kind: 'missing'} — or the want_open tool on the agent door"}
     if ff and ff.get("held") is False and ff.get("table"):
-        out["note"] = (f"No computable claim to prove here, and the keeping's {ff['property']} table holds no entry "
+        out["note"] = (f"No computable claim to prove here, and the library's {ff['property']} table holds no entry "
                        f"for {ff['subject']} yet — said plainly, not papered over with unrelated cards. A want is "
                        f"offered; nothing is invented.")
     elif ff and ff.get("held") is False:
-        out["note"] = (f"No computable claim to prove here, and the keeping does not yet hold a sourced table for "
+        out["note"] = (f"No computable claim to prove here, and the library does not yet hold a sourced table for "
                        f"the {ff['property']} of {ff['subject']} — said plainly, not papered over with unrelated cards. "
                        f"A want is offered; nothing is invented.")
     else:
-        out["note"] = ("No computable claim to prove here, and no card in the keeping names this subject — said "
+        out["note"] = ("No computable claim to prove here, and no card in the library names this subject — said "
                        "plainly. A want is offered; nothing is invented.")
     return out

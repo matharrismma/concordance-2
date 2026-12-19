@@ -198,7 +198,7 @@ def test_a_row_to_a_card_nowhere_attaches_nothing_and_is_counted_and_warned(worl
     gates, book = corpus.get_card(GATES), corpus.get_card(BOOK)
     assert _edges(gates, BOOK) == ["connects_at"] and _edges(gates, NOWHERE) == []
     assert _edges(book, GATES) == ["connects_at"] and _edges(book, "card_cs_not_seeded") == []
-    assert set(cp._frozen_edges) <= set(cp._frozen), "the side table never names a card the keeping lacks"
+    assert set(cp._frozen_edges) <= set(cp._frozen), "the side table never names a card the library lacks"
     assert ph["bridge_rows"] == 3 and ph["bridge_rows_applied"] == 1 and ph["bridge_rows_unresolved"] == 2, ph
     assert ph["bridge_unresolved_by_overlay"] == {"chain_bridges.jsonl": 2}, ph
     msgs = [r.getMessage() for r in caplog.records if "chain_bridges.jsonl" in r.getMessage()]

@@ -731,7 +731,7 @@ def canonical(name: str) -> str:
 
 
 # ── EVERYTHING ON AXES (Matt, 2026-10-31: "everything should be on axes") ─────────────────────────
-# The keeping names its shelves and source domains in a vocabulary wider than the 117 axes (dictionary,
+# The library names its shelves and source domains in a vocabulary wider than the 117 axes (dictionary,
 # gutenberg, trades, hebrew_ot, ...). These tables put every such name ON the axis it sits on, so a card's
 # terrain coordinates (chains.tensor_cost) exist wherever the subject does. Measured against the live keeping
 # (942,340 cards / 129 shelves, 2026-10-31): source.domain agrees with the shelf on 146,729 of 146,806 on-grid
@@ -791,7 +791,7 @@ KIND_AXES: Dict[str, str] = {
 
 def axis_of(name: Optional[str]) -> Optional[str]:
     """The canonical AXIS a shelf / domain name sits on, or None when its subject has no axis yet. An axis or
-    alias resolves through `canonical`; the wider keeping vocabulary through SHELF_AXES. Never guesses."""
+    alias resolves through `canonical`; the wider library vocabulary through SHELF_AXES. Never guesses."""
     n = (name or "").strip().lower()
     if not n:
         return None

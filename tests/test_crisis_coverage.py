@@ -422,7 +422,7 @@ def _boom(_text):
 
 
 def test_the_semantic_backstop_reaches_veiled_cries_substrings_cannot():
-    """The deterministic backstop (PPMI over the keeping, JL-projected) catches the veiled/grief cries
+    """The deterministic backstop (PPMI over the library, JL-projected) catches the veiled/grief cries
     that share NO keyword with the list — what substrings alone can never reach."""
     if not crisis_semantic.available():
         import pytest; pytest.skip("crisis_semantic.json artifact not present")

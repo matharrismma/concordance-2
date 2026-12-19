@@ -358,7 +358,7 @@ def prune(max_age_days: Optional[float] = None, keep_per_surface: Optional[int] 
 
 def _exchange_card(rec: Dict[str, Any], ex: Dict[str, Any]) -> Dict[str, Any]:
     """Shape one exchange as a corpus-style card so corpus.Corpus can rank it unchanged —
-    the same IDF ranker already trusted for the keeping now finds past conversations too."""
+    the same IDF ranker already trusted for the library now finds past conversations too."""
     tid = rec.get("thread_id")
     return {"id": f"ex_{tid}_{ex.get('seq')}", "kind": "exchange", "shelf": "threads",
             "title": (ex.get("user") or "")[:80] or "(exchange)",

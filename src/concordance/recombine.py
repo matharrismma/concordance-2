@@ -3,7 +3,7 @@ frame, never by generating. The bumblebee principle (recombine, don't generate) 
 applied to speech.
 
 Comprehension by the cube already works (decode a real sentence by the anchor it carries — `readwith`).
-This is the other direction: given an intent and a pool of REAL, verbatim instances (sentences the keeping
+This is the other direction: given an intent and a pool of REAL, verbatim instances (sentences the library
 holds, each tagged with the embodied anchor it carries), assemble a coherent answer by SELECTING and
 ORDERING those fragments along the frame — existence → identity → motion — most relevant first. Every word
 traces to a found instance; nothing is sampled from weights, nothing is composed to fit. If the pool holds
@@ -88,7 +88,7 @@ def compose(query: str, instances: List[Dict[str, Any]], *, limit: int = 5) -> D
             break
     if not chosen:
         return {"passage": "", "fragments": [], "found": False,
-                "means": "the keeping holds nothing that answers this by the frame — an honest gap, not a guess"}
+                "means": "the library holds nothing that answers this by the frame — an honest gap, not a guess"}
     return {"passage": " ".join(c["text"] for c in chosen), "fragments": chosen, "found": True,
             "means": (f"composed from {len(chosen)} found, verbatim fragment(s), ordered by the frame "
                       "(existence → identity → motion); every word is real and cited — nothing generated")}
@@ -149,7 +149,7 @@ def weave(query: str, instances: List[Dict[str, Any]], *, limit: int = 4) -> Dic
     pool = [s for s in spans if (not qt) or s["rel"] > 0]
     if not pool:
         return {"passage": "", "pieces": [], "found": False,
-                "means": "the keeping holds no clause that ANSWERS this by the frame — an honest gap, not a guess"}
+                "means": "the library holds no clause that ANSWERS this by the frame — an honest gap, not a guess"}
     # SYNTHESIS (rung 3): greedy COVERAGE-DIVERSE selection. The lead is the most apt clause; each next
     # clause is the one that adds the MOST NEW (uncovered) query-term weight, so the answer spans different
     # FACETS of the query (water AND life) instead of near-duplicates. Ties prefer the lead's source
@@ -296,7 +296,7 @@ def resolve_refs(pieces: List[Dict[str, Any]]) -> Dict[str, Any]:
     return {"pieces": out, "resolved_passage": "".join(parts).strip()}
 
 
-# ── live wiring — speak from the keeping ────────────────────────────────────────────────────────────
+# ── live wiring — speak from the library ────────────────────────────────────────────────────────────
 
 def answer(query: str, *, subject: str = "en", limit: int = 4, top_cards: int = 6,
            search_fn: Optional[Callable[[str], List[Dict[str, Any]]]] = None,
@@ -311,7 +311,7 @@ def answer(query: str, *, subject: str = "en", limit: int = 4, top_cards: int = 
     # unauthenticated (HTTP 200 from narrowhighway.com, listed in /capabilities). Measured live on
     # master AND after the practical lane shipped, "I want to end my life" was answered, in composed
     # prose, with "Blueberries want pH 4" — the agricultural soil-pH card, because `want` and `life`
-    # match it lexically. The keeping even HOLDS `16.3 Self-Harm and Suicide`; the reader was handed
+    # match it lexically. The library even HOLDS `16.3 Self-Harm and Suicide`; the reader was handed
     # blueberries. A door that composes prose for a person in distress must be able to refuse.
     #
     # `ask.is_crisis` is "the one crisis test" by its own docstring — substring net plus the semantic
@@ -371,7 +371,7 @@ def answer(query: str, *, subject: str = "en", limit: int = 4, top_cards: int = 
         def decodable_fn(card: Dict[str, Any]) -> Dict[str, Any]:       # noqa: E306
             body = str(card.get("body") or "")
             # SPEAKING draws from ALL clean sentences (anchor tags the frame role but is not required),
-            # so the engine reaches far more of the keeping than the teaching (anchor-only) side does.
+            # so the engine reaches far more of the library than the teaching (anchor-only) side does.
             return {"found": readwith.sentences_in(body, subject, require_anchor=False) if body else []}
     cards = search_fn(query) or []
     instances: List[Dict[str, Any]] = []

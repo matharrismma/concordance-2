@@ -60,7 +60,7 @@ COMPONENTS: List[Dict[str, Any]] = [
     {"primitive": "diode", "name": "Airlock / Diode", "plane": "Reflex", "layer": "Permanent structure",
      "status": "Verified", "modules": ["airlock"],
      "note": "one-way flow — proof can't exit, a miss can't pass as a hit"},
-    {"primitive": "capacitor", "name": "The Keeping", "plane": "Plant", "layer": "Wear element",
+    {"primitive": "capacitor", "name": "The Library", "plane": "Plant", "layer": "Wear element",
      "status": "Experimental", "modules": ["corpus", "corpus_db"],
      "note": "stores charge, smooths, releases on demand — the reservoir; substance ratio on the live "
              "needle (substance_meter), stubs concentrated in science/OEIS, world, dictionary"},
@@ -199,7 +199,7 @@ def _reading(slug: str) -> Dict[str, Any]:
 
 def _substance() -> Dict[str, Any]:
     """The last substance measurement (tools/substance_meter.py writes data/substance.json on a timer).
-    The live needle for The Keeping — a real number, not an estimate. Honest `pending` until first run."""
+    The live needle for The Library — a real number, not an estimate. Honest `pending` until first run."""
     import json
     p = _data_dir() / "substance.json"
     try:
@@ -255,7 +255,7 @@ def report() -> Dict[str, Any]:
         r = _resolvable(c.get("modules") or [])
         row = {**c, "wired": r["wired"], "missing": r["missing"],
                "status_live": _status_live(c.get("status", "Concept"), r["wired"])}
-        if c["name"] == "The Keeping":
+        if c["name"] == "The Library":
             row["reading"] = substance          # the live needle: substance ratio, measured
         elif c["name"] == "Bridges":
             row["reading"] = edges              # the live needle: edges resolve / card-backed

@@ -1,7 +1,7 @@
 """The form gate — question until the blanks are filled, THEN run. Never answer before hearing.
 
 Proves the doctrine of clarify.py: a complete request runs; an incomplete one asks ONE question in
-the person's frame; a term the keeping can't place is itself a blank (we ask, we do not guess); the
+the person's frame; a term the library can't place is itself a blank (we ask, we do not guess); the
 coach's prefill fills blanks so a known person answers fewer; and only load-bearing blanks are asked
 (an optional slot left empty never stops the form). Pure — no corpus, no I/O.
 
@@ -64,13 +64,13 @@ def test_the_coachs_prefill_answers_a_blank_so_a_known_person_is_not_asked():
 
 def test_a_term_the_keeping_cannot_place_is_a_blank_we_ask_about():
     # "we don't understand it" is itself a blank — the honest move is to ask, not to guess. The pure
-    # gate cannot know the keeping, so the caller injects a resolver; when it says no, we ask.
+    # gate cannot know the library, so the caller injects a resolver; when it says no, we ask.
     def resolver(slot, value):
         return "florgle" not in value.lower()
 
     r = clarify.run(clarify.LOOKUP, "look up the florgle manifold", resolver=resolver)
     assert r["complete"] is False and r["slot"] == "subject" and r["why"] == "unresolved"
-    # a subject the keeping CAN place passes the same resolver and runs
+    # a subject the library CAN place passes the same resolver and runs
     ok = clarify.run(clarify.LOOKUP, "look up water purification", resolver=resolver)
     assert ok["complete"] is True
 
@@ -120,7 +120,7 @@ def test_envelope_keeping_hit_is_the_free_hare_with_the_tortoise_only_offered():
                 "source": {"ref": "/card/card_water"}}
     env = clarify.envelope(gate, keeping)
     assert env["hare"]["kind"] == "answer" and "Boil one minute" in env["hare"]["spoken"]
-    assert env["hare"]["cost"] == "free"                       # the keeping answer costs the family nothing
+    assert env["hare"]["cost"] == "free"                       # the library answer costs the family nothing
     assert env["hare"]["source"]["ref"] == "/card/card_water"
     # the tortoise is OFFERED, never fired here; it is the cheap, chosen trip to the full source
     assert env["tortoise"]["offered"] is True and env["tortoise"]["cost"] == "cheap"
@@ -129,7 +129,7 @@ def test_envelope_keeping_hit_is_the_free_hare_with_the_tortoise_only_offered():
 def test_envelope_miss_is_an_honest_free_hare_and_never_auto_fetches():
     gate = clarify.run(clarify.LOOKUP, "find the maintenance interval for a Lister CS")
     def keeping(_g):
-        return {"found": False}                               # the keeping does not hold it
+        return {"found": False}                               # the library does not hold it
     env = clarify.envelope(gate, keeping)
     assert env["hare"]["kind"] == "miss" and env["hare"]["cost"] == "free"
     assert env["tortoise"]["offered"] is True                 # offered, but NOT run — no want opened here
@@ -140,7 +140,7 @@ def test_envelope_miss_is_an_honest_free_hare_and_never_auto_fetches():
 
 
 def test_send_tortoise_goes_to_the_source_and_produces_for_the_keeping():
-    # the user chose the tortoise: it fetches a good source AND produces for the keeping (the loop),
+    # the user chose the tortoise: it fetches a good source AND produces for the library (the loop),
     # so next time the hare serves it free
     gate = clarify.run(clarify.LOOKUP, "find the Lister CS oil change interval")
     produced = {}
@@ -148,11 +148,11 @@ def test_send_tortoise_goes_to_the_source_and_produces_for_the_keeping():
         return {"found": True, "source": {"url": "https://example.org/lister-cs-manual"},
                 "spoken": "Every 250 hours, per the manual."}
     def produce(r):
-        produced["card"] = r["source"]["url"]                 # enters the keeping through the gate
+        produced["card"] = r["source"]["url"]                 # enters the library through the gate
         return "cand_lister"
     r = clarify.send_tortoise(gate, fetch=fetch, produce=produce, online=True)
     assert r["status"] == "ready" and r["produced"] == "cand_lister"
-    assert produced["card"].endswith("lister-cs-manual")      # the source was produced FOR the keeping
+    assert produced["card"].endswith("lister-cs-manual")      # the source was produced FOR the library
 
 
 def test_send_tortoise_with_no_access_queues_the_errand_not_a_promise():

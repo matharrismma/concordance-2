@@ -62,7 +62,7 @@ def test_no_page_carries_a_menu_of_its_own():
 
 # the rooms that open the desk: Find's and Check's door pages are the desk's own rooms (the UX review's findings 5
 # and 2). The desk holds every door, so it is in no door's section and draws no row of its own.
-DESK_ROOMS = {"find": ("Search the keeping", "/desk.html#find"), "check": ("Bring a claim", "/desk.html#check")}
+DESK_ROOMS = {"find": ("Search the library", "/desk.html#find"), "check": ("Bring a claim", "/desk.html#check")}
 
 
 def test_every_room_is_a_page_that_ships_and_lives_behind_its_door():
@@ -206,7 +206,7 @@ def _block(text, start, end):
 
 def test_words_sent_to_the_home_are_asked_by_the_desk():
     """Pages send their reader to the home with words to look up (/?q=Genesis 1:1, /?q=hymns from the retired
-    /hymns.html), as they did when the home searched the keeping. nh-home.js reads such an address for every page and
+    /hymns.html), as they did when the home searched the library. nh-home.js reads such an address for every page and
     calls the page's NHDeepLink; the desk's lets the address go and asks the words once, whole, through its own box
     and privacy filter. (From 2026-12-09 the desk also read the address itself, so two pieces of code asked.)"""
     import sys

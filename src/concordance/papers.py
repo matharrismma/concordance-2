@@ -1,7 +1,7 @@
 """FORAGE - search current theories and white papers across ALL domains (OpenAlex), to see whether a
 theory already FITS an open want, or whether a STRUCTURE in one field answers a problem in another.
 
-Found and CITED, never ingested. A paper is a CLAIM to verify, not sealed truth; the keeping stays
+Found and CITED, never ingested. A paper is a CLAIM to verify, not sealed truth; the library stays
 public-domain, and these are pointers the operator reads and brings back to the gate. Cross-domain by
 construction: OpenAlex indexes every field, and each work carries its CONCEPTS (its domains), so a
 structural match from another domain surfaces here with its home fields named. (Matt, 2026-10-11: "We need

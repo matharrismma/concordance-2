@@ -20,7 +20,7 @@ class _FakeCorpus:
         self._by_token = by_token
 
 
-# "capital" is common in the keeping (human capital, capital markets, …); "france" is rarer.
+# "capital" is common in the library (human capital, capital markets, …); "france" is rarer.
 _KEEPING = _FakeCorpus({"capital": ["c1", "c2", "c3", "c4", "c5"], "france": ["c6"],
                         "paris": ["c6"], "theory": ["c1", "c7"], "human": ["c1", "c8"]})
 
@@ -42,7 +42,7 @@ def test_floor_does_not_suppress_a_thin_asking():
 
 
 def test_floor_does_not_suppress_when_the_keeping_holds_too_little():
-    # neither token is in the keeping -> cannot discriminate -> don't suppress
+    # neither token is in the library -> cannot discriminate -> don't suppress
     empty = _FakeCorpus({})
     assert ask._covers_the_asking({"title": "z", "body": ""}, "quokka numbat population", empty) is True
 

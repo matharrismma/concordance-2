@@ -6,7 +6,7 @@ from youtube for .tv." … "Library of Congress."
 
 WHY THIS EXISTS. `find` used to gamble: strip a question to a guess-word, throw it at the outside
 catalogues, and keep a result only if a returned *title* happened to share a word. It hit for five
-hand-wired subjects and went dark for the rest, so the keeping barely grew (44 bodies, ever). That is
+hand-wired subjects and went dark for the rest, so the library barely grew (44 bodies, ever). That is
 positive-matching over an outside catalogue — the exact opposite of what the engine does everywhere
 else: ELIMINATE over a KEPT substrate, be a conduit to primary sources, search once, keep forever.
 

@@ -59,7 +59,7 @@ def _not_conformed() -> Check:
 
 
 def _renewed_mind() -> Check:
-    """Be transformed by the renewing of your mind — the keeping is not static. A genuine gap stays an
+    """Be transformed by the renewing of your mind — the library is not static. A genuine gap stays an
     HONEST MISS (the door renewal comes through — a want to fill, never a fabrication); and the lens has
     itself been renewed with living witness."""
     from . import discern, lens
@@ -112,7 +112,7 @@ CLAUSES: List[Dict[str, Any]] = [
      "obeys": "refuse the world's 'trust me' — on uncertainty, decline; never a false pass",
      "check": _not_conformed, "deep": False},
     {"greek": "ἀνακαινώσει τοῦ νοός", "clause": "be transformed by the renewing of your mind",
-     "obeys": "the keeping is renewed — a miss stays an honest miss to be filled, never fabricated",
+     "obeys": "the library is renewed — a miss stays an honest miss to be filled, never fabricated",
      "check": _renewed_mind, "deep": False},
     {"greek": "δοκιμάζειν", "clause": "so that by testing you may discern",
      "obeys": "the two-function core — discern proposes, verify disposes; the two doors compose",

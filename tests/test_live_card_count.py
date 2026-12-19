@@ -40,7 +40,7 @@ def _rows(p: Path, rows) -> None:
 
 
 def _seed(d: Path, extra=()) -> None:
-    """The keeping. Shelf `alpha` has no box, so each title gets its own call `alpha.<letter>.<pair>.<slug>`:
+    """The library. Shelf `alpha` has no box, so each title gets its own call `alpha.<letter>.<pair>.<slug>`:
     'Tied' (c_t3) and 'tied' (c_t1) share the call alpha.t.ti.tied, so one call holds two titles whose id order
     (c_t1 first) is not their title order ('Tied' first); c_m is written before c_a, so the cards dict's order is
     not the id order either. c_z rides an extra card source; c_held is withheld (public_review)."""
@@ -81,7 +81,7 @@ def _boot(monkeypatch, restored: bool) -> corpus.Corpus:
 
 
 def _fresh_load(monkeypatch, src: Path, appended=()) -> corpus.Corpus:
-    """A corpus loaded from a copy of the keeping's files with each added card's line appended to an extra card
+    """A corpus loaded from a copy of the library's files with each added card's line appended to an extra card
     source, the way default_corpus builds one."""
     d = src.parent / "fresh"
     if d.exists():

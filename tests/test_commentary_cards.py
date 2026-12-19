@@ -1,4 +1,4 @@
-"""The commentaries as cards — the father's own words, in the keeping, reaching the reader.
+"""The commentaries as cards — the father's own words, in the library, reaching the reader.
 
 GAPS.md G1: the million must be counted in SUBSTANCE, not stubs. The deepest substance already
 on our disk was three public-domain commentaries that lived only behind `/commentary` — not

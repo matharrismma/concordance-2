@@ -800,7 +800,7 @@ def build_all() -> Dict[str, Any]:
     tmp = p.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     os.replace(tmp, p)
-    _emit_cards(published)  # every demonstration becomes a seed in the keeping — cards as we build
+    _emit_cards(published)  # every demonstration becomes a seed in the library — cards as we build
     _log.info("compendium: published %d, dropped %d -> %s", len(published), len(dropped), p)
     return payload
 
@@ -811,7 +811,7 @@ _FLOOR_KEYSTONE = "card_k_floor_of_discovery"
 
 
 def _emit_cards(published: List[Dict[str, Any]]) -> None:
-    """Card each published demonstration into the keeping (data/works_cards.jsonl) and WEAVE it into
+    """Card each published demonstration into the library (data/works_cards.jsonl) and WEAVE it into
     the one graph (data/works_bridges.jsonl). "Cards are created as we build … no more orphans — one
     tool, all integrated." So each demonstration is not a lonely spoke: it grafts to the Floor of
     Discovery (its root) AND to the existing cards of the SAME domain (the weave) AND to its sibling

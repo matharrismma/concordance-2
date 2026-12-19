@@ -178,7 +178,7 @@ SPAN = {"id": "card_span_naz1", "title": "PREAMBLE", "shelf": "sources",
 def test_a_missing_side_stands_on_documents_already_held_without_going_out():
     """SEARCH ONCE PER QUESTION (Matt, 2026-08-02). The Nazarene Manual's passages sat on the
     sources shelf while the comparison said "not here" — having the thing and not presenting it
-    is a miss wearing a refusal. And when the keeping already holds the documents, the pull must
+    is a miss wearing a refusal. And when the library already holds the documents, the pull must
     NOT run: going out for what we hold is the search-once rule broken from the other side."""
     calls = []
     def spy_acquire(subject):
@@ -190,7 +190,7 @@ def test_a_missing_side_stands_on_documents_already_held_without_going_out():
     naz = [s for s in r["sides"] if s["subject"] == "Nazarene"][0]
     assert naz["held_as_tradition"] is False, "documents are not a curated voice"
     assert naz.get("their_own_documents"), "held passages were not presented"
-    assert calls == [], "the pull ran for a subject the keeping already holds"
+    assert calls == [], "the pull ran for a subject the library already holds"
     assert r["want"] is None, "a side standing on documents does not also beg"
     assert "its own documents" in r["message"]
 

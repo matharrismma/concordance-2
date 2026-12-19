@@ -3,7 +3,7 @@
 Contract §5.3 asks that every spine be reachable from the Floor. The overview's counts answer a
 weaker question cheaply (does a card carry any relation at all?), and this file answers the real one
 expensively: starting at `card_k_floor_of_discovery` and walking BOTH planes — the nesting skeleton
-and the semantic edges — what does the keeping actually reach?
+and the semantic edges — what does the library actually reach?
 
 Why the real check lives HERE and not in `graph.overview()`: measured 2026-07-28, building the
 undirected adjacency and running the BFS costs **11.7 s and ~162 MB peak**. `overview()` serves a
@@ -108,7 +108,7 @@ def test_nothing_carries_no_relation_at_all():
     memoized off the process-wide corpus singleton, so it answers for whatever that singleton
     happened to hold — which included tests/test_floor.py's five-card fixture whenever that file
     ran first, and that is precisely how this invariant came to report `1` for a card no one had
-    added to the keeping. Same definition as the overview's `isolated_nodes`: a card carrying no
+    added to the library. Same definition as the overview's `isolated_nodes`: a card carrying no
     outbound relation at all.
     """
     cards = _real_cards()

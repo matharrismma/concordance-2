@@ -42,7 +42,7 @@ NEXT = ("ask_user", "real_help", "check", "retrieve", "miss", "narrow")
 
 
 def _relevant(query: str, search_fn=None, relevant_fn=None) -> list:
-    """The RELEVANCE floor (folded from ask): from a search over the keeping, keep only the cards whose
+    """The RELEVANCE floor (folded from ask): from a search over the library, keep only the cards whose
     TITLE genuinely names the subject — a real match, not a word-collision ("start a fire" must not
     answer with a knots card that merely says 'fire' once). Returns [] on a genuine gap; a miss stays a
     miss. Injectable so the seed stays pure in tests; defaults to the real corpus + ask's own floor."""

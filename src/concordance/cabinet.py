@@ -53,7 +53,7 @@ from typing import Any, Dict, List
 # `canonical` says whether a repair must REACH this drawer, or whether it is rebuilt from another.
 #
 # I GOT THIS WRONG ON THE FIRST WRITING, and the cabinet is what caught it. I declared the shards
-# "a COPY of the keeping, rebuilt never patched" — the story I had carried all day. Then I counted,
+# "a COPY of the library, rebuilt never patched" — the story I had carried all day. Then I counted,
 # on the box: cards.jsonl holds 25,087 and the shards hold 551,754. You cannot rebuild 551,754
 # cards from a file of 25,087. And a frozen-shelf card sampled from both came back IDENTICAL —
 # full body, same connections — so it is not a stub-and-body split either.
@@ -106,7 +106,7 @@ def _shard_files() -> List[Path]:
 def drawers() -> List[Dict[str, Any]]:
     """Every declared drawer, with whether it is actually present on this device.
 
-    A phone carries the keeping and no shards; the box carries both. Absent is not missing.
+    A phone carries the library and no shards; the box carries both. Absent is not missing.
     """
     out = []
     for d in DRAWERS:

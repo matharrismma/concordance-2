@@ -187,12 +187,12 @@ def post_ask(req):
             # and card=False (2026-10-08) keeps it out of receipt_cards / verified_cards too — THAT is the
             # governor (Jevons): the ambient path can grow the CAS and the ledger by one object per DISTINCT
             # true claim (content-addressed), never the card files that every boot re-reads. The explicit
-            # /verify door still mints cards; there is no steward budget on this path and none is claimed.
+            # /verify door still mints cards; there is no steward review allowance on this path and none is claimed.
             _a = _audit.audit(text, req.config, seal=True, index=False, card=False)
             if _a.get("claims_found"):
                 r["audit"] = _a
             else:
-                # A FOUND FACT (2026-10-07): nothing computable, but the keeping's own sourced table may
+                # A FOUND FACT (2026-10-07): nothing computable, but the library's own sourced table may
                 # hold the lookup fact the words name (a half-life, a boiling point, an atomic weight) —
                 # the same honest answer the /verify door gives: cited, never a computed verdict, never a
                 # receipt. Pure (the tables only, no corpus), so it costs nothing on the hot path.
@@ -278,16 +278,16 @@ def post_byom(req):
     except ValueError as e:
         return err(400, str(e), "BAD_MODEL")
     verifiers = b.get("verifiers") if isinstance(b.get("verifiers"), list) else []
-    # You may already HAVE it — search the keeping first; reach for the model only on a MISS, then
+    # You may already HAVE it — search the library first; reach for the model only on a MISS, then
     # KEEP the checked answer (public_review, source+quality-gated). "Wikipedia for AI, through our
     # structure": the model fills the gap ONCE; recall serves it after. `force` overrides the search.
     if not b.get("force"):
         hits = corpus.search(text, limit=3)
         if hits:
-            return ok({"status": "already_kept", "from": "the keeping",
+            return ok({"status": "already_kept", "from": "the library",
                        "results": [{"id": c.get("id"), "title": c.get("title"),
                                     "snippet": (c.get("body", "") or "")[:200]} for c in hits[:3]],
-                       "means": "the keeping already holds this — no model was called"})
+                       "means": "the library already holds this — no model was called"})
     return ok(_byom.ingest(text, adapter, verifiers=verifiers, config=req.config))
 
 
@@ -296,7 +296,7 @@ def get_daily(req):
     _seed = req.query.get("seed") or None
     c = cached_scan("daily:%s" % (_seed or ""), lambda: corpus.daily(_seed))
     if c is None:
-        return err(404, "the keeping is empty")
+        return err(404, "the library is empty")
     # THE PSALM OF THE DAY (2026-10-03): the one thing the retired Lighthouse 1.0 daily-reading timer did
     # that 2.0 did not — ((day_of_year - 1) % 150) + 1, deterministic by date, the same calculation the 1.0
     # assembly page used. A reference to read, never a reading authored here.

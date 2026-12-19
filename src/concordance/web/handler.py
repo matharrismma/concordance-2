@@ -302,7 +302,7 @@ class Handler(BaseHTTPRequestHandler):
                 card = corpus.daily(None) or {}
                 if card.get("id"):
                     return self._redirect(302, "/card/" + quote(str(card["id"]), safe=""))
-                return self._json(404, {"error": "the keeping is empty"})
+                return self._json(404, {"error": "the library is empty"})
             if u.path in RETIRED:
                 return self._redirect(301, retire_to(u.path, u.query))
             if self.site is not None and u.path not in API_GET_PATHS:

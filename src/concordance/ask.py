@@ -530,7 +530,7 @@ def distress_ref(text: str) -> str:
     return ""
 
 
-# Honest fallback — a random classic is worse than an honest "I don't know". When the keeping's
+# Honest fallback — a random classic is worse than an honest "I don't know". When the library's
 # best hit shares no real word with the question, say so plainly instead of dumping it.
 _STOP = frozenset((
     "the", "a", "an", "of", "to", "in", "is", "are", "was", "were", "do", "does", "did", "how",
@@ -555,7 +555,7 @@ def _is_question(text: str) -> bool:
 
 
 def _shares_a_word(text: str, card: Dict[str, Any]) -> bool:
-    """Does the keeping's hit actually share a DISTINCTIVE word with what was asked? A match on a
+    """Does the library's hit actually share a DISTINCTIVE word with what was asked? A match on a
     common word ('year', 'day') is not enough — 'what year did the Titanic sink' must be carried by
     a hit that names the Titanic, not merely one that says 'year'. So when the question has specific
     words (≥5 letters), require one of THOSE to match; only fall back to any-word when it has none.
@@ -599,7 +599,7 @@ def _prefer_full_coverage(hits: List[Dict[str, Any]], text: str) -> List[Dict[st
     """Lead with the hit that carries the WHOLE multi-word subject, not a partial match.
 
     A person's name is a UNIT, but the ranker reduces the asking to its single rarest token — and for
-    a famous name the identifying surname is COMMON in the keeping (many of his own books), so the
+    a famous name the identifying surname is COMMON in the library (many of his own books), so the
     rarest token is some other part of the name. "Charles Haddon Spurgeon" reduced to the middle name
     "haddon" and led with a Charles Haddon CHAMBERS comedy over Spurgeon's own works; "Athanasius of
     Alexandria" dropped to "athanasius" (measured live 2026-08-31 — Matt: "if you ask for a name it
@@ -711,11 +711,11 @@ def _fetch_the_card_the_asking_names(hits: List[Dict[str, Any]], text: str, subj
 
 
 def _discernment_watch(cp) -> List[tuple]:
-    """The charts that DISCERN a subject with PRIMARY SOURCES in the keeping — each declares the
+    """The charts that DISCERN a subject with PRIMARY SOURCES in the library — each declares the
     distinctive terms it watches (`card.extra.discerns_terms`, e.g. the Gateway/New-Age chart watching
     'astral projection', 'hemi-sync'). Built once per corpus and cached on it (a reload builds a new
     corpus, so the cache invalidates itself). The form: a chart owns the scope it discerns, and the
-    watch is a property of the keeping, not a hand-list kept in the router."""
+    watch is a property of the library, not a hand-list kept in the router."""
     cached = getattr(cp, "_discern_watch", None)
     if cached is not None:
         return cached
@@ -1162,13 +1162,13 @@ def anticipate(text: str, r: Dict[str, Any]) -> list:
         return [{"label": "What keeps me alive first?", "prompt": "the rule of threes"}]
     if subj:                                        # a search/fact — where to go deeper
         return [{"label": "What connects to this?", "prompt": "what connects to " + subj},
-                {"label": "See it in the keeping", "prompt": subj}]
+                {"label": "See it in the library", "prompt": subj}]
     return []
 
 
 # Resourcefulness — "use what is available to accomplish the task" (Matt, 2026-07-26: so that even
 # someone with nothing could figure out a solution from what they have on hand). The practical
-# shelves of the keeping — the field library, the apothecary, the almanac, the free tools — hold
+# shelves of the library — the field library, the apothecary, the almanac, the free tools — hold
 # what a named resource enables. We SURFACE that knowledge; we never invent a plan.
 # The genuinely practical/how-to shelves — the field library, herbs, the almanac, the free tools.
 # Deliberately NOT "reference"/"medicine"/"nutrition": those are dictionary/drug/food-row data that
@@ -1400,7 +1400,7 @@ def _pulled_lead_names_subject(query: str, card: Dict[str, Any]) -> bool:
 # cholera"), the study of the thing ("the anatomy of the honey bee"), a reference work. Each domain
 # lists the TITLE markers that signal the shift AND the ASK words that mean the asker is ALREADY in that
 # domain, so a health question answered by a disease book is NOT a shift. Unambiguous + conservative by
-# design: it only ever turns a served answer into a GAP (a slower, surer pull that grows the keeping),
+# design: it only ever turns a served answer into a GAP (a slower, surer pull that grows the library),
 # never a wrong answer, and — unlike a tighter noun match — it never rejects a related FORM.
 _OFF_DOMAINS = {
     "health": (
@@ -1437,7 +1437,7 @@ def _is_kept_tortoise_source(query: str, card: Dict[str, Any]) -> bool:
     """A public-domain passage THE TORTOISE ITSELF went out and cut FOR this very subject on an
     earlier ask, and kept. The surest thing we can hand a how-to gap on the SECOND asking: instead
     of fetching the same Foxfire manual all over again (~30–90s), lead with the passages already in
-    the keeping — "search once, keep it".
+    the library — "search once, keep it".
 
     Recognised by the `tortoise` tag `expand.pull_and_card` stamps (so the millions of BULK source
     excerpts, which share the same shape, never short-circuit a real gap), AND by the subject the
@@ -1464,7 +1464,7 @@ def _wants_resourceful(text: str) -> bool:
 @lru_cache(maxsize=512)
 def classify(text: str) -> str:
     """Deterministically route the input. Crisis first (safety); then structured (Strong's,
-    scripture ref, math); then ultimate matters; else search the keeping.
+    scripture ref, math); then ultimate matters; else search the library.
 
     RECOGNIZE ONCE: pure and deterministic, and called 2–3× per request (gate_signal + respond, both
     request-time with the corpus already warm) — so memoize it. The front-door address is computed once."""
@@ -1554,7 +1554,7 @@ def _is_scripture_card(c: Dict[str, Any]) -> bool:
 
 
 def _scripture_from_keeping(text: str, limit: int = 2):
-    """Best-effort: real scripture cards from the keeping on this topic — found + cited, never
+    """Best-effort: real scripture cards from the library on this topic — found + cited, never
     generated. Returns [] if none match (we don't force an irrelevant verse)."""
     out = []
     for c in corpus.search(text, limit=8):
@@ -1633,7 +1633,7 @@ def _witnessed(r: Dict[str, Any], text: str, witness: bool, just_opened: bool,
 
 
 def _connected_cloud(card_id: str, *, limit: int = 5) -> List[Dict[str, Any]]:
-    """The keeping's strength: who else in the tradition is connected to this card. Verified
+    """The library's strength: who else in the tradition is connected to this card. Verified
     links only (shared scripture, cites) resolved to titles. Empty when nothing connects."""
     if not card_id:
         return []
@@ -1713,7 +1713,7 @@ def _lead_card(card: Dict[str, Any]) -> Dict[str, Any]:
 
 # The librarian's line for a plain found answer: warm, and honest about what it is (kept + cited,
 # never composed). It sets up the ONE full card that follows — not a wall of equal snippets.
-_FOUND_LEAD = "Here's the clearest thing the keeping holds on this — in its own words, with its source:"
+_FOUND_LEAD = "Here's the clearest thing the library holds on this — in its own words, with its source:"
 
 # The honest null for a weak lead: say we don't hold it, and point to what the engine CAN do, rather
 # than present a card that only token-matched. Mirrors the shape of the "no real how-to" branch below.
@@ -1730,10 +1730,10 @@ def _covers_the_asking(card: Dict[str, Any], text: str, corpus_obj: Any = None) 
     identifying) content token AND at least two of the asking's tokens. A hit that shares only one word —
     even the rarest ("hodge" in "the Hodge conjecture", where the card is Bochner's Hodge THEORY; or
     "capital" in "the capital of France", where the card is "human capital") — is not an answer. 'Rarest'
-    is by the keeping's own token frequencies (`_by_token`), so the floor is corpus-adaptive, no tuned
+    is by the library's own token frequencies (`_by_token`), so the floor is corpus-adaptive, no tuned
     threshold. Coverage is read from title+body+excerpt+BANDS, because the distinctive name of a node
     ("Hodge conjecture") lives in its bands, not its prose. Returns True (don't suppress) when the asking
-    is too thin to discriminate: fewer than two content tokens the keeping actually holds. Suppression
+    is too thin to discriminate: fewer than two content tokens the library actually holds. Suppression
     yields an honest null, never a wrong lead.
 
     A DISCERNMENT CHART IS NEVER A TOKEN MATCH. A foreshadow/signpost leads ON PURPOSE (_pair_discernment:
@@ -1741,7 +1741,7 @@ def _covers_the_asking(card: Dict[str, Any], text: str, corpus_obj: Any = None) 
     and its subject lives in `discerns_terms` ("the stoics", "taoism", "islam"), not in its prose, which
     says "Stoicism" and "Daoism". The floor read only prose+bands, so the gate refused the first deploy
     (2026-11-01): four charts the question plainly named were nulled to the honest null. Same two rules
-    the keeping already uses — the ONE whole-term matcher (alignment.term_in) decides "the asking names
+    the library already uses — the ONE whole-term matcher (alignment.term_in) decides "the asking names
     it", and the chart's terms count toward its coverage (as _shares_a_word reads them)."""
     want = {w for w in _content_tokens(text) if len(w) >= 4}
     if len(want) < 2:
@@ -1760,7 +1760,7 @@ def _covers_the_asking(card: Dict[str, Any], text: str, corpus_obj: Any = None) 
     by_token = getattr(corpus_obj, "_by_token", {}) or {}
     df = {w: len(by_token.get(w, ())) for w in want}
     present = [w for w in want if df[w] > 0]
-    if len(present) < 2:                                     # too little the keeping holds to discriminate
+    if len(present) < 2:                                     # too little the library holds to discriminate
         return True
     hay = _content_tokens(" ".join([card.get("title") or "", card.get("body") or "",
                                     card.get("excerpt") or "", " ".join(card.get("bands") or []),
@@ -1805,7 +1805,7 @@ def _floor_filter(hits: List[Dict[str, Any]], text: str, corpus_obj: Any = None)
     if not hits:
         return hits
     # corpus_obj stays lazy: _covers_the_asking resolves the live corpus only past its thin-asking
-    # returns, exactly as the one-hit floor did — a thin asking never touches the keeping
+    # returns, exactly as the one-hit floor did — a thin asking never touches the library
     flags = [_covers_the_asking(c, text, corpus_obj) for c in hits]
     if not flags[0] and _a_result_trips_the_chart(hits[0], hits):
         flags[0] = True                                      # lifted on purpose: it leads
@@ -1968,7 +1968,7 @@ class _Asking:
 
 @dataclass
 class _Search:
-    """What the keeping held for an asking, and whether that is an answer."""
+    """What the library held for an asking, and whether that is an answer."""
     subj: str                     # what they are asking about
     practical: bool               # a how-to, which wants instructions and not a related card
     hits: List[Dict[str, Any]]
@@ -2162,7 +2162,7 @@ def _answer_resourceful(a: _Asking) -> Optional[Dict[str, Any]]:
     # a word (measured 2026-08-14: "what can I do with a tarp" led with a sailboat physical-activity
     # MET row). When the nearest is only a DB row, be honest and ask for more rather than mislead.
     led = bool(hits) and _shares_a_word(res, hits[0]) and hits[0].get("shelf") in _FIELD_INSTRUCTIONAL
-    msg = ("With what you have on hand, here is what the keeping holds — found and attributed, "
+    msg = ("With what you have on hand, here is what the library holds — found and attributed, "
            "never invented. First things first: breathing, then shelter, then water, then food."
            if led else
            "Tell me what you have on hand — even a few things — and I'll show you what the "
@@ -2251,7 +2251,7 @@ def _answer_scripture(a: _Asking) -> Optional[Dict[str, Any]]:
                 "addition_ref")
         out["canon_layer"] = {k: got_read[k] for k in keep if got_read.get(k) is not None}
     # the strength, on the answer people seek most: the verse, verified, WITH the cloud of
-    # witnesses the keeping connects to it. The exact-reference boost makes search(ref) find
+    # witnesses the library connects to it. The exact-reference boost makes search(ref) find
     # the verse's own card first, so its links are the tradition around this passage.
     try:
         anchor_hit = corpus.search(rows[0]["ref"], limit=1) if rows else []
@@ -2513,7 +2513,7 @@ def _comparison(a: _Asking) -> Optional[Dict[str, Any]]:
     # `get` rides along so the voice cards arrive FULL — the first live both-sides run presented
     # two voices with body None, because search hands back briefs and nothing rehydrated them.
     # `acquire` is the hand that goes OUT (Matt, 2026-08-02: "I asked it to find the information,
-    # and it couldn't do that"): a side the keeping cannot stand up is pulled and carded ON THE
+    # and it couldn't do that"): a side the library cannot stand up is pulled and carded ON THE
     # CALL — the slower answer — and kept, so the next asking never goes out.
     from . import expand as _expand
     _cmp = _compare.compare(
@@ -2617,11 +2617,11 @@ def _mark_a_masked_gap(a: _Asking, s: _Search) -> None:
 
 
 def _fill_from_an_earlier_pull(a: _Asking, s: _Search) -> None:
-    """A gap filled on an earlier asking is answered from the keeping, at once."""
+    """A gap filled on an earlier asking is answered from the library, at once."""
     # SEARCH ONCE, KEEP IT (the owner, 2026-08-02: "so we only search once per question"). Before
-    # sending the tortoise back out, look in the keeping for passages it ALREADY went and cut
+    # sending the tortoise back out, look in the library for passages it ALREADY went and cut
     # for this very subject on an earlier ask. A second identical how-to must be answered from
-    # the keeping, instantly — never re-fetch the same public-domain book (a fetch re-downloads
+    # the library, instantly — never re-fetch the same public-domain book (a fetch re-downloads
     # the whole body to re-hash it, ~30–90s). Only the tortoise's own tagged passages qualify
     # (see _is_kept_tortoise_source), so a tangential bulk source never short-circuits a real gap.
     # Look on the INSTRUCTIONAL field shelves, where the tortoise keeps its practical passages —
@@ -2655,7 +2655,7 @@ def _fill_with_a_new_pull(a: _Asking, s: _Search) -> None:
     # THE PULL RUNS ON EVERY DOOR, not just the comparison (the owner, 2026-08-02: "Now it says it
     # doesn't have anything for southern baptists. It should find what I need, when I need
     # it."). pull_and_card had been wired into the comparison path only, so a plain question
-    # about a subject the keeping lacked still fell through to the citation-only tortoise —
+    # about a subject the library lacked still fell through to the citation-only tortoise —
     # "here is a book that exists" instead of the information asked for. Fetch, cut, KEEP,
     # answer — and because the cards are kept, the next asking never reaches this branch.
     try:
@@ -2694,7 +2694,7 @@ def _fill_with_a_new_pull(a: _Asking, s: _Search) -> None:
 
 def _admit_the_gap(a: _Asking, s: _Search) -> Dict[str, Any]:
     """Nothing held and nothing pulled: a cited source, the nearest card said to be only that, or where to look."""
-    # The tortoise: the keeping doesn't hold it, so go FIND it — surely. Primary / high-quality
+    # The tortoise: the library doesn't hold it, so go FIND it — surely. Primary / high-quality
     # sources only, run through our own tools, false claims flagged, and kept for next time.
     try:
         from . import find as _find
@@ -2732,9 +2732,9 @@ def _admit_the_gap(a: _Asking, s: _Search) -> Dict[str, Any]:
                            "resources": [{"label": "The free libraries & references", "ref": "/desk.html#find"},
                                          {"label": "Check a specific claim, verified", "ref": "/desk.html#check"},
                                          {"label": "Read Scripture", "ref": "/bible.html"}]})
-    # not a question — a topic the keeping is thin on. Show the nearest, but say it plainly.
+    # not a question — a topic the library is thin on. Show the nearest, but say it plainly.
     out = {**a.base, "kind": "found", "results": [corpus._brief(c) for c in s.hits],
-           "message": "Nothing on that directly — here is the nearest in the keeping:"}
+           "message": "Nothing on that directly — here is the nearest in the library:"}
     return a.answered(out)
 
 
@@ -2756,7 +2756,7 @@ def _best_held(a: _Asking, s: _Search) -> Dict[str, Any]:
 
     # THE LIBRARIAN, not the filing cabinet (2026-08-12): lead with the ONE best card in its OWN
     # full words, cited to its source, and a warm line to hand it over — then the rest as "more in
-    # the keeping." The old shape returned six equal 180-char snippets and no lead sentence: a person
+    # the library." The old shape returned six equal 180-char snippets and no lead sentence: a person
     # who asked got a drawer to rummage, not an answer. `results` stays whole (the page dedups the
     # lead) so nothing downstream that counts on it changes; `lead` + `message` are additive.
     # When the tortoise pulled these cards on the call — or found them already kept from an earlier
@@ -2811,7 +2811,7 @@ def _best_held(a: _Asking, s: _Search) -> Dict[str, Any]:
 
 def _answer_search(a: _Asking) -> Dict[str, Any]:
     """The default, and the secular reading of a kind the Gate still holds. 87% of use is search, and what no other search
-    does is return the hit WITH its connected cloud: who else in the keeping speaks to the same thing."""
+    does is return the hit WITH its connected cloud: who else in the library speaks to the same thing."""
     subj = subject(a.text) or (a.text or "")          # what they are ASKING about
     answer = _great_question(a) or _comparison(a)
     if answer:
