@@ -279,7 +279,7 @@ _FACES: Dict[str, Dict[str, Any]] = {
         "name": "the Planner",
         "scope": ["plan", "schedule", "project", "timeline", "logistics", "organize", "milestone",
                   "milestones", "deadline", "roadmap", "sequence", "prioritize", "time management",
-                  "checklist"],
+                  "checklist", "journey", "journeys", "how far", "travel", "route"],
         "shelves": {"playbook", "timekeeping", "systems"},
         "verifiers": [],
         "discernment": False,
@@ -760,6 +760,17 @@ def compose(face_id: str, text: str, config: Any = None, *,
     voice = _voice(face_id, text, hits, verify, faculty, witnesses, asked=asked)
     fired.append("voice")
 
+    # 5b. THE LAND — every servant meets the land the same way: the places the question names, each with its
+    # verses and a Google Earth link, and the straight-line distance between them (walking days stated as an
+    # assumption). Empty when no place is named: the land stays silent rather than guess. Fails closed to {}.
+    try:
+        from . import bible_places
+        land = bible_places.land_for(text)
+    except Exception:  # noqa: BLE001 — a land we cannot read is silence, never a crash
+        land = {}
+    if land:
+        fired.append("land")
+
     # 5. RENDER FRAME — DATA the caller renders; the manner is fixed, the content is the keeping's.
     return {
         "face": face_id, "name": face["name"], "kind": "served",
@@ -770,6 +781,7 @@ def compose(face_id: str, text: str, config: Any = None, *,
         "verify": verify,                   # a worked, sealed verdict (or None = GAP: nothing checkable)
         "offering": faculty,                # the bound specialist's found offering (or None = no faculty/GAP)
         "witnesses": witnesses,             # the cloud of witnesses: named figures' cited entries (or [])
+        "land": land,                       # the places named, with Google Earth links and distances (or {})
         "shelves": sorted(face["shelves"]),
         "paths": list(face.get("paths") or []),   # the card paths this face draws on (call numbers of boxes)
         "walked": walked,                   # each path walked: how many cards it held, how many were gathered

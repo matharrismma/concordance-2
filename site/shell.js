@@ -72,6 +72,7 @@
       { label: "The Atlas",     href: "/explore.html" },
       { label: "The map",       href: "/map.html" },
       { label: "The sky",       href: "/sky.html" },
+      { label: "The land",      href: "/land.html" },
       { label: "The reading room", href: "/reader.html" },
       { label: "The library",   href: "/books.html" },
       { label: "The channels",  href: "/tv.html" }
@@ -114,7 +115,7 @@
       "/concordance.html": "check", "/checkit.html": "check", "/proof.html": "check", "/com.html": "other",
       "/connect.html": "other", "/gateway.html": "other", "/live.html": "other", "/completeness.html": "other",
       "/verifier.html": "other", "/gates.html": "walk",
-      "/explore.html": "find", "/reader.html": "find", "/map.html": "find", "/sky.html": "find", "/village.html": "walk", "/other.html": "other", "/theories.html": "other",
+      "/explore.html": "find", "/reader.html": "find", "/map.html": "find", "/sky.html": "find", "/land.html": "find", "/village.html": "walk", "/other.html": "other", "/theories.html": "other",
       "/torus.html": "other", "/tv.html": "find", "/books.html": "find",
       "/situations.html": "walk", "/coach.html": "walk", "/halls.html": "walk", "/golf.html": "walk",
       "/grappling.html": "walk", "/music.html": "walk", "/provision.html": "walk", "/systems.html": "walk",
