@@ -66,8 +66,8 @@
 
   <!-- KEPT IN THIS BROWSER -->
   <div class="card" id="kept">
-    <h2>Passages you kept</h2>
-    <div class="hint">Kept in this browser only, from "Keep this passage" on the Word. Nothing here is sent anywhere.</div>
+    <h2>What you kept</h2>
+    <div class="hint">Kept in this browser only, from "Keep this passage" on the Word and "Keep this check" on a checked quote. Nothing here is sent anywhere.</div>
     <div id="keptList"></div>
   </div>
 
@@ -309,7 +309,10 @@ function showKept(){
   }
   list.forEach(function(k){
     const row = document.createElement("div"); row.className = "row";
-    const a = document.createElement("a"); a.href = "/bible.html?ref=" + encodeURIComponent(k.ref); a.textContent = k.ref;
+    const a = document.createElement("a");
+    const own = typeof k.href === "string" && /^\/(?!\/)/.test(k.href);   // a kept thing that is not a passage opens at its own address
+    a.href = own ? k.href : "/bible.html?ref=" + encodeURIComponent(k.ref); a.textContent = own ? (k.title || k.ref) : k.ref;
+    if(own && k.kind){ a.setAttribute("data-no-verse-links", ""); }
     const when = document.createElement("span"); when.className = "hint"; when.textContent = k.at ? " kept " + k.at : "";
     const x = document.createElement("button"); x.className = "ghost"; x.textContent = "Let go";
     x.addEventListener("click", function(){
