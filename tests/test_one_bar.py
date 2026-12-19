@@ -164,7 +164,6 @@ UNLINKED = {
     "console.html": "the home of both faces until the desk (2026-12-08), and what home_for falls back to; the desk is the "
                     "one box now. The parable page still offers it",
     "helm.html": "the operator's panel (PLUMBING in docs/FIVE_DOORS_MAP.md), not a reader's page",
-    "steward.html": "an operator instrument (PLUMBING in the five doors audit); an ask answer about a budget opens it",
     "index.html": "the last landing home_for falls back to; with the desk, / is the desk",
     "concordance.html": "the Check page's own address, kept for links that hold it and for its voice entry; its box "
                         "hands what is brought to the desk, the one box (the UX review's finding 2)",
