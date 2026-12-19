@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-19
+
+- Other work (the owner: "Yes, one Other work door"): `site/other.html` lists the pages that do other good work than
+  the one question (practice, everyday tools, agent builders, the engine explaining itself, the workshop). They leave the
+  bar's rooms and the doors' views (`shell.js` ROOMS, `doors.py` DOOR_VIEWS); every address still opens. Linked from the
+  desk footer, About and the tools list. The operator panel and the old front doors stay unlinked, as before.
+- Every verse named on a page leads back to the passage: the bar (`shell.js`, 46 of 49 pages) links "John 3:16",
+  "1 Cor 13:4-7", "Ps 23:1" to `/bible.html?ref=`, including content that arrives later. Only chapter:verse is linked;
+  links, fields, code, buttons and the reader's verse rows are left alone (`data-no-verse-links` opts out). Before, 9
+  pages linked any verse back.
+- Keep joins the passage panel: "Keep this passage" (`NHKeep`, this browser only, never sent); `profile.html` lists
+  what was kept, each with "Let go".
+
 ## 2026-12-18
 
 - The land under the sky (the owner: "Land under the sky and the village", then "go on all of them"). `site/land.html`

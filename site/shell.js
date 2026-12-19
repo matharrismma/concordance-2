@@ -65,13 +65,7 @@
     check: [
       { label: "Bring a claim", href: "/desk.html#check" },
       { label: "Every number in a quote", href: "/checkit.html" },
-      { label: "What we prove", href: "/proof.html" },
-      { label: "Under the hood", href: "/live.html" },
-      { label: "For agent builders", href: "/verifier.html" },
-      { label: "Connect your agent", href: "/connect.html" },
-      { label: "The gateway", href: "/gateway.html" },
-      { label: "The engine", href: "/com.html" },
-      { label: "Completeness", href: "/completeness.html" }
+      { label: "What we prove", href: "/proof.html" }
     ],
     find: [
       { label: "Search the keeping", href: "/desk.html#find" },
@@ -81,8 +75,6 @@
       { label: "The land",      href: "/land.html" },
       { label: "The reading room", href: "/reader.html" },
       { label: "The library",   href: "/books.html" },
-      { label: "The Floor",     href: "/theories.html" },
-      { label: "The torus",     href: "/torus.html" },
       { label: "The channels",  href: "/tv.html" }
     ],
     word: [
@@ -92,8 +84,7 @@
       { label: "The parables",  href: "/parable.html" },
       { label: "Prophecy",      href: "/prophecy.html" },
       { label: "Harmony",       href: "/harmony.html" },
-      { label: "Timeline",      href: "/timeline.html" },
-      { label: "Learn to read", href: "/read.html" }
+      { label: "Timeline",      href: "/timeline.html" }
     ],
     walk: [
       { label: "Right now",     href: "/situations.html" },
@@ -101,14 +92,11 @@
       { label: "The coach",     href: "/coach.html" },
       { label: "The halls",     href: "/halls.html" },
       { label: "The patterns",  href: "/explore.html?view=strategy" },
-      { label: "The Playbook",  href: "/playbook.html" },
       { label: "The four gates", href: "/gates.html" }
     ],
     keep: [
       { label: "Your keeping",  href: "/profile.html" },
-      { label: "Gather",        href: "/fellowship.html" },
-      { label: "The daily walk", href: "/plow.html" },
-      { label: "Help build it", href: "/workshop.html" }
+      { label: "Gather",        href: "/fellowship.html" }
     ]
   };
   var FACES = [
@@ -124,17 +112,17 @@
     /* the .com home is Check's front; the .org home is the desk, which holds every door, so no one door is marked */
     if (p === "/" || p === "/index.html") return activeFace() === "reach" ? "check" : "";
     var map = {
-      "/concordance.html": "check", "/checkit.html": "check", "/proof.html": "check", "/com.html": "check",
-      "/connect.html": "check", "/gateway.html": "check", "/live.html": "check", "/completeness.html": "check",
-      "/verifier.html": "check", "/gates.html": "walk",
-      "/explore.html": "find", "/reader.html": "find", "/map.html": "find", "/sky.html": "find", "/land.html": "find", "/village.html": "walk", "/theories.html": "find",
-      "/torus.html": "find", "/tv.html": "find", "/books.html": "find",
+      "/concordance.html": "check", "/checkit.html": "check", "/proof.html": "check", "/com.html": "other",
+      "/connect.html": "other", "/gateway.html": "other", "/live.html": "other", "/completeness.html": "other",
+      "/verifier.html": "other", "/gates.html": "walk",
+      "/explore.html": "find", "/reader.html": "find", "/map.html": "find", "/sky.html": "find", "/land.html": "find", "/village.html": "walk", "/other.html": "other", "/theories.html": "other",
+      "/torus.html": "other", "/tv.html": "find", "/books.html": "find",
       "/situations.html": "walk", "/coach.html": "walk", "/halls.html": "walk", "/golf.html": "walk",
       "/grappling.html": "walk", "/music.html": "walk", "/provision.html": "walk", "/systems.html": "walk",
-      "/playbook.html": "walk",
-      "/profile.html": "keep", "/fellowship.html": "keep", "/workshop.html": "keep", "/plow.html": "keep",
+      "/playbook.html": "other",
+      "/profile.html": "keep", "/fellowship.html": "keep", "/workshop.html": "other", "/plow.html": "other",
       "/bible.html": "word", "/characters.html": "word", "/harmony.html": "word", "/timeline.html": "word",
-      "/prophecy.html": "word", "/read.html": "word", "/wisdom.html": "word", "/parable.html": "word"
+      "/prophecy.html": "word", "/read.html": "other", "/wisdom.html": "word", "/parable.html": "word"
     };
     return map[p] || "";
   }
@@ -445,4 +433,131 @@
   } else {
     build();
   }
+})();
+
+/* Every verse named on a page leads back to the passage.
+ *
+ * The site has one address that every part shares: the passage. The Bible page gathers every layer
+ * at a passage (the land, the sky, the village, the numbers), but a verse NAMED anywhere else (a card,
+ * a servant's answer, a guide stop, a commentary note) was plain text, so most pages could be reached
+ * from a passage and led back to none. One adopter here fixes every page at once: a reference such as
+ * "John 3:16" or "Rom 8:28-30" becomes a link to /bible.html?ref=<full name> <chapter>:<verse>.
+ *
+ * Only chapter:verse is linked ("Mark 5" alone is too often a name). Text inside links, form fields,
+ * code, buttons and the verse rows of the reader itself is left alone, and a page can opt out of any
+ * part with data-no-verse-links. Content that arrives later (answers, panels) is linked as it lands.
+ */
+(function () {
+  if (window.NHVerseLinks) return;
+  var BOOKS = {
+    'Genesis': ['Gen'], 'Exodus': ['Exod'], 'Leviticus': ['Lev'], 'Numbers': ['Num'], 'Deuteronomy': ['Deut'],
+    'Joshua': ['Josh'], 'Judges': ['Judg'], 'Ruth': [], '1 Samuel': ['1 Sam'], '2 Samuel': ['2 Sam'],
+    '1 Kings': ['1 Kgs'], '2 Kings': ['2 Kgs'], '1 Chronicles': ['1 Chr', '1 Chron'], '2 Chronicles': ['2 Chr', '2 Chron'],
+    'Ezra': [], 'Nehemiah': ['Neh'], 'Esther': ['Esth'], 'Job': [], 'Psalms': ['Psalm', 'Ps', 'Psa'],
+    'Proverbs': ['Prov'], 'Ecclesiastes': ['Eccl', 'Eccles'], 'Song of Solomon': ['Song of Songs'], 'Isaiah': ['Isa'],
+    'Jeremiah': ['Jer'], 'Lamentations': ['Lam'], 'Ezekiel': ['Ezek'], 'Daniel': ['Dan'], 'Hosea': ['Hos'],
+    'Joel': [], 'Amos': [], 'Obadiah': ['Obad'], 'Jonah': [], 'Micah': ['Mic'], 'Nahum': ['Nah'],
+    'Habakkuk': ['Hab'], 'Zephaniah': ['Zeph'], 'Haggai': ['Hag'], 'Zechariah': ['Zech'], 'Malachi': ['Mal'],
+    'Matthew': ['Matt', 'Mt'], 'Mark': ['Mk'], 'Luke': ['Lk'], 'John': ['Jn'], 'Acts': [], 'Romans': ['Rom'],
+    '1 Corinthians': ['1 Cor'], '2 Corinthians': ['2 Cor'], 'Galatians': ['Gal'], 'Ephesians': ['Eph'],
+    'Philippians': ['Phil'], 'Colossians': ['Col'], '1 Thessalonians': ['1 Thess'], '2 Thessalonians': ['2 Thess'],
+    '1 Timothy': ['1 Tim'], '2 Timothy': ['2 Tim'], 'Titus': [], 'Philemon': ['Phlm', 'Philem'], 'Hebrews': ['Heb'],
+    'James': ['Jas'], '1 Peter': ['1 Pet'], '2 Peter': ['2 Pet'], '1 John': ['1 Jn'], '2 John': ['2 Jn'],
+    '3 John': ['3 Jn'], 'Jude': [], 'Revelation': ['Rev']
+  };
+  var FULL = {}, NAMES = [];
+  function add(name, full) {
+    FULL[name.toLowerCase()] = full; NAMES.push(name);
+    var roman = name.replace(/^1 /, 'I ').replace(/^2 /, 'II ').replace(/^3 /, 'III ');
+    if (roman !== name) { FULL[roman.toLowerCase()] = full; NAMES.push(roman); }
+  }
+  Object.keys(BOOKS).forEach(function (full) { add(full, full); BOOKS[full].forEach(function (a) { add(a, full); }); });
+  NAMES.sort(function (a, b) { return b.length - a.length; });          // longest first: "1 John" before "John"
+  var alt = NAMES.map(function (n) { return n.replace(/ /g, '\\s'); }).join('|');
+  // name, an optional abbreviation dot, chapter:verse, an optional -verse or -chapter:verse
+  var RE = new RegExp('(^|[^A-Za-z0-9])(' + alt + ')\\.?\\s(\\d{1,3}):(\\d{1,3})((?:\\s?[-\\u2013]\\s?\\d{1,3}(?::\\d{1,3})?)?)(?![\\d:])', 'g');
+  var SKIP = /^(A|SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION|BUTTON|CODE|PRE|SVG|NOSCRIPT|TITLE)$/;
+
+  function refOf(m) {
+    var full = FULL[m[2].replace(/\s+/g, ' ').toLowerCase()];
+    if (!full) return null;
+    return full + ' ' + m[3] + ':' + m[4] + (m[5] ? m[5].replace(/\s/g, '').replace('\u2013', '-') : '');
+  }
+  function skipped(el) {
+    for (; el && el.nodeType === 1; el = el.parentNode) {
+      if (SKIP.test(el.nodeName.toUpperCase())) return true;
+      if (el.isContentEditable || el.hasAttribute('data-no-verse-links')) return true;
+      if (el.classList && (el.classList.contains('verse-row') || el.id === 'nh-bar' || el.id === 'nh-home')) return true;
+    }
+    return false;
+  }
+  function linkNode(t) {
+    var s = t.nodeValue; RE.lastIndex = 0;
+    if (!s || s.length < 6 || !/\d:\d/.test(s)) return;
+    var m, last = 0, frag = null;
+    while ((m = RE.exec(s))) {
+      var ref = refOf(m); if (!ref) continue;
+      frag = frag || document.createDocumentFragment();
+      var start = m.index + m[1].length;
+      frag.appendChild(document.createTextNode(s.slice(last, start)));
+      var a = document.createElement('a');
+      a.href = '/bible.html?ref=' + encodeURIComponent(ref);
+      a.className = 'nh-verse'; a.title = 'Open ' + ref;
+      a.textContent = s.slice(start, RE.lastIndex);
+      frag.appendChild(a); last = RE.lastIndex;
+    }
+    if (!frag) return;
+    frag.appendChild(document.createTextNode(s.slice(last)));
+    t.parentNode.replaceChild(frag, t);
+  }
+  function scan(root) {
+    if (!root || skipped(root.nodeType === 1 ? root : root.parentNode)) return;
+    if (root.nodeType === 3) { linkNode(root); return; }
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) { return /\d:\d/.test(n.nodeValue) && !skipped(n.parentNode) ? 1 : 3; }
+    });
+    var list = [], n;
+    while ((n = w.nextNode())) list.push(n);
+    list.forEach(linkNode);
+  }
+  window.NHVerseLinks = { scan: scan, ref: function (s) { RE.lastIndex = 0; var m = RE.exec(s); return m && refOf(m); } };
+
+  var pending = [], timer = 0;
+  function flush() { timer = 0; var p = pending; pending = []; p.forEach(function (n) { if (n.isConnected) scan(n); }); }
+  function start() {
+    scan(document.body);
+    if (!window.MutationObserver) return;
+    new MutationObserver(function (muts) {
+      muts.forEach(function (mu) {
+        mu.addedNodes.forEach(function (n) {
+          if (n.nodeType === 1 && n.classList && n.classList.contains('nh-verse')) return;   // our own links
+          if (n.nodeType === 1 || n.nodeType === 3) pending.push(n);
+        });
+      });
+      if (pending.length && !timer) timer = setTimeout(flush, 60);
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+
+/* Keep: what you carry away from a visit.
+ *
+ * "Keep this" on a passage puts it on your list in THIS browser (localStorage, never sent to the
+ * server). The keeping page shows the list. Signing in with your verses is a separate, signed record.
+ */
+(function () {
+  var KEY = 'nh-kept';
+  function all() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
+  function save(list) { try { localStorage.setItem(KEY, JSON.stringify(list.slice(0, 500))); return true; } catch (e) { return false; } }
+  window.NHKeep = {
+    all: all,
+    has: function (ref) { return all().some(function (k) { return k.ref === ref; }); },
+    add: function (ref, note) {
+      var list = all().filter(function (k) { return k.ref !== ref; });
+      list.unshift({ ref: ref, note: note || '', at: new Date().toISOString().slice(0, 10) });
+      return save(list);
+    },
+    remove: function (ref) { return save(all().filter(function (k) { return k.ref !== ref; })); }
+  };
 })();
