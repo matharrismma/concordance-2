@@ -321,6 +321,24 @@ def rollup(log_paths, days: int = 7, now: Optional[int] = None,
     return out
 
 
+def day_summary(d: Dict[str, Any], n: int = 8) -> Dict[str, Any]:
+    """The last 24 hours in the shape the owner's daily report reads (tools/daily_report.py): who came, by which door,
+    from where, to what. Humans stay aggregated (referrer host, country, path), never an address."""
+    c = d.get("classes") or {}
+
+    def blk(cls: str) -> Dict[str, Any]:
+        b = c.get(cls) or {}
+        fr = b.get("from") or {}
+        return {"requests": b.get("requests", 0), "unique_ips": b.get("unique_ips", 0),
+                "paths": (b.get("going") or {}).get("paths", [])[:n],
+                "referrers": fr.get("referrers", [])[:n], "countries": fr.get("countries", [])[:n],
+                "who": fr.get("who", [])[:n]}
+
+    return {"generated_at": d.get("generated_at"), "totals": d.get("totals"), "hosts": d.get("hosts"),
+            "human": blk("human"), "agent": blk("agent"), "bot": blk("bot"), "monitor": blk("monitor"),
+            "fruit": d.get("fruit")}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Roll up Caddy access logs into data/traffic.json")
     ap.add_argument("logs", nargs="*", default=[], help="Caddy JSON access log paths (glob ok)")
@@ -331,6 +349,7 @@ def main() -> int:
     for pat in (args.logs or ["/var/log/caddy/*.access.log"]):
         logs.extend(sorted(glob.glob(pat)) or [pat])
     data = rollup(logs, days=args.days)
+    data["day"] = day_summary(rollup(logs, days=1, now=data["generated_at"]))
     base = os.environ.get("CONCORDANCE_DATA_DIR", "").strip() or "data"
     out = args.out or os.path.join(base, "traffic.json")
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)

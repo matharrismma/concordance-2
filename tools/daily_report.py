@@ -301,7 +301,8 @@ def measure_fruit(box: Box, data_dir: str, now: float) -> Dict[str, Any]:
                             "day": {c: sum(by.get(c) or []) for c in ("human", "agent", "bot")},
                             "week": dict(fr.get("external") or {}),
                             "window": int(fr.get("window_days") or t.get("window_days") or 7),
-                            "mcp_clients": fr.get("mcp_distinct_clients")}
+                            "mcp_clients": fr.get("mcp_distinct_clients"),
+                            "last_day": t.get("day") if isinstance(t.get("day"), dict) else None}
         except (OSError, ValueError, AttributeError, TypeError):
             f["unread"].append("the traffic record")
     else:
@@ -385,10 +386,71 @@ def shipped(box: Box, previous_heads: Dict[str, str], heads: Dict[str, str]) -> 
     return out
 
 
+def _change(now_: Optional[int], was: Any) -> str:
+    """ " (+12% on yesterday)", or nothing when there is no yesterday to hold it to."""
+    if not isinstance(now_, int) or not isinstance(was, int) or was <= 0:
+        return ""
+    pct = round(100 * (now_ - was) / was)
+    return f" ({'+' if pct >= 0 else ''}{pct}% on the day before)"
+
+
+def _top(pairs: Any, k: int, skip: Sequence[str] = ()) -> str:
+    out = [f"{name} {n:,}" for name, n in (pairs or []) if name not in skip][:k]
+    return ", ".join(out)
+
+
+def say_traffic(t: Dict[str, Any], metrics: Dict[str, Any], before: Dict[str, Any]) -> List[str]:
+    """Traffic and where it comes from. The last 24 hours when the rollup carries them (nh-traffic writes a "day"
+    block), else the hourly pulse; people are counted by address, so one visitor's hundred clicks are one person."""
+    lines: List[str] = []
+    w = t["week"]
+    day = t.get("last_day")
+    if day:
+        h, a, b = day.get("human") or {}, day.get("agent") or {}, day.get("bot") or {}
+        metrics.update(people=h.get("unique_ips", 0), people_requests=h.get("requests", 0),
+                       agent_requests=a.get("requests", 0), bot_requests=b.get("requests", 0))
+        lines.append(f"Visitors, last 24 h: {h.get('unique_ips', 0):,} people{_change(metrics['people'], before.get('people'))}"
+                     f" making {h.get('requests', 0):,} requests · AI agents {a.get('requests', 0):,} requests"
+                     f"{_change(metrics['agent_requests'], before.get('agent_requests'))} · bots {b.get('requests', 0):,}")
+        if a.get("who"):
+            lines.append(f"Agents: {_top(a['who'], 5)}")
+        hosts = day.get("hosts") or {}
+        if hosts:
+            doors = [f"{SITE.get(k, k)} {v.get('human', 0):,}/{v.get('agent', 0):,}" for k, v in hosts.items()
+                     if k in SITE][:5]
+            if doors:
+                lines.append("By site, people/agents requests: " + " · ".join(doors))
+        if h.get("referrers"):
+            direct = dict(h["referrers"]).get("(direct / none)", 0)
+            refs = _top(h["referrers"], 5, skip=("(direct / none)",))
+            lines.append(f"People came from: {refs or 'no other site'}; direct {direct:,}")
+        if h.get("countries"):
+            lines.append(f"Countries: {_top(h['countries'], 5)}")
+        if h.get("paths"):
+            lines.append(f"People went to: {_top(h['paths'], 5)}")
+        fr = (day.get("fruit") or {}).get("external") or {}
+        doors = " · ".join(f"{k} {fr[k]:,}" for k in ("audit", "verify", "mcp", "search") if k in fr)
+        if doors:
+            mcp = (day.get("fruit") or {}).get("mcp_distinct_clients")
+            lines.append(f"Doors, last 24 h, outside use only: {doors}" + (f"; {mcp:,} MCP clients" if mcp else ""))
+    else:
+        d = t["day"]
+        lines.append(f"Came, last 24 h: {d.get('human', 0):,} people · {d.get('agent', 0):,} AI agents · "
+                     f"{d.get('bot', 0):,} bots (requests)")
+    doors = " · ".join(f"{k} {w[k]:,}" for k in ("audit", "verify", "mcp", "search") if k in w)
+    mcp = f"; {t['mcp_clients']:,} different MCP clients" if t.get("mcp_clients") else ""
+    if doors:
+        lines.append(f"Doors, last {t['window']} days, outside use only: {doors}{mcp}")
+    return lines
+
+
 def say_fruit(f: Dict[str, Any], now: float, previous_heads: Dict[str, str], box: Optional[Box],
-              needs: List[str], still: List[str]) -> List[str]:
+              needs: List[str], still: List[str], metrics: Optional[Dict[str, Any]] = None,
+              before: Optional[Dict[str, Any]] = None) -> List[str]:
     """The fruit, in a few lines. Only a new message and a record that stopped being written go to "Needs you"."""
     lines: List[str] = []
+    metrics = {} if metrics is None else metrics
+    before = before or {}
     needs.extend(f"could not read {what}" for what in f.get("unread", []) if what != "the traffic record")
     t = f.get("traffic")
     if t is None:
@@ -398,19 +460,15 @@ def say_fruit(f: Dict[str, Any], now: float, previous_heads: Dict[str, str], box
         if age > TRAFFIC_STALE:
             needs.append(f"the visitor count is {ago(age)} old: nh-traffic is not running")
         else:
-            d, w = t["day"], t["week"]
-            lines.append(f"Came, last 24 h: {d.get('human', 0):,} people · {d.get('agent', 0):,} AI agents · "
-                         f"{d.get('bot', 0):,} bots (requests)")
-            doors = " · ".join(f"{k} {w[k]:,}" for k in ("audit", "verify", "mcp", "search") if k in w)
-            mcp = f"; {t['mcp_clients']:,} different MCP clients" if t.get("mcp_clients") else ""
-            if doors:
-                lines.append(f"Doors, last {t['window']} days, outside use only: {doors}{mcp}")
+            lines.extend(say_traffic(t, metrics, before))
     def counted(d: Dict[str, Any]) -> str:
         v = sorted(d["verdicts"].items(), key=lambda kv: -kv[1])
         return ", ".join(f"{n} {k}" for k, n in v[:5]) + (" (of a sample)" if d["sampled"] else "")
 
     for s in f.get("seals", []):
-        line = (f"Sealed, last 24 h, {s['name']}: {s['new']:,} new ({counted(s)})" if s["new"]
+        metrics["sealed " + s["name"]] = s["new"]
+        line = (f"Sealed, last 24 h, {s['name']}: {s['new']:,} new ({counted(s)})"
+                f"{_change(s['new'], before.get('sealed ' + s['name']))}" if s["new"]
                 else f"Sealed, last 24 h, {s['name']}: none new")
         w = s.get("worked")
         if w and w["new"]:
@@ -450,6 +508,7 @@ class Report(NamedTuple):
     needs: List[str]
     restarts: Dict[str, int]
     heads: Dict[str, str] = {}
+    metrics: Dict[str, Any] = {}
 
 
 def compose(m: Dict[str, Any], previous: Optional[Dict[str, Any]] = None, box: Optional[Box] = None) -> Report:
@@ -563,7 +622,9 @@ def compose(m: Dict[str, Any], previous: Optional[Dict[str, Any]] = None, box: O
     if srv:
         lines.append("Server: " + " · ".join(srv))
 
-    fruit = say_fruit(m["fruit"], now, (previous or {}).get("heads") or {}, box, needs, still) if m.get("fruit") else []
+    metrics: Dict[str, Any] = {}
+    fruit = say_fruit(m["fruit"], now, (previous or {}).get("heads") or {}, box, needs, still, metrics,
+                      (previous or {}).get("metrics") or {}) if m.get("fruit") else []
 
     n = len(needs)
     title = "Narrow Highway: all well" if not n else f"Narrow Highway: {n} thing{'s' if n > 1 else ''} need{'s' if n == 1 else ''} you"
@@ -580,7 +641,7 @@ def compose(m: Dict[str, Any], previous: Optional[Dict[str, Any]] = None, box: O
     if len(body.encode("utf-8")) > BODY_LIMIT:
         body = body.encode("utf-8")[:BODY_LIMIT - 20].decode("utf-8", "ignore").rstrip() + "\n… (cut to fit)"
     heads = dict((m.get("fruit") or {}).get("heads") or {})
-    return Report(title, "high" if n else "low", body, needs, restarts, heads)
+    return Report(title, "high" if n else "low", body, needs, restarts, heads, metrics)
 
 
 # ------------------------------------------------------------------------------------------ sending
@@ -598,7 +659,7 @@ def record(path: str, rep: Report, now: float, sent: bool) -> None:
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
         json.dump({"at": int(now), "sent": sent, "title": rep.title, "priority": rep.priority, "needs": rep.needs,
-                   "restarts": rep.restarts, "heads": rep.heads}, fh, ensure_ascii=False, indent=1)
+                   "restarts": rep.restarts, "heads": rep.heads, "metrics": rep.metrics}, fh, ensure_ascii=False, indent=1)
     os.replace(tmp, path)
 
 
