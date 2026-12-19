@@ -241,7 +241,13 @@ no password, no profile beyond a display name you choose. Nothing records who re
   computed on the way out and **never stored**: the card holds facts, the presentation holds
   phrasing. Render from it and you match every other surface; ignore it and you lose only polish.
 
-## For agents (MCP) — add one URL
+## For agents (MCP)
+To check numbers, the engine itself (eight tools: verify, audit, discern, find_verifier, seal_fetch, scribe,
+capabilities, ledger_verify). Every door on every Narrow Highway site runs this one engine underneath:
+
+    https://narrowhighway.com/mcp
+
+For the whole house (the keeping, cards, coach, the study tools and the rest, built on that same engine):
 A live remote MCP server (Streamable HTTP, JSON-RPC, no auth, no SDK):
 
     https://api.narrowhighway.com/mcp
