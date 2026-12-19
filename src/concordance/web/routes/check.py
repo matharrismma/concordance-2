@@ -82,7 +82,7 @@ def post_tick(req):
 @route("GET", "/chains")
 def get_chains(req):
     # CHAINS / FLOORS / CONNECTIONS (the owner, 2026-10-07): walk a lineage of discovery from a floor, or
-    # find where two chains CONNECT. Bounded traversal over the keeping's connection graph (ids only,
+    # find where two chains CONNECT. Bounded traversal over the library's connection graph (ids only,
     # no bodies) — ?root=<card_id> for the lineage, or ?a=<id>&b=<id> for the meeting point.
     from ... import chains as _chains
     rel = (req.query.get("rel") or "enables").strip() or "enables"
@@ -140,7 +140,7 @@ def get_papers(req):
     # FORAGE (the owner, 2026-10-11): search current theories/white papers across ALL domains (OpenAlex) to
     # see whether a theory fits an open want, or a structure in one field answers another. ?q=<query>
     # forages; ?fit=<structure> cross-references all domains for a structural fit (grouped by domain).
-    # Found and CITED, never ingested: candidates to verify, not sealed truth; the keeping stays PD.
+    # Found and CITED, never ingested: candidates to verify, not sealed truth; the library stays PD.
     from ... import papers as _papers
     q = (req.query.get("q") or req.query.get("query") or "").strip()
     fit = (req.query.get("fit") or "").strip()
@@ -246,11 +246,11 @@ def post_verify(req):
         # LOOKUP fact ("the max acetaminophen dose is 4000 mg", "the capital of France is Paris")
         # the extractors can't parse — claims_found 0 — a dead NOTHING_TO_CHECK even though the
         # sourced keeping HOLDS the answer. So when nothing is computably checkable, FIND it: return
-        # the keeping's own sourced cards, clearly labelled FOUND (cited, NOT a computed verdict —
+        # the library's own sourced cards, clearly labelled FOUND (cited, NOT a computed verdict —
         # no receipt is minted for a find). The receipt stays reserved for what was actually
         # computed; the two outcomes never blur. Honest, and the door is useful instead of dead.
         if not out["claims_found"]:
-            # R5 (2026-10-03): a found FACT that agrees or not (the keeping's own sourced table), or
+            # R5 (2026-10-03): a found FACT that agrees or not (the library's own sourced table), or
             # on-subject cards only (title names the subject), or "not held yet" with a WANT OFFERED —
             # never three unrelated cards labelled FOUND, never a computed verdict, never a receipt.
             from ... import factfind as _ff
@@ -357,7 +357,7 @@ def post_trajectory(req):
 
 @route("GET", "/path")
 def get_path(req):
-    # Wayfinding — a floorplan of the keeping. Given what you're asking (q) and optionally the
+    # Wayfinding — a floorplan of the library. Given what you're asking (q) and optionally the
     # thread you're in, return where you stand, the connected rooms (on-topic by construction),
     # where you've been, and the next step. Deterministic; reads only.
     from ... import wayfind as _wf

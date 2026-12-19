@@ -9,7 +9,7 @@ The tools were already here, and nothing new ranks anything:
   * a CARD PATH is a call number (`codex.creeds`), and the WALK is Corpus.cids_for_call;
   * a walked card is offered only when the question NAMES it (every content word of its title is in what
     was asked), and it JOINS the page the face's own shelves made, scored by the same ranker on one scale
-    (`also`): it leads only when the keeping's own ranking puts it first, it never starts a page, and it
+    (`also`): it leads only when the library's own ranking puts it first, it never starts a page, and it
     never empties the page below it.
 
 The first form (2026-12-01) offered every card in the box to every question. Shipped, and measured on the box
@@ -18,7 +18,7 @@ perish" had matched the word, cut both parable cards from under a literary figur
 the Nicene Creed with one. It was withdrawn the next day. The three rules above are those three faults.
 
 These pin: the default search is untouched; a walked card is admitted and never favoured; nothing private
-reaches the keeping's search; the person's own words come back exactly; every subsystem fires in order and a
+reaches the library's search; the person's own words come back exactly; every subsystem fires in order and a
 cry still outranks all of it; and a path that leads nowhere is reported, never hidden.
 Runs with pytest OR directly; fixture corpora only — the live keeping is never loaded.
 """
@@ -90,7 +90,7 @@ def test_a_walked_card_joins_the_shelves_and_only_the_walked_card():
 
 
 def test_a_walked_card_is_ranked_not_placed():
-    """One scale: the creed leads here because the keeping's own ranking says so (its title is the question),
+    """One scale: the creed leads here because the library's own ranking says so (its title is the question),
     and on a question it does not hold it does not appear at all."""
     cp = _keeping()
     walked = frozenset(cp.cids_for_call("codex.creeds"))
@@ -373,7 +373,7 @@ def test_nothing_private_reaches_the_search_and_the_persons_words_come_back_whol
 
 
 def test_words_that_are_all_private_are_not_searched_at_all():
-    """When nothing is left to ask the keeping, nothing is asked — the raw words are never the fallback."""
+    """When nothing is left to ask the library, nothing is asked — the raw words are never the fallback."""
     out, seen = _compose("face_shepherd", "someone@example.com")
     assert seen["searches"] == [] and out["gathered"] == []
     assert out["kind"] == "served" and out["context"]["asked"] == ""

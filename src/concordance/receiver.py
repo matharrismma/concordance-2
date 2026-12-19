@@ -115,10 +115,10 @@ def _p_keeping(data: Path):
         return None, "the roll-call recorded no singletons"
     corpus = [x for x in singles if isinstance(x, dict) and "corpus" in str(x.get("label") or "").lower()]
     if not corpus:
-        return False, "the keeping is not among the roll-call's singletons"
+        return False, "the library is not among the roll-call's singletons"
     c = corpus[0]
     ok = bool(c.get("ok"))
-    return ok, (f"the keeping at boot: {c.get('label')} in {c.get('ms')} ms, {round((c.get('rss_kb') or 0) / 1024)} MB resident"
+    return ok, (f"the library at boot: {c.get('label')} in {c.get('ms')} ms, {round((c.get('rss_kb') or 0) / 1024)} MB resident"
                 + ("" if ok else f" — failed: {c.get('error')}"))
 
 
@@ -176,7 +176,7 @@ STAGES: List[Dict[str, Any]] = [
      "component": "NOTHING_TO_CHECK — a phrasing no extractor reaches is answered with silence, never a guess",
      "modules": ["audit"], "proof": "gated: the unreached recall rows (data/recall.json)", "check": _p_squelch},
     {"stage": "duplexer", "tech": "transmit and receive on one antenna without deafening the receiver",
-     "component": "the airlock, the diode and the alignment gate — what comes in through the door is gated before it joins the keeping",
+     "component": "the airlock, the diode and the alignment gate — what comes in through the door is gated before it joins the library",
      "modules": ["airlock"], "proof": "pinned: the alignment and no-LLM-in-the-loop tests",
      "check": _pinned("test_alignment.py", "test_no_llm_in_the_loop.py")},
     {"stage": "band switch", "tech": "selects the band and engages only the circuits that band needs",
@@ -185,8 +185,8 @@ STAGES: List[Dict[str, Any]] = [
      "proof": "pinned: the engagement tests — every intent run with its forbidden components armed to raise",
      "check": _pinned("test_engagement.py")},
     {"stage": "power supply (cathode)", "tech": "the source of every electron the tube moves",
-     "component": "the keeping — the corpus and the frozen cache; nothing on the plate came from anywhere else",
-     "modules": ["corpus", "frozen_cache"], "proof": "boot: the keeping loaded at the launch roll-call", "check": _p_keeping},
+     "component": "the library — the corpus and the frozen cache; nothing on the plate came from anywhere else",
+     "modules": ["corpus", "frozen_cache"], "proof": "boot: the library loaded at the launch roll-call", "check": _p_keeping},
 ]
 
 WHOLE: List[Dict[str, Any]] = [

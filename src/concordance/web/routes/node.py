@@ -85,9 +85,9 @@ def get_status(req):
     if not st:
         return ok({"found": False,
                    "note": ("No tick stick charts a question these words name plainly. GET /sticks lists the "
-                            "questions the keeping charts; a claim with a number in it goes to POST /verify."),
+                            "questions the library charts; a claim with a number in it goes to POST /verify."),
                    "house": {"door": "FIND", "kind": "status", "trail": None, "seal": None, "ends": _dr.ENDS,
-                             "next_step": _dr._step("list the questions the keeping charts", "FIND", web="/sticks")}})
+                             "next_step": _dr._step("list the questions the library charts", "FIND", web="/sticks")}})
     return ok({"found": True, **st,
                "house": {"door": "FIND", "kind": "status", "trail": "stick", "seal": None, "ends": _dr.ENDS,
                          "next_step": _dr._step("read the stick: what is sealed, cited, closed and open", "FIND",

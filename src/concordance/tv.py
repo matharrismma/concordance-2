@@ -6,7 +6,7 @@ hall — we let what is useful dictate what we build." So this is the FRAME, not
 channels over the halls we already have, a broadcast schedule (a 'now playing' that rotates by the
 clock, and a 'from the start' you can wind back to), and a 'For You' lane curated to what you seek.
 
-The bones are the keeping we already hold: each channel is a HALL with a seed, and its lineup is
+The bones are the library we already hold: each channel is a HALL with a seed, and its lineup is
 pulled from the corpus (the same retrieval the Coach uses). Conduit, not source — nothing here is
 generated; every item is a card that already passed the gate, shown in a broadcast frame. The
 'automatons' (the witnesses who walked it before you) ride the include_witness lane.
@@ -87,7 +87,7 @@ def _video_items(vseed: str, limit: int) -> List[Dict[str, str]]:
 
 def _items(seed: str, limit: int, witness: bool, vseed: str = "") -> List[Dict[str, str]]:
     """One channel's lineup — its FILM programs (from the video canon) lead, then REAL, described
-    cards from the keeping. We over-fetch the cards, then keep those that have a body to describe and a
+    cards from the library. We over-fetch the cards, then keep those that have a body to describe and a
     clean title, and use the card's own snippet as the program blurb (never the license label). A
     bodiless stub or a mojibake title is skipped; a channel with nothing real goes dark."""
     out: List[Dict[str, str]] = _video_items(vseed, max(2, limit // 2))

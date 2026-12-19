@@ -48,7 +48,7 @@ def _secular_tools() -> List[dict]:
              "seal": {"type": "boolean", "default": True, "description": "mint a re-checkable seal (default true)"}},
              "required": ["text"]}},
         {"name": "search",
-         "description": "Ranked search over the keeping (the kept library).",
+         "description": "Ranked search over the library (the kept library).",
          "inputSchema": {"type": "object", "properties": {
              "query": {"type": "string"}, "limit": {"type": "integer"}}, "required": ["query"]}},
         {"name": "seal_fetch",
@@ -62,10 +62,10 @@ def _secular_tools() -> List[dict]:
                          "the strip belongs at your edge. Deterministic; pair with verify for a receipt."),
          "inputSchema": {"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"]}},
         {"name": "card_get",
-         "description": "Fetch one card (the full record) from the keeping by id.",
+         "description": "Fetch one card (the full record) from the library by id.",
          "inputSchema": {"type": "object", "properties": {"id": {"type": "string"}}, "required": ["id"]}},
         {"name": "cards_browse",
-         "description": "Browse the keeping — paginated, optional shelf filter. Returns card briefs.",
+         "description": "Browse the library — paginated, optional shelf filter. Returns card briefs.",
          "inputSchema": {"type": "object", "properties": {
              "shelf": {"type": "string"}, "limit": {"type": "integer"}, "offset": {"type": "integer"}}}},
         {"name": "decks",
@@ -81,10 +81,10 @@ def _secular_tools() -> List[dict]:
          "inputSchema": {"type": "object", "properties": {
              "id": {"type": "string"}, "limit": {"type": "integer"}}, "required": ["id"]}},
         {"name": "cards_stats",
-         "description": "Counts over the keeping — total, by shelf, by surface.",
+         "description": "Counts over the library — total, by shelf, by surface.",
          "inputSchema": {"type": "object", "properties": {}}},
         {"name": "daily_card",
-         "description": "The deterministic card of the day from the keeping (same all day).",
+         "description": "The deterministic card of the day from the library (same all day).",
          "inputSchema": {"type": "object", "properties": {"seed": {"type": "string"}}}},
         {"name": "grid_axis",
          "description": "The map: a read-only view of one axis (its scaffold members, depth, "
@@ -100,7 +100,7 @@ def _secular_tools() -> List[dict]:
          "description": "Find the card for a query — by exact id, then title, else ranked search.",
          "inputSchema": {"type": "object", "properties": {"q": {"type": "string"}}, "required": ["q"]}},
         {"name": "library_health",
-         "description": "Corpus health — is the keeping loaded and sound (totals, shelves, surfaces).",
+         "description": "Corpus health — is the library loaded and sound (totals, shelves, surfaces).",
          "inputSchema": {"type": "object", "properties": {}}},
         {"name": "pronounce",
          "description": ("A synthesized pronunciation guide (respelling + approximate IPA) for a "
@@ -246,7 +246,7 @@ def _secular_tools() -> List[dict]:
                  "claim, a signature makes your authorship checkable. Never send a private key.")}},
              "required": ["id", "text"]}},
         # For an agent or a robot, the STRUCTURE is how it sees what this engine is: what it can
-        # check, what it refuses, how big the keeping is — every number computed now, each carrying
+        # check, what it refuses, how big the library is — every number computed now, each carrying
         # the definition of what was counted so none can be misread. Ungated on both surfaces.
         {"name": "calendar_create",
          "description": ("Create ONE event in a human's calendar — the pilot on-behalf write, and "
@@ -405,7 +405,7 @@ def _secular_tools() -> List[dict]:
                          "give query) or to EXPAND a thin card (kind=expand, give card_id). Opens "
                          "a want on the AGENT PLANE — held separate on the desk until the next "
                          "human who looks seconds it by asking for the same thing. Call this only "
-                         "when your principal genuinely needs what the keeping lacks; the same "
+                         "when your principal genuinely needs what the library lacks; the same "
                          "miss asked twice is one want asked twice. No requester identity is "
                          "stored; queries are scrubbed before storage."),
          "inputSchema": {"type": "object", "properties": {
@@ -506,7 +506,7 @@ def _secular_tools() -> List[dict]:
              "additionalProperties": False}},
         {"name": "capabilities",
          "description": ("The live capability statement: what this engine can verify, what tools and "
-                         "endpoints exist, how large the keeping is, and where its boundaries are. "
+                         "endpoints exist, how large the library is, and where its boundaries are. "
                          "Every count is computed at call time and carries a 'means' line defining "
                          "exactly what was counted — never a hand-maintained number. Read this "
                          "instead of trusting any count written in prose."),

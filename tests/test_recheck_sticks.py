@@ -1,6 +1,6 @@
 """THE STICK RE-CHECK (2026-11-25): every sealed mark re-read - present, unaltered, HOLDS, and the same seal the
 current catalog mints. These pin each state on a scratch keeping: MATCHES, MISSING, TAMPERED, NOT_HOLDS, SAME,
-DRIFTED and not_in_catalog, and that the tool writes nothing to the keeping."""
+DRIFTED and not_in_catalog, and that the tool writes nothing to the library."""
 from __future__ import annotations
 
 import json

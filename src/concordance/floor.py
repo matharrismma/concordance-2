@@ -3,7 +3,7 @@
 Matt: "Seeds of knowledge, identified, categorized and mapped to create a floor of reality, and by
 seeing the design we will fear God. This is the first step to wisdom." (Proverbs 9:10)
 
-The Nesting made the keeping one walkable tree rooted in the Floor of Discovery. This walks that
+The Nesting made the library one walkable tree rooted in the Floor of Discovery. This walks that
 tree DOWN from the root (via the directional edges the nesting drew — contains / has_part /
 has_member / has_figure) and returns a BOUNDED shape of it: the design, not the 25k-seed data dump.
 Each node carries its real child-count, so a spine says "118 elements" while showing only a few — the

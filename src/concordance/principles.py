@@ -209,7 +209,7 @@ def identify(text: str, *, labelled_blocks: Optional[Iterable[str]] = None,
     return found[:limit]
 
 
-# ── the keeping side: principle cards + the Concordance's patterns and cases ─────────────────────
+# ── the library side: principle cards + the Concordance's patterns and cases ─────────────────────
 def _data_dir() -> Path:
     env = os.environ.get("CONCORDANCE_DATA_DIR")
     return Path(env) if env else Path(__file__).resolve().parent.parent.parent / "data"

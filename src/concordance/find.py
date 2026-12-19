@@ -1,4 +1,4 @@
-"""The tortoise — when the keeping does not hold it, go find it, surely.
+"""The tortoise — when the library does not hold it, go find it, surely.
 
 Matt: "If we don't have an answer, we go search like a traditional tool… but we run it through our
 tools prior to sharing. It may be slower, but our results meet a standard. We search for primary and
@@ -12,7 +12,7 @@ So this is not a web-scraper that hands back whatever a search engine says. It i
      Congress, the Internet Archive (public-domain texts, the tried-and-true 1850–1964 window), and
      Project Gutenberg. Never arbitrary copyrighted pages (that would break the moat: [[strict
      PD-only]]). The provider list is meant to grow — always openly licensed, always attributed.
-  2. Our own science answers what it can, UPSTREAM of here — the keeping + the verifiers construct
+  2. Our own science answers what it can, UPSTREAM of here — the library + the verifiers construct
      and verify (we already have the science; we don't need to always rely on the outside). This
      runs only for what we don't yet hold, and it POINTS to primary sources rather than manufacturing
      an answer from a summary.
@@ -20,7 +20,7 @@ So this is not a web-scraper that hands back whatever a search engine says. It i
      `primary_pd`, never masquerading as the verified keeping) so the library grows and can be
      carried OFFLINE — the tool fills its own gaps, and works when the internet is not there.
 
-Sovereign and offline-first: this only runs when the keeping had no answer AND the network is
+Sovereign and offline-first: this only runs when the library had no answer AND the network is
 reachable; every failure degrades to the honest "I don't have that". Server-side (the query leaves
 from the droplet, not the person's browser), bounded by a timeout, never stored beyond the card.
 """
@@ -447,11 +447,11 @@ def _spine_card(shelf: str) -> Optional[Dict[str, Any]]:
         return None
     cid, title, body, bands = spec
     return {"id": cid, "kind": "reference", "title": title, "body": body,
-            "source": {"label": "The keeping — a spine of what the tortoise brought back",
+            "source": {"label": "The library — a spine of what the tortoise brought back",
                        "url": "", "domain": "", "authority_tier": "reference"},
             "shelf": "spine", "box": "spine", "bands": bands, "subject": title,
             "connections": [{"to_card_id": FLOOR, "relationship": "part_of",
-                             "evidence": "a spine of the keeping, rooted in the Floor of Discovery"}],
+                             "evidence": "a spine of the library, rooted in the Floor of Discovery"}],
             "author": "engine", "created_at": 0.0, "updated_at": 0.0, "visibility": "public",
             "lifecycle_stage": "public", "volatility": "permanent", "surface": "secular",
             "generated": False}
@@ -464,7 +464,7 @@ def _member_of(shelf: str) -> list:
     if not spec:
         return []
     return [{"to_card_id": spec[0], "relationship": "member_of",
-             "evidence": "a member of the " + shelf + " shelf in the keeping"}]
+             "evidence": "a member of the " + shelf + " shelf in the library"}]
 
 
 def _set_stage(store, cid: str, stage: str, only_from: str = "public_review") -> bool:
@@ -517,12 +517,12 @@ def _promote_to_public(store, cid: str) -> bool:
 
 def _mint_doc(query: str, doc: Dict[str, Any], practical: bool = True,
               plane: str = "human") -> Optional[Dict[str, Any]]:
-    """Keep a tried-and-true public-domain practical source in the keeping — a higher tier than the
+    """Keep a tried-and-true public-domain practical source in the library — a higher tier than the
     open web (primary + PD), so the practical library grows and can be carried offline.
 
     ONE MECHANISM, TWO PLANES (Matt, 2026-08-01: *"It should be the same just different planes."*).
     The act is identical whoever asks: a miss goes to the tortoise, a public-domain source is found
-    and carded, and the keeping is permanently larger. What differs is who authorised it.
+    and carded, and the library is permanently larger. What differs is who authorised it.
 
       human plane   the person's own ask IS the authorisation — the card enters `public`.
       agent plane   the card enters `public_review`, which `corpus.is_public()` withholds from
@@ -643,12 +643,12 @@ def find_and_check(query: str, config, plane: str = "human") -> Optional[Dict[st
             if _canon.promote(query, d, plane="text"):
                 break
         if practical:
-            note = ("The keeping doesn't hold this yet. For practical knowledge we carry the torch of "
+            note = ("The library doesn't hold this yet. For practical knowledge we carry the torch of "
                     "Foxfire — we look back before the modern inputs, to the tried-and-true (the "
                     "1920s–1950s), public-domain and proven. Not the latest; everyone else does that. "
                     "Slower, surer. We are the tortoise.")
         else:
-            note = ("The keeping doesn't hold a verified answer for that yet. We construct and verify "
+            note = ("The library doesn't hold a verified answer for that yet. We construct and verify "
                     "from our own science where we can; the rest we won't fetch from a summary — we'd "
                     "rather be slower and send you to primary, public-domain sources. We are the "
                     "tortoise.")

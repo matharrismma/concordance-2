@@ -68,7 +68,7 @@ def get_search(req):
         from ... import expand as _expand
         expansion = _expand.expand(q, req.config, plane="human")
         if expansion.get("status") == "acquired":
-            res = corpus.search_question(q, limit=limit)      # it is in the keeping now
+            res = corpus.search_question(q, limit=limit)      # it is in the library now
     telemetry.record("search", surface=req.surface, query=q, count=len(res))
     out = {"query": q, "count": len(res), "results": [card_brief(c) for c in res]}
     if capped:
@@ -215,7 +215,7 @@ def get_card_connections(req):
     return ok(r) if r is not None else err(404, "card not found")
 
 
-# The map — the connection-graph over the keeping (found edges, each sealed). Public on
+# The map — the connection-graph over the library (found edges, each sealed). Public on
 # both surfaces (one shared library). scope=overview (default) | shelf | card | calltree.
 @route("GET", "/graph")
 def get_graph(req):
@@ -253,7 +253,7 @@ def get_graph(req):
             return err(400, "from and to required")
         return ok(_sky.path(a, b))
     if scope == "formats":
-        # the media plane — the keeping grouped by artifact format (maps, data, audio, film...)
+        # the media plane — the library grouped by artifact format (maps, data, audio, film...)
         return ok(_graph.formats())
     return err(400, "unknown scope")
 

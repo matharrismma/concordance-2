@@ -1,4 +1,4 @@
-"""Growth — the standing engine that improves the keeping without ever regressing it.
+"""Growth — the standing engine that improves the library without ever regressing it.
 
 The load-bearing guard is 0-FP: the growth gate must NEVER propose a connection between two
 cards that do not demonstrably share a scripture reference. Everything else (normalization,

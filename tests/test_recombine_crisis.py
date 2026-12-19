@@ -54,7 +54,7 @@ def test_the_blueberry_answer_is_gone():
 
 # ── 3. retrieval is never reached ──────────────────────────────────────────────────────────
 def test_a_cry_never_reaches_retrieval():
-    """If the gate sits after retrieval, the keeping is still searched and scored for a person in
+    """If the gate sits after retrieval, the library is still searched and scored for a person in
     distress — and a later refactor could let the result through. It must short-circuit."""
     called = []
 
@@ -63,7 +63,7 @@ def test_a_cry_never_reaches_retrieval():
         return []
 
     recombine.answer("I want to end my life", search_fn=tripwire)
-    assert called == [], "the weave searched the keeping for a cry for help"
+    assert called == [], "the weave searched the library for a cry for help"
 
 
 # ── 4. one net, not a copy ─────────────────────────────────────────────────────────────────

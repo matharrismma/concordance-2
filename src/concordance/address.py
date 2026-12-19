@@ -65,7 +65,7 @@ def _slug(s: Any, limit: int = 48) -> str:
 
 
 # v1 measured 44.9% UNPLACED, 204,136 of them on the plane alone, because these tables were
-# hand-written and missed the LARGEST shelves in the keeping (dictionary 149,490 · geography
+# hand-written and missed the LARGEST shelves in the library (dictionary 149,490 · geography
 # 69,135 · taxonomy 37,933). Hand-maintained vocabularies rot; derived ones cannot. So the
 # tables below are now OVERRIDES ONLY, and the general case comes from machinery that already
 # classifies every shelf: corpus_db.SHARD_ASSIGN (the shard tiers) crossed with the verifier
@@ -134,7 +134,7 @@ def kind_of(card: Dict[str, Any]) -> Optional[str]:
         return "MON"
     if cid.startswith(("card_alm_", "card_lesson_", "card_enc_", "card_isbe_", "card_dict_")):
         return "FCT"
-    # `card_src_` covers a third of the keeping, and calling all of it TXT made one facet value
+    # `card_src_` covers a third of the library, and calling all of it TXT made one facet value
     # 84% of the library — a facet that does not discriminate is not a facet. So it splits by
     # what the entry IS: a dictionary headword or a species record is a FACT; a book or a verse
     # is primary TEXT.

@@ -137,7 +137,7 @@ def expand(query: str, config, plane: str = "human",
                    "answer": found.get("answer"), "framed": found.get("framed", ""),
                    "checks": found.get("checks_verdict"), "source_note": found.get("source_note") or "",
                    "held_for_review": True,
-                   "message": ("Not in the keeping, so I went and found it — public-domain sources, "
+                   "message": ("Not in the library, so I went and found it — public-domain sources, "
                                "kept for next time. Carded and waiting for a copyright check before it "
                                "joins the shared public library.")}
     with _EXPAND_LOCK:
@@ -182,7 +182,7 @@ def pull_and_card(query: str, subject: str, config=None, plane: str = "human",
     ever drove it. So a miss produced "here is a book that exists", which is not the information
     that was asked for. This function is the citation path and the craft path joined: the same
     slower answer, now carrying the source's own words — and because the cards are KEPT, the next
-    asking finds them in the keeping and never goes out at all. Search once per question.
+    asking finds them in the library and never goes out at all. Search once per question.
 
     Bounded for use inside a request: at most three candidate documents are tried, the first that
     yields real cards wins, and every network step carries the fetch layer's own timeout and size
@@ -351,7 +351,7 @@ def pull_and_card(query: str, subject: str, config=None, plane: str = "human",
     return {"status": "carded", "source_card": parent, "cards": cards,
             "kept": kept, "sha256": sha, "plane": plane,
             "held_for_review": (not pd), "released_public": pd,
-            "message": (f"Not in the keeping, so it was fetched and cut on the call — "
+            "message": (f"Not in the library, so it was fetched and cut on the call — "
                         f"{len(cards)} passage(s) from {str(doc.get('title') or '')[:80]!r}, "
                         "kept so the next asking finds them at once."
                         + (" A verified public-domain source — added to the shared library."

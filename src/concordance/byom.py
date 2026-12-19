@@ -130,7 +130,7 @@ def run_byom(request: str, model_call: Callable[[str], Any], *,
     trust = _trust(verify)
 
     # 4. CAPTURE — a rejected claim is NOT captured. What holds (or is an honest GAP) is filed as a
-    #    candidate for public_review (the user paid; the checked outcome trains the keeping) — NEVER
+    #    candidate for public_review (the user paid; the checked outcome trains the library) — NEVER
     #    auto-published, always bound to the clean skeleton, never the revealed text.
     capture = None
     if trust != "rejected":
@@ -150,7 +150,7 @@ def run_byom(request: str, model_call: Callable[[str], Any], *,
 def ingest(query: str, model_call: Callable[[str], Any], *, config: Any = None,
            verifiers: Sequence[str] = (), keep_fn: Optional[Callable[[list], int]] = None,
            **run_kw) -> Dict[str, Any]:
-    """Fill a GAP the keeping does not hold with a user's model, then KEEP the checked answer as a card —
+    """Fill a GAP the library does not hold with a user's model, then KEEP the checked answer as a card —
     "you have it in your own once ingested". Model-derived, so it enters `public_review` (withheld from
     public reads until a human reviews SOURCE + QUALITY), generated=True, tagged with the model as source
     and the verifier verdict as its quality tier. NOT kept when the answer was REJECTED (our verifier
@@ -192,14 +192,14 @@ def _ingest_card(query: str, r: Dict[str, Any]) -> Dict[str, Any]:
     subj = " ".join(clean.split())[:120]
     return {
         "id": "card_byom_" + sha[:16], "kind": "reference",
-        "title": subj or "a gap the keeping did not hold",
+        "title": subj or "a gap the library did not hold",
         "body": answer[:2400],
         "source": {"label": "BYOM — a user-attached model; the engine checked this answer",
                    "url": "", "domain": "", "authority_tier": tier},
         "shelf": "sources", "box": "byom", "subject": subj,
         "bands": sorted({w for w in subj.lower().split() if len(w) > 2})[:10] + ["byom", "public-review"],
         "connections": [{"to_card_id": "card_spine_sources", "relationship": "member_of",
-                         "evidence": "an answer a user's model gave to fill a gap the keeping did not hold"}],
+                         "evidence": "an answer a user's model gave to fill a gap the library did not hold"}],
         "author": "engine", "created_at": 0.0, "updated_at": 0.0, "visibility": "public",
         "lifecycle_stage": "public_review",   # model-derived: never auto-public; a human reviews source+quality
         "volatility": "permanent", "surface": "secular", "generated": True,

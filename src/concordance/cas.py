@@ -129,7 +129,7 @@ def store(record_dict: Dict[str, Any], *, base_dir: Optional[Path] = None,
 # and would have died with it, while the cards citing them travel everywhere. Growth is bounded by
 # content-addressing (repeat verifications reuse their hash — 886 distinct objects in two months
 # on the box). So the receipt
-# now ALSO lands in the keeping, which is deployed, sharded, replicated and archived — and `/s/`
+# now ALSO lands in the library, which is deployed, sharded, replicated and archived — and `/s/`
 # reads the card when the CAS object is not on this node. Two stores, one truth, and the hash still
 # arbitrates: the card carries the record verbatim, so re-hashing it must give back the same
 # address or it is not that record.
@@ -147,7 +147,7 @@ _COLD_SPINE_WRITTEN: bool = False
 def _receipt_spine() -> Dict[str, Any]:
     """The anchor every receipt hangs from.
 
-    NOTHING IN THE KEEPING IS ISOLATED, and the gate caught the first version of this code minting
+    NOTHING IN THE LIBRARY IS ISOLATED, and the gate caught the first version of this code minting
     receipt cards with no connections at all — a whole shelf of orphans. A receipt is not a loose
     fact: it is a record OF something, held by the same library, so it is rooted like every other
     spine.
@@ -160,12 +160,12 @@ def _receipt_spine() -> Dict[str, Any]:
         "title": "The seals — every sealed record, kept as a card",
         "body": ("Every receipt this engine mints is stored twice: as a content-addressed object "
                  "under its SHA-256 hash, and as a card on this spine. The object is fast; the "
-                 "card is durable — it travels with the keeping, so a receipt outlives the machine "
+                 "card is durable — it travels with the library, so a receipt outlives the machine "
                  "that minted it. The hash arbitrates either way."),
         "source": {"label": "Narrow Highway engine", "url": "/proof.html",
                    "ref": "seals", "authority_tier": "engine_derived"},
         "connections": [{"to_card_id": "card_k_floor_of_discovery", "relationship": "part_of",
-                         "evidence": "a spine of the keeping, rooted in the Floor of Discovery"}],
+                         "evidence": "a spine of the library, rooted in the Floor of Discovery"}],
     }
 
 
@@ -187,9 +187,9 @@ def card_to_record(card: Dict[str, Any]) -> Optional[Dict[str, Any]]:
 
 
 def _mint_receipt_card(content_hash: str, record: Dict[str, Any], *, index: bool = True) -> None:
-    """Best-effort, and deliberately so: a seal must never fail because the keeping is busy.
+    """Best-effort, and deliberately so: a seal must never fail because the library is busy.
 
-    Writes to `data/receipt_cards.jsonl` (loaded with the rest of the keeping) and, when `index` is
+    Writes to `data/receipt_cards.jsonl` (loaded with the rest of the library) and, when `index` is
     True, inserts into the live corpus so the receipt is findable in the same breath it is minted —
     not after a restart. When `index` is False (cold batch sealing) the durable jsonl card is still
     written, but the live corpus is NOT touched (no `get_card` build, no `add_to_default`), so a cold

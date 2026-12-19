@@ -31,7 +31,7 @@ def test_floor_consumes_axis_coords_for_biology():
 
 
 def test_everything_on_axes_every_target_is_a_real_axis():
-    """Matt, 2026-10-31: 'everything should be on axes'. Every name the keeping uses that these tables place
+    """Matt, 2026-10-31: 'everything should be on axes'. Every name the library uses that these tables place
     must land on a CANONICAL axis that exists — a table entry pointing at a phantom axis is the same class of
     bug as an axis on an undeclared member."""
     canon = set(grid.AXIS_DIMENSIONS) - set(grid.ALIASES)

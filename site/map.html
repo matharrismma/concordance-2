@@ -6,7 +6,7 @@
 <script src="/shell.js"></script>
 <meta name="robots" content="noindex">
 <title>The Map</title>
-<meta name="description" content="The whole engine on one page: the flow, the three surfaces, the live subsystem health, and the constellation of the keeping.">
+<meta name="description" content="The whole engine on one page: the flow, the three surfaces, the live subsystem health, and the constellation of the library.">
 <link rel="stylesheet" href="/look.css">
 <style>
 :root{
@@ -158,7 +158,7 @@ footer a{color:var(--ink-soft); text-decoration:none} footer a:hover{color:var(-
     <span class="eyebrow">The map of everything</span>
     <h1>One engine, on one page.</h1>
     <p>How a question moves through it, the three faces it wears, the health of every part, and the
-      living constellation of the keeping. Numbers are read live from the engine.</p>
+      living constellation of the library. Numbers are read live from the engine.</p>
   </div>
 
   <!-- THE FLOW -->
@@ -221,7 +221,7 @@ footer a{color:var(--ink-soft); text-decoration:none} footer a:hover{color:var(-
   <!-- WHERE THE STICKS POINT — the stick names each stick carries, drawn as edges (live from /sticks/graph) -->
   <section class="blk" id="sticks">
     <div class="sec-h"><h2>Where the sticks point</h2><span class="n">live from /sticks/graph</span></div>
-    <p style="color:var(--ink-soft); margin:.2rem 0 1rem; max-width:66ch; font-size:.95rem">Each tick stick holds one question and the marks the engine can stand behind. Systems are fractals on planes: the same form recurs on different planes, and every line here is a connection the keeping records &mdash; none is drawn by likeness. A <span style="color:#e07b9a">rose</span> node is a FORM (a ratio read as its logarithm, a bounded thing ringing at its modes, change in proportion to amount&hellip;), and a stick joins it only where its own sealed mark carries that form. A <span style="color:#6fa8dc">blue</span> node is a work on a CHAIN, the lineage down from a floor, joined where a stick cites it. Each stick sits under its floor, every floor under the one Floor of Discovery (<span style="color:#ce7f4f">orange</span>, gold lines); <span style="color:#5fb089">green</span> is a found link, <span style="color:#9b7bc0">purple</span> a joint where two questions meet, <span style="color:#eed69b">brass</span> an old name read through; a faint line shares only a topic. A <span style="color:#c9a24a">gold</span> stick is a question closed by a cited proof. Tap any node to open it.</p>
+    <p style="color:var(--ink-soft); margin:.2rem 0 1rem; max-width:66ch; font-size:.95rem">Each tick stick holds one question and the marks the engine can stand behind. Systems are fractals on planes: the same form recurs on different planes, and every line here is a connection the library records &mdash; none is drawn by likeness. A <span style="color:#e07b9a">rose</span> node is a FORM (a ratio read as its logarithm, a bounded thing ringing at its modes, change in proportion to amount&hellip;), and a stick joins it only where its own sealed mark carries that form. A <span style="color:#6fa8dc">blue</span> node is a work on a CHAIN, the lineage down from a floor, joined where a stick cites it. Each stick sits under its floor, every floor under the one Floor of Discovery (<span style="color:#ce7f4f">orange</span>, gold lines); <span style="color:#5fb089">green</span> is a found link, <span style="color:#9b7bc0">purple</span> a joint where two questions meet, <span style="color:#eed69b">brass</span> an old name read through; a faint line shares only a topic. A <span style="color:#c9a24a">gold</span> stick is a question closed by a cited proof. Tap any node to open it.</p>
     <div class="constel">
       <canvas id="stickCanvas" aria-label="the tick sticks and the sticks each names"></canvas>
       <div id="stickStatus">Reading the sticks&hellip;</div>
@@ -244,14 +244,14 @@ footer a{color:var(--ink-soft); text-decoration:none} footer a:hover{color:var(-
   <!-- THE LIBRARY'S MEDIA — the format transparency -->
   <section class="blk">
     <div class="sec-h"><h2>The library's media</h2><span class="n">live from /graph?scope=formats</span></div>
-    <p style="color:var(--ink-soft); margin:.2rem 0 1rem; max-width:66ch; font-size:.95rem">A library holds more than books &mdash; maps, data registries, sound, film, microfilm. The keeping grouped by the media it holds (a heuristic by section, correctable). Pick a section to walk it in the stacks below.</p>
+    <p style="color:var(--ink-soft); margin:.2rem 0 1rem; max-width:66ch; font-size:.95rem">A library holds more than books &mdash; maps, data registries, sound, film, microfilm. The library grouped by the media it holds (a heuristic by section, correctable). Pick a section to walk it in the stacks below.</p>
     <div class="constel" style="padding:1.1rem" id="media"><p class="empty">Sorting the media&hellip;</p></div>
   </section>
 
   <!-- THE STACKS (walk the library's call-tree) -->
   <section class="blk" id="stacks">
     <div class="sec-h"><h2>Walk the stacks</h2><span class="n">live from /graph?scope=calltree</span></div>
-    <p style="color:var(--ink-soft); margin:.2rem 0 1rem; max-width:64ch; font-size:.95rem">The keeping shelved like a library &mdash; <em>section &rarr; shelf &rarr; drawer &rarr; folder &rarr; card</em>. Every card is placed at the gate by its call number; walk down a drawer, or click a card to open its record.</p>
+    <p style="color:var(--ink-soft); margin:.2rem 0 1rem; max-width:64ch; font-size:.95rem">The library shelved like a library &mdash; <em>section &rarr; shelf &rarr; drawer &rarr; folder &rarr; card</em>. Every card is placed at the gate by its call number; walk down a drawer, or click a card to open its record.</p>
     <div class="constel">
       <div class="top">
         <button id="stackUp" type="button">&larr; up</button>
@@ -264,15 +264,15 @@ footer a{color:var(--ink-soft); text-decoration:none} footer a:hover{color:var(-
 
   <!-- THE CONSTELLATION (live corpus map) -->
   <section class="blk">
-    <div class="sec-h"><h2>The constellation of the keeping</h2><span class="n">live from /graph &middot; <a href="/sky.html">fly through it as a sky &rarr;</a></span></div>
+    <div class="sec-h"><h2>The constellation of the library</h2><span class="n">live from /graph &middot; <a href="/sky.html">fly through it as a sky &rarr;</a></span></div>
     <div class="constel">
       <div class="top">
         <button id="mapBack" type="button">&larr; overview</button>
-        <input id="mapSearch" type="search" placeholder="Search the keeping &mdash; a word, a name, a verse&hellip;" aria-label="Search the keeping">
+        <input id="mapSearch" type="search" placeholder="Search the library &mdash; a word, a name, a verse&hellip;" aria-label="Search the library">
       </div>
       <div id="mapLayers"></div>
       <canvas id="mapCanvas"></canvas>
-      <div id="mapStatus">Charting the keeping&hellip;</div>
+      <div id="mapStatus">Charting the library&hellip;</div>
       <div id="mapLegend"></div>
     </div>
   </section>

@@ -46,7 +46,7 @@ def test_resourceful_routes_materials_but_never_preempts_crisis(real_corpus):
 def test_how_to_queries_reach_the_field_library(real_corpus):
     # A practical/how-to question must consult the WHOLE keeping (not shortcut to a mis-predicted
     # deck), so the field library competes and wins. This is the check that most needed the real
-    # corpus and was the least likely to get it: the whole claim is that the keeping ANSWERS.
+    # corpus and was the least likely to get it: the whole claim is that the library ANSWERS.
     from concordance import corpus
     assert corpus.search("survival shelter", limit=1), "the field library must be reachable"
     d = ask.respond("how to build a fire", EngineConfig(), gate_open=True)

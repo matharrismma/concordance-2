@@ -223,7 +223,7 @@ def journey(done_ids: Optional[List[str]] = None) -> Dict[str, Any]:
 def where_next(done_ids: Optional[List[str]] = None) -> Dict[str, Any]:
     """The single next step across the WHOLE journey. Walks the arc; inside a subject returns the
     next un-done unit; when a subject is finished it advances; when all the school is done it opens
-    the keeping — which never ends. Never a grade, never a coin flip — just the next step."""
+    the library — which never ends. Never a grade, never a coin flip — just the next step."""
     done = {str(x) for x in (done_ids or []) if x}
     present = set(_discover())
     for ident, kind, title, note in _JOURNEY:
@@ -239,7 +239,7 @@ def where_next(done_ids: Optional[List[str]] = None) -> Dict[str, Any]:
                     "stage_title": title, "note": note,
                     "next_unit": {"id": u.get("id"), "title": u.get("title")}, "generated": False}
     return {"kind": "coach_journey_next", "stage": "keeping", "title": "The whole floor",
-            "ref": "/explore.html", "note": "The school is walked; the keeping is open, and it stays "
+            "ref": "/explore.html", "note": "The school is walked; the library is open, and it stays "
             "with you.", "generated": False}
 
 

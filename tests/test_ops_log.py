@@ -117,7 +117,7 @@ def test_a_torn_line_is_reported_not_silently_skipped():
 
 def test_every_record_can_become_a_card_that_is_nested_and_not_generated():
     """CARD EVERY PIECE: the ops record renders as a fully formed card — nested via member_of,
-    generated=False — so merging it into the keeping is one steward decision, not a project."""
+    generated=False — so merging it into the library is one steward decision, not a project."""
     rec = {"ts": "2026-08-03T00:00:00+00:00", "event": "deploy", "files": 2}
     card = ops.to_card(rec)
     assert card["id"].startswith("card_ops_deploy_")

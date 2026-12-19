@@ -84,7 +84,7 @@ def post_inlet(req):
 @route("POST", "/returns")
 def post_returns(req):
     # What should come back right now, and why — time (a deferral came due), state (sealed
-    # work gone quiet), or concordance (the keeping speaks to what you keep carrying).
+    # work gone quiet), or concordance (the library speaks to what you keep carrying).
     # Every item answers "why now?"; nothing is inferred and nothing is generated.
     from ... import binding as binding_mod, inlet as inlet_mod
     if not isinstance(req.body, dict):
@@ -342,7 +342,7 @@ def get_profile(req):
 
 @route("GET", "/profile/served")
 def get_profile_served(req):
-    # SERVING — what has come back for you: your wants, met by the keeping, or still sought (honest).
+    # SERVING — what has come back for you: your wants, met by the library, or still sought (honest).
     fp = (req.query.get("fp") or "").strip()
     if not fp:
         return err(400, "fp required")
@@ -581,7 +581,7 @@ def get_coach_overview(req):
 @route("GET", "/coach/journey")
 def get_coach_journey(req):
     # the one lifelong arc, for any age; ?done=id1,id2,... names where the learner is + next step.
-    # Caller holds progress (no personal data). Starts youngest, stays with you, opens the keeping.
+    # Caller holds progress (no personal data). Starts youngest, stays with you, opens the library.
     from ... import coach
     done = [x for x in (req.query.get("done") or "").split(",") if x.strip()]
     return ok(coach.journey(done))

@@ -12,7 +12,7 @@ An anchor is a DISCERNMENT, not a keyword hit. The operator KEEPS it (gather, do
 engine SUGGESTS candidates (suggest()) from the Words-in-Red theme index, the concordance, and the
 cross-references — but never commits one on its own: a forced wrong verse is worse than an open gap,
 and an un-anchored node is a WANT, not a failure (a miss stays a miss). `by` records who kept it —
-'proposed' (the engine offered it) vs 'operator' (confirmed by the one who keeps the keeping).
+'proposed' (the engine offered it) vs 'operator' (confirmed by the one who keeps the library).
 
 Storage: data/roots.jsonl, append-only, folded latest-wins per node (the same shape sticks.jsonl
 uses); rides with the data sync. Nothing is ever overwritten in place; a re-anchor supersedes on read.
@@ -445,7 +445,7 @@ def _title_of(node: str, kind: str, get_card, stick_titles: Dict[str, str]) -> s
 
 def confirmations(ref: str, *, get_card=None, data_dir: Optional[Path] = None) -> Dict[str, Any]:
     """THE CONCORDANCE for a verse — every reality-node rooted in it, DIRECTLY or by inheritance. The
-    outward direction: a verse of Scripture -> every place in the keeping's map of reality that answers
+    outward direction: a verse of Scripture -> every place in the library's map of reality that answers
     to it, each with how it is rooted (direct / inherited, and through which floor). Found, never
     generated. {verse, count, nodes:[{node, kind, title, via, through}]}."""
     if not (ref or "").strip():
@@ -474,11 +474,11 @@ def confirmations(ref: str, *, get_card=None, data_dir: Optional[Path] = None) -
 
 
 def entry(ref: str, *, get_card=None, data_dir: Optional[Path] = None) -> Dict[str, Any]:
-    """THE UNIFIED CONCORDANCE ENTRY — a verse and everything the keeping ties to it, in one view:
+    """THE UNIFIED CONCORDANCE ENTRY — a verse and everything the library ties to it, in one view:
     the TEXT, its CONFIRMATIONS in reality (the roots — the new connection), its CROSS-REFERENCES (TSK),
     its ORIGINAL WORDS (Strong's), and the COMMENTARY. The concordance of reality woven into the
     concordance of Scripture, keyed by the Word. Found, never generated — each dimension is a real,
-    cited public-domain source; a dimension the keeping cannot reach is honestly null, never invented."""
+    cited public-domain source; a dimension the library cannot reach is honestly null, never invented."""
     ref = (ref or "").strip()
     out: Dict[str, Any] = {"verse": ref}
     try:
@@ -555,7 +555,7 @@ def entry(ref: str, *, get_card=None, data_dir: Optional[Path] = None) -> Dict[s
 
 
 def suggest(text: str, k: int = 3) -> Dict[str, Any]:
-    """OFFER candidate anchors for a node from what the keeping already holds — the Words-in-Red theme
+    """OFFER candidate anchors for a node from what the library already holds — the Words-in-Red theme
     index first (Christ's own teaching on the matter), then the concordance (a key term -> its verse),
     then the cross-references of those. A SUGGESTION, never a commit: the operator reads and keeps.
     Found, never generated — every candidate is a real verse the engine can already cite."""

@@ -4,7 +4,7 @@ Each rule here is one a well-meaning agent would otherwise bend under pressure: 
 step, editing after the check, passing a step whose tests never ran, a test that passes with the fix
 taken away, an ignored file that only the checkout has, a baseline that quietly grows or stops being
 true, an "every page" red hiding a second page, a step that edits the grader. Every test drives a
-throwaway git repo, so nothing here touches the keeping or the real ledger.
+throwaway git repo, so nothing here touches the library or the real ledger.
 """
 import os
 import shutil
@@ -392,7 +392,7 @@ def test_a_skipped_acceptance_test_proves_nothing(repo):
     run = _stepped(repo, tests=("tests/test_skips.py",), scope=("src/*", "tests/*"))
     _write(repo, "src/app.py", "VALUE = 2\n")
     _write(repo, "tests/test_skips.py",
-           "import pytest\n\n\n@pytest.mark.skip(reason='needs the keeping')\ndef test_it():\n    pass\n")
+           "import pytest\n\n\n@pytest.mark.skip(reason='needs the library')\ndef test_it():\n    pass\n")
     _write(repo, "tests/MANIFEST.txt", "test_app.py\ntest_skips.py\n")
     ok, ev = _gate(repo, run, "builder", "builder-1")
     assert not ok and "vacuous" in " ".join(ev["checks"]["tests"]["detail"])

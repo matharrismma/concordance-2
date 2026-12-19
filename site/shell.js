@@ -68,7 +68,7 @@
       { label: "What we prove", href: "/proof.html" }
     ],
     find: [
-      { label: "Search the keeping", href: "/desk.html#find" },
+      { label: "Search the library", href: "/desk.html#find" },
       { label: "The Atlas",     href: "/explore.html" },
       { label: "The map",       href: "/map.html" },
       { label: "The sky",       href: "/sky.html" },
@@ -544,7 +544,7 @@
 /* Keep: what you carry away from a visit.
  *
  * "Keep this" on a passage puts it on your list in THIS browser (localStorage, never sent to the
- * server). The keeping page shows the list. Signing in with your verses is a separate, signed record.
+ * server). The library page shows the list. Signing in with your verses is a separate, signed record.
  */
 (function () {
   var KEY = 'nh-kept';

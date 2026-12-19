@@ -1,6 +1,6 @@
 """ISBE 1915 reader — full articles from the compact acquisition db (D5). Read-only, mmap'd.
 
-The keeping holds 9,380 STUB cards (shelf "encyclopedia", box "isbe" — ~600 bytes each,
+The library holds 9,380 STUB cards (shelf "encyclopedia", box "isbe" — ~600 bytes each,
 minted by tools/card_isbe.py); the full public-domain articles live in
 data/acquisitions/isbe.db (~25 MB on disk, tens of MB mmap'd, near-zero resident RAM —
 the stub+link discipline, and a capacitor: the heavy text sits in the reservoir until a

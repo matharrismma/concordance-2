@@ -23,7 +23,7 @@
     { h: '/read.html',       n: 'Study for a test', k: 'learn school lesson coach tutor curriculum practice' },
     { h: '/characters.html', n: 'Dictionary',       k: 'define meaning people names who character lexicon' },
     { h: '/connect.html',    n: 'Connect an agent',  k: 'api mcp developer integrate build llm tool' },
-    { h: '/other.html',      n: 'Other work',       k: 'other work practice golf grappling music provision steward budget agents builders engine workshop tools' },
+    { h: '/other.html',      n: 'Other work',       k: 'other work practice golf grappling music provision budget agents builders engine workshop tools' },
     { h: '/contact.html',    n: 'Contact',           k: 'contact reach message write keeper support help feedback' },
     { h: '/proof.html',      n: 'What it proves',   k: 'refusals limits catalog guarantees honest' },
     { h: '/map.html',        n: 'The Map',          k: 'map atlas graph constellation keeping shelves overview everything visual health systems flow' },

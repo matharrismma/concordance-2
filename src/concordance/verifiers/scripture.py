@@ -735,7 +735,7 @@ def _verse_card_tokens(b: int, c: int, v: int) -> Tuple[Optional[List[str]], Opt
     if not cid:
         return None, None
     try:
-        from .. import corpus as _corpus  # lazy: the keeping, not the verifier
+        from .. import corpus as _corpus  # lazy: the library, not the verifier
         card = _corpus.get_card(cid)
     except Exception:  # noqa: BLE001
         return None, None

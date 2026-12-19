@@ -53,7 +53,7 @@ DOOR_VIEWS: Dict[str, List[Dict[str, str]]] = {
         {'label': 'Prophecy', 'href': '/prophecy.html'},
         {'label': 'Harmony', 'href': '/harmony.html'},
         {'label': 'Timeline', 'href': '/timeline.html'}]}
-LEAD: Dict[str, str] = {'CHECK': 'bring any claim — the verdict, the worked trail, the seal', 'FIND': 'find it in the keeping — one map, one lookup, the source itself', 'WALK': "a situation in, one next step out — path, pattern, the figures' words, the anchor that fits", 'KEEP': 'yours, kept — your deck, your receipts, your node; the shared keeping behind it', 'WORD': 'Scripture at depth — passage, cross-references, original words, commentary'}
+LEAD: Dict[str, str] = {'CHECK': 'bring any claim — the verdict, the worked trail, the seal', 'FIND': 'find it in the library — one map, one lookup, the source itself', 'WALK': "a situation in, one next step out — path, pattern, the figures' words, the anchor that fits", 'KEEP': 'yours, kept — your deck, your receipts, your node; the shared keeping behind it', 'WORD': 'Scripture at depth — passage, cross-references, original words, commentary'}
 
 # the agent doors — what a new agent is shown first; everything else is an internal of its verb
 TOOL_DOORS: Dict[str, List[str]] = {'CHECK': ['verify', 'audit', 'seal_fetch', 'find_verifier'], 'FIND': ['search', 'card_get', 'lookup', 'define'], 'WALK': ['ask', 'discern', 'coach_next'], 'KEEP': ['identity_create', 'study_create', 'decks'], 'WORD': ['read_passage', 'word_study', 'cross_references']}
@@ -255,11 +255,11 @@ def house(tool: str, r: dict, args: dict = None) -> dict:
             elif isinstance(r.get("status"), dict) and r["status"].get("link"):
                 # THE STATUS DOOR (2026-11-25): a charted question, cited from its stick - the one step reads the stick
                 st = r["status"]
-                nxt = _step(f"a question the keeping charts, not a computed verdict: its stick reads {st.get('status')} - "
+                nxt = _step(f"a question the library charts, not a computed verdict: its stick reads {st.get('status')} - "
                             "read what is sealed, cited and open", "FIND", web=str(st["link"]))
             elif isinstance(r.get("want"), dict) and r["want"].get("query"):
-                # R5: the keeping holds nothing on this yet — the one step is the want, and the library goes to find it
-                nxt = _step("the keeping holds nothing on this yet — open the want, and the library goes to find a "
+                # R5: the library holds nothing on this yet — the one step is the want, and the library goes to find it
+                nxt = _step("the library holds nothing on this yet — open the want, and the library goes to find a "
                             "public-domain source", "FIND", "want_open", {"query": str(r["want"]["query"])})
             else:
                 gap = next((s for s in trail_steps if _status_is(s, "NOT_APPLICABLE", "ERROR")), None)

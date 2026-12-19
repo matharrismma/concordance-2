@@ -116,7 +116,7 @@ def test_an_option_nobody_can_open_is_refused():
     assert not r["ok"]
     assert "url" in r["error"]
     # An internal card reference is still actionable — the catalogue miner returns those.
-    assert wants.add_option(w["id"], {"label": "already in the keeping: x",
+    assert wants.add_option(w["id"], {"label": "already in the library: x",
                                       "url": "/card/card_x"})["ok"]
 
 

@@ -1,6 +1,6 @@
-"""The ops log — operational events recorded with the same discipline as the keeping.
+"""The ops log — operational events recorded with the same discipline as the library.
 
-Task #104: CARD EVERY PIECE — operational objects into the keeping + ops log discipline.
+Task #104: CARD EVERY PIECE — operational objects into the library + ops log discipline.
 And GAPS.md G1's stated fix, verbatim: "publish both numbers in `capabilities` and the ops log,
 every time the count is claimed."
 
@@ -16,7 +16,7 @@ meaning of every field are defined here, in a tracked file, so a fresh box carri
 discipline. The log itself is operational data and goes to the data directory, like the ledger.
 
 CARD EVERY PIECE. Every record can be rendered as a card (`to_card`) — same shape as the rest of
-the keeping, generated=False, the event stated plainly. Merging ops cards into the shared corpus
+the library, generated=False, the event stated plainly. Merging ops cards into the shared corpus
 is a steward's CHOICE (ask before writes), never automatic; the helper exists so the choice is
 one call, not a format project.
 
@@ -76,7 +76,7 @@ def _share(c: Mapping[str, Any]) -> tuple:
     # to a stub so the graph stays resident and the weight stays on disk. Measuring its
     # in-memory body length would report a full card as a stub — which is exactly what the
     # first deploy of this function did on the live box: 91% "stubs" against G1's measured
-    # 46%, because most shelves there are frozen. Our load strategy is not the keeping's
+    # 46%, because most shelves there are frozen. Our load strategy is not the library's
     # substance. Frozen cards are counted as their own bucket, judged by nobody.
     if c.get("frozen"):
         return (1, 0, 1)
@@ -113,7 +113,7 @@ _SUBSTANCE_CACHE: Optional[Dict[str, Any]] = None
 # walk is running. Written only under the default corpus's add lock.
 _SUBSTANCE_PENDING: Optional[List[tuple]] = None
 _SUBSTANCE_WALK = threading.Lock()          # one walk at a time; a second caller waits for its memo
-_EMPTY = "EMPTY — no corpus loaded in this process; these are not counts of the keeping"
+_EMPTY = "EMPTY — no corpus loaded in this process; these are not counts of the library"
 
 
 def _settled(s: Mapping[str, Any], notes: Iterable[tuple]) -> Dict[str, Any]:
@@ -246,7 +246,7 @@ def to_card(rec: Mapping[str, Any]) -> Dict[str, Any]:
     """Render one ops record as a card — CARD EVERY PIECE, at the mint path.
 
     The card is fully formed (id, shelf, nesting via member_of the ops spine, generated=False)
-    so that merging it into the keeping is a single steward decision, not a format project.
+    so that merging it into the library is a single steward decision, not a format project.
     Nothing here writes to the corpus: agents ask before writes.
     """
     import hashlib

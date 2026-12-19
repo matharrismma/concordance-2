@@ -471,8 +471,8 @@ def test_the_passage_route_and_the_mcp_tool_serve_the_layer_with_its_edition(pla
     assert schema["properties"]["edition"]["enum"] == ["eng-web", "engDRA"]
 
 
-@pytest.mark.empty_corpus_ok("the ask path's reading of a reference is asserted, not the keeping: in a clean clone "
-                             "the keeping is empty and the verse's cloud of cards is simply absent")
+@pytest.mark.empty_corpus_ok("the ask path's reading of a reference is asserted, not the library: in a clean clone "
+                             "the library is empty and the verse's cloud of cards is simply absent")
 def test_the_ask_path_reads_an_added_book_by_its_full_name_with_its_labels(placed):
     from concordance import ask
     from concordance.engine import EngineConfig
@@ -578,7 +578,7 @@ PROSE = {
 }
 
 
-@pytest.mark.empty_corpus_ok("the prose guard reads references, not cards: in a clean clone the keeping is empty "
+@pytest.mark.empty_corpus_ok("the prose guard reads references, not cards: in a clean clone the library is empty "
                              "and the answer's reading of Scripture is the whole of what is asserted")
 def test_prose_reads_as_prose_through_the_ask_path_and_never_as_sirach_or_baruch(placed):
     from concordance import ask

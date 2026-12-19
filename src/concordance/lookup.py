@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, Optional
 
-_SEE_ALSO = {"verify": "check a claimed value against this same data", "search": "find it in the keeping"}
+_SEE_ALSO = {"verify": "check a claimed value against this same data", "search": "find it in the library"}
 
 
 def _result(kind: str, found: bool, value: Any, detail: str, source: str,
@@ -84,7 +84,7 @@ def _principles(params: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _half_life(params: Dict[str, Any]) -> Dict[str, Any]:
-    """An isotope's half-life from the keeping's sourced table (ENSDF evaluations; see factfind) — named as
+    """An isotope's half-life from the library's sourced table (ENSDF evaluations; see factfind) — named as
     "carbon-14", "C-14", "14C" or an alias ("tritium"). found=False for an isotope the table does not hold."""
     from . import factfind as ff
     q = str(params.get("isotope") or params.get("name") or params.get("text") or "").strip()
@@ -101,7 +101,7 @@ def _half_life(params: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _boiling_point(params: Dict[str, Any]) -> Dict[str, Any]:
-    """A pure substance's NORMAL boiling point (101.325 kPa) from the keeping's sourced table (CRC Handbook; see
+    """A pure substance's NORMAL boiling point (101.325 kPa) from the library's sourced table (CRC Handbook; see
     factfind). found=False for a substance the table does not hold, or a mixture ("sea water")."""
     from . import factfind as ff
     q = str(params.get("substance") or params.get("name") or params.get("text") or "").strip()

@@ -1,7 +1,7 @@
 """THE RAS CARD SAYS ONLY WHAT ITS SOURCES SAY (2026-11-24, Matt: "Yes, correct it").
 
 card_n_ras7gate0recv was minted by our own assay (tools/add_ras_bridge.py, 2026-07-23) and claimed more than the three
-sources the keeping holds on the RAS — WordNet ("an alerting or arousal function"), OpenStax Fundamentals of Nursing
+sources the library holds on the RAS — WordNet ("an alerting or arousal function"), OpenStax Fundamentals of Nursing
 29.1 ("regulating arousal, attention, and the consciousness") and OpenStax Introduction to Behavioral Neuroscience,
 whose key terms list the ascending reticular activation system as ONE of the structures that implement attention,
 beside the superior colliculus, the pulvinar and the dorsal and ventral attentional networks. It said the RAS

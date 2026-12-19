@@ -44,7 +44,7 @@ GOLDEN_API_GET = {
     "/lookup",
     "/find_verifier",
     "/faces",
-    "/recombine",   # speak from the keeping by recombining found clauses (read bucket, scans like /search)
+    "/recombine",   # speak from the library by recombining found clauses (read bucket, scans like /search)
     # coach lesson text, the scripture-for lookup, and the tortoise reader — GET surfaces added with the
     # lesson/reader work in prior passes; registered here after this manifest audit (the code had them,
     # the golden set did not — the drift this test exists to catch, now reconciled).
@@ -86,7 +86,7 @@ GOLDEN_API_GET = {
     "/formation", "/formation/kinds", "/formation/help",
     "/push/key",
     "/teachings",
-    "/path",   # deliberate addition (wayfinding — the floorplan of the keeping)
+    "/path",   # deliberate addition (wayfinding — the floorplan of the library)
     "/harmony",   # deliberate addition (Harmony of the Gospels — every gospel witness, side by side)
     "/timeline",  # deliberate addition (OT/NT/Church History — one spine, creation to today)
     "/backmatter",  # deliberate addition (back-matter tables: weights, names, parables, miracles, intros, topics)
@@ -201,10 +201,10 @@ GOLDEN_RATELIMITED = {
 
 GOLDEN_READ_LIMITED = {
     "/xrefs/books", "/roots", "/papers",   # synced 2026-10-15: the cross-reference book map, the roots/
-    # verse-keying door, and the papers reference each scan the keeping — reads, bounded like their siblings
-    "/chains",   # 2026-10-08: bounded BFS over the keeping — read-limited like its siblings (review)   # every route that scans/sorts the whole corpus per request — the read bucket
+    # verse-keying door, and the papers reference each scan the library — reads, bounded like their siblings
+    "/chains",   # 2026-10-08: bounded BFS over the library — read-limited like its siblings (review)   # every route that scans/sorts the whole corpus per request — the read bucket
     "/seals",   # deliberate addition (THE SEAL LEDGER — a read, the generous bucket; 2026-10-03)
-    "/sync/manifest", "/sync/ledger", "/sync/file",   # deliberate addition (node sync hashes the keeping — a read; 2026-10-04)
+    "/sync/manifest", "/sync/ledger", "/sync/file",   # deliberate addition (node sync hashes the library — a read; 2026-10-04)
     "/search", "/witness", "/cards/stats", "/cards", "/daily", "/card/connections",
     "/locate", "/library/health", "/growth",
     "/coach/text", "/tortoise",  # coach lesson text + the tortoise reader — each streams/scans a PD source per request

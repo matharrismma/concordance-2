@@ -50,7 +50,7 @@ const STATIC = /\.(css|js|svg|png|jpe?g|webp|gif|ico|woff2?|json|webmanifest|txt
  * bytes that decide whether a citation resolves: the reader gets the old behaviour once, sees the
  * wrong page, and never knows a newer answer existed. These files are 2–12 KB, so the cost of
  * asking the network first is small, and the cached copy still answers when there is no network —
- * offline loses nothing. The cache is NOT bumped for this: purging would take the keeping off the
+ * offline loses nothing. The cache is NOT bumped for this: purging would take the library off the
  * device of someone who carried it deliberately, which is a worse harm than one stale load.
  */
 /*

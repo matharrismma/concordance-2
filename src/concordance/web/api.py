@@ -209,7 +209,7 @@ def _warm() -> None:
     except Exception:
         pass
     # THE FOLLOWER (corpus.start_follower), after the corpus warm: one daemon thread per serving process
-    # (nh-engine and nh-mcp alike run this serve path) polls the keeping's append-only card logs every 30 s,
+    # (nh-engine and nh-mcp alike run this serve path) polls the library's append-only card logs every 30 s,
     # so a card another process appends is counted without a restart. A second start is a no-op.
     try:
         corpus.start_follower()

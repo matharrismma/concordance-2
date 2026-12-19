@@ -10,7 +10,7 @@ What these tests hold:
   * the reading RECORDS and never grades: every search a face made, the page it served, a raise as a raise;
   * the comparison counts a changed page to its face, refuses to compare what was not asked alike, and names
     the hash seed's own share so a seed's flip is not read as the change's;
-  * it is READ-ONLY: the trail, the load tally and the keeping's load cache are off before the engine is
+  * it is READ-ONLY: the trail, the load tally and the library's load cache are off before the engine is
     imported, it imports no module that can write, and the box's half writes only inside its own temporary
     directory and restarts nothing;
   * the laptop's half makes ONE call, sends only what it named, and refuses everything else before any call.

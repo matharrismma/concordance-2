@@ -1,8 +1,8 @@
-"""STIGMERGY — the keeping's pheromone layer (Ant Colony Optimization, applied to recall).
+"""STIGMERGY — the library's pheromone layer (Ant Colony Optimization, applied to recall).
 
 Ants coordinate with no central plan by leaving pheromone in the shared environment: trails that prove
 useful strengthen (deposit), unused ones fade (evaporation), and the colony self-organizes onto the
-good paths. The keeping is our shared environment; this makes the CARDS the trails. A card retrieved in
+good paths. The library is our shared environment; this makes the CARDS the trails. A card retrieved in
 a result deposits a little pheromone; all trails evaporate over time; a small, capped ranking boost
 lets a well-travelled card lead WITHIN the tier it already earned (never smuggling an off-subject hit
 up — same discipline as the other _finalize boosts).
@@ -263,7 +263,7 @@ def boost_factor(card_id: str) -> float:
 
 
 def top(n: int = 20) -> List[Dict[str, float]]:
-    """The strongest trails — the paths the keeping has worn smooth. Read-only, for a health view."""
+    """The strongest trails — the paths the library has worn smooth. Read-only, for a health view."""
     if not enabled():
         return []
     _load()

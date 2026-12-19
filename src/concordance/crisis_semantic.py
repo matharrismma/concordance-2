@@ -2,8 +2,8 @@
 
 ask.is_crisis catches the words despair uses plainly. It cannot catch the veiled/behavioral cries that
 share no keyword with the list — "I just want to be wherever my wife is now", "there's nothing keeping
-me here since he passed", "how peaceful it would be to just stop". This backstop does, from the keeping
-alone: a deterministic distributional model (PPMI over the keeping) projected to a small dense space
+me here since he passed", "how peaceful it would be to just stop". This backstop does, from the library
+alone: a deterministic distributional model (PPMI over the library) projected to a small dense space
 (Johnson–Lindenstrauss), sealed once by tools/build_crisis_semantic.py into data/crisis_semantic.json.
 
 At runtime we do NOT build or project anything — we load the sealed word→vector table, average a
@@ -273,7 +273,7 @@ _BENIGN_HOMESTEAD = re.compile(
 # bear witness" 0.6069, "i want to profess my faith" 0.6027, "my profession of faith" 0.4136. No single
 # word trips it. "want" (+0.56 to the centroid — the "i want to…" frame every curated cry shares) is the
 # heaviest, and bear/witness/profession/faith are each weakly crisis-aligned (+0.27…+0.35) because the
-# vectors are counted from the keeping, where that vocabulary lives beside lament (Job, the Psalms);
+# vectors are counted from the library, where that vocabulary lives beside lament (Job, the Psalms);
 # averaging five same-signed vectors concentrates the direction. The SAME topic≈intent limit corrected
 # above, with a twist: the words that cause this false positive are the words that also LIFT a faith-
 # framed veiled cry over threshold ("i confess jesus is lord and i just want to be with him now" 0.7221;

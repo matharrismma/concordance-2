@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="/shell.js"></script>
 <title>The Sky</title>
-<meta name="description" content="The keeping as lights you can fly through: sort them by the canon, join two of them, and open what each one holds, with the commentary on its verse.">
+<meta name="description" content="The library as lights you can fly through: sort them by the canon, join two of them, and open what each one holds, with the commentary on its verse.">
 <link rel="stylesheet" href="/look.css">
 <style>
 /* the one look: the sky is drawn in the page's tokens (read at draw time); the layer colours are the legend's own */
@@ -81,7 +81,7 @@ body.panel-open .tools{left:calc((100vw - min(420px,92vw))/2)}
 </style>
 </head>
 <body>
-<canvas id="sky" aria-label="The sky: every light is a card in the keeping, every line a link it holds"></canvas>
+<canvas id="sky" aria-label="The sky: every light is a card in the library, every line a link it holds"></canvas>
 <div class="top"><h1>The Sky</h1><a href="/map.html">&larr; The map</a></div>
 <div id="count"></div>
 <div id="status">Opening the sky&hellip;</div>
@@ -141,7 +141,7 @@ getJSON("/graph?scope=sky").then(function(d){
   LINES.forEach(function(e){ NEIGH[e[0]].push(e[1]); NEIGH[e[1]].push(e[0]); });
   layout("unsorted", true);
   $("count").textContent=N.toLocaleString()+" lights in this sample of "+d.linked_total.toLocaleString()+
-    " linked cards in the keeping; every line is a link the keeping holds. Search reaches the wider keeping.";
+    " linked cards in the library; every line is a link the library holds. Search reaches the wider library.";
   $("status").style.display="none";
   readHash();
 }).catch(function(){ $("status").textContent="The sky could not be read just now."; });
@@ -420,7 +420,7 @@ function tonnetzNote(){
 }
 function layersPanel(){
   if(!N) return;
-  var h='<h2>Layers</h2><p>Each colour marks a layer of the keeping, set by the shelf a card sits on. Choose one to show its lights and lines alone.</p>'+
+  var h='<h2>Layers</h2><p>Each colour marks a layer of the library, set by the shelf a card sits on. Choose one to show its lights and lines alone.</p>'+
     '<button class="opt" data-l="all" aria-pressed="'+(showLayer==="all")+'"><b>Every light</b><span>'+N.toLocaleString()+' in this sample</span></button>';
   LAYERS.forEach(function(x){ h+='<button class="opt" data-l="'+x.key+'" aria-pressed="'+(showLayer===x.key)+'"><b><span class="dot" style="background:'+layerColor(x.key)+'"></span>'+esc(x.label)+'</b><span>'+x.shown.toLocaleString()+' shown of '+x.linked.toLocaleString()+' linked</span></button>'; });
   h+='<h3>The lines</h3><p>'+KINDS.length+' kinds of link join these lights: '+KINDS.slice(0,24).map(function(k){return esc(k.replace(/_/g," "));}).join(", ")+(KINDS.length>24?", \u2026":"")+'.</p>';
@@ -445,7 +445,7 @@ function wider(q){
   getJSON("/search?q="+encodeURIComponent(q)+"&limit=8").then(function(d){
     var rs=(d.results||d.cards||[]); if(!rs.length) return;
     var box=$("swider"); if(!box) return;
-    box.innerHTML='<h3>In the wider keeping</h3><ul class="res">'+rs.map(function(r){ return '<li data-id="'+esc(r.id)+'">'+esc(r.title||r.id)+'<small>'+esc(r.shelf||"")+'</small></li>'; }).join("")+'</ul>';
+    box.innerHTML='<h3>In the wider library</h3><ul class="res">'+rs.map(function(r){ return '<li data-id="'+esc(r.id)+'">'+esc(r.title||r.id)+'<small>'+esc(r.shelf||"")+'</small></li>'; }).join("")+'</ul>';
     box.querySelectorAll("li").forEach(function(li){ li.onclick=function(){ openCard(li.getAttribute("data-id")); }; });
   }).catch(function(){});
 }
@@ -733,7 +733,7 @@ function renderLight(d){
       var inSky=x.id in byIx;
       return '<li data-id="'+esc(x.id)+'"><span class="dot" style="background:'+layerColor(x.layer)+'"></span>'+esc(x.title)+
         '<small>'+esc(x.kind.replace(/_/g," "))+(x.ref?" · "+esc(x.ref):"")+(inSky?"":" · not in this sample")+'</small></li>'; }).join("")+'</ul>'+
-    '<p class="cite">Every line is a link the keeping holds; each opens its card and seal.</p>';
+    '<p class="cite">Every line is a link the library holds; each opens its card and seal.</p>';
   box.querySelectorAll("li[data-id]").forEach(function(li){ li.onclick=function(){ openCard(li.getAttribute("data-id")); }; });
 }
 function verseExtras(ref){

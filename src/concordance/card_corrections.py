@@ -1,4 +1,4 @@
-"""CARD CORRECTIONS — tracked, field-level corrections applied to cards as the keeping loads.
+"""CARD CORRECTIONS — tracked, field-level corrections applied to cards as the library loads.
 
 2026-11-23. Two corrections Matt directed, applied the way the bridge overlays are (corpus._apply_bridges):
 the box's card files are box-owned data and are never rewritten or deployed; the correction lives here, in
@@ -16,7 +16,7 @@ code, reviewed and versioned, and is applied to the in-memory card on every load
      (tools/add_ras_bridge.py), said more than its sources: that the RAS "decides what reaches awareness", that
      the bridge to Matthew 6:22 was CONCORDANT ("we have found it"; the 07-29 null assay had already made it
      RESONANCE), and it quoted Mark 8:18 and Matthew 6:22 in the King James wording. It now says what WordNet and
-     the two OpenStax textbooks the keeping holds say — arousal, one part of attention, never the chooser — and
+     the two OpenStax textbooks the library holds say — arousal, one part of attention, never the chooser — and
      quotes the WEB. Matt's own cards it links to (the eye devotional, the floor) are untouched.
   4. (2026-11-25) "Go back to the sticks. and then RH." The Riemann hypothesis is proved - a machine-checked Lean
      proof (Alpoge, 2026-11-20; statement and proof certified by the Lean FRO and the Mathlib Initiative); no

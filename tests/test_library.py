@@ -50,7 +50,7 @@ def test_stats_hides_no_shelf():
     """`by_shelf` was `most_common(40)`. The library's browse dropdown is built from it, so 63 of
     103 shelves could not be reached by browsing — `hymns` among them, which is where a retired
     page now sends its readers. /cards?shelf= served every one of them the whole time, so the cap
-    hid the keeping from the one control meant for reaching it, and read as "this is all there is".
+    hid the library from the one control meant for reaching it, and read as "this is all there is".
     """
     _inject()
     many = {f"c{i}": {"id": f"c{i}", "title": f"T{i}", "shelf": f"shelf_{i}",

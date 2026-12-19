@@ -9,7 +9,7 @@ writing a request to a queue the desk drains. So this file is where that power i
 
 THE LINE A PROBE MAY NOT CROSS — the rule this registry exists to enforce:
 
-    A probe NEVER writes to the keeping, the ledger, the CAS, or any sealed artifact. It MAY
+    A probe NEVER writes to the library, the ledger, the CAS, or any sealed artifact. It MAY
     refresh its own derived cache (integrity_status.json, traffic.json) — that is the entire point
     of two of them. Anything that mutates the record is a LEVER: it needs a second confirmation
     stating what changes and whether it can be undone, it produces a receipt, and it does NOT

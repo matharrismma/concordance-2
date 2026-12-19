@@ -17,7 +17,7 @@ standard footprint recurs across every board. So there are two small libraries: 
 FORMS (their arrangements). Once the slot library spans, a new form is just routing existing parts.
 
 A form is DATA, never an answer template. The template governs the QUESTIONS and the SHAPE; the
-answer always comes up out of the keeping through the bound VERIFIER. Template the blanks, never the
+answer always comes up out of the library through the bound VERIFIER. Template the blanks, never the
 truth (that is the line between us and a mad-libs generator).
 
 PURE by design, exactly like kernel.gate: no corpus, no I/O, no clock, no randomness. It decides from
@@ -40,7 +40,7 @@ from typing import Callable, Dict, Optional, Tuple
 
 # A slot parser pulls a value out of the request, or None if the request does not carry it.
 Parser = Callable[[str], Optional[str]]
-# A resolver answers, for the caller who holds the keeping: is this value understood/valid? The pure
+# A resolver answers, for the caller who holds the library: is this value understood/valid? The pure
 # gate cannot know (no corpus here) — so when a resolver is given and says no, that blank is unfilled.
 Resolver = Callable[[str, str], bool]
 
@@ -97,7 +97,7 @@ def run(form: Form, text: str, known: Optional[Dict[str, str]] = None,
             continue
         if slot.known_values and val not in slot.known_values:   # 4) outside a closed set -> ambiguous
             return _ask(form, slot, filled, "ambiguous", menu)
-        if resolver is not None and not resolver(slot.name, val):  # 5) the keeping can't place it -> ask
+        if resolver is not None and not resolver(slot.name, val):  # 5) the library can't place it -> ask
             return _ask(form, slot, filled, "unresolved", menu)
         filled[slot.name] = val
     out: Dict[str, object] = {"complete": True, "form": form.name, "verifier": form.verifier,
@@ -277,42 +277,42 @@ def clarify_ask(text: str, known: Optional[Dict[str, str]] = None,
     return run(FORMS[route_ask(text)], text, known=known, resolver=resolver)
 
 
-# ── the response envelope — the hare gives the keeping, the tortoise goes to the source ───────────
-# Matt, 2026-08-29: "The hare gives what is in the keeping. The quick response. The tortoise will go
+# ── the response envelope — the hare gives the library, the tortoise goes to the source ───────────
+# Matt, 2026-08-29: "The hare gives what is in the library. The quick response. The tortoise will go
 # to the source. The user can choose if they need the tortoise or if they have access at that moment."
 # And: "Don't say 24-48 automatically. Just look it up and get a good source. It may be 30 seconds."
 #
 # The two are DIFFERENT reaches, not two speeds of one fetch — and they cost differently: the hare is
 # FAST AND FREE, the tortoise SLOW AND CHEAP.
-#   HARE  — the quick response FROM THE KEEPING (what we already hold, verified + cited). Always
-#           instant, always local, and FREE — it works fully off-grid, because the keeping lives on the
+#   HARE  — the quick response FROM THE LIBRARY (what we already hold, verified + cited). Always
+#           instant, always local, and FREE — it works fully off-grid, because the library lives on the
 #           node and costs the family nothing. Its honest faces: the clarifying QUESTION (form not yet
-#           complete — we don't look until we have heard, Prov 18:13), the ANSWER (the keeping holds
-#           it), or the MISS (the keeping does not hold it — said plainly, still instant, never faked).
+#           complete — we don't look until we have heard, Prov 18:13), the ANSWER (the library holds
+#           it), or the MISS (the library does not hold it — said plainly, still instant, never faked).
 #   TORTOISE — a trip OUT TO THE SOURCE (the full original). Slow and CHEAP (a metered reach, low cost
 #           but not free). OFFERED, never auto-run: the user chooses whether they need the source and
 #           whether they have access at that moment — online now, or queued to the want-list for when a
 #           connection returns. No clock is ever promised.
 #
-# THE LOOP (Matt: "Tortoise produces for the keeping. Hare tends the keeping."): the hare TENDS —
-# serving from the keeping and, in serving, revealing the gaps (a miss is a want). The tortoise
+# THE LOOP (Matt: "Tortoise produces for the library. Hare tends the library."): the hare TENDS —
+# serving from the library and, in serving, revealing the gaps (a miss is a want). The tortoise
 # PRODUCES — a chosen trip out brings the source IN, entering THROUGH THE GATE (born quarantined,
-# never silently trusted — the anti-laundering law), so the keeping GROWS and next time the hare
+# never silently trusted — the anti-laundering law), so the library GROWS and next time the hare
 # serves it FREE. Cheap once, free forever; the garden dressed and kept (Gen 2:15). This is the
 # keeping trained continuously — experience (the misses the hare finds) drives production.
 #
 # Production has TWO inflows (Matt: "Or BYOS — bring your own source"): the tortoise reaching OUT to a
 # source, AND the user's OWN material brought in — we craft cards on their drive, THEY set where each
-# card may reside, and only the ones they mark PUBLIC become candidate cards for the keeping.
+# card may reside, and only the ones they mark PUBLIC become candidate cards for the library.
 # Private/shared cards stay at the residence they chose; both public inflows enter as candidates
-# through the same gate. Sovereignty: their material, their permission — the keeping never takes what
+# through the same gate. Sovereignty: their material, their permission — the library never takes what
 # was not offered. (BYOS lives in the intake/candidate/shelf machinery; the tortoise's produce() hook
 # below is the SAME production door — a source becomes a candidate, gated.)
 #
 # The tortoise never contradicts the hare, only completes it. keeping()/fetch()/produce()/open_want()
 # are injected — the I/O lives with the caller; this module stays pure, like kernel.gate.
 
-_MISS_LINE = "I don't have that in the keeping yet."
+_MISS_LINE = "I don't have that in the library yet."
 TORTOISE_OFFER = "Want me to go to the source for the full of it?"
 _TORTOISE_QUEUED = "No connection right now — I'll fetch a good source the moment there is one."
 
@@ -320,7 +320,7 @@ _TORTOISE_QUEUED = "No connection right now — I'll fetch a good source the mom
 def envelope(gate: Dict[str, object],
              keeping: Optional[Callable[[Dict[str, object]], Optional[Dict[str, object]]]] = None
              ) -> Dict[str, object]:
-    """The HARE from a clarify result — the quick response from the keeping, or the clarifying
+    """The HARE from a clarify result — the quick response from the library, or the clarifying
     question when the form is not yet complete. Alongside a real answer OR a miss the TORTOISE is
     OFFERED (never fired here): the user chooses it via send_tortoise. Nothing is sourced until we
     have heard, so an incomplete form offers no tortoise."""
@@ -344,14 +344,14 @@ def send_tortoise(gate: Dict[str, object], *,
                   open_want: Optional[Callable[[Dict[str, object]], str]] = None,
                   online: bool = True) -> Dict[str, object]:
     """The user CHOSE the tortoise. With access it goes to the source, hands back a good one, and —
-    the loop — PRODUCES for the keeping: the fetched source is passed to produce(), which enters it
+    the loop — PRODUCES for the library: the fetched source is passed to produce(), which enters it
     through the gate (born quarantined, never silently trusted), so next time the hare serves it FREE.
     With no access, the errand is queued on the want-list for when a connection returns. A good source
     is the goal either way, and no ETA is promised."""
     if online and fetch:
         r = fetch(gate)
         if r and r.get("found"):
-            produced = produce(r) if produce else None    # grow the keeping — through the gate, quarantined
+            produced = produce(r) if produce else None    # grow the library — through the gate, quarantined
             return {"status": "ready", "source": r.get("source"),
                     "spoken": r.get("spoken", ""), "produced": produced}
     want_id = open_want(gate) if open_want else None

@@ -1,7 +1,7 @@
 """WHERE THE STICKS POINT (2026-11-25; Matt: "We need everything connected and we want the natural shape to be in those
 connections. So missing connections gives us a false sense of shape.")
 
-The graph reads every connection the keeping already RECORDS for a stick, and invents none:
+The graph reads every connection the library already RECORDS for a stick, and invents none:
 
   found     - a stick names another stick in its own statement, references or marks; a stick's chart or question card
               charts, builds on or cites another stick's card on the chain map (data/chain_cards.jsonl and
@@ -21,7 +21,7 @@ The graph reads every connection the keeping already RECORDS for a stick, and in
               never counted as a cross-link.
 
 FLOORS, JOINTS AND FORMS ARE NODES, never cliques: three sticks under one floor are three lines to that floor, not three lines
-between each other, so a shared floor never reads as a found link and the shape stays the shape the keeping holds.
+between each other, so a shared floor never reads as a found link and the shape stays the shape the library holds.
 Whatever no recorded connection reaches stays ALONE and is counted - a missing link is reported, never filled in.
 
 Served read-only by GET /sticks/graph and drawn on site/map.html ("Where the sticks point").
@@ -356,7 +356,7 @@ def graph(data_dir=None) -> Dict[str, Any]:
                    "forms": sum(1 for n in nodes if n["kind"] == "form"), "chain_works": len(chain_nodes),
                    "sticks_on_a_chain": len(attach), "unverified_forms": len(unverified)},
         "unverified_forms": unverified[:50],
-        "note": ("Every line is a connection the keeping records: a stick naming a stick or a card, a card on the chain "
+        "note": ("Every line is a connection the library records: a stick naming a stick or a card, a card on the chain "
                  "map charting, building on or citing another, a joint two questions meet at, the floor a stick sits "
                  "under. Floors and joints are nodes, never cliques. A stick nothing reaches is listed as alone."),
     }

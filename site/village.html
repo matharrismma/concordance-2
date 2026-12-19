@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="/shell.js"></script>
 <title>The village — Narrow Highway</title>
-<meta name="description" content="The servants of the village: each one arranges what the keeping holds for one part of life, checks what can be checked, and never generates. Ask one by name.">
+<meta name="description" content="The servants of the village: each one arranges what the library holds for one part of life, checks what can be checked, and never generates. Ask one by name.">
 <link rel="stylesheet" href="/look.css">
 <style>
   main.wrap{max-width:52rem; margin:0 auto; padding:5.5rem 1.2rem 3rem; line-height:1.55}
@@ -25,7 +25,7 @@
 <main class="wrap">
   <div class="kicker">The village</div>
   <h1>Who serves you here</h1>
-  <p class="lede">Each servant keeps one part of life: it gathers what the keeping holds for that part, checks what can be
+  <p class="lede">Each servant keeps one part of life: it gathers what the library holds for that part, checks what can be
   checked, and says plainly where it cannot. None of them writes an answer of its own. Pick one, or let your words choose.</p>
   <div class="faces" id="faces"><p class="dim">Gathering the village&hellip;</p></div>
   <label for="ask" class="dim" id="asklabel">What do you bring?</label>
@@ -74,7 +74,7 @@
         var html = '<div class="answer"><p class="dim">' + esc(cap(a.name || a.face)) + '</p>' +
           ORDER.filter(function(k){ return v[k]; }).map(function(k){ return '<p>' + esc(v[k]) + '</p>'; }).join('');
         var g = (a.gathered || []).slice(0, 6);
-        if(g.length) html += '<p class="dim">From the keeping:</p><ul>' + g.map(function(c){ return '<li>' + esc(c.title || c.id) + '</li>'; }).join('') + '</ul>';
+        if(g.length) html += '<p class="dim">From the library:</p><ul>' + g.map(function(c){ return '<li>' + esc(c.title || c.id) + '</li>'; }).join('') + '</ul>';
         html += '</div>';
         $('out').innerHTML = html;
       }).catch(function(){ $('busy').textContent = ''; $('out').innerHTML = '<p class="dim">The village could not be reached just now.</p>'; });

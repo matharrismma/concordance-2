@@ -7,7 +7,7 @@ pulled verbatim from the book, each carrying one of the anchors the learner has 
 is fixed; the chosen text supplies the words. This is where the reader (the tortoise) and the coach
 (the cube) become one thing.
 
-FOUND, NOT GENERATED — the whole discipline of the keeping, applied to reading:
+FOUND, NOT GENERATED — the whole discipline of the library, applied to reading:
   • Every sentence returned is VERBATIM from the work (the tortoise reads it through, off the drive /
     the Internet Archive); it is SELECTED, never composed.
   • The cube's own anchor phrases are the lens. A sentence earns its place by CARRYING one of the five
@@ -91,7 +91,7 @@ def sentences_in(text: str, subject: str = "en", *, limit: int = 12, min_words: 
     `require_anchor=True` (the TEACHING side) keeps only sentences that carry one of the five embodied
     anchors — the ones a learner can decode by the cube. `require_anchor=False` (the SPEAKING side —
     recombination) keeps every clean sentence, tagging the anchor when present (so the frame can still
-    ORDER them) but not requiring one — which lets the engine speak from far more of the keeping."""
+    ORDER them) but not requiring one — which lets the engine speak from far more of the library."""
     subject = (subject or "en").strip().lower()
     markers = ANCHORS.get(subject) or ANCHORS["en"]
     roman = subject in _ROMAN

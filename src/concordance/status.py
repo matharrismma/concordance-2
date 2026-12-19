@@ -1,7 +1,7 @@
 """THE STATUS DOOR (2026-11-25, Matt: "build the status door").
 
 A claim like "The Riemann hypothesis has been proved" holds nothing an extractor can compute, so /verify answered
-NOTHING_TO_CHECK - while the keeping already charts that very question on a tick stick, whose fit says exactly what is
+NOTHING_TO_CHECK - while the library already charts that very question on a tick stick, whose fit says exactly what is
 sealed, cited, closed and open. This door reads the stick and says so: CITED, the stick's own reading, never a
 computed verdict and never a receipt.
 
@@ -80,7 +80,7 @@ def status_of(text: str, data_dir=None) -> Optional[Dict[str, Any]]:
             "notes": len(f.get("record") or []),
         },
         "kind": "CITED",
-        "means": ("the tick stick's own reading of what the keeping holds on this question - cited, not a computed "
+        "means": ("the tick stick's own reading of what the library holds on this question - cited, not a computed "
                   "verdict, and no receipt. It does not judge the words it was given; read the stick for what is "
                   "sealed, cited and open."),
         "link": f"/stick?id={sid}",
@@ -92,7 +92,7 @@ def status_of(text: str, data_dir=None) -> Optional[Dict[str, Any]]:
 
 def sentence(st: Dict[str, Any]) -> str:
     """One line for a note: what the stick reads, cut where the fit cuts."""
-    head = f"the keeping charts this question on a tick stick ({st.get('question')}), and it reads {st.get('status')}"
+    head = f"the library charts this question on a tick stick ({st.get('question')}), and it reads {st.get('status')}"
     if st.get("status") == "CLOSED" and st.get("closed_by"):
         return head + ": " + str(st["closed_by"].get("claim") or "")[:200]
     return head + ": " + str(st.get("reads") or "")[:200]

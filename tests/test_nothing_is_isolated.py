@@ -1,4 +1,4 @@
-"""Nothing in the keeping is isolated — every card carries at least its nesting.
+"""Nothing in the library is isolated — every card carries at least its nesting.
 
 The standing rule is that there are no orphans: every card is at least `member_of` its shelf spine,
 so any card can be walked back to the Floor. On 2026-07-28 an audit found 15 that were not — and
@@ -99,4 +99,4 @@ if __name__ == "__main__":
     for fn in fns:
         fn()
         print(f"  ok  {fn.__name__}")
-    print(f"\n{len(fns)} tests passed — nothing in the keeping is isolated.")
+    print(f"\n{len(fns)} tests passed — nothing in the library is isolated.")

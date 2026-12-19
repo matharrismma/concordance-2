@@ -1,5 +1,5 @@
-"""ALIGNMENT — gate the keeping by agreement. Matt, 2026-09-28: "section off occult for only call on
-explicit. We can gate the keeping by not integrating our areas we don't hold in agreement. Much of the
+"""ALIGNMENT — gate the library by agreement. Matt, 2026-09-28: "section off occult for only call on
+explicit. We can gate the library by not integrating our areas we don't hold in agreement. Much of the
 philosophy and other religions should be able to be referenced, but it should not be fully integrated as
 the more aligned material."
 

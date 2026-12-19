@@ -342,7 +342,7 @@
         ? "Everything connects — <strong>not one</strong> of them stands alone; it may only be on a different plane. "
         : (iso > 0 ? "<strong>" + iso.toLocaleString() + "</strong> of them stand alone and still need grafting. "
                    : "Everything connects — it may only be on a different plane. ");
-      setStatus("The keeping — <strong>" + d.total_nodes.toLocaleString() + "</strong> ideas across <strong>" +
+      setStatus("The library — <strong>" + d.total_nodes.toLocaleString() + "</strong> ideas across <strong>" +
         d.clusters.length + "</strong> shelves. " + connects +
         "Stack the transparencies below, or lift one to see that system alone. " +
         "<em>" + (active.length ? active.map(function (k) { return LAYERS[k].label.toLowerCase(); }).join(" + ") : "no layers") + " shown.</em>");

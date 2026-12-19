@@ -6,7 +6,7 @@ the people that will use this. We never hide who we are, but we are here to demo
 
 The usefulness probe found the gap the day this was written: six of nine seeker questions —
 "is God even real", "what happens when we die", "why do bad things happen to good people" —
-fell through to a keyword-search shrug: "the keeping doesn't hold a verified answer." The person
+fell through to a keyword-search shrug: "the library doesn't hold a verified answer." The person
 the whole mission is aimed at asked the biggest question they have, and the site changed the
 subject. This module is the correction.
 

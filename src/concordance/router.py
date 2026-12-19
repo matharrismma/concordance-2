@@ -39,7 +39,7 @@ MEMBERS: Dict[str, str] = {
     "apothecary": "an ailment or a plant -> traditional remedies, with their cautions",
     "coach": "teaching — a lesson, a next step, at the learner's level",
     "teachings": "the Word, when the weight is ultimate",
-    "search": "the keeping — find, attribute, cite",
+    "search": "the library — find, attribute, cite",
     "ask_user": "genuinely ambiguous — ask, do not guess",
 }
 
@@ -119,7 +119,7 @@ def route(text: str) -> Dict[str, Any]:
 
     hits = _hits(t)
     if not hits:
-        return {"member": "search", "why": "no specialist signal — search the keeping",
+        return {"member": "search", "why": "no specialist signal — search the library",
                 "alternatives": [], "considered": [], "answered_here": False}
 
     hits.sort(key=lambda h: h[0])

@@ -110,7 +110,7 @@ AGENT_ONLY = {
     # THE LIVING COMMUNITY's callable faces (2026-09-26): /faces lists the life-domain servants and
     # /face consults one (composes verifiers + shelves + discernment) — an agent's door, reached
     # through the MCP tools; a human reaches the same servants through the desk and the halls.
-    # /recombine speaks from the keeping by recombining found clauses — the discern/ask flow's
+    # /recombine speaks from the library by recombining found clauses — the discern/ask flow's
     # instrument, not a page. /byom is the gated external-worker door (default OFF; 403 until an
     # operator enables it) — a page linking it would be a door drawn shut. /place + /place/signable
     # are the catalogue's signed two-step write (keep the card, not the file) — driven by a
@@ -183,7 +183,7 @@ UNLISTED_PAGES = {
     "helm.html",          # THE HELM — the operator's panel (the vacuum-tube computer, live + on trend), noindex; renamed from bridge.html 2026-11-22 because "bridge" already meant a thing that joins two things in four other places; reached by direct URL, token-gated, and /keep* + /bridge* still open it
     "steward.html",       # the Steward's instrument (budget, rounds, cost-destroyed) — plumbing in the five-doors map (2026-10-02); documented on connect.html, never a reader's door
     "crossrefs.html",     # a cross-reference reference surface — reached by direct URL, not on the public nav (pre-existing orphan, declared 2026-10-15)
-    "profile.html",       # the opt-in sovereign keeping (ez-login) — reached by direct URL / the keeping flow, not the public nav
+    "profile.html",       # the opt-in sovereign keeping (ez-login) — reached by direct URL / the library flow, not the public nav
     "reader.html",        # the tortoise reader (the whole PD source on demand) — reached from search-result "read it" buttons and ?find= deep links, a contextual reader, not a page on the nav
     "golf.html",          # Gate Golf — the founder's N=1 instrument (NarrowFairway), a self-contained offline tool; reached by direct URL / home-screen install, not the public nav
     "grappling.html",     # Grappling — the grappling/MMA hall (internal codename tatami), the same engine as golf.html applied to fight sports; a self-contained offline tool reached by direct URL / home-screen install, not the public nav

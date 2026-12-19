@@ -356,7 +356,7 @@
         <a href="/bible.html"><b>The Word</b><span>Scripture at depth &mdash; the original Hebrew and Greek, cross-references, commentaries, harmony, timeline; learn to read; treasure it.</span></a>
         <a href="/situations.html"><b>Walk</b><span>What do you need right now? A situation in, one next step out &mdash; the cards that fit, the coach, the halls for your craft, the daily walk.</span></a>
         <a href="/checkit.html"><b>Check</b><span>Bring a number, a dose, a quote &mdash; the engine checks every figure, shows its work, and gives you a receipt you can re-check.</span></a>
-        <a href="/desk.html#find"><b>Find</b><span>The keeping: 870,000 public-domain cards, the Atlas of how it all connects, the reading room, and the channels.</span></a>
+        <a href="/desk.html#find"><b>Find</b><span>The library: 870,000 public-domain cards, the Atlas of how it all connects, the reading room, and the channels.</span></a>
         <a href="/profile.html"><b>Keep</b><span>Everything you keep, carried by your key &mdash; no account, no password. Gather with others; help build the library.</span></a>
         <a href="/about.html"><b>About</b><span>Who we are, and what we serve. A conduit, not a source: nothing is generated, and every answer shows where it came from.</span></a>
       </div>
@@ -446,7 +446,7 @@
     if(d.message) h += '<div>'+esc(d.message)+'</div>';
     // THE LIBRARIAN'S ANSWER (2026-08-12): lead with the ONE best card in its own full words, cited
     // to its source — the page you're handed, not a drawer of six equal spines. The rest ride below
-    // as "more in the keeping." (Only the plain found path sends d.lead; every other kind is as before.)
+    // as "more in the library." (Only the plain found path sends d.lead; every other kind is as before.)
     if(d.lead){
       var L=d.lead, lsrc=(L.source&&L.source.label)?L.source.label:'';
       var lsrcHtml = lsrc ? (L.source.url ? '<a href="'+esc(L.source.url)+'" target="_blank" rel="noopener">'+esc(lsrc)+'</a>' : esc(lsrc)) : '';
@@ -554,7 +554,7 @@
              '<a href="'+esc(_surl)+'" style="color:#c9a24a;text-decoration:none">sealed ↗</a> — not generated</span>'+
              '<span class="note" style="display:block;margin-top:.15rem">A permanent receipt you can re-run — don’t trust us, re-check it yourself.</span></div>';
     }
-    // A FOUND FACT (2026-10-07): nothing was computable, but the keeping's own sourced table holds the lookup
+    // A FOUND FACT (2026-10-07): nothing was computable, but the library's own sourced table holds the lookup
     // fact the words name (a half-life, a boiling point). Cited, never a computed verdict, never a receipt —
     // so no seal chip here, and the chip says "found" where the audit above says "held up".
     if(d.found_fact && d.found_fact.field){
@@ -564,7 +564,7 @@
       h += '<div class="hit"><span class="verdict '+fcls+'">'+fword+'</span> '+esc(ff.subject||'')+' '+esc(ff.property||'')+
            ' = '+esc(String(ff.value))+(ff.unit?' '+esc(ff.unit):'')+(ff.uncertainty!=null?' ± '+esc(String(ff.uncertainty)):'')+
            '<span class="sn">'+esc(ff.source||'')+'</span></div>';
-      h += '<div class="note">found in the keeping’s sourced table and cited — not a computed verdict, no receipt</div>';
+      h += '<div class="note">found in the library’s sourced table and cited — not a computed verdict, no receipt</div>';
     }
     // A word study: the word itself, how it sounds, what it means, and how often it is used.
     // This had no renderer at all — it only ever showed the standing note, so removing that
@@ -646,15 +646,15 @@
       // the lead card is already shown in full above — don't repeat it in the list
       var rs = (d.lead ? d.results.filter(function(r){return r.id !== d.lead.id;}) : d.results).slice(0,6);
       if(rs.length){
-        if(d.lead) h += '<div class="note" style="margin:.95rem 0 .1rem">More in the keeping</div>';
+        if(d.lead) h += '<div class="note" style="margin:.95rem 0 .1rem">More in the library</div>';
         h += rs.map(function(r){
           return '<div class="hit"><b><a href="/card.html?id='+encodeURIComponent(r.id)+'">'+esc(r.title)+'</a></b>'+
                  '<span class="sn">'+esc((r.snippet||'').slice(0,180))+'</span></div>'; }).join('');
       }
     }
-    // the connected cloud — the keeping's strength: who else in the tradition speaks to this
+    // the connected cloud — the library's strength: who else in the tradition speaks to this
     if(d.cloud && d.cloud.witnesses && d.cloud.witnesses.length)
-      h += '<div class="hit"><b>Connected in the keeping</b>'+
+      h += '<div class="hit"><b>Connected in the library</b>'+
            d.cloud.witnesses.map(function(w){
              return '<span class="sn"><a href="/card.html?id='+encodeURIComponent(w.id)+'">'+
                     esc(w.title)+'</a>'+(w.shares?' — '+esc(w.shares):'')+'</span>'; }).join('')+
@@ -746,16 +746,16 @@
       if(col && col.classList.contains('pagemode')) renderPage();
       if(d.pin) loadPins();
     }catch(e){
-      // offline: fall back to the keeping carried on THIS device — found, never generated
+      // offline: fall back to the library carried on THIS device — found, never generated
       var found=[];
       try{ found = window.NHSearch ? await NHSearch.find(text,8) : []; }catch(_){}
       if(found && found.length){
-        body.innerHTML='<div class="note">You’re offline — found in the keeping on this device:</div>'+
+        body.innerHTML='<div class="note">You’re offline — found in the library on this device:</div>'+
           found.map(function(r){ return '<div class="hit"><b><a href="/card.html?id='+
             encodeURIComponent(r.id)+'">'+esc(r.title)+'</a></b>'+
             (r.snippet?'<span class="sn">'+esc(r.snippet)+'</span>':'')+'</div>'; }).join('');
       } else {
-        body.innerHTML='<span class="note">You’re offline, and nothing from the keeping is stored on '+
+        body.innerHTML='<span class="note">You’re offline, and nothing from the library is stored on '+
           'this device yet. Reconnect to search — what you open is kept here for next time.</span>';
       }
       settle(); scroll();
