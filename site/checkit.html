@@ -30,6 +30,7 @@ textarea{width:100%; min-height:132px; resize:vertical; border:1px solid var(--l
 textarea:focus{outline:2px solid var(--accent); outline-offset:1px}
 .toolbar{display:flex; gap:10px; align-items:center; margin-top:12px; flex-wrap:wrap}
 .btn{font-weight:600; font-size:16px; padding:12px 22px; border:none; border-radius:8px; background:var(--accent); color:var(--accent-ink); cursor:pointer}
+.btn.ghost{background:transparent; color:var(--accent); border:1px solid var(--accent); font-size:14px; padding:8px 14px}
 .btn:disabled{opacity:.5; cursor:default}
 .uplabel{font-size:13px; color:var(--soft); cursor:pointer; text-decoration:underline}
 .uplabel input{display:none}
@@ -180,6 +181,27 @@ function render(res){
   }
   h += '<div class="note">'+esc(res.note || "")+'</div>';
   outEl.innerHTML = h;
+  keepRow((srcEl.value||"").trim());
+}
+
+// KEEP: a checked quote can be kept in this browser (NHKeep, shell.js) and re-opened here from Your keeping.
+// The quote itself stays on this device; re-opening it checks it again.
+function addrOf(text){ var h=5381; for(var i=0;i<text.length;i++){ h=((h<<5)+h+text.charCodeAt(i))|0; } return "check:"+(h>>>0).toString(36)+"."+text.length; }
+function keepRow(text){
+  if(!text || !window.NHKeep) return;
+  var id = addrOf(text), title = "Quote: " + text.split("\n")[0].slice(0,70);
+  var row = document.createElement("div"); row.className = "note keeprow";
+  var b = document.createElement("button"); b.type = "button"; b.className = "btn ghost";
+  function say(){ b.textContent = NHKeep.has(id) ? "Kept \u2713 (tap to let go)" : "Keep this check"; }
+  b.addEventListener("click", function(){
+    if(NHKeep.has(id)) NHKeep.remove(id);
+    else NHKeep.add(id, "", {kind:"check", title:title, href:"/checkit.html?kept="+encodeURIComponent(id), text:text});
+    say();
+  });
+  say();
+  var a = document.createElement("a"); a.href = "/profile.html"; a.textContent = "Your keeping";
+  row.appendChild(b); row.appendChild(document.createTextNode(" ")); row.appendChild(a);
+  outEl.appendChild(row);
 }
 
 function check(){
@@ -195,6 +217,9 @@ function check(){
 }
 goEl.addEventListener("click", check);
 srcEl.addEventListener("keydown", function(e){ if((e.metaKey||e.ctrlKey) && e.key==="Enter") check(); });
+// a kept check re-opens here from this browser (?kept=) and is checked again
+(function(){ var k = new URLSearchParams(location.search).get("kept"); var it = k && window.NHKeep && NHKeep.get && NHKeep.get(k);
+  if(it && it.text){ srcEl.value = it.text; check(); } })();
 </script>
 </body>
 </html>
