@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-19
+
+- Every verse named on a page leads back to the passage: the bar (`shell.js`, 46 of 49 pages) links "John 3:16",
+  "1 Cor 13:4-7", "Ps 23:1" to `/bible.html?ref=`, including content that arrives later. Only chapter:verse is linked;
+  links, fields, code, buttons and the reader's verse rows are left alone (`data-no-verse-links` opts out). Before, 9
+  pages linked any verse back.
+- Keep joins the passage panel: "Keep this passage" (`NHKeep`, this browser only, never sent); `profile.html` lists
+  what was kept, each with "Let go".
+
 ## 2026-12-18
 
 - The village has a page (`site/village.html`, palette and the Walk door): the 18 faces from `GET /faces`, each with what it
