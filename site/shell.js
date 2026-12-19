@@ -65,13 +65,7 @@
     check: [
       { label: "Bring a claim", href: "/desk.html#check" },
       { label: "Every number in a quote", href: "/checkit.html" },
-      { label: "What we prove", href: "/proof.html" },
-      { label: "Under the hood", href: "/live.html" },
-      { label: "For agent builders", href: "/verifier.html" },
-      { label: "Connect your agent", href: "/connect.html" },
-      { label: "The gateway", href: "/gateway.html" },
-      { label: "The engine", href: "/com.html" },
-      { label: "Completeness", href: "/completeness.html" }
+      { label: "What we prove", href: "/proof.html" }
     ],
     find: [
       { label: "Search the keeping", href: "/desk.html#find" },
@@ -80,8 +74,6 @@
       { label: "The sky",       href: "/sky.html" },
       { label: "The reading room", href: "/reader.html" },
       { label: "The library",   href: "/books.html" },
-      { label: "The Floor",     href: "/theories.html" },
-      { label: "The torus",     href: "/torus.html" },
       { label: "The channels",  href: "/tv.html" }
     ],
     word: [
@@ -91,8 +83,7 @@
       { label: "The parables",  href: "/parable.html" },
       { label: "Prophecy",      href: "/prophecy.html" },
       { label: "Harmony",       href: "/harmony.html" },
-      { label: "Timeline",      href: "/timeline.html" },
-      { label: "Learn to read", href: "/read.html" }
+      { label: "Timeline",      href: "/timeline.html" }
     ],
     walk: [
       { label: "Right now",     href: "/situations.html" },
@@ -100,14 +91,11 @@
       { label: "The coach",     href: "/coach.html" },
       { label: "The halls",     href: "/halls.html" },
       { label: "The patterns",  href: "/explore.html?view=strategy" },
-      { label: "The Playbook",  href: "/playbook.html" },
       { label: "The four gates", href: "/gates.html" }
     ],
     keep: [
       { label: "Your keeping",  href: "/profile.html" },
-      { label: "Gather",        href: "/fellowship.html" },
-      { label: "The daily walk", href: "/plow.html" },
-      { label: "Help build it", href: "/workshop.html" }
+      { label: "Gather",        href: "/fellowship.html" }
     ]
   };
   var FACES = [
@@ -123,17 +111,17 @@
     /* the .com home is Check's front; the .org home is the desk, which holds every door, so no one door is marked */
     if (p === "/" || p === "/index.html") return activeFace() === "reach" ? "check" : "";
     var map = {
-      "/concordance.html": "check", "/checkit.html": "check", "/proof.html": "check", "/com.html": "check",
-      "/connect.html": "check", "/gateway.html": "check", "/live.html": "check", "/completeness.html": "check",
-      "/verifier.html": "check", "/gates.html": "walk",
-      "/explore.html": "find", "/reader.html": "find", "/map.html": "find", "/sky.html": "find", "/village.html": "walk", "/theories.html": "find",
-      "/torus.html": "find", "/tv.html": "find", "/books.html": "find",
+      "/concordance.html": "check", "/checkit.html": "check", "/proof.html": "check", "/com.html": "other",
+      "/connect.html": "other", "/gateway.html": "other", "/live.html": "other", "/completeness.html": "other",
+      "/verifier.html": "other", "/gates.html": "walk",
+      "/explore.html": "find", "/reader.html": "find", "/map.html": "find", "/sky.html": "find", "/village.html": "walk", "/other.html": "other", "/theories.html": "other",
+      "/torus.html": "other", "/tv.html": "find", "/books.html": "find",
       "/situations.html": "walk", "/coach.html": "walk", "/halls.html": "walk", "/golf.html": "walk",
       "/grappling.html": "walk", "/music.html": "walk", "/provision.html": "walk", "/systems.html": "walk",
-      "/playbook.html": "walk",
-      "/profile.html": "keep", "/fellowship.html": "keep", "/workshop.html": "keep", "/plow.html": "keep",
+      "/playbook.html": "other",
+      "/profile.html": "keep", "/fellowship.html": "keep", "/workshop.html": "other", "/plow.html": "other",
       "/bible.html": "word", "/characters.html": "word", "/harmony.html": "word", "/timeline.html": "word",
-      "/prophecy.html": "word", "/read.html": "word", "/wisdom.html": "word", "/parable.html": "word"
+      "/prophecy.html": "word", "/read.html": "other", "/wisdom.html": "word", "/parable.html": "word"
     };
     return map[p] || "";
   }
