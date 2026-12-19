@@ -15,7 +15,7 @@ def _read(name: str) -> str:
 def test_the_one_store_takes_a_thing_with_its_own_address():
     s = _read("shell.js")
     assert "add: function (ref, note, extra)" in s and "get: function (ref)" in s
-    assert "/^\\/(?!\\/)/.test(extra.href)" in s       # only the site's own addresses
+    assert "/^\\/(?![\\/\\\\])/.test(extra.href)" in s   # only this site's own addresses (not //host or /\\host)
 
 
 def test_a_checked_quote_can_be_kept_and_reopened():

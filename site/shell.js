@@ -556,10 +556,10 @@
     // extra (optional): {kind, title, href, text} for a thing that is not a passage, such as a checked quote.
     // Its href must be one of this site's own addresses, so a kept thing always opens here.
     add: function (ref, note, extra) {
-      if (extra && !(typeof extra.href === 'string' && /^\/(?!\/)/.test(extra.href))) return false;
+      if (extra && !(typeof extra.href === 'string' && /^\/(?![\/\\])/.test(extra.href))) return false;
       var list = all().filter(function (k) { return k.ref !== ref; });
       var row = { ref: ref, note: note || '', at: new Date().toISOString().slice(0, 10) };
-      if (extra && typeof extra.href === 'string' && /^\/(?!\/)/.test(extra.href)) {
+      if (extra && typeof extra.href === 'string' && /^\/(?![\/\\])/.test(extra.href)) {
         row.kind = String(extra.kind || 'thing'); row.title = String(extra.title || ref); row.href = extra.href;
         if (typeof extra.text === 'string') row.text = extra.text.slice(0, 20000);
       }

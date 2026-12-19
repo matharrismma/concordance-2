@@ -310,7 +310,7 @@ function showKept(){
   list.forEach(function(k){
     const row = document.createElement("div"); row.className = "row";
     const a = document.createElement("a");
-    const own = typeof k.href === "string" && /^\/(?!\/)/.test(k.href);   // a kept thing that is not a passage opens at its own address
+    const own = typeof k.href === "string" && /^\/(?![\/\\])/.test(k.href);   // a kept thing that is not a passage opens at its own address
     a.href = own ? k.href : "/bible.html?ref=" + encodeURIComponent(k.ref); a.textContent = own ? (k.title || k.ref) : k.ref;
     if(own && k.kind){ a.setAttribute("data-no-verse-links", ""); }
     const when = document.createElement("span"); when.className = "hint"; when.textContent = k.at ? " kept " + k.at : "";
