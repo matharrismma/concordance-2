@@ -293,6 +293,7 @@ test_survival.py
 test_system_error_distinct.py
 test_systems.py
 test_teachings.py
+test_terms.py
 test_teachings_for_topic.py
 test_the_gate_refuses_abuse_not_use.py
 test_the_hole.py
