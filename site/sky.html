@@ -71,7 +71,7 @@ table.tones td,table.tones th{padding:.2rem .3rem; text-align:left; border-botto
 .held{display:inline-block; font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; padding:.08rem .45rem; border-radius:99px; border:1px solid var(--line); color:var(--soft)}
 .held.law,.held.gravity{color:var(--ink); border-color:var(--ink)}
 .verse{font-family:var(--serif); font-size:.95rem; color:var(--ink); margin:.4rem 0}
-.play{font:inherit; padding:.35rem .8rem; border-radius:8px; border:1px solid var(--line); background:none; color:var(--ink); cursor:pointer; margin:.2rem .3rem .2rem 0}
+.play{font:inherit; padding:.35rem .8rem; border-radius:8px; border:1px solid var(--line); background:none; color:var(--ink); cursor:pointer; margin:.2rem .3rem .2rem 0; text-decoration:none; display:inline-block}
 .nav{display:flex; gap:.4rem; margin:.6rem 0}
 .nav button{font:inherit; padding:.35rem .8rem; border-radius:8px; border:1px solid var(--line); background:none; color:var(--ink); cursor:pointer}
 #tip{position:fixed; z-index:8; pointer-events:none; font-size:.8rem; padding:.25rem .5rem; border-radius:6px; background:var(--panel); border:1px solid var(--line); display:none; max-width:40ch}
@@ -534,6 +534,8 @@ function startLevels(){
   getJSON("/music?scope=tour").then(function(t){
     var stops=t.stops.map(function(x){ return {ref:x.ref,who:x.theme+" \u00b7 "+x.label,beat:"",i:lightFor(x.ref),lv:x}; });
     stops.push({ref:t.closing_ref,who:"What repeats",beat:"",i:lightFor(t.closing_ref),lvsum:t});
+    // and back down: from the galaxy to the land under it (Psalm 115:16), ending over Jerusalem in Google Earth
+    stops.push({ref:"Psalm 115:16",who:"Down to the land",beat:"",i:lightFor("Psalm 115:16"),land:true});
     guide={title:t.name,framing:t.framing,stops:stops,at:0}; stopAt(0);
   }).catch(function(){ show('<h2>Levels</h2><p class="cite">The tour could not be read just now.</p>',current); });
 }
@@ -560,12 +562,17 @@ function levelSum(t,verse){
       rp.where.map(function(w){ return '<tr><td>'+esc(w.level)+'</td><td>'+esc(w.pair)+'</td><td>'+signed(w.off_cents)+'&cent;</td><td>'+esc(w.law?"the law says "+w.law:(HELD[w.held_by]||w.held_by))+'</td></tr>'; }).join("")+'</table>'; }).join("")+
     '<p>'+esc(t.summary)+'</p><p class="cite">'+esc(t.chance_means)+'</p></div>';
 }
+function landBox(){
+  return '<div class="rang"><div class="verse" data-verse="Psalm 115:16"></div><h3>The land under the sky</h3>'+
+    '<p>From the galaxy back to the Sun, the Earth, and the land. The places of the Bible are on the globe: each one pinned only where it is secure, each with its verses, and the journeys between them measured.</p>'+
+    '<p><a class="play" href="/land.html">Walk the land</a> <a class="play" target="_blank" rel="noopener" href="https://earth.google.com/web/@31.7683,35.2137,0a,9000d,35y,0h,55t,0r">See Jerusalem in Google Earth</a></p></div>';
+}
 function playPair(a,b){
   playTones([{hz:a,audible:true,loud:1},{hz:b,audible:true,loud:1}],{arp:0.9,hold:0.8});
   setTimeout(function(){ playTones([{hz:a,audible:true,loud:1},{hz:b,audible:true,loud:1}],{hold:2.5}); },2000);
 }
 function bindLevel(st){
-  if(!st.lv&&!st.lvsum) return;
+  if(!st.lv&&!st.lvsum&&!st.land) return;
   $("pbody").querySelectorAll("[data-pair]").forEach(function(b){ b.onclick=function(){ var hz=b.getAttribute("data-pair").split(",").map(Number); playPair(hz[0],hz[1]); }; });
   var v=$("pbody").querySelector("[data-verse]"); if(!v) return;
   getJSON("/passage?ref="+encodeURIComponent(v.getAttribute("data-verse"))).then(function(p){
@@ -579,7 +586,7 @@ function stopAt(k){
   guide.at=Math.max(0,Math.min(guide.stops.length-1,k)); var st=guide.stops[guide.at];
   var head='<h3>'+esc(guide.title)+' &middot; '+(guide.at+1)+' of '+guide.stops.length+'</h3>'+
     (st.who?'<p><b>'+esc(st.who)+'</b>'+(st.beat?' &mdash; '+esc(st.beat):"")+'</p>':"")+
-    (st.rang?rangBox(st.rang):"")+(st.lv?levelBox(st.lv,st.i<0):"")+(st.lvsum?levelSum(st.lvsum,st.i<0):"")+
+    (st.rang?rangBox(st.rang):"")+(st.lv?levelBox(st.lv,st.i<0):"")+(st.lvsum?levelSum(st.lvsum,st.i<0):"")+(st.land?landBox():"")+
     '<div class="nav"><button id="gb">Back</button><button id="gn">Next</button></div>';
   if(st.i>=0) openLight(st.i,head); else showRef(st.ref,head);
   $("gb").onclick=function(){ stopAt(guide.at-1); }; $("gn").onclick=function(){ stopAt(guide.at+1); };

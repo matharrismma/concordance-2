@@ -15,6 +15,23 @@
 
 ## 2026-12-18
 
+- The land under the sky (the owner: "Land under the sky and the village", then "go on all of them"). `site/land.html`
+  (Find door, beside the sky): the 72 places of `bible_places.py` on a map, each pinned one with "See it in Google Earth"
+  (an `earth.google.com/web/@lat,lon` link: free, no key), disputed places with their candidates, the 5 unlocatable
+  ones listed with no pin, and "Download for Google Earth" (a KML built in the page: Old/New Testament folders).
+  Eight journeys (`bible_places.JOURNEYS`: Nazareth to Bethlehem, Abraham, the Exodus, Paul's three journeys and the
+  voyage to Rome, the seven churches), measured by straight lines over the globe between the stops the table holds; a
+  stop it does not hold (Perga, Iconium, Lystra, Derbe, Troas, Miletus, Myra, Antioch of Pisidia) is named, never
+  guessed. Each journey shows on the map and downloads as a Google Earth tour. Measured: Nazareth to Bethlehem 111.2 km
+  on the sphere (the WGS84 geodesic is 110.9 km), 3.7 days at an assumed 30 km a day, stated as an assumption;
+  Paul's second journey 3,625 km over the stops held. `GET /places?journey=`, `?journeys=1`, `?q=` (the places a
+  sentence names and the distances between them).
+- The levels tour comes back down: after the galaxy, a last stop "Down to the land" (Psalm 115:16) opens the land page
+  or Jerusalem in Google Earth.
+- Every expert meets the land: `faces.compose` adds `land` (the places a question names, whole capitalised words, with
+  their verses, Google Earth links and the distances between them; a named journey comes whole). Empty when no place
+  is named. The Planner's scope gains journey, how far, travel, route. The desk shows it under "On the land".
+  `tests/test_land.py` (6, no corpus needed).
 - The village has a page (`site/village.html`, palette and the Walk door): the 18 faces from `GET /faces`, each with what it
   keeps; pick one (or let the words choose) and ask, through `POST /face`; a cry for help gets the help lines first. The
   passage panel links the face a passage fits (`/village.html?face=`). Each sky tour stop's verse now ends in "Read it"

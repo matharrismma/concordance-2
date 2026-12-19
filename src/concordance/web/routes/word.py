@@ -220,11 +220,22 @@ def get_places(req):
     # The Atlas — real biblical place coordinates, honest uncertainty. Located places carry
     # coordinates; disputed sites name their candidates; unlocatable places stay blanks.
     # Witness content: the same gate as /harmony, /timeline, /backmatter.
+    # The land under the sky (site/land.html): ?journey=<id> one journey measured, ?journeys=1 all of them,
+    # ?q= the places a sentence names (each with its Google Earth link and the distances between them).
     from ... import bible_places as places_mod
     nm = (req.query.get("name") or "").strip()
     if nm:
         rec = places_mod.get(nm)
         return ok(rec) if rec is not None else err(404, "place not found")
+    jid = (req.query.get("journey") or "").strip()
+    if jid:
+        rec = places_mod.journey(jid)
+        return ok(rec) if rec is not None else err(404, "journey not found")
+    if (req.query.get("journeys") or "").strip():
+        return ok(places_mod.journeys())
+    q = (req.query.get("q") or "").strip()
+    if q:
+        return ok(places_mod.land_for(q[:2000]) or {"places": []})
     return ok(places_mod.places())
 
 

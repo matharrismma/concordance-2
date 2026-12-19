@@ -378,3 +378,4 @@ test_onboard.py
 test_one_checker.py
 test_one_request.py
 test_probes_keep_nothing.py
+test_land.py
