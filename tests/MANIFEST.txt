@@ -381,3 +381,9 @@ test_one_checker.py
 test_one_request.py
 test_probes_keep_nothing.py
 test_land.py
+test_bank.py
+test_daily_report.py
+test_music.py
+test_ratio_finder.py
+test_resonance.py
+test_sky.py
