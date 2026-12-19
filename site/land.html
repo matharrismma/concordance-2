@@ -108,7 +108,7 @@ function renderPlaces(filter){
 function pick(name,scroll){
   document.querySelectorAll(".pl.on,#map circle.on").forEach(function(e){e.classList.remove("on");});
   document.querySelectorAll('[data-n="'+name.replace(/"/g,'')+'"]').forEach(function(e){e.classList.add("on");});
-  var el=document.querySelector('.pl[data-n="'+name.replace(/"/g,'')+'"]'); if(el&&scroll) el.scrollIntoView({behavior:"smooth",block:"center"});
+  var el=document.querySelector('.pl[data-n="'+name.replace(/"/g,'')+'"]'); if(el&&scroll) el.scrollIntoView({block:"center"});
 }
 
 function renderJourneys(){
@@ -175,11 +175,12 @@ getJSON("/places").then(function(d){
   $("note").textContent=d.note; drawMap(); renderPlaces("");
   $("kml").onclick=function(){ download(kml("The land under the sky: places of the Bible",PLACES),"bible-places.kml"); };
   $("find").oninput=onFind;
-  if(params.get("place")) pick(params.get("place"),true);
   return getJSON("/places?journeys=1");
 }).then(function(j){
   if(!j) return; JOURNEYS=j.journeys; renderJourneys();
   if(params.get("journey")) showJourney(params.get("journey"));
+  // a place asked for by address: picked once the journeys above it are drawn, so the scroll lands where it stays
+  else if(params.get("place")) pick(params.get("place"),true);
 }).catch(function(){ $("count").textContent="The places could not be read just now."; });
 
 getJSON("/passage?ref="+encodeURIComponent("Psalm 24:1")).then(function(p){
