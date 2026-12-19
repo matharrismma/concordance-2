@@ -67,6 +67,12 @@ class Fake:
         self.present = {dr.STORAGEBOX_ENV}
         self.mtimes = {"/home/nh/backups/nh-2.0-data-20261212-030001.tar.gz": NOW - 4 * dr.HOUR}
         self.space = Disk(80e9, 44e9, 36e9)
+        self.heads = {}                                    # repo dir -> HEAD sha
+        self.logs = {}                                     # (repo dir, "was..now") -> commit subjects, newest first
+        self.put("traffic.json", {"generated_at": NOW - 5 * dr.HOUR, "window_days": 7,
+                                  "last_24h": {"by_class": {"human": [2] * 24, "agent": [3] * 24, "bot": [1] * 24}},
+                                  "fruit": {"window_days": 7, "mcp_distinct_clients": 9,
+                                            "external": {"verify": 10, "audit": 4, "mcp": 120, "search": 30}}})
 
     def watch(self, name, host, at=None, checks=None, crashed=None):
         checks = checks if checks is not None else [{"check": "health", "state": "HOLDS"}]
@@ -79,6 +85,19 @@ class Fake:
 
     # the Box interface
     def run(self, cmd):
+        if cmd[0] == "git":
+            repo, args = cmd[2], cmd[3:]
+            if args == ["rev-parse", "HEAD"]:
+                return self.heads.get(repo, "") + "\n"
+            if args[0] == "log":
+                return "".join(s + "\n" for s in self.logs.get((repo, args[-1]), []))
+            raise AssertionError(cmd)
+        if cmd[0] == "find":                               # find <cas> -mindepth 2 -maxdepth 2 -name *.json -mmin -N
+            root, minutes = cmd[1], int(cmd[-1].lstrip("-"))
+            return "".join(p + "\n" for p in self.glob(os.path.join(root, "??", "*.json"))
+                           if NOW - self.mtimes.get(p, NOW) < minutes * 60)
+        if cmd[0] == "tail":
+            return self.files.get(cmd[-1], "")
         assert cmd[:3] == ["systemctl", "show", "--timestamp=unix"], cmd
         unit, props = cmd[3], cmd[5::2]
         u = self.units.get(unit, {})
@@ -100,7 +119,7 @@ class Fake:
         return self.space
 
     def glob(self, pattern):
-        return [p for p in list(self.files) + list(self.mtimes) if fnmatch(p, pattern)]
+        return sorted({p for p in list(self.files) + list(self.mtimes) if fnmatch(p, pattern)})
 
     def mtime(self, path):
         return self.mtimes[path]
@@ -115,7 +134,8 @@ def fake(tmp_path):
 
 
 def report(fake, previous=None):
-    return dr.compose(dr.measure(fake.box(), fake.data, NOW), previous)
+    box = fake.box()
+    return dr.compose(dr.measure(box, fake.data, NOW), previous, box)
 
 
 # ------------------------------------------------------------------------------------------ reading the box
@@ -401,3 +421,75 @@ def test_every_job_but_the_box_only_one_has_its_timer_in_the_repo():
     for job in dr.JOBS:
         if job.unit not in box_only:
             assert (ROOT / "deploy" / f"{job.unit}.timer").exists(), job.unit
+
+
+# ------------------------------------------------------------------------------------------ the fruit
+
+A = "a" * 40
+B = "b" * 40
+
+
+def _seal(fake, cas, h, verdict, age):
+    path = os.path.join(cas, h[:2], h[2:] + ".json")
+    fake.files[path] = json.dumps({"overall": "PASS", "gate_results": [{"details": {"verdict": verdict}}]})
+    fake.mtimes[path] = NOW - age
+
+
+def test_the_fruit_leads_and_a_quiet_day_is_still_all_well(fake):
+    rep = report(fake)
+    assert rep.title == "Narrow Highway: all well" and rep.priority == "low"
+    first = rep.body.splitlines()[0]
+    assert first == "Came, last 24 h: 48 people · 72 AI agents · 24 bots (requests)"
+    assert "Doors, last 7 days, outside use only: audit 4 · verify 10 · mcp 120 · search 30; 9 different MCP clients" in rep.body
+
+
+def test_new_seals_are_counted_by_verdict_and_old_ones_are_not(fake):
+    cas = dr.SEAL_STORES[0][1]
+    fake.present.add(cas)
+    _seal(fake, cas, "1" * 64, "HOLDS", dr.HOUR)
+    _seal(fake, cas, "2" * 64, "HOLDS", 3 * dr.HOUR)
+    _seal(fake, cas, "3" * 64, "BROKEN", 20 * dr.HOUR)
+    _seal(fake, cas, "4" * 64, "HOLDS", 3 * dr.DAY)          # before the day: not fruit of this day
+    rep = report(fake)
+    assert "Sealed, last 24 h, the checker: 3 new (2 HOLDS, 1 BROKEN)" in rep.body
+    assert "the house" not in rep.body                       # a store that is not on the box is not spoken of
+
+
+def test_what_the_engine_was_asked_comes_from_its_activity_log(fake):
+    fake.put("activity.jsonl", "\n".join(json.dumps(e) for e in (
+        {"t": NOW - 100, "action": "verify"}, {"t": NOW - 200, "action": "verify"},
+        {"t": NOW - 300, "action": "search"}, {"t": NOW - 2 * dr.DAY, "action": "audit"})) + "\nnot json\n")
+    assert "Asked of the engine, last 24 h (our own checks included): 3 (verify 2, search 1)" in report(fake).body
+
+
+def test_a_new_message_is_a_person_waiting(fake):
+    fake.put("contact_inbox.jsonl", json.dumps({"at": NOW - 9 * dr.DAY}) + "\n" + json.dumps({"at": NOW - dr.HOUR}) + "\n")
+    rep = report(fake)
+    assert "1 new message at the contact box" in rep.needs and rep.priority == "high"
+    assert "Contact box: 2 messages kept" in rep.body
+
+
+def test_a_stale_visitor_count_needs_him_and_none_at_all_is_still_open(fake):
+    fake.put("traffic.json", {"generated_at": NOW - 45 * dr.DAY, "last_24h": {}, "fruit": {}})
+    assert "the visitor count is 45 days old: nh-traffic is not running" in report(fake).needs
+    del fake.files[os.path.join(fake.data, "traffic.json")]
+    rep = report(fake)
+    assert rep.title == "Narrow Highway: all well"
+    assert "Still open:\n" in rep.body and "visitors: no traffic record" in rep.body
+
+
+def test_what_shipped_is_each_repos_commits_since_the_last_report(fake):
+    repo = dict(dr.REPOS)["checker"]
+    fake.heads[repo] = B
+    fake.logs[(repo, f"{A}..{B}")] = ["Merge pull request #42: tidy", "Merge pull request #41: spot the error"]
+    rep = report(fake, {"heads": {"checker": A}})
+    assert "Shipped since the last report: checker bbbbbbb: Merge pull request #42: tidy; Merge pull request #41: spot the error" in rep.body
+    assert rep.heads == {"checker": B}
+    assert "Shipped since the last report: nothing new on the box" in report(fake, {"heads": {"checker": B}}).body
+
+
+def test_heads_are_recorded_so_the_next_morning_can_say_what_shipped(fake, tmp_path):
+    fake.heads[dict(dr.REPOS)["checker"]] = A
+    state = tmp_path / "daily_report.json"
+    dr.record(str(state), report(fake), NOW, True)
+    assert json.loads(state.read_text())["heads"] == {"checker": A}
