@@ -64,6 +64,13 @@
     never sent. Type them to open your keeping on any device; leave, and nothing of yours remains here but
     the public half of your key and what you chose to save.</p>
 
+  <!-- KEPT IN THIS BROWSER -->
+  <div class="card" id="kept">
+    <h2>Passages you kept</h2>
+    <div class="hint">Kept in this browser only, from "Keep this passage" on the Word. Nothing here is sent anywhere.</div>
+    <div id="keptList"></div>
+  </div>
+
   <!-- LOGIN -->
   <div class="card" id="login">
     <h2>Open your keeping</h2>
@@ -290,6 +297,30 @@ async function forget(){
   }catch(e){ st.className="status err"; st.textContent=(e&&e.message)||String(e); }
 }
 function signout(){ PRIV=null; PUB=null; FP=null; $("profile").classList.add("hidden"); $("login").classList.remove("hidden"); $("saveStatus").textContent=""; }
+
+function showKept(){
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem("nh-kept") || "[]"); } catch(e) {}
+  const box = $("keptList"); box.textContent = "";
+  if(!list.length){
+    const p = document.createElement("p"); p.className = "hint";
+    p.innerHTML = 'Nothing kept yet. Open a passage on <a href="/bible.html">the Word</a> and choose \u201cKeep this passage\u201d.';
+    box.appendChild(p); return;
+  }
+  list.forEach(function(k){
+    const row = document.createElement("div"); row.className = "row";
+    const a = document.createElement("a"); a.href = "/bible.html?ref=" + encodeURIComponent(k.ref); a.textContent = k.ref;
+    const when = document.createElement("span"); when.className = "hint"; when.textContent = k.at ? " kept " + k.at : "";
+    const x = document.createElement("button"); x.className = "ghost"; x.textContent = "Let go";
+    x.addEventListener("click", function(){
+      const rest = list.filter(function(o){ return o.ref !== k.ref; });
+      try { localStorage.setItem("nh-kept", JSON.stringify(rest)); } catch(e) {}
+      showKept();
+    });
+    row.appendChild(a); row.appendChild(when); row.appendChild(x); box.appendChild(row);
+  });
+}
+showKept();
 
 $("enter").addEventListener("click", open_);
 $("save").addEventListener("click", save);
