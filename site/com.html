@@ -335,7 +335,7 @@
     <div class="mech">
       <div class="step">
         <div class="k">Immutable core</div>
-        <b>The model of reality, and the keeping.</b>
+        <b>The model of reality, and the library.</b>
         <p>What is true, and what is kept, do not change to please you &mdash; the floor of theories, the
           master equations, the public-domain record. It is the reference a claim is measured against, not
           a target the engine is trained to satisfy.</p>
@@ -604,7 +604,7 @@ fetch(<span class="st">"https://narrowhighway.com/audit"</span>, {
       setVerdict("slate");
       var fc=res.found||[];
       if(fc.length){
-        elim.innerHTML='<span style="color:var(--slate)">no computable claim &mdash; found in the keeping, cited (not a verdict):</span>';
+        elim.innerHTML='<span style="color:var(--slate)">no computable claim &mdash; found in the library, cited (not a verdict):</span>';
         trail.innerHTML=fc.map(function(f){ return '<li class="in"><span class="dom">found</span><span class="step">'+vesc(f.title||f.id||"")+'</span></li>'; }).join("");
       } else {
         elim.innerHTML='<span style="color:var(--slate)">no domain verifies this &mdash; it declines rather than bluff.</span>';

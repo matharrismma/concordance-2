@@ -1,9 +1,9 @@
 """The expert faces — callable life-domain servants (Phase 3 of the specialist layer).
 
 A FACE is not a model and holds no knowledge of its own. It is a deterministic COMPOSER: it assembles
-the specialists we already have — the crisis gate, scoped search over the keeping, discern, and the
+the specialists we already have — the crisis gate, scoped search over the library, discern, and the
 verifiers — into the answer a wise servant in that life-domain would give. It NEVER generates prose (the
-`manner` is a fixed frame; the content is the keeping's), points to Christ and never to itself
+`manner` is a fixed frame; the content is the library's), points to Christ and never to itself
 (companion→Christ), defers to the crisis net first, and fails closed (an honest GAP over a bluff).
 
 This keeps the sovereign core deterministic and no-LLM: a face only ARRANGES what already passed the
@@ -19,7 +19,7 @@ from . import physiology, ticket
 
 # A face is DATA (see docs/EXPERT_FACES.md): a servant role over existing components.
 #   scope       — words that route a request to this face
-#   shelves      — the keeping it draws on first (search is scoped here, then falls back)
+#   shelves      — the library it draws on first (search is scoped here, then falls back)
 #   paths        — card paths: call numbers naming a BOX it also draws on (`codex.creeds`). The box is walked,
 #                  and a card in it joins the face's page only when the question says the card's name. A path
 #                  reaches a box without the shelf around it, and without the box answering for everything
@@ -139,7 +139,7 @@ _FACES: Dict[str, Dict[str, Any]] = {
                   "training. The progress is yours to make; the coach marks the path and holds the standard.",
     },
     # BARD — parable / voice (parable.py): the servant who tells the truth back as the FITTING parable
-    # or the figure who lived it, in the keeping's own words. It RETELLS what is found, never INVENTS a
+    # or the figure who lived it, in the library's own words. It RETELLS what is found, never INVENTS a
     # story (the no-generate covenant made audible). discernment ON — a parable carries worldview weight.
     "face_bard": {
         "name": "the Bard",
@@ -158,7 +158,7 @@ _FACES: Dict[str, Dict[str, Any]] = {
         "discernment": True,
         "faculty": "parable",
         "manner": "the bard — tells the truth back as the fitting parable, or the figure who lived it, in "
-                  "the keeping's own words. It never cheapens a hard thing with a platitude and never "
+                  "the library's own words. It never cheapens a hard thing with a platitude and never "
                   "softens the cost — the harm stays real, as it does in Scripture (Joseph was years in "
                   "the pit before Genesis 50:20). A true thing remembered and retold, never a thing "
                   "invented: the bard is a vessel, not the light. The story serves the point, and the "
@@ -303,7 +303,7 @@ _FACES: Dict[str, Dict[str, Any]] = {
         "manner": "the artisan — making it well: the craft beneath the music, the image, the made thing — "
                   "proportion, timing, the telling detail. It is interesting after it is useful, never "
                   "instead; no ornament exists only to imitate or decorate — the craft serves the one who "
-                  "receives it. From the makers in the keeping; the hand and the taste are yours.",
+                  "receives it. From the makers in the library; the hand and the taste are yours.",
     },
     # ── ADVISORS (counsel, guide, steady). The three credentialed ones serve the function and name the
     # boundary; the Physician and Counselor defer to the crisis net first (help-first, never overridden).
@@ -378,7 +378,7 @@ _WORD = re.compile(r"[a-z0-9]+")
 #
 # THE TWO BOXES THAT HOLD CARDS UNDER THEIR OLD NAME ARE NOW REACHED BY PATH (the owner, the same day: "We want to
 # build those paths. We have tools."). A path is the box's call number — `codex.creeds`, `reference.archetypes` —
-# and the walk is the keeping's own (see CARD PATHS below). The rest stay unreached, on purpose: `harmony` and
+# and the walk is the library's own (see CARD PATHS below). The rest stay unreached, on purpose: `harmony` and
 # `study` are inside a shelf the Scholar already holds; `canon`, `narratives` and `theology` have no cards; and
 # what `voices` meant is the owner's to say (the traditions' voices, or the house voice) before it is wired.
 NOT_SHELVES: Dict[str, str] = {
@@ -521,7 +521,7 @@ def route(text: str) -> Optional[str]:
 #                      keeping is what is necessary to find the cards; a leading attribution frame and anything
 #                      private are held home. The person's own words come back in the voice, untouched.
 #   A CARD PATH        a call number (corpus.call_number: shelf.class.item) that names a BOX.
-#   THE WALK           Corpus.cids_for_call — the keeping's own tree, resident for every card, frozen or not.
+#   THE WALK           Corpus.cids_for_call — the library's own tree, resident for every card, frozen or not.
 #   NAMED              a walked card is offered only when the question says its name: every content word of
 #                      the card's title is in what was asked ("what does the Apostles' Creed say").
 #   THE GATHER         corpus.search(..., also=<the named cards>) — they join the page the face's own shelves
@@ -541,7 +541,7 @@ _WALKS: Dict[Any, Any] = {}     # (keeping, path) -> (count under the path when 
 
 
 def _walk(path: str) -> List[str]:
-    """THE LIVE WALK — the card ids at or under a call number, from the keeping's own call tree. The walk is
+    """THE LIVE WALK — the card ids at or under a call number, from the library's own call tree. The walk is
     kept per path and re-made when the count under the path changes, so a path costs one tree lookup an answer."""
     from . import corpus as _corpus
     cp = _corpus.default_corpus()
@@ -561,13 +561,13 @@ def _walk(path: str) -> List[str]:
 
 
 def _title(cid: str) -> str:
-    """THE LIVE TITLE of a card, resident or frozen, read from the keeping's own index: no shard is opened."""
+    """THE LIVE TITLE of a card, resident or frozen, read from the library's own index: no shard is opened."""
     from . import corpus as _corpus
     return str(_corpus.default_corpus()._title_of(cid) or "")
 
 
 def _content_words(text: str) -> frozenset:
-    """The words of a text that the keeping's own matcher counts: its tokens, less its stop list."""
+    """The words of a text that the library's own matcher counts: its tokens, less its stop list."""
     from .corpus import _tokens
     from .corpus_db import _STOP
     return frozenset(t for t in _tokens(text or "") if t not in _STOP)
@@ -612,7 +612,7 @@ def _apply_paths(paths: List[str], walk_fn: Callable[[str], List[str]]) -> Any:
 
 
 def _strip(text: str) -> Dict[str, Any]:
-    """STRIP — context.decontextualize, CALLED: what travels to the keeping is the necessary spans only. A
+    """STRIP — context.decontextualize, CALLED: what travels to the library is the necessary spans only. A
     leading attribution frame and every private span are held home; `asked` is what is left. Should the context
     machinery itself fail, the words are searched as they always were and `stripped` says False — never a crash."""
     said = text if isinstance(text, str) else str(text or "")
@@ -659,7 +659,7 @@ def compose(face_id: str, text: str, config: Any = None, *,
     if physiology.enabled():
         physiology.note(face_id)
 
-    # 2. GATHER — strip → card paths → the face's shelves (its own substance) → then the keeping.
+    # 2. GATHER — strip → card paths → the face's shelves (its own substance) → then the library.
     #
     # STRIP. The crisis gate above read the person's own words, and discern below reads them too; only the
     # SEARCH is handed the stripped ask. When nothing is left to ask — the words were all private — nothing is
@@ -667,7 +667,7 @@ def compose(face_id: str, text: str, config: Any = None, *,
     ctx = _strip(text)
     asked = ctx["asked"]
     fired = ["crisis", "strip"]
-    if search_fn is None:                         # the live servant: the keeping's search and the keeping's walk
+    if search_fn is None:                         # the live servant: the library's search and the library's walk
         from . import corpus as _corpus
         def search_fn(q, shelves=None, limit=6, also=None):  # noqa: E306
             return _corpus.search(q, limit=limit, shelves=shelves, **({"also": also} if also else {}))
@@ -741,7 +741,7 @@ def compose(face_id: str, text: str, config: Any = None, *,
         fired.append("faculty")
 
     # 4c. CLOUD OF WITNESSES (Heb 12:1) — beside a worldview-weighted face, surface named REAL figures from
-    # the keeping whose CITED entry bears on the situation (never generated, never spoken for). Opt-in via
+    # the library whose CITED entry bears on the situation (never generated, never spoken for). Opt-in via
     # witness_fn (the surface passes faces.witnesses_for); default off and empty. Fails closed to [].
     witnesses: List[Dict[str, Any]] = []
     if witness_fn is not None and face.get("discernment"):
@@ -756,7 +756,7 @@ def compose(face_id: str, text: str, config: Any = None, *,
     # ride in the slots; an empty slot is an honest silence, never a leaked brace.
     # THE REATTACH is here: the voice names the ask in the person's OWN words — `text`, which the strip held
     # whole and never rewrote — while what it found was found by the stripped ask. Which card it may name as
-    # found is judged against the stripped ask too: the words the keeping was asked (see _anchor).
+    # found is judged against the stripped ask too: the words the library was asked (see _anchor).
     voice = _voice(face_id, text, hits, verify, faculty, witnesses, asked=asked)
     fired.append("voice")
 
@@ -771,12 +771,12 @@ def compose(face_id: str, text: str, config: Any = None, *,
     if land:
         fired.append("land")
 
-    # 5. RENDER FRAME — DATA the caller renders; the manner is fixed, the content is the keeping's.
+    # 5. RENDER FRAME — DATA the caller renders; the manner is fixed, the content is the library's.
     return {
         "face": face_id, "name": face["name"], "kind": "served",
         "manner": face["manner"],
         "voice": voice,                     # the frames, filled (receive · found|gap · verdict · … · close)
-        "gathered": gathered,               # cards from the keeping (the substance)
+        "gathered": gathered,               # cards from the library (the substance)
         "discern": discern,                 # the calibration proposal (or None)
         "verify": verify,                   # a worked, sealed verdict (or None = GAP: nothing checkable)
         "offering": faculty,                # the bound specialist's found offering (or None = no faculty/GAP)
@@ -785,9 +785,9 @@ def compose(face_id: str, text: str, config: Any = None, *,
         "shelves": sorted(face["shelves"]),
         "paths": list(face.get("paths") or []),   # the card paths this face draws on (call numbers of boxes)
         "walked": walked,                   # each path walked: how many cards it held, how many were gathered
-        "context": ctx,                     # what was asked of the keeping, and that a frame / PII stayed home
+        "context": ctx,                     # what was asked of the library, and that a frame / PII stayed home
         "fired": fired,                     # the subsystems that ran, in order
-        "means": ("this servant ARRANGES what the keeping holds and the gates passed — it does not "
+        "means": ("this servant ARRANGES what the library holds and the gates passed — it does not "
                   "author; where it cannot check, it says so. The eye is turned upward, not to itself."),
     }
 
@@ -846,7 +846,7 @@ def convene(text: str, k: int = 3, config: Any = None, **kw) -> Dict[str, Any]:
     """THE CONDUCTOR CONVENES A PANEL — for a many-sided request, seat the top-k experts whose scope
     actually fits (by scope-overlap score), compose each, and return them combined (best-fit leads).
     This is experts combined BY an expert: the Conductor selects and orders the panel; each member
-    still composes deterministically over the keeping, and no expert with zero overlap is ever seated
+    still composes deterministically over the library, and no expert with zero overlap is ever seated
     (nothing is forced). Returns {ok, convened, lead, panel:[{id, expert, score, served}], means}."""
     scores = _scores(text)
     seated = sorted(((s, fid) for fid, s in scores.items() if s > 0), key=lambda p: (-p[0], p[1]))
@@ -863,7 +863,7 @@ def convene(text: str, k: int = 3, config: Any = None, **kw) -> Dict[str, Any]:
 
 
 def _faculty(face: Dict[str, Any], text: str) -> Any:
-    """Call a face's bound specialist for an extra OFFERING — deterministic, FOUND in the keeping, never
+    """Call a face's bound specialist for an extra OFFERING — deterministic, FOUND in the library, never
     generated. Returns None on any failure or when the face has no faculty (an honest GAP). Each binding is
     WALK-legal (engagement.INTENTS): a found parable, a recommended next rep — never a seal, never a grade."""
     key = face.get("faculty")
@@ -888,7 +888,7 @@ _WITNESS_STOP = frozenset({"what", "when", "where", "which", "that", "this", "wi
 
 def witnesses_for(text: str, limit: int = 3,
                   get_fn: Optional[Callable[[str], Optional[Dict[str, Any]]]] = None) -> List[Dict[str, Any]]:
-    """The cloud of witnesses (Heb 12:1): named REAL figures from the keeping whose CITED entry bears on
+    """The cloud of witnesses (Heb 12:1): named REAL figures from the library whose CITED entry bears on
     the situation — surfaced, never generated, never spoken for. HIGH-PRECISION: a query token is resolved
     by EXACT name/slug (`characters.get`) and kept only when it is a PERSON (a concept or place is not a
     witness), so a query naming no person returns [] — honest silence, never a forced witness. Fails to []."""
@@ -918,7 +918,7 @@ def witnesses_for(text: str, limit: int = 3,
             "name": g.get("name"), "slug": slug, "preview": g.get("summary") or "",
             "ref_count": g.get("ref_count"), "scripture_refs": (g.get("scripture_refs") or [])[:6],
             "cited": True, "source": characters.SOURCE, "attribution": characters.ATTRIBUTION,
-            "means": "a real figure from the keeping; their own cited entry, never spoken for",
+            "means": "a real figure from the library; their own cited entry, never spoken for",
         })
         if len(out) >= max(1, int(limit)):
             return out
@@ -935,7 +935,7 @@ _BROKEN = {"BROKEN", "MISMATCH", "FAIL", "FAILED", "FALSE", "REFUTED"}
 
 
 def _source_label(card: Optional[dict]) -> str:
-    """How a found card is cited in a frame: its source's label/name, else its shelf, else 'the keeping'."""
+    """How a found card is cited in a frame: its source's label/name, else its shelf, else 'the library'."""
     c = card or {}
     src = c.get("source")
     if isinstance(src, dict):
@@ -944,13 +944,13 @@ def _source_label(card: Optional[dict]) -> str:
                 return str(src[k])
     if isinstance(src, str) and src.strip():
         return src.strip()
-    return str(c.get("shelf") or "the keeping")
+    return str(c.get("shelf") or "the library")
 
 
 def _anchor(asked: str, hits: List[dict]) -> Optional[dict]:
     """THE CARD THE VOICE NAMES AS FOUND: the first card of the page that holds a word of what was asked.
 
-    The `found` frame says "<source> says: <card>" — that the keeping holds something on THIS. It named the
+    The `found` frame says "<source> says: <card>" — that the library holds something on THIS. It named the
     page's first card whatever it was, and on 2026-11-23 the faces said the wrong thing on 3 of 3 of their own
     questions (plan A7). Read again on the box on 2026-12-07, the 18 faces' 96 questions: the Counselor, asked
     "my marriage is in conflict and I'm overwhelmed with grief — how do I cope", answered "Others have written of
@@ -962,7 +962,7 @@ def _anchor(asked: str, hits: List[dict]) -> Optional[dict]:
     way: it can only turn a confident line into an honest one. It never changes the page, and it never names a
     card the page does not hold.
 
-    THE RULE. A card may be named only if it holds, in the text the keeping's own matcher scores, a word that
+    THE RULE. A card may be named only if it holds, in the text the library's own matcher scores, a word that
     was asked — in either number (Corpus.subject_family, as the subject partition reads it) — counting only words
     that carry a subject: not the stop list, and not a stopword wearing an apostrophe (corpus_db.carries_subject:
     `i'm`, `can't`). The first such card is named; when none holds one, the voice says its gap. A question with
@@ -991,7 +991,7 @@ def _anchor(asked: str, hits: List[dict]) -> Optional[dict]:
     for h in hits:
         if not isinstance(h, dict):
             continue
-        # the keeping's own card text, read from a card of any shape a caller hands in (a source given as a
+        # the library's own card text, read from a card of any shape a caller hands in (a source given as a
         # bare string, a title that is None) — the voice never crashes on a card it is only reading
         src = h.get("source")
         card = {"title": str(h.get("title") or ""), "body": str(h.get("body") or ""),
@@ -1033,7 +1033,7 @@ def _voice(face_id: str, text: str, hits: List[dict], verify: Optional[Dict[str,
         say("offering")
     if witnesses:
         w = witnesses[0] or {}
-        say("witness", name=str(w.get("name") or w.get("slug") or "").strip(), source=_source_label(w) if w.get("source") else "the keeping")
+        say("witness", name=str(w.get("name") or w.get("slug") or "").strip(), source=_source_label(w) if w.get("source") else "the library")
     say("boundary")
     if face_id in _REFERS:
         say("refer")

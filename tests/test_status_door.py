@@ -1,7 +1,7 @@
 """THE STATUS DOOR (2026-11-25, Matt: "build the status door").
 
 "The Riemann hypothesis has been proved" holds nothing an extractor can compute, so /verify said NOTHING_TO_CHECK while
-the keeping charts that very question on a tick stick. Now the stick answers: GET /status?q=..., and the verify
+the library charts that very question on a tick stick. Now the stick answers: GET /status?q=..., and the verify
 fallback on both doors - CITED, the stick's own reading, never a computed verdict, never a receipt. Only a question
 named plainly is seated; no bare acronym ("RH" is also relative humidity, "BSD" a licence).
 """

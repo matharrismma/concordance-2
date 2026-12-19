@@ -64,7 +64,7 @@ def test_content_parts_and_the_last_user_turn_are_read():
 
 
 def test_render_composes_only_the_answers_own_text_in_reading_order():
-    answer = {"kind": "found", "message": "Here's the clearest thing the keeping holds on this:",
+    answer = {"kind": "found", "message": "Here's the clearest thing the library holds on this:",
               "lead": {"title": "Making water safe to drink", "excerpt": "Boil it for one minute.",
                        "source": {"label": "US Army FM 21-76", "url": "https://example.org/fm"}},
               "scripture": [{"ref": "John 4:14", "text": "whoever drinks of the water that I will give him"}],
@@ -79,4 +79,4 @@ def test_render_composes_only_the_answers_own_text_in_reading_order():
     assert "John 4:14 — whoever drinks" in text
     assert text.index("Boil it") < text.index("John 4:14") < text.index("Next: Open") < text.index("Seal: https://narrowhighway.org/s/abc")
     assert text.rstrip().endswith("One step: open the top card")
-    assert od.render({}) .startswith("Nothing found in the keeping")       # an empty answer invents nothing
+    assert od.render({}) .startswith("Nothing found in the library")       # an empty answer invents nothing

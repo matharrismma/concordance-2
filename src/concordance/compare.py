@@ -151,7 +151,7 @@ def compare(query: str, search=None, get=None, acquire=None) -> Optional[Dict[st
     `search`, `get` and `acquire` are injected so this stays testable and so the caller decides
     which corpus/surface it reads — this module never reaches for a store of its own until asked.
     `acquire(subject)` is the hand that goes OUT — expand.pull_and_card behind the ask conduit —
-    and is only ever tried for a side the keeping cannot stand up by itself.
+    and is only ever tried for a side the library cannot stand up by itself.
     """
     subjects = subjects_of(query)
     if not subjects:
@@ -170,7 +170,7 @@ def compare(query: str, search=None, get=None, acquire=None) -> Optional[Dict[st
     # A MISSING SIDE STANDS ON ITS OWN DOCUMENTS (Matt, 2026-08-02: "It needs to be able to pull
     # the requested information and then make the card for the future, so we only search once per
     # question"). Order is the point:
-    #   1. what the keeping ALREADY holds — primary_pd cards cut from the tradition's own texts.
+    #   1. what the library ALREADY holds — primary_pd cards cut from the tradition's own texts.
     #      The Nazarene Manual's passages were sitting on the sources shelf while the comparison
     #      said "not here"; having the thing and not presenting it is a miss wearing a refusal.
     #   2. only when nothing is held AND the caller provided an `acquire` hand: go and pull it
@@ -228,7 +228,7 @@ def compare(query: str, search=None, get=None, acquire=None) -> Optional[Dict[st
             f"{s['subject']}: {s['mentions']} card(s) on the {', '.join(s['shelves'])} shelf"
             for s in sides if s["mentions"] and s["subject"] in missing_and_empty)
         message = (
-            f"I cannot compare these honestly: the keeping has no tradition card for "
+            f"I cannot compare these honestly: the library has no tradition card for "
             f"{' and '.join(missing_and_empty)}. "
             + (f"What it does hold under that name is something else — {have}. " if have else "")
             + "I will not set two things side by side when one of them is not here.")

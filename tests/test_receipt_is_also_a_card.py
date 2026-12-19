@@ -9,7 +9,7 @@ existed only on the operator's machine. Matt's fix:
 *"When we mint a receipt, it needs to become a card as well. That would allow us to have both and
 not change a ton."*
 
-So `cas.store()` — the ONE place a seal is born — also lands it in the keeping, which is deployed,
+So `cas.store()` — the ONE place a seal is born — also lands it in the library, which is deployed,
 sharded, replicated and archived. What this file pins:
 
   * minting writes both, and the card carries the record verbatim;
@@ -42,7 +42,7 @@ RECORD = {"kind": "verification", "verdict": "HOLDS", "claim": "2 + 2 = 4",
 def test_minting_a_receipt_also_mints_a_card():
     h = cas.store(dict(RECORD))
     card = corpus.get_card(cas.receipt_card_id(h))
-    assert card is not None, "the seal was minted and the keeping never heard about it"
+    assert card is not None, "the seal was minted and the library never heard about it"
     assert card["kind"] == "receipt" and card["shelf"] == "seals"
     assert card["source"]["url"] == "/s/" + h
     assert h[:12] in card["title"] and "HOLDS" in card["title"]
@@ -86,7 +86,7 @@ def test_an_unknown_hash_is_still_honestly_absent():
 
 
 def test_carding_never_fails_the_seal():
-    """A seal is a promise. If the keeping cannot be written, the promise is still kept."""
+    """A seal is a promise. If the library cannot be written, the promise is still kept."""
     import concordance.corpus as _c
     broken = _c.add_to_default
     _c.add_to_default = lambda card: (_ for _ in ()).throw(RuntimeError("keeping is busy"))

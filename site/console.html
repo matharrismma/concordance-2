@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Console — Narrow Highway</title>
-<meta name="description" content="One console: ask or speak anything, and the keeping answers — read it as a book, or listen as a radio. The coach guides; every answer shows how it was found, verified, and cited. Found, never generated.">
+<meta name="description" content="One console: ask or speak anything, and the library answers — read it as a book, or listen as a radio. The coach guides; every answer shows how it was found, verified, and cited. Found, never generated.">
 <link rel="stylesheet" href="/look.css">
 <style>
   /* THE CONSOLE — a reverent instrument. Illuminated manuscript meets a brass device you consult:
@@ -198,7 +198,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21M8.5 21h7"/></svg>
     </button>
     <input id="q" placeholder="a verse · define a word · check a claim · a situation you're facing · note that…" aria-label="Ask or speak" autocomplete="off">
-    <button id="go" title="Consult the keeping">
+    <button id="go" title="Consult the library">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4C13.5 5.5 8.5 10.5 6.5 17L5 20.5"/><path d="M6.5 17c2.5 0 4-.8 5.2-2"/><path d="M13.5 7.2l3.3 3.3"/></svg>Ask</button>
   </div>
   <p class="dim" id="forget" hidden><span>This conversation is kept on our server, at an address only this browser holds.</span> <button type="button" class="act">Forget it</button></p>
@@ -233,8 +233,8 @@ function trailOf(r){
                  crisis:'crisis net', dictate:'kept', schedule:'schedule', copies:'copies', learn:'the cube'})[r.intent] || 'asked';
   const steps = ['<span class="step"><span class="lab">from</span> <b>'+esc(door)+'</b></span>'];
   // the work it did — the verifier that carried it (what the engine actually ran)
-  const checked = ({verify:'verified', define:'defined', word:'read in the original', search:'found in the keeping',
-                    scripture:'read from the keeping', scripture_original:'read in the original',
+  const checked = ({verify:'verified', define:'defined', word:'read in the original', search:'found in the library',
+                    scripture:'read from the library', scripture_original:'read in the original',
                     coach:'matched to the path', note:'written verbatim', crisis:'real people first'})[r.kind];
   if(checked) steps.push('<span class="step"><b>'+esc(checked)+'</b></span>');
   if(r.source && (r.source.title||r.source.ref)) steps.push('<span class="step"><span class="lab">source</span> <b>'+esc(r.source.title||r.source.ref)+'</b></span>');
@@ -330,7 +330,7 @@ function render(r){
 
 // render 2 — show the verse a CHECK's subject is rooted in (a quiet lead line). Coach and search answers
 // already open on the Word (the engine weaves it in); a verify skips that, so here it gets its root too.
-// Found, never asserted: the line appears only when the domain is actually rooted in the keeping.
+// Found, never asserted: the line appears only when the domain is actually rooted in the library.
 function rootLeadInto(r, el){
   if(!el || !(r.kind==='verify' || r.verdict)) return;
   const m = String(r.spoken||r.caption||'').match(/\b([a-z][a-z_]{2,})\.[a-z_]+\s*:/);
@@ -475,7 +475,7 @@ function WEAVE_SAMPLE(ref){
     book_connections:{book:'Genesis',connections:[{book:'Psalms'},{book:'Exodus'},{book:'Hebrews'},{book:'Isaiah'},{book:'Romans'},{book:'Matthew'}]},
     original_words:{tongue:'Hebrew',words:[{word:'בְּרֵאשִׁית'},{word:'בָּרָא'},{word:'אֱלֹהִים'},{word:'אֵת'},{word:'הַשָּׁמַיִם'}]},
     commentary:{source:"Matthew Henry's Commentary",text:'In these verses we have the work of creation in its epitome.'}};
-  return {note:'The Word’s connections — its cross-references, original words, and confirmations in reality — load from the keeping on the box.'};
+  return {note:'The Word’s connections — its cross-references, original words, and confirmations in reality — load from the library on the box.'};
 }
 
 async function ask(text){
@@ -502,7 +502,7 @@ async function keep(r){
   let ok=false;
   try{ const resp=await fetch(API+'/console',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(said)});
        ok=resp.ok; if(ok) hold((await resp.json()).thread_id); }catch(e){}
-  if(k){ k.textContent = ok ? 'kept' : 'not kept — the keeping could not be reached'; k.hidden=false; }
+  if(k){ k.textContent = ok ? 'kept' : 'not kept — the library could not be reached'; k.hidden=false; }
 }
 
 // The conversation is kept on the server under an id only this browser holds: the Coach's id, so it is one conversation.
@@ -538,8 +538,8 @@ hold();
 // real POST /console answers; this is only the fallback. COVENANT: it shows only found or computed
 // truth — public-domain Scripture (WEB) and arithmetic it actually computes here. For every other
 // door it shows the WORKFLOW SHAPE (the trail, the door, the verifier) and says plainly that the box
-// answers from the keeping; it never fabricates a definition, a lexicon entry, or a verse it lacks.
-const PREVIEW = 'On the box this is answered from the keeping — found, verified, and cited. This preview '
+// answers from the library; it never fabricates a definition, a lexicon entry, or a verse it lacks.
+const PREVIEW = 'On the box this is answered from the library — found, verified, and cited. This preview '
               + 'shows the shape: the door it takes, the check it runs, the source it would seal.';
 
 function SAMPLE(text){
@@ -639,7 +639,7 @@ function SAMPLE(text){
       caption:'“'+said+'”',
       spoken:'Kept, word for word.',
       source:{title:'your record · written verbatim'},
-      connections:['read it back','what does the keeping say about this'] };
+      connections:['read it back','what does the library say about this'] };
   }
 
   // WALK — a situation: one next step out, with the anchor that fits. Preview frames honestly and
@@ -652,11 +652,11 @@ function SAMPLE(text){
       connections:['Philippians 4:6-7','Psalm 23','Matthew 6:34'] };
   }
 
-  // default — the keeping answers; preview shows the shape.
-  return { intent:'ask', kind:'search', headline:esc(text) || 'The keeping',
+  // default — the library answers; preview shows the shape.
+  return { intent:'ask', kind:'search', headline:esc(text) || 'The library',
     caption:PREVIEW,
-    spoken:'On the box this is answered from the keeping, found and cited.',
-    source:{title:'the keeping'}, connections:['Psalm 23','define grace','check: 7 × 8 = 56','I feel anxious'] };
+    spoken:'On the box this is answered from the library, found and cited.',
+    source:{title:'the library'}, connections:['Psalm 23','define grace','check: 7 × 8 = 56','I feel anxious'] };
 }
 
 // THE HERO — land immediately in the one experience, on the verse where Scripture meets the inner

@@ -6,7 +6,7 @@ decimal system for the next age of computing."*
 Three properties this gate holds, because each was earned the hard way:
 
   * **COVERAGE.** v1 placed only 55.1% because the plane tables were hand-written and missed the
-    biggest shelves in the keeping. Nothing was stored until coverage cleared 90%; it now clears
+    biggest shelves in the library. Nothing was stored until coverage cleared 90%; it now clears
     99.9%. The floor is enforced here so a future vocabulary change cannot quietly un-place
     a third of the library.
   * **DETERMINISM.** The address is *derived*, which is only worth anything if the same card

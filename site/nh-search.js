@@ -2,10 +2,10 @@
  *
  * The offline finding layer. It lazily loads /search-index.json (every public seed as a tiny row),
  * caches it (the service worker keeps it), and searches it locally — so when there is no network,
- * you can still FIND anything in the keeping by name or word. The full card body loads from the
+ * you can still FIND anything in the library by name or word. The full card body loads from the
  * cached /card endpoint when opened; this layer is the finding.
  *
- * Conduit, not source: it only surfaces and ranks what the keeping already holds — it generates
+ * Conduit, not source: it only surfaces and ranks what the library already holds — it generates
  * nothing. Fails silent: no index (never downloaded) -> returns empty, the caller stays honest.
  */
 window.NHSearch = (function () {
@@ -45,7 +45,7 @@ window.NHSearch = (function () {
     });
   }
 
-  // ensure the index is on the device (a deliberate "carry the keeping" download)
+  // ensure the index is on the device (a deliberate "carry the library" download)
   function download() { return load().then(function (rows) { return rows.length; }); }
 
   return { load: load, find: find, download: download,

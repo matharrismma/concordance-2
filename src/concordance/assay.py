@@ -190,7 +190,7 @@ def resolves(card: Dict[str, Any], resolve_card=None, resolve_seal=None) -> List
             found = None
         if found is None:
             out.append({"kind": "mint_or_drop_seal", "target": seal[:16],
-                        "how": "the card advertises a receipt that is not in the keeping — mint the "
+                        "how": "the card advertises a receipt that is not in the library — mint the "
                                "verification, or stop claiming it. A fingerprint is not a verdict"})
 
     if resolve_card is not None:
@@ -206,7 +206,7 @@ def resolves(card: Dict[str, Any], resolve_card=None, resolve_seal=None) -> List
                 target = None
             if target is None:
                 out.append({"kind": "resolve_edge", "target": tid,
-                            "how": "an edge points at a card that is not in the keeping — restore "
+                            "how": "an edge points at a card that is not in the library — restore "
                                    "the target or drop the edge"})
     return out
 
@@ -275,7 +275,7 @@ def retraction(card_id: str, reason: str, by: str) -> Dict[str, Any]:
         "kind": "note",
         "title": f"Retracted: {card_id}",
         "body": reason,
-        "source": {"label": f"{by} — a steward of the keeping", "authority_tier": "operator"},
+        "source": {"label": f"{by} — a steward of the library", "authority_tier": "operator"},
         "shelf": "record", "box": "retraction",
         "connections": [{"to_card_id": card_id, "relationship": "retracts", "evidence": reason}],
         "author": "steward", "generated": False,

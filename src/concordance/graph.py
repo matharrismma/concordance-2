@@ -1,4 +1,4 @@
-"""Connection-graph over the keeping — the data floor for the visual map.
+"""Connection-graph over the library — the data floor for the visual map.
 
 FOUND data only; nothing generated. Nodes are the 'note' cards (the ideas); edges are
 the 'connection' cards — each one carries extra.left_card_id / right_card_id /
@@ -6,7 +6,7 @@ relationship_kind, and the connection card's OWN id is the sealed receipt for th
 (so every line on the map links back to a re-checkable seal). We surface and cite; the
 engine invents no connection.
 
-Three public views (the keeping is one shared library — both surfaces draw the whole thing):
+Three public views (the library is one shared library — both surfaces draw the whole thing):
   overview()             → shelf-clusters + weighted inter-shelf links (the constellation)
   shelf_graph(shelf)     → one shelf embedded in its connections (capped, HONESTLY reported)
   neighborhood(card_id)  → a card + its 1-hop neighbors (the per-card local graph)
@@ -217,14 +217,14 @@ def overview() -> Dict[str, Any]:
                       "isolated_nodes": sum(shelf_isolated.values()),
                       # Every count says what it counted, so it can neither go stale nor be misread
                       # — the same rule /capabilities follows. Written because `connected_nodes` WAS
-                      # misread here (as "how much of the keeping is connected") and the wrong number
+                      # misread here (as "how much of the library is connected") and the wrong number
                       # was reported before the mistake was caught.
                       "means": {
-                          "total_nodes": "every public, non-connection card in the keeping",
+                          "total_nodes": "every public, non-connection card in the library",
                           "total_edges": "edges on the SEMANTIC plane — found connection cards "
                                          "(cites, proof-texts, grafts). NOT the nesting skeleton.",
                           "connected_nodes": "cards appearing on the SEMANTIC plane. A card absent "
-                                             "here is NOT unconnected — most of the keeping is bound "
+                                             "here is NOT unconnected — most of the library is bound "
                                              "by the nesting skeleton instead. Do not read this as "
                                              "an orphan count.",
                           "nested_nodes": "cards carrying a structural relation (member_of/part_of/…) "
@@ -304,7 +304,7 @@ def neighborhood(card_id: str, limit: int = _NEIGHBOR_CAP) -> Optional[Dict[str,
 
 
 # ── the library, walked — the call-tree as section → shelf → drawer → folder → card ────────────
-# The keeping is a library: every card is shelved at the gate with a Dewey-style call number
+# The library is a library: every card is shelved at the gate with a Dewey-style call number
 # (corpus.deep_call / shelve), so the whole thing already nests into descending drawers. This walks
 # ONE level at a time — instant (the call-tree is indexed at load, corpus.call_children/call_total),
 # deterministic, FOUND (nothing generated). It is the human browse UI the call-tree never had.
@@ -367,7 +367,7 @@ def calltree(prefix: str = "", c=None, cap: int = _CALLTREE_CAP) -> Dict[str, An
                       "found": "the call-tree is built at load from real call numbers; nothing generated"}}
 
 
-# ── the media plane — the keeping grouped by artifact FORMAT ───────────────────────────────────
+# ── the media plane — the library grouped by artifact FORMAT ───────────────────────────────────
 # A library holds more than books: maps, data registries, sound, film, microfilm. Format is largely
 # a property of the SHELF, so a single-source, correctable shelf->format mapping gives it for the
 # whole keeping without touching the frozen corpus. It is a HEURISTIC and says so; the default is
@@ -395,7 +395,7 @@ def format_of_shelf(shelf: str) -> str:
 
 
 def formats(c=None) -> Dict[str, Any]:
-    """The library's MEDIA — the keeping grouped by artifact format, so the stacks can be browsed by
+    """The library's MEDIA — the library grouped by artifact format, so the stacks can be browsed by
     medium the way a library separates books from maps from microfilm. Counts are REAL (call-tree
     section totals); the shelf->format mapping is a heuristic and says so; nothing generated. Each
     format lists the sections under it, and each section links into the stacks walk. `c` injectable."""
@@ -413,6 +413,6 @@ def formats(c=None) -> Dict[str, Any]:
         out.append({"format": f, "label": _FORMAT_LABEL[f], "count": fmt_count.get(f, 0),
                     "sections": secs, "section_count": len(secs)})
     return {"scope": "formats", "total": sum(fmt_count.values()), "formats": out,
-            "note": "the keeping grouped by media/format — a heuristic shelf→format mapping "
+            "note": "the library grouped by media/format — a heuristic shelf→format mapping "
                     "(single-source in graph._SHELF_FORMAT, correctable); section counts are real "
                     "call-tree totals; nothing generated"}

@@ -1,4 +1,4 @@
-"""EVERY COPY IS WHOLE (Gen 3 · 1, 2026-10-04) — a node pulls the keeping from a KNOWN branch and ends up
+"""EVERY COPY IS WHOLE (Gen 3 · 1, 2026-10-04) — a node pulls the library from a KNOWN branch and ends up
 holding the same seals, the same chain, the same keeping files; it refuses an unsigned or mis-pinned word,
 re-hashes everything before it writes, never deletes, and sets aside a chain tail it minted on its own.
 Two scratch data dirs play branch and node; the HTTP is a fake fetch that routes to the same functions the

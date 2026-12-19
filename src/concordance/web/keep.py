@@ -4,7 +4,7 @@ Named the Helm 2026-11-22 (it was "the keep", then "the Bridge"): a bridge is wh
 watch, a helm is where you act, and "bridge" was already four other things here. The module
 file keeps its name for now because kernel.py carries it as an arm.
 
-This is how the operator SEES what the engine is doing: health, the keeping's size, the
+This is how the operator SEES what the engine is doing: health, the library's size, the
 seal/ledger counts, and a live feed of recent activity (verifications, searches, seals).
 
 TRUST BOUNDARY (load-bearing): the ledger + seals (CAS) are the AUTHORITATIVE integrity

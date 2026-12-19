@@ -52,7 +52,7 @@ MIN_SPAN = 220
 MAX_SPAN = 2600
 
 # ONE decode rule, used by the writer and the verifier both. If these two ever differ, every
-# offset in the keeping silently means something else — so it lives in one function, never inline.
+# offset in the library silently means something else — so it lives in one function, never inline.
 ENCODING = "utf-8"
 
 

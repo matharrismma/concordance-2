@@ -1,17 +1,17 @@
 """THE SEMANTIC RETRIEVAL LAYER — the answer-path, live (docs/THE_WATCH.md step 5).
 
-A question phrased in words the keeping never used should still reach the node that answers it. This
-module is the instrument: a sealed, deterministic distributional model (PPMI over the keeping, projected
+A question phrased in words the library never used should still reach the node that answers it. This
+module is the instrument: a sealed, deterministic distributional model (PPMI over the library, projected
 to a small dense space, int8) with, per word, its nearest neighbours by MEANING. No LLM, no training at
 runtime — the artifact (data/semantic_index.json, built by tools/build_semantic_index.py) is loaded once
-and only read. It is sovereign and auditable: only what the keeping contains can be encoded, and every
+and only read. It is sovereign and auditable: only what the library contains can be encoded, and every
 neighbour list can be printed and checked.
 
 Two services to the live search:
   expand(tokens)            -> related stems, to reach cards that share MEANING but not words
   rerank(query, items, key) -> order candidates by centroid cosine to the query
 
-Nothing here decides truth; it only helps FIND. The verifiers and the keeping remain the authority.
+Nothing here decides truth; it only helps FIND. The verifiers and the library remain the authority.
 """
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
 """THE VOICE'S ANCHOR — which card a face may name as FOUND (plan A7, 2026-12-07).
 
-The `found` frame says "<source> says: <card>": that the keeping holds something on what was asked. It named the
+The `found` frame says "<source> says: <card>": that the library holds something on what was asked. It named the
 page's first card whatever it was. On the box, the Counselor answered "my marriage is in conflict and I'm
 overwhelmed with grief" with Dorothy Parker's "Men I'm Not Married To": the page held not one of the person's
 words, only `i'm`. Now a card may be named only if it holds a word that was asked (either number, words that carry

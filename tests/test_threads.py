@@ -98,7 +98,7 @@ def test_past_exchanges_are_searchable():
         threads.append(threads.new_thread("secular")["thread_id"], junk, _resp())
     cards = threads.all_cards()
     assert any(c["kind"] == "exchange" for c in cards.values())
-    hits = Corpus(cards, min_idf=0.5).search("thylakoid", limit=5)  # same ranker as the keeping
+    hits = Corpus(cards, min_idf=0.5).search("thylakoid", limit=5)  # same ranker as the library
     assert hits and hits[0]["thread_id"] == tid
 
 

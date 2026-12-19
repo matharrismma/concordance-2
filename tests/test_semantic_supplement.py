@@ -143,13 +143,13 @@ def test_the_search_door_itself_reports_the_miss(keeping, monkeypatch):
     monkeypatch.setattr(C, "_DEFAULT", keeping)
     assert C.search_question(f"what is {NONSENSE}", limit=20) == []
     assert C.search_question(NONSENSE, limit=20) == []
-    # and the door is not simply deaf: a subject the keeping holds still answers through it
+    # and the door is not simply deaf: a subject the library holds still answers through it
     assert set(_ids(C.search_question("what is the harbor", limit=20))[:3]) == {
         "fx_harbor_1", "fx_harbor_2", "fx_harbor_3"}
 
 
 def test_a_content_word_still_reaches_by_meaning(keeping):
-    """What the supplement is FOR must survive the fix: a word the keeping never uses reaches the
+    """What the supplement is FOR must survive the fix: a word the library never uses reaches the
     card that answers it, and says how it got there."""
     assert keeping.search("usury", 25) == [], "the fixture must not hold the word, or this is lexical"
     hits = C._search_impl(keeping, "usury", 25)

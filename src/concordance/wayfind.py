@@ -1,4 +1,4 @@
-"""Wayfinding — a floorplan of the keeping, so you get where you are going without wandering off.
+"""Wayfinding — a floorplan of the library, so you get where you are going without wandering off.
 
 Matt, 2026-07-27: "We need to create maps like floorplans so we get where we need to go. It
 shouldn't take you off topic, and we can use past searches and selections to better map our paths."
@@ -57,7 +57,7 @@ def path(q: Optional[str] = None, thread_id: Optional[str] = None, limit: int = 
     anchor = _anchor(q)
     if not anchor:
         return {"here": None, "near": [], "trail": trail, "toward": [],
-                "note": f"No room in the keeping for “{_subject(q)}” yet."}
+                "note": f"No room in the library for “{_subject(q)}” yet."}
 
     hood = graph.neighborhood(anchor.get("id"), limit=limit) or {}
     center = hood.get("center")

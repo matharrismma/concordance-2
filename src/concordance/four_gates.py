@@ -10,7 +10,7 @@ engine's, not a model's: nothing here generates a verdict or a reason.
              crisis net runs before everything (a cry outranks the protocol, byte-identical, real people first).
   FLOOR    — the protective minimums: the constraint floors (an 'error' halts; a 'warn' rides as a named concern),
              and the FACTS the action rests on — the Conductor convenes the fitting faces (faces.convene) and a
-             verified claim that came back BROKEN halts; what the keeping holds is cited as the floor it rests on.
+             verified claim that came back BROKEN halts; what the library holds is cited as the floor it rests on.
   BROTHERS — real brothers, never a model: an INDEPENDENT witness (witness != author — the kernel's own rule,
              "self-confirmation refused"). Without one the verdict is AWAITING, with the doors where the action can
              meet its witnesses (/mesh/door, /group/contribute). A model cannot stand in for this gate; that is the
@@ -95,7 +95,7 @@ def run(action: str, *, config: Any = None, witness: Any = None, author: Any = N
                              "rests_on": [], "faces": []}
     try:
         panel = (convene_fn or _default_convene)(action, k=2, config=config)
-    except Exception as e:  # noqa: BLE001 — the keeping unreachable is a GAP, not a verdict
+    except Exception as e:  # noqa: BLE001 — the library unreachable is a GAP, not a verdict
         panel = {"error": str(e)[:120]}
     seats = (panel or {}).get("panel") or []
     for seat in seats:
@@ -119,9 +119,9 @@ def run(action: str, *, config: Any = None, witness: Any = None, author: Any = N
                                "verdict": verdict or None,
                                "boundary": voice.get("boundary"), "refer": voice.get("refer")})
     if not seats:
-        floor["reasons"].append("the keeping could not be consulted — the facts it rests on are unverified (an honest gap, not a floor)")
+        floor["reasons"].append("the library could not be consulted — the facts it rests on are unverified (an honest gap, not a floor)")
     elif floor["rests_on"]:
-        floor["reasons"].append("no fact the action rests on came back broken; what the keeping holds is cited")
+        floor["reasons"].append("no fact the action rests on came back broken; what the library holds is cited")
     else:
         floor["reasons"].append("the fitting faces found nothing checkable — the floor is the constraints alone")
     if concerns:

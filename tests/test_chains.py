@@ -155,7 +155,7 @@ def test_tensor_cost_is_the_floors_metric():
 
 
 def test_everything_on_axes_the_ladder():
-    """Matt, 2026-10-31: 'everything should be on axes'. Each rung, finest first, measured against the keeping."""
+    """Matt, 2026-10-31: 'everything should be on axes'. Each rung, finest first, measured against the library."""
     ax = chains._card_axis
     # (1) source.domain leads — finer than the shelf (a 'calculations' card whose sealed domain is optics)
     assert ax({"shelf": "calculations", "source": {"domain": "optics"}}) == "optics"
@@ -163,7 +163,7 @@ def test_everything_on_axes_the_ladder():
     # (2) the confessional tier names its ground when the domain does not (a church father on the classics shelf)
     assert ax({"shelf": "classics", "source": {"authority_tier": "father"}}) == "theology_doctrine"
     assert ax({"shelf": "classics", "source": {"authority_tier": "external_aligned"}}) == "philosophy"
-    # (3) the shelf, through the keeping's wider vocabulary
+    # (3) the shelf, through the library's wider vocabulary
     assert ax({"shelf": "trades", "source": {"domain": "trades"}}) == "construction"
     assert ax({"shelf": "dictionary", "source": {"domain": "linguistics"}}) == "linguistics"
     assert ax({"shelf": "rfcs"}) == "networking" and ax({"shelf": "hebrew_ot"}) == "scripture_anchors"
@@ -215,7 +215,7 @@ def test_terrain_never_loses_a_road():
 
 
 def test_a_hub_costs_the_bits_it_takes_to_leave_it():
-    """Measured 2026-10-31: the keeping's cards carry a median of 1 road (p99 = 3); a card with more than 4 exits is
+    """Measured 2026-10-31: the library's cards carry a median of 1 road (p99 = 3); a card with more than 4 exits is
     a hub, and leaving it — or meeting at it — costs log2(d/4) bits. Live case: the floor of discovery, which
     every work paves, won every meeting by fewest hops."""
     g = {"a": _card("a", [_edge("hub"), _edge("l1")]), "goal": _card("goal", [])}
@@ -233,7 +233,7 @@ def test_a_hub_costs_the_bits_it_takes_to_leave_it():
 
 
 def test_the_keepings_road_vocabulary_is_priced_from_the_evidence():
-    """Measured histogram (2026-10-31): the labels the keeping actually uses, banded by the claim each makes.
+    """Measured histogram (2026-10-31): the labels the library actually uses, banded by the claim each makes.
     An inverse the loader grafts is priced as its forward."""
     cost = lambda rel: chains._REL_COST.get(rel, chains._REL_COST_DEFAULT)
     assert cost("comments_on") == cost("proof_text") == cost("charts") == 1            # the text itself / sealed

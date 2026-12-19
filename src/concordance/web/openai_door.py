@@ -106,7 +106,7 @@ def render(r: Dict[str, Any]) -> str:
     if nxt.get("do") and nxt.get("do") != p.get("step"):
         out.append(_line("One step", nxt["do"]))
     text = "\n".join(x for x in out if x is not None).strip()
-    return text or "Nothing found in the keeping for that, and nothing will be invented. Bring a claim, a word, a verse, or a situation."
+    return text or "Nothing found in the library for that, and nothing will be invented. Bring a claim, a word, a verse, or a situation."
 
 
 def completion(answer: Dict[str, Any], *, model: str = MODEL, text: Optional[str] = None) -> Dict[str, Any]:

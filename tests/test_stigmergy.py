@@ -1,4 +1,4 @@
-"""STIGMERGY — the keeping's pheromone layer (ACO for recall). Pins: OFF by default (byte-for-byte
+"""STIGMERGY — the library's pheromone layer (ACO for recall). Pins: OFF by default (byte-for-byte
 unchanged ranking), a retrieval deposits aggregate pheromone, trails evaporate, the boost only lifts
 WITHIN a tier and is capped, and the store is aggregate (card->strength, no identity/query)."""
 from __future__ import annotations

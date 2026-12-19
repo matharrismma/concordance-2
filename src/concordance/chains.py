@@ -1,6 +1,6 @@
 """Chains / floors / connections — walk a lineage of discovery, and find where two chains connect.
 
-A CHAIN is an ordered path through the keeping's connection graph: each link BUILDS_ON the one before
+A CHAIN is an ordered path through the library's connection graph: each link BUILDS_ON the one before
 (reciprocally, the floor ENABLES what follows), rooted in a FLOOR — a spine/root card its members are
 PART_OF. This module adds the only logic the engine lacked: a traversal BETWEEN cards and the INTERSECTION
 of two chains. It walks the existing connection graph (edges live in bridge overlays — see
@@ -27,7 +27,7 @@ OPEN_END_OF = "open_end_of"     # an open question hangs off a floor (reciprocal
 HAS_OPEN_END = "has_open_end"
 
 # THE FLOORS ON THE ONE MAP (Matt, 2026-10-09: "put them on one map, but make it the one map for the project").
-# A registry the map page lists, not a scan of the keeping. Add a floor here when its seed lands.
+# A registry the map page lists, not a scan of the library. Add a floor here when its seed lands.
 FLOORS = ("card_floor_standard_model", "card_floor_millennium",
           # the chains (tools/seed_chains.py, 2026-10-09): the logarithm, and the seven problems as lineages
           "card_floor_logarithm", "card_floor_riemann", "card_floor_bsd", "card_floor_navier_stokes",
@@ -203,7 +203,7 @@ def intersect(a_start: str, b_start: str, *, rels: Optional[Set[str]] = None,
 # path through loose, unverified joints is NOT nearer in trust than a 3-hop path through proven lineage.
 # These walk by MEASURED cost — the relationship the engine declared and the authority the kernel assigned
 # — never a hand-tuned guess. The shortest path is the path of least doubt.
-# Priced from the keeping's OWN road vocabulary (histogram over the corpus universe, 2026-10-31: 909k member_of,
+# Priced from the library's OWN road vocabulary (histogram over the corpus universe, 2026-10-31: 909k member_of,
 # 47k comments_on, 38k speaks_to, 23k see_also, 13k cites, 8k same_section, 7k shares_scripture, 3k part_of, …)
 # by the kind of claim each relationship makes — read off its own evidence text, not guessed:
 #   1  a step the map has already stood on — derivation, the parts of a proof, a worked & sealed demonstration,
@@ -257,7 +257,7 @@ def edge_cost(edge: dict, to_card: Optional[dict]) -> int:
 # declared road, p95 = 2, p99 = 3. A card with more exits than that is a hub (the floor of discovery that every
 # work paves; a spine that every member of a shelf hangs from), and meeting two chains at a hub — or walking
 # through one — proves little: it is the fewest-hops answer, not the least-doubt one. The doubt is the
-# information it takes to pick the right exit among d: log2(d / free) bits, free = the keeping's own p99 + 1.
+# information it takes to pick the right exit among d: log2(d / free) bits, free = the library's own p99 + 1.
 _HUB_FREE_EXITS = 4
 
 
@@ -269,7 +269,7 @@ def _hub_bits(card: Optional[dict]) -> int:
 
 def _card_axis(card: Optional[dict], get_card: Optional[Callable] = None) -> Optional[str]:
     """The grid AXIS a card sits on — everything on axes (Matt, 2026-10-31). The ladder, finest signal first,
-    each rung measured against the keeping (see grid.SHELF_AXES): (1) source.domain; (2) the confessional
+    each rung measured against the library (see grid.SHELF_AXES): (1) source.domain; (2) the confessional
     authority tier; (3) the shelf; (4) the card kind; (5) a protocol's `domains` list / a receipt's sealed
     record; (6) a connection or bridge card stands where its endpoints stand (one hop, via `get_card`, no
     recursion). None only when the subject has no axis yet — such a card connects by declared roads alone."""

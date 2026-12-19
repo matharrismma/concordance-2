@@ -3,7 +3,7 @@
 Matt, 2026-09-28: "There is no difference in the model when teaching or training. That is the theory in
 practice." This is that identity, made a runnable loop. One OPERATE cycle:
 
-    SELECT a gap the keeping does not hold  (the DEMAND signal — what people keep asking for, unmet)
+    SELECT a gap the library does not hold  (the DEMAND signal — what people keep asking for, unmet)
       → ACQUIRE it  (read a real source, find the instances, verify, BIND as cards — the proven
                      `expand.pull_and_card` / `byom.ingest` path, with all its guards)
       → REINFORCE   (stigmergy — the trail is laid by being travelled)
@@ -100,7 +100,7 @@ def step(*, acquire_fn: Acquire, want_id: Optional[str] = None,
 
 def run(*, acquire_fn: Acquire, steps: int = 1, **kw: Any) -> Dict[str, Any]:
     """Drive the loop up to `steps` bounded turns, stopping early when no open want remains. Continuous
-    training is just this, run on a cadence: the corpus grows by being used (the keeping is the model)."""
+    training is just this, run on a cadence: the corpus grows by being used (the library is the model)."""
     out: List[Dict[str, Any]] = []
     attempted: set = set()
     for _ in range(max(1, int(steps))):

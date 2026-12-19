@@ -52,7 +52,7 @@ _DECKS: List[Dict[str, Any]] = [
                   "church", "father", "doctrine", "psalm", "hymn", "prayer", "sin", "grace", "holy",
                   "testament", "apostle", "prophet", "salvation", "cross", "spirit", "heaven"}},
     {"id": "body", "name": "The Medicines & the Body",
-     "desc": "Medicines and their class, and foods and their nourishment — for the keeping of the body.",
+     "desc": "Medicines and their class, and foods and their nourishment — for the library of the body.",
      "shelves": {"medicine", "nutrition", "activities", "exercise_science"},
      "keywords": {"drug", "dose", "dosage", "medicine", "medication", "pill", "symptom", "disease",
                   "exercise", "activity", "met", "calories", "workout", "fitness",

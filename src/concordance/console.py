@@ -51,7 +51,7 @@ _LEARN = ("teach me", "teach us", "teach ", "learn ", "study ", "practice ", "he
 # Read: read a work aloud, or read Scripture (and, on ask, in the original tongue by the cube).
 _READ = ("read me", "read to me", "read us", "read the ", "read a ", "read from ", "read aloud",
          "let's read", "read ")
-# Acquire: dictate a want to the STEWARD — an explicit ask to go find what the keeping does not hold.
+# Acquire: dictate a want to the STEWARD — an explicit ask to go find what the library does not hold.
 _ACQUIRE = ("go find", "find me", "acquire ", "get me the", "have the library find", "send the steward",
             "ask the library to find", "go get", "have the steward")
 
@@ -160,7 +160,7 @@ def _frame(text: str) -> List[str]:
     return out
 
 
-# Title hygiene for the "what's next" threads. The keeping is a large, partly-OCR'd public-domain
+# Title hygiene for the "what's next" threads. The library is a large, partly-OCR'd public-domain
 # corpus, so a few card titles are rough (mojibake, mid-sentence fragments, OCR garble). We do NOT
 # repair the stored titles — that would risk damaging the many LEGITIMATE unusual ones (acronyms like
 # FRS/CVSS, accents like Schrödinger, Hebrew prefixes like "Ben-", long descriptive shelf titles).
@@ -203,7 +203,7 @@ def _title_penalty(t: str) -> float:
 
 
 def _threads_from_results(results: Any, frame: List[str]) -> List[Dict[str, str]]:
-    """The 'what's next' threads are the OTHER cards the keeping surfaced for THEIR query — relevant by
+    """The 'what's next' threads are the OTHER cards the library surfaced for THEIR query — relevant by
     construction (they matched their own words) and already in their frame. Rank them by how much each
     title shares the person's vocabulary (frame first), then prefer the cleaner title for ties. Found,
     never invented; corpus.connections gives only alphabetical shelf-mates, which are not real threads."""
@@ -423,7 +423,7 @@ def _coach(text: str, config: Any, gate_open: bool) -> Dict[str, Any]:
         title = (top.get("title") or "").strip()
         headline = "I can’t check that one yet."
         spoken = ("That reads like a claim I don’t have a verifier for yet — so I won’t guess. "
-                  "Here is the closest related reading in the keeping; or say “go find it” and I’ll set "
+                  "Here is the closest related reading in the library; or say “go find it” and I’ll set "
                   "the steward to acquire a source for it.")
         caption = spoken
         skip_weave = True                     # the honest "I can't check that" leads; no verse before it
@@ -436,9 +436,9 @@ def _coach(text: str, config: Any, gate_open: bool) -> Dict[str, Any]:
         title = (top.get("title") or "").strip()
         snippet = _trim(top.get("snippet") or top.get("surface") or "", 260)
         headline = title
-        spoken = f"On {_trim(text.strip().rstrip('?'), 80)}, the keeping holds this. {snippet}"
+        spoken = f"On {_trim(text.strip().rstrip('?'), 80)}, the library holds this. {snippet}"
         source = {"title": title, "ref": f"/card/{top.get('id','')}"}
-        # frame-focus: the other cards the keeping found for their query, most in-their-frame first
+        # frame-focus: the other cards the library found for their query, most in-their-frame first
         threads = _threads_from_results(results, frame)
         if threads:
             connections = threads[:1]
@@ -472,7 +472,7 @@ def _coach(text: str, config: Any, gate_open: bool) -> Dict[str, Any]:
         caption = msg
     elif r.get("verify"):
         # THE CORE PROMISE on the console door: a checkable claim ("is 17 prime", "12*7 = 84") gets the
-        # VERIFIED VERDICT + the worked reasoning — never a false "not in the keeping". Found/computed,
+        # VERIFIED VERDICT + the worked reasoning — never a false "not in the library". Found/computed,
         # not generated (the verify payload carries verdict/detail/trail + a re-checkable seal). Without
         # this branch the payload fell through to the miss below, and the engine's one job read as a gap.
         v = r["verify"]
@@ -494,10 +494,10 @@ def _coach(text: str, config: Any, gate_open: bool) -> Dict[str, Any]:
         if cu:
             source = {"title": "the worked check — re-verify it yourself", "ref": cu}
     else:
-        # an honest miss: the keeping does not hold it. We OFFER the tortoise, and OFFER the steward
+        # an honest miss: the library does not hold it. We OFFER the tortoise, and OFFER the steward
         # (say "go find it") — but never write a want they did not ask for (bot noise must not fill the
         # queue; the write waits on their clear word — see wants.open_want).
-        spoken = ("That is not in the keeping yet. " + _clarify.TORTOISE_OFFER +
+        spoken = ("That is not in the library yet. " + _clarify.TORTOISE_OFFER +
                   " Or say \"go find it\" and I'll set the steward to acquire it for the shelf.")
         caption = spoken
         kind = "miss"
@@ -1012,7 +1012,7 @@ def _read(text: str, config: Any, gate_open: bool, *, source_text: Optional[str]
 
 
 def _acquire(text: str) -> Dict[str, Any]:
-    """The coach dictates to the STEWARD: an EXPLICIT ask to acquire what the keeping does not hold.
+    """The coach dictates to the STEWARD: an EXPLICIT ask to acquire what the library does not hold.
     Opening a want is queuing, not executing — the steward's own gated rounds do the fetching. Only on
     the person's clear word (this intent), never on its own; nothing bot-driven writes the queue."""
     from . import wants as _wants
@@ -1097,14 +1097,14 @@ def dispatch(text: str, config: Any, *, owner: Optional[str] = None, gate_open: 
 def _ask_path(text: str, config: Any, owner: Optional[str], gate_open: bool) -> Dict[str, Any]:
     """The ask path, through the FORM GATE (Prov 18:13 — never answer before hearing). Route to the
     ask-form (look-up / verify / learn); if the request carries no topic, the HARE is the clarifying
-    question and we look nothing up. Otherwise the keeping answers — that verified answer IS the hare,
+    question and we look nothing up. Otherwise the library answers — that verified answer IS the hare,
     fast and free — and the TORTOISE is OFFERED alongside it: the cheap, chosen trip to the full source,
     which the user takes on their own need and access. Nothing is fetched or written without their say."""
     gate = _clarify.run(_clarify.FORMS[_clarify.route_ask(text)], text)
     if not gate.get("complete"):
         return _hare_question(gate)
     r = _coach(text, config, gate_open)
-    r["cost"] = "free"                       # the hare — the keeping's answer — costs the family nothing
+    r["cost"] = "free"                       # the hare — the library's answer — costs the family nothing
     # the tortoise is OFFERED (never auto-fired) alongside a keeping answer or a miss — but NOT a verify
     # verdict, which is a computed result with no external source to go and fetch.
     if r.get("kind") != "verify":

@@ -2,7 +2,7 @@
 
 Two decks minted this session, both pinned here:
 
-ENCYCLOPEDIA (contract §6 item 9): Easton's 3,962 entries carded into the keeping — stub+link,
+ENCYCLOPEDIA (contract §6 item 9): Easton's 3,962 entries carded into the library — stub+link,
 boxed by Easton's own categories (the card-catalog drawers), every card member_of the spine, the
 spine part_of the Floor. Built AS cards in the existing system, not a separate structure.
 

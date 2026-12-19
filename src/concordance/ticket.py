@@ -1,4 +1,4 @@
-"""THE WINNING TICKET — pruning as a MASK over the keeping (Matt, 2026-10-31: "look at neural networks and the
+"""THE WINNING TICKET — pruning as a MASK over the library (Matt, 2026-10-31: "look at neural networks and the
 winning ticket theory. We need a pruning method and SOP." · "Transformers, language models and diffusion models.").
 
 What was found (cited), and what carries over:

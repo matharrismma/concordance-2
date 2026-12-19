@@ -8,7 +8,7 @@ in the moment it needs them, uses what it needs, and keeps NONE of it.
 THE BOUNDARY (load-bearing, and enforced by tests/test_connect.py):
 
   1. **Pass-through — store nothing.** Every function here READS and RETURNS. Nothing is written to
-     disk, sealed, cached, or logged. The user's calendar/email/files never enter the keeping.
+     disk, sealed, cached, or logged. The user's calendar/email/files never enter the library.
   2. **Credential-local — it never crosses our wire.** This is an EDGE capability: it runs on the
      user's own box (sovereign mode) or a local companion, reading their tools over standard
      protocols. Their .ics link, IMAP app-password, and folder path come from the LOCAL environment

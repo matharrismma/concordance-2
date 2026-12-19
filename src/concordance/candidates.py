@@ -600,7 +600,7 @@ def receipt(cset: Dict[str, Any], config: Optional[EngineConfig] = None) -> Dict
     (cas.content_hash_of → validate.content_hash: sorted keys, (",",":") separators,
     ensure_ascii=False, UTF-8; the same bytes tools/verify_seal.py rechecks with no Narrow
     Highway code). Then best-effort stores it through the existing CAS seal path, so the
-    receipt is re-fetchable at /s/<hash> and lands in the keeping as a card like every other
+    receipt is re-fetchable at /s/<hash> and lands in the library as a card like every other
     seal (cas._mint_receipt_card).
 
     Honest by construction, the receipts.mint doctrine: `sealed` is True only if the object

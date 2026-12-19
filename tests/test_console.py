@@ -181,14 +181,14 @@ def test_an_honest_miss_stays_a_miss():
     try:
         C._ask.respond = lambda *a, **k: {"kind": "search", "results": [], "generated": False}
         r = C.dispatch("what is the airspeed of a laden swallow over Jerusalem", SEC)
-        assert r["kind"] == "miss" and "not in the keeping" in r["spoken"].lower()
+        assert r["kind"] == "miss" and "not in the library" in r["spoken"].lower()
     finally:
         C._ask.respond = orig
 
 
 def test_a_topicless_ask_is_met_with_the_hare_question_not_a_blind_answer(monkeypatch):
-    # the FORM GATE in front of the keeping: an ask with no topic asks the one blank and looks nothing
-    # up (Prov 18:13 — never answer before hearing). The keeping is not even touched.
+    # the FORM GATE in front of the library: an ask with no topic asks the one blank and looks nothing
+    # up (Prov 18:13 — never answer before hearing). The library is not even touched.
     called = {"n": 0}
     def spy(*a, **k):
         called["n"] += 1
@@ -206,7 +206,7 @@ def test_a_real_ask_is_the_free_hare_from_the_keeping_with_the_tortoise_offered(
             {"id": "card_water", "title": "Purifying water",
              "snippet": "Boil for one minute at a rolling boil."}]})
     r = console.dispatch("how do I purify water", SEC)
-    assert r["kind"] != "clarify" and r["cost"] == "free"      # the keeping answer is the free hare
+    assert r["kind"] != "clarify" and r["cost"] == "free"      # the library answer is the free hare
     assert r["tortoise"]["offered"] is True and r["tortoise"]["cost"] == "cheap"
     assert r["source"] and r["source"]["ref"].startswith("/card/")   # the waybill to the full source
 
@@ -215,7 +215,7 @@ def test_a_miss_offers_the_tortoise_and_makes_no_false_promise(monkeypatch):
     monkeypatch.setattr(console._ask, "respond", lambda *a, **k: {
         "kind": "search", "results": [], "generated": False})
     r = console.dispatch("what is the torque spec for a Lister CS head", SEC)
-    assert r["kind"] == "miss" and "not in the keeping" in r["spoken"].lower()
+    assert r["kind"] == "miss" and "not in the library" in r["spoken"].lower()
     assert r["tortoise"]["offered"] is True                    # offered, the user's to choose
     low = r["spoken"].lower()
     assert "written down the want" not in low                  # no claim of a want we didn't open
@@ -224,7 +224,7 @@ def test_a_miss_offers_the_tortoise_and_makes_no_false_promise(monkeypatch):
 
 def test_a_checkable_claim_gets_the_verdict_not_a_false_miss(monkeypatch):
     """THE CORE PROMISE on the console door: a verify payload must be spoken as its verdict + worked
-    reasoning, never fall through to 'not in the keeping'. ("is 91 prime" was returning a false miss.)"""
+    reasoning, never fall through to 'not in the library'. ("is 91 prime" was returning a false miss.)"""
     monkeypatch.setattr(console._ask, "respond", lambda *a, **k: {
         "kind": "verify", "generated": False,
         "verify": {"verdict": "BROKEN", "detail": "91 is NOT prime (7 x 13); it was claimed prime.",
@@ -308,7 +308,7 @@ def test_an_unchecked_numeric_claim_is_honest_not_a_topical_card(monkeypatch):
 
 
 def test_a_topical_query_still_renders_the_card_normally(monkeypatch):
-    """The 2A detector is NARROW: a topic-seek with no copula+number is NOT reframed — the keeping's
+    """The 2A detector is NARROW: a topic-seek with no copula+number is NOT reframed — the library's
     card is still the answer, so real searches are untouched."""
     monkeypatch.setattr(console._ask, "respond", lambda *a, **k: {
         "kind": "search", "generated": False,

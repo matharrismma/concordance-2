@@ -142,7 +142,7 @@ def _fake_verify(runsteps):
 def test_build_publishes_holds_drops_broken_signs_emits_and_serves():
     """The build side (the original tests only exercise the serve side). Only what HOLDS is
     published; a BROKEN demonstration is dropped; the volume is signed and every demonstration
-    becomes a seed in the keeping; then the serve surfaces read the sealed file back."""
+    becomes a seed in the library; then the serve surfaces read the sealed file back."""
     prior = os.environ.get("CONCORDANCE_DATA_DIR")
     saved = (compendium.DEMONSTRATIONS, compendium.verify_derivation, compendium.receipts.attach)
     try:
@@ -160,7 +160,7 @@ def test_build_publishes_holds_drops_broken_signs_emits_and_serves():
             assert man["by_discipline"] == {"mathematics": 1}
             assert payload["demonstrations"][0]["seal"]["cite_url"] == "/s/h_HOLDS"
             assert "signed" in payload and payload["manifest_sha256"]
-            assert (Path(t) / "works_cards.jsonl").exists(), "demonstrations become seeds in the keeping"
+            assert (Path(t) / "works_cards.jsonl").exists(), "demonstrations become seeds in the library"
 
             compendium._CACHE = None                      # serve must re-read the sealed file
             assert compendium.overview()["published"] == 1

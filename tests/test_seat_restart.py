@@ -13,8 +13,8 @@ re-rolls for every process. The supplement only made the tie common: the sealed 
 the matcher cannot read ("longsuffer", "meeknes", "tempt"), a word no card holds reads as maximally
 rare, and an expanded query usually carries several of them, tied.
 
-THE RULE NOW. A tie is settled by the keeping, then by the spelling, in the order _candidates
-already walks its tokens: the rarest form the keeping HOLDS first, a word it does not hold last,
+THE RULE NOW. A tie is settled by the library, then by the spelling, in the order _candidates
+already walks its tokens: the rarest form the library HOLDS first, a word it does not hold last,
 then the alphabet. A word that is strictly the rarest wins exactly as it did.
 
 SEEN RED on the old rule: the order test below fails under EVERY seed (it hands the words over as a
@@ -157,7 +157,7 @@ def test_a_tie_is_settled_by_the_keeping_then_by_the_spelling(keeping):
     def seat(*words):
         return keeping._subject_of(set(words), keeping._idf(set(words)))
 
-    # the rarest form the keeping holds: "tempts" is in one card, "meekness" in two
+    # the rarest form the library holds: "tempts" is in one card, "meekness" in two
     assert seat("longsuffer", "meeknes", "tempt", "patience", "trials") == "tempts"
     # a word some card holds before a word no card holds, though "longsuffer" spells first
     assert seat("longsuffer", "meeknes") == "meekness"

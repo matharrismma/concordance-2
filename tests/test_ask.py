@@ -33,7 +33,7 @@ WIT = EngineConfig("witness")
 def test_kept_tortoise_source_is_recognised_only_when_tagged_and_on_subject():
     """SEARCH ONCE, KEEP IT hinges on recognising the tortoise's OWN kept passages — the ones it
     went and cut FOR this subject on an earlier ask — so a second identical how-to is answered from
-    the keeping instantly instead of re-fetching the same public-domain book. The recognition must
+    the library instantly instead of re-fetching the same public-domain book. The recognition must
     be tight: the `tortoise` tag (so the millions of bulk source excerpts, same shape, never
     short-circuit a real gap) AND the crafted subject sharing a word with what is asked now."""
     kept = {"id": "card_span_x", "shelf": "practical", "subject": "start fire",
@@ -133,7 +133,7 @@ def test_a_remedy_question_reaches_the_apothecary():
 
 
 def test_honest_when_it_does_not_know_a_question():
-    """A random classic is worse than honesty. A question the keeping can't match says so plainly
+    """A random classic is worse than honesty. A question the library can't match says so plainly
     and offers the real next steps, instead of dumping an irrelevant hit."""
     r = ask.respond("is xqzptn wibbleforp glorptastic", SEC)   # a question with no keeping match
     assert r["kind"] == "found"
@@ -234,8 +234,8 @@ def test_the_gateway_verify_door_takes_a_free_text_claim_and_seals():
 def test_the_gateway_verify_door_finds_a_sourced_answer_when_nothing_is_computable():
     """The find-fallback (dogfood 2026-09-06). A free-text claim the auditor can't COMPUTE — a lookup
     fact with no number/formula/constant to check — must not dead-end at a bare NOTHING_TO_CHECK when
-    the keeping actually HOLDS the subject. So when nothing is computably checkable, the door FINDS it:
-    it returns the keeping's own sourced cards in `found`, cited, NOT a computed verdict. The two
+    the library actually HOLDS the subject. So when nothing is computably checkable, the door FINDS it:
+    it returns the library's own sourced cards in `found`, cited, NOT a computed verdict. The two
     outcomes never blur — this is the *nothing-generated* discipline: verdict stays NOTHING_TO_CHECK
     (nothing was VERIFIED) and receipt stays None (a seal is reserved for what was actually computed);
     only `found` is added, so the door is useful instead of dead."""
@@ -245,7 +245,7 @@ def test_the_gateway_verify_door_finds_a_sourced_answer_when_nothing_is_computab
     assert r.get("claims_found") == 0                 # nothing computable was extracted
     assert r.get("verdict") == "NOTHING_TO_CHECK"     # honest: nothing was VERIFIED
     assert r.get("receipt") is None                   # no seal for a find — the receipt proves computation
-    assert r.get("found") and isinstance(r["found"], list)   # but the keeping's sourced answer is offered
+    assert r.get("found") and isinstance(r["found"], list)   # but the library's sourced answer is offered
     assert r["found"][0].get("title")                 # a real, citeable card (id/title/shelf/surface/snippet)
 
 
@@ -785,7 +785,7 @@ def test_the_original_dud_query_finally_answers_about_its_subject():
     router back to the unscoped search where the partition holds."""
     r = ask.respond("Tell me about the Wesleyan Church", SEC)
     hits = r.get("results") or []
-    assert hits, "the keeping holds a Wesleyan voice card; this must not come back empty"
+    assert hits, "the library holds a Wesleyan voice card; this must not come back empty"
     top_text = ((hits[0].get("title") or "") + " " + (hits[0].get("snippet") or "")
                 + " " + (hits[0].get("body") or "")).lower()
     assert "wesley" in top_text, \

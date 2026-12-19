@@ -187,7 +187,7 @@ def test_a_plain_claim_through_the_agent_door_is_verified_as_given():
     assert not err and body["verdict"] == "INCOMPLETE" and body["gap_at"] == "iron melts at 1538 C"
     assert "NOTHING about whether the claim is true" in body["means"]
     h = _assert_house(body, "CHECK", "verdict")
-    # R5 (2026-10-03): a lookup fact the keeping does not hold ends with the WANT offered, not a verifier hunt
+    # R5 (2026-10-03): a lookup fact the library does not hold ends with the WANT offered, not a verifier hunt
     assert body["found"] == [] and body["want"]["query"] == "iron melts"
     assert h["next_step"]["tool"] == "want_open" and h["next_step"]["params"] == {"query": "iron melts"}
     _executable_as_given(h, _schema())

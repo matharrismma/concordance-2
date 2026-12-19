@@ -44,7 +44,7 @@ def kinds() -> Dict[str, Any]:
 
 def help(wish: str, kind: str = "become") -> Dict[str, Any]:
     """Given a life-wish, FIND the fitting practice(s) to reach it — a Field Kit protocol first (a
-    real, seven-day, offline practice), then the nearest cards in the keeping — plus a concrete first
+    real, seven-day, offline practice), then the nearest cards in the library — plus a concrete first
     step and the honest reminder that the doing happens off the screen, with real people."""
     wish = _clean(wish)
     if not wish:
@@ -79,7 +79,7 @@ def guidance() -> Dict[str, Any]:
         "identity": "Make a wish for life — who you want to become, what to overcome, where to go — and the "
                     "tool helps you reach it, then gets out of the way.",
         "is": [
-            "a finder of the fitting practice (the Field Kit, the keeping) — found and attributed, never generated",
+            "a finder of the fitting practice (the Field Kit, the library) — found and attributed, never generated",
             "oriented off the screen: every path ends in a real practice, with real people, this week",
             "sovereign: your wish and your walk live on YOUR device; we store nothing about your life",
             "measured by fruit in a real life, never by time on the app",

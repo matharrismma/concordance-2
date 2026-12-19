@@ -1,6 +1,6 @@
 """narrowhighway.tv — the museum as an old-school cable network (the shell).
 
-Proves the frame: channels are built from the keeping (real card links, never invented); each channel
+Proves the frame: channels are built from the library (real card links, never invented); each channel
 has what's ON NOW, what's UP NEXT, and the whole line 'from the start'; 'now playing' rotates with the
 clock so a channel feels live; a 'For You' lane leads when the viewer says what they seek; a channel
 with nothing to show is dropped, never faked; and nothing is generated. Light — corpus.search is
@@ -81,4 +81,4 @@ if __name__ == "__main__":
     for fn in fns:
         fn(_M())
         print(f"  ok  {fn.__name__}")
-    print(f"\n{len(fns)} tests passed — the channels are built from the keeping, and rotate like a broadcast.")
+    print(f"\n{len(fns)} tests passed — the channels are built from the library, and rotate like a broadcast.")

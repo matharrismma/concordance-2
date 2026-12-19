@@ -62,7 +62,7 @@
     return '<a class="nhk nhk-' + k.c + '" href="/proof.html" ' +
       'title="What this means — what we prove, and what we don\'t">' + k.s + ' ' + esc(lbl) + '</a>';
   }
-  // Declarative use: drop <span data-nhkind="cited" data-nhnote="the keeping"></span> anywhere and it fills
+  // Declarative use: drop <span data-nhkind="cited" data-nhnote="the library"></span> anywhere and it fills
   // itself on load. Keeps the labels in one place; static pages need no inline script, only the include.
   function fill(root) {
     var els = (root || document).querySelectorAll('[data-nhkind]');

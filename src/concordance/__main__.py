@@ -18,7 +18,7 @@ def main(argv=None) -> int:
              "  serve [--surface secular|witness|both] [--port N] [--witness-port N] [--secular-port N] [--host H] [--site DIR|--no-site]\n"
              "  mcp   [--surface secular|witness]   (MCP server over stdio, for agents)\n"
              "  connect [calendar|email|storage]    (read YOUR own tools, locally; keeps nothing)\n"
-             "  sync  [--branch NAME] [--dry-run]   (pull the keeping from every KNOWN branch — Gen 3 · 1)\n"
+             "  sync  [--branch NAME] [--dry-run]   (pull the library from every KNOWN branch — Gen 3 · 1)\n"
              "  sync --add-branch NAME URL FINGERPRINT   (pin a branch by hand: the trust root)\n"
              "  sync --whoami                       (this node's fingerprint + public key)")
     if not argv:

@@ -605,7 +605,7 @@ def test_the_round_runs_no_search(monkeypatch, tmp_path):
     from concordance import corpus
 
     def no(*_a, **_k):
-        raise AssertionError("the decomposer searched the keeping")
+        raise AssertionError("the decomposer searched the library")
     monkeypatch.setattr(corpus, "search", no)
     monkeypatch.setattr(corpus, "stats", no)
     monkeypatch.setenv("CONCORDANCE_DATA_DIR", str(tmp_path))

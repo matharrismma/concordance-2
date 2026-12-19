@@ -182,8 +182,8 @@ def render_card_html(card_id: str, card: Optional[Dict[str, Any]]) -> Tuple[int,
     if card is None:
         html = _notfound_page("Card not found",
                 f"<h1>No such record</h1>"
-                f"<p class=muted>No card matches <span class=mono>{short}</span> in the keeping.</p>"
-                f"<p><a href=/search>← Search the keeping</a></p>")
+                f"<p class=muted>No card matches <span class=mono>{short}</span> in the library.</p>"
+                f"<p><a href=/search>← Search the library</a></p>")
         return 404, html
     title = esc(card.get("title") or card_id)
     body_txt = card.get("body") or ""
@@ -333,7 +333,7 @@ def render_card_html(card_id: str, card: Optional[Dict[str, Any]]) -> Tuple[int,
     # JSON escape keeps it JSON, and no title can close the element.
     ld_json = _json.dumps(ld, ensure_ascii=False).replace("<", "\\u003c")
     related = (f"<p style=\"margin-top:.6rem\"><a href=\"/search?q={esc((card.get('title') or '')[:60])}\">"
-               f"related in the keeping ↗</a>")
+               f"related in the library ↗</a>")
     if seal_hash:
         related += f" · <a href=\"/s/{esc(seal_hash)}\">its seal ↗</a>"
     related += f" · <a href=\"/card?id={esc(card_id)}\">raw JSON ↗</a></p>"
@@ -387,8 +387,8 @@ def render_card_html(card_id: str, card: Optional[Dict[str, Any]]) -> Tuple[int,
             f".then(function(r){{return r.json()}}).then(function(d){{"
             f"el.textContent=d.ok?'Noted — the library will seek more on this.':(d.error||'Could not record that.')}})"
             f".catch(function(){{el.textContent='Could not reach the want list right now.'}})}});</script>"
-            f"<footer class=site><p>A record from the keeping — found and cited, never generated. "
-            f"<a href=/search>Search the keeping →</a></p>"
+            f"<footer class=site><p>A record from the library — found and cited, never generated. "
+            f"<a href=/search>Search the library →</a></p>"
             f"<p class=muted style=\"font-size:.82rem\">"
             f"Every claim here can be checked: <a href=\"/desk.html#check\">verify one yourself ↗</a>"
             f" · members keep and share their own in <a href=\"/fellowship.html\">the fellowship ↗</a>"
@@ -414,7 +414,7 @@ def render_missing_html(site, path: str) -> str:
             "<h1>There is no page here</h1>"
             f"<p class=muted>Nothing is kept at <span class=mono>/{esc(asked[:120])}</span>.</p>"
             + (f"<p>The nearest pages:</p><ul>{offer}</ul>" if offer else "")
-            + "<p><a href=\"/desk.html#find\">Search the keeping</a> · <a href=\"/\">← Narrow Highway</a></p>")
+            + "<p><a href=\"/desk.html#find\">Search the library</a> · <a href=\"/\">← Narrow Highway</a></p>")
 
 
 def build_sitemap(base_url: str, surface: str = "secular") -> str:

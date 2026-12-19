@@ -10,7 +10,7 @@ file anything, and nothing is filed invisibly** — every receipt says what happ
 
 **Returning.** Three triggers decide what comes back, and each carries its reason:
   - **time** — the deferral queue: "the Steward has this in April" (`branch.due`).
-  - **concordance** — what in the keeping genuinely concords with what you are carrying,
+  - **concordance** — what in the library genuinely concords with what you are carrying,
     found by the same index the whole engine runs on.
   - **state** — a thread that produced sealed receipts and then went quiet; work left open.
 
@@ -113,7 +113,7 @@ def returns(owner: str, *, now: Optional[float] = None, limit: int = 10) -> Dict
                     "why": f"{w['sealed']} sealed receipt(s) here, untouched for a while",
                     "item": w})
 
-    # 3. CONCORDANCE — what the keeping holds that concords with what you are carrying.
+    # 3. CONCORDANCE — what the library holds that concords with what you are carrying.
     seen = set()
     # Two per term, so what returns spreads across what you are carrying instead of one word
     # crowding out the rest — and each reason names the card, so no two lines read the same.
@@ -125,7 +125,7 @@ def returns(owner: str, *, now: Optional[float] = None, limit: int = 10) -> Dict
             seen.add(cid)
             title = card.get("title", "") or "(untitled)"
             out.append({"trigger": "concordance", "member": "search",
-                        "why": f"you keep returning to {term!r} ({n}×) — the keeping holds {title[:48]!r}",
+                        "why": f"you keep returning to {term!r} ({n}×) — the library holds {title[:48]!r}",
                         "item": {"card_id": cid, "title": card.get("title", ""),
                                  "shelf": card.get("shelf", ""), "term": term}})
 

@@ -1,4 +1,4 @@
-"""The tortoise — when the keeping has no answer, find it surely: primary/high-quality sources,
+"""The tortoise — when the library has no answer, find it surely: primary/high-quality sources,
 run through our own checks, false claims flagged, and kept for next time.
 
 Network is never touched here — the providers are stubbed. Guards: only relevant, high-quality

@@ -1,7 +1,7 @@
-"""Growth — the standing engine by which the keeping improves itself, never regressing.
+"""Growth — the standing engine by which the library improves itself, never regressing.
 
 The assay proved the engine can discern one thing at a time. This makes discernment continuous:
-a re-runnable cycle that MEASURES where the keeping is thin, PROPOSES only evidence-backed
+a re-runnable cycle that MEASURES where the library is thin, PROPOSES only evidence-backed
 improvements, and RECORDS every action so drift is chartable and nothing is done twice.
 
 Three disciplines, load-bearing:

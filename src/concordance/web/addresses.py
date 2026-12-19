@@ -158,7 +158,7 @@ ROUTES = [
     {"path": "/lookup", "methods": ("GET",), "api": True},      # deterministic value lookup (molar_mass/element/convert) — twin of /verify
     {"path": "/find_verifier", "methods": ("GET",), "api": True},  # claim->domain resolver (no model)
     {"path": "/faces", "methods": ("GET",), "api": True},       # list the callable life-domain servants
-    {"path": "/recombine", "methods": ("GET",), "api": True, "rl": "read"},  # speak from the keeping by recombining found clauses (scans the corpus like /search)
+    {"path": "/recombine", "methods": ("GET",), "api": True, "rl": "read"},  # speak from the library by recombining found clauses (scans the corpus like /search)
     {"path": "/face", "methods": ("POST",), "rl": True},        # consult one — composes verifiers+shelves+discernment
     {"path": "/gates", "methods": ("POST",), "rl": True},       # the Four Gates: a decision walked RED→FLOOR→BROTHERS→GOD, no model
     {"path": "/byom", "methods": ("POST",), "rl": True},        # bring your own model — gated external worker (default OFF)
@@ -307,7 +307,7 @@ RETIRED = {
     # 31 pages earned fewer than 12 visits — below the scanner-noise line — while /search,
     # /card, /encyclopedia, /graph, /characters, /bible and the desk carried the site.
     # 43 files -> 8 (+ routes). Every entry names the FINAL home of its content, no chains.
-    "/hymns.html": "/?q=hymns",                           # the desk searches the keeping
+    "/hymns.html": "/?q=hymns",                           # the desk searches the library
     # THE FIVE DOORS (2026-10-02, docs/FIVE_DOORS_MAP.md): four pages folded into their doors
     "/atlas.html": "/explore.html",                       # an unlisted duplicate of the Atlas
     "/improve.html": "/workshop.html",                    # the second Workshop page, same title
@@ -450,7 +450,7 @@ def resolve_mcp_profile(path: str):
     """(profile_or_None, refusal_or_None) for an /mcp* path — ONE resolution for both doors.
 
     The streaming Handler and dispatch() must agree about which planes exist and whether the
-    community plane is enabled, or a client would get different boundaries depending on which
+    Fellowship plane is enabled, or a client would get different boundaries depending on which
     code path served it. Community is a deployment decision (assessment F-13): publish-class
     tools need governance with a named owner before a host serves them, so the door is closed
     unless CONCORDANCE_COMMUNITY_MCP=1 — and the refusal says so, a sign rather than a void.

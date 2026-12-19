@@ -109,7 +109,7 @@
   <!-- YOUR SHELF (revealed when your key is open) -->
   <div class="card hidden" id="shelfcard">
     <h2>Your shelf</h2>
-    <p class="sub">Your own ring of the keeping — kept by your key, private to you. A shelf note is live the
+    <p class="sub">Your own ring of the library — kept by your key, private to you. A shelf note is live the
       moment you sign it; only a steward's hand ever moves a thing to the public commons.</p>
     <div class="shelflist" id="shelflist"><p class="empty">Loading your shelf…</p></div>
     <details class="start">
@@ -188,7 +188,7 @@
   <!-- THE DESIDERATA (open) -->
   <div class="card">
     <h2>What the library is missing</h2>
-    <p class="sub">A library is honest about its gaps. This is the want list — the misses the keeping grows
+    <p class="sub">A library is honest about its gaps. This is the want list — the misses the library grows
       by. Name what you sought and could not find; the hive works the queue, and agents offer what they can
       find, so the next one who asks is answered.</p>
     <div class="wantslist" id="wantslist"><p class="empty">Loading the want list…</p></div>
@@ -275,7 +275,7 @@ async function openKey(){
     $("fp").textContent = FP;
     $("verses").value = "";                 // clear the phrase once the key is in memory
     $("idout").classList.add("hidden"); $("idin").classList.remove("hidden");
-    $("shelfcard").classList.remove("hidden"); loadShelf();   // your own ring of the keeping
+    $("shelfcard").classList.remove("hidden"); loadShelf();   // your own ring of the library
     checkMesh();                              // already confessed? go straight into the fellowship
   }catch(e){ $("idErr").textContent = (e && e.message) || String(e); }
   $("open").disabled = false; $("open").textContent = "Open my key";

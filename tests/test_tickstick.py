@@ -56,7 +56,7 @@ def test_a_stick_takes_sealed_marks_and_cited_marks_and_fits_no_further_than_the
     assert r["ok"] and r["id"] == "stick_riemann_hypothesis" and r["existed"] is False
     assert tickstick.create("Riemann hypothesis")["existed"] is True
     sid = r["id"]
-    # a sealed tick must point at a HOLDS verification in the keeping
+    # a sealed tick must point at a HOLDS verification in the library
     bad = tickstick.tick(sid, "bound", "all zeros up to T = 50 are on the line", seal="0" * 64, up_to=50, unit="height T")
     assert bad["ok"] is False and "not a HOLDS verification" in bad["error"]
     h = _sealed_holds()

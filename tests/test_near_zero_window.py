@@ -125,7 +125,7 @@ def test_a_provably_zero_claim_is_reported_by_the_ordinary_path(expr):
     """THE INVARIANT: the zero finding only widens the window and lets the ordinary path speak. It adds no key
     the ordinary path would not add and writes no sentence of its own, so the bytes a seal hashes are the bytes
     it hashed before. Measured 2026-11-27: a first attempt returned its own confirm() with an extra field, and
-    all ten of the keeping's provably-zero MINTED seals stopped reproducing their goldens."""
+    all ten of the library's provably-zero MINTED seals stopped reproducing their goldens."""
     r = M.verify_numeric({"numeric_expr": expr, "claimed_value": 0.0, "rel_tol": 1e-12})
     assert r.status == "CONFIRMED", expr
     extra = set(_data(r)) - _ordinary_keys()

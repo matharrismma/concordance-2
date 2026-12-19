@@ -1,4 +1,4 @@
-"""The media plane — graph.formats groups the keeping by artifact format.
+"""The media plane — graph.formats groups the library by artifact format.
 
 Proves the shelf->format mapping is deterministic and single-source, the section counts are real
 call-tree totals (not invented), a quarantined card is not counted, and every declared format is

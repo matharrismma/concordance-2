@@ -8,7 +8,7 @@ So above the retrieved cards, a discerned PATH: (1) the TYPE of question, (2) ON
 from what was actually found (a card to open, a passage to read, the four gates to walk, a real person
 to reach), and (3) a Scripture ANCHOR that FITS — resolved from the canon, attributed — or the honest
 "No anchor found." NOTHING here is generated: the type is classified from the words, the step points at
-material we hold, and the anchor is a verse the keeping resolves. Conduit, not oracle.
+material we hold, and the anchor is a verse the library resolves. Conduit, not oracle.
 
 The nine types (the Spec's "load-bearing component"): crisis · decision · relational · doctrine ·
 wisdom · resource · timing · formation · historical.
@@ -71,7 +71,7 @@ def question_type(text: str, kind_hint: str = "") -> str:
 
 
 # ── the anchor ──────────────────────────────────────────────────────────────────────────────
-# A curated topical anchor map — subject word -> a verse the keeping RESOLVES (found + attributed,
+# A curated topical anchor map — subject word -> a verse the library RESOLVES (found + attributed,
 # never generated). Deliberately sparse: a fitting word or nothing. "No anchor found" is honest and
 # correct for most practical questions — better than John 3:16 pasted onto everything (the Spec's
 # named gate failure).
