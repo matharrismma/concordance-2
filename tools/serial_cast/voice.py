@@ -73,7 +73,7 @@ def main():
     segs = ep["segments"]
     if a.segs:
         lo, hi = (int(x) for x in a.segs.split("-")); segs = segs[lo - 1:hi]
-    voices = {v["name"]: v["id"] for v in json.loads((ROOT / "premade_voices.json").read_text(encoding="utf-8"))}
+    voices = {v["name"]: v["id"] for v in json.loads((ROOT.parents[1] / "src" / "concordance" / "premade_voices.json").read_text(encoding="utf-8"))}
     key = env("ELEVENLABS_API_KEY")
 
     def vid(role):

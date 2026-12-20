@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Voice the next chapters of the owner's novels with whatever ElevenLabs characters are left this cycle
-(src/concordance/serial.py), then refresh site/serial/index.json for /serial.html.
+(src/concordance/serial.py), full cast where tools/serial_cast has written a script, then refresh site/serial/index.json for /serial.html.
 
     python tools/serial_render.py              # spend this cycle's credits, down to the reserve
     python tools/serial_render.py --dry-run    # read the books and print what is left to voice; calls nothing
@@ -35,11 +35,15 @@ def main(argv) -> int:
         print(__doc__)
         return 0
     dry = "--dry-run" in argv
+    made = serial.build_scripts(SITE, DATA)        # free: the cast scripts for any book that has none yet
+    if made:
+        print("cast scripts written:", ", ".join(made))
     if dry:
         for b in serial.plan(SITE, DATA):
             total = sum(len(p) for c in b["chapters"] for p in c["pieces"])
             done = sum(len(p) for c in b["chapters"] for p, d in zip(c["pieces"], c["done"]) if d)
-            print(json.dumps({"book": b["slug"], "narrator": b["narrator"], "chapters": len(b["chapters"]),
+            print(json.dumps({"book": b["slug"], "narrator": b["narrator"], "full_cast": b["full_cast"],
+                              "episodes": len(b["chapters"]),
                               "characters": total, "voiced": done}))
         return 0
     reserve = _opt(argv, "--reserve")

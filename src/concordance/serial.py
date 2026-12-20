@@ -13,12 +13,16 @@ Text comes from the shelf's own .epub files (site/library/, listed in index.json
 one mp3 per finished chapter, joined from its pieces, plus index.json, which site/serial.html reads. Conduit, not
 source: it voices the author's own words and generates none.
 
-Narrator only for now. Character voices need each line of dialogue assigned to its speaker, which is a later step.
+THE CAST. tools/serial_cast/serial.py (free, rule-based) splits each book into episodes on its own headings and gives
+every quoted line to the character who says it: data/serial/script/<book>/script.json and cast.json. When those exist
+a book is played full-cast (the narrator is the owner's voice, OWNER in cast.json, except where the cast names a stock
+voice); when they do not, it falls back to its chapters read by the narrator alone. Edit cast.json to recast anyone.
 """
 from __future__ import annotations
 
 import hashlib
 import html
+import importlib.util
 import json
 import os
 import posixpath
@@ -199,28 +203,107 @@ def synthesize(voice_id: str, text: str, before: str = "", after: str = "") -> b
     return audio
 
 
+# ── the cast ──────────────────────────────────────────────────────────────────────────────────────────────────
+_STOCK = Path(__file__).with_name("premade_voices.json")   # ElevenLabs' public stock voices: name -> id
+GAP = {"heading": 1.2, "line": 0.35, "narration": 0.45}    # seconds of quiet after a piece, by its kind
+
+
+def stock_voices() -> Dict[str, str]:
+    return {v["name"]: v["id"] for v in json.loads(_STOCK.read_text(encoding="utf-8"))}
+
+
+def build_scripts(site: Path, data: Path, log=print) -> List[str]:
+    """Write script.json + cast.json for every shelf book that has none yet, with tools/serial_cast/serial.py. Free:
+    it reads the epub and calls nothing. An existing cast.json is never overwritten, so a hand recast stays."""
+    root = Path(__file__).resolve().parents[2] / "tools" / "serial_cast" / "serial.py"
+    if not root.is_file():
+        return []
+    out = data / "serial" / "script"
+    os.environ["SERIAL_OUT"] = str(out)
+    spec = importlib.util.spec_from_file_location("serial_cast_script", root)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    mod.OUT = out
+    made = []
+    for b in shelf(site):
+        epub = site / "library" / b["file"]
+        if epub.is_file() and not (out / b["slug"] / "script.json").is_file():
+            try:
+                mod.build(epub)
+                made.append(b["slug"])
+            except Exception as e:  # noqa: BLE001 — one odd book falls back to narration; it never stops the rest
+                log(f"{b['slug']}: no cast script ({type(e).__name__}: {e}); narrator only")
+    return made
+
+
+def _silence(sample: bytes, seconds: float) -> bytes:
+    """Silent mp3 frames shaped like a real frame of `sample` (same bitrate and rate), so they join cleanly."""
+    i = sample.find(b"\xff")
+    while i != -1 and not (i + 1 < len(sample) and sample[i + 1] & 0xE0 == 0xE0):
+        i = sample.find(b"\xff", i + 1)
+    if i == -1 or i + 4 > len(sample) or seconds <= 0:
+        return b""
+    h = bytearray(sample[i:i + 4])
+    h[2] &= ~0x02
+    rates = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320]
+    br, sr = rates[h[2] >> 4] * 1000, [44100, 48000, 32000, 44100][(h[2] >> 2) & 3]
+    if not br:
+        return b""
+    return (bytes(h) + bytes(144 * br // sr - 4)) * max(1, int(seconds * sr / 1152))
+
+
+def _untagged(audio: bytes) -> bytes:
+    """The frames of one piece without its ID3 tag, so the joined chapter is one clean stream."""
+    if audio[:3] == b"ID3" and len(audio) >= 10:
+        return audio[10 + ((audio[6] << 21) | (audio[7] << 14) | (audio[8] << 7) | audio[9]):]
+    return audio
+
+
+def _episodes(slug: str, epub: Path, data: Path, owner: str) -> Tuple[List[Dict[str, Any]], str, bool]:
+    """(episodes, narrator name, full cast?) for one book. Each episode holds parallel lists: pieces, voices, kinds."""
+    d = data / "serial" / "script" / slug
+    if (d / "script.json").is_file() and (d / "cast.json").is_file():
+        cast_map = {k: v["voice"] for k, v in json.loads((d / "cast.json").read_text(encoding="utf-8")).items()}
+        stock = stock_voices()
+
+        def vid(name: str) -> str:
+            return owner if name == "OWNER" else stock.get(name, "")
+        eps = []
+        for e in json.loads((d / "script.json").read_text(encoding="utf-8")):
+            segs = [sg for sg in e["segments"] if sg["text"].strip()]
+            eps.append({"n": e["episode"], "title": e["title"], "pieces": [sg["text"] for sg in segs],
+                        "voices": [vid(cast_map.get(sg["who"]) or cast_map["narrator"]) for sg in segs],
+                        "kinds": [sg.get("kind", "narration") for sg in segs]})
+        nar = cast_map.get("narrator", "OWNER")
+        return eps, ("the author" if nar == "OWNER" else nar), True
+    vid, name = narrator(slug, data)
+    eps = []
+    for i, ch in enumerate(chapters(epub), 1):
+        ps = pieces(ch["text"])
+        eps.append({"n": i, "title": ch["title"], "pieces": ps, "voices": [vid] * len(ps), "kinds": ["narration"] * len(ps)})
+    return eps, name, False
+
+
 # ── the run ───────────────────────────────────────────────────────────────────────────────────────────────────
 def plan(site: Path, data: Path) -> List[Dict[str, Any]]:
-    """Every book, chapter and piece, with which pieces are already on disk. Reads the epubs; calls nothing."""
+    """Every book, episode and piece, with which pieces are already on disk. Reads files; calls nothing."""
     store = data / "serial" / "pieces"
+    owner = (os.environ.get("ELEVENLABS_VOICE_ID") or "").strip()
     books = []
     for b in shelf(site):
         epub = site / "library" / b["file"]
         if not epub.is_file():
             continue
-        vid, name = narrator(b["slug"], data)
-        chs = []
-        for i, ch in enumerate(chapters(epub), 1):
-            ps = pieces(ch["text"])
-            done = [bool(vid) and (store / (digest(vid, p) + ".mp3")).is_file() for p in ps]
-            chs.append({"n": i, "title": ch["title"], "pieces": ps, "done": done})
-        books.append({"slug": b["slug"], "title": b["title"], "author": b.get("author", ""),
-                      "voice_id": vid, "narrator": name, "chapters": chs})
+        eps, name, full = _episodes(b["slug"], epub, data, owner)
+        for ep in eps:
+            ep["done"] = [bool(v) and (store / (digest(v, p) + ".mp3")).is_file() for p, v in zip(ep["pieces"], ep["voices"])]
+        books.append({"slug": b["slug"], "title": b["title"], "author": b.get("author", ""), "narrator": name,
+                      "full_cast": full, "chapters": eps})
     return books
 
 
 def _join(book: Dict[str, Any], ch: Dict[str, Any], data: Path, out: Path) -> Optional[str]:
-    """Write the chapter's mp3 once all its pieces are voiced. Pieces share one format, so their frames concatenate."""
+    """Write the episode's mp3 once all its pieces are voiced: pieces in order, a short quiet after each by its kind."""
     if not all(ch["done"]):
         return None
     rel = f"{book['slug']}/{ch['n']:02d}.mp3"
@@ -229,9 +312,13 @@ def _join(book: Dict[str, Any], ch: Dict[str, Any], data: Path, out: Path) -> Op
         dest.parent.mkdir(parents=True, exist_ok=True)
         store = data / "serial" / "pieces"
         tmp = dest.with_suffix(".part")
+        sample = b""
         with tmp.open("wb") as f:
-            for p in ch["pieces"]:
-                f.write((store / (digest(book["voice_id"], p) + ".mp3")).read_bytes())
+            for p, v, k in zip(ch["pieces"], ch["voices"], ch["kinds"]):
+                audio = _untagged((store / (digest(v, p) + ".mp3")).read_bytes())
+                sample = sample or audio
+                f.write(audio)
+                f.write(_silence(sample, GAP.get(k, 0.4)))
         tmp.replace(dest)
     return rel
 
@@ -248,6 +335,7 @@ def write_index(books: List[Dict[str, Any]], data: Path, out: Path, notes: Dict[
         total = sum(len(p) for ch in b["chapters"] for p in ch["pieces"])
         spoken = sum(len(p) for ch in b["chapters"] for p, d in zip(ch["pieces"], ch["done"]) if d)
         shows.append({"slug": b["slug"], "title": b["title"], "author": b["author"], "narrator": b["narrator"],
+                      "full_cast": b["full_cast"],
                       "chapters": len(b["chapters"]), "episodes": eps, "characters": total, "voiced": spoken,
                       "note": notes.get(b["slug"], "")})
     index = {"shows": shows}
@@ -272,8 +360,8 @@ def run(site: Path, data: Path, budget: Optional[int] = None, reserve: int = RES
     for b in books:
         if halted:
             break
-        if not b["voice_id"]:
-            notes[b["slug"]] = "no narrator voice is configured"
+        if any(not v for ch in b["chapters"] for v in ch["voices"]):
+            notes[b["slug"]] = "a voice in its cast is not configured"
             continue
         try:
             for ch in b["chapters"]:
@@ -286,10 +374,11 @@ def run(site: Path, data: Path, budget: Optional[int] = None, reserve: int = RES
                     if dry:
                         spent += len(p)
                         continue
-                    audio = synthesize(b["voice_id"], p,
+                    v = ch["voices"][i]
+                    audio = synthesize(v, p,
                                        ch["pieces"][i - 1] if i else "",
                                        ch["pieces"][i + 1] if i + 1 < len(ch["pieces"]) else "")
-                    (store / (digest(b["voice_id"], p) + ".mp3")).write_bytes(audio)
+                    (store / (digest(v, p) + ".mp3")).write_bytes(audio)
                     ch["done"][i] = True
                     spent += len(p)
                     made += 1

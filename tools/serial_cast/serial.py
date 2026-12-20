@@ -15,12 +15,12 @@ Rules, in order:
     stay with the narrator and are counted in the report.
   * Characters with 3+ lines get their own voice; the rest share a minor voice by gender.
 """
-import collections, html, json, posixpath, re, sys, zipfile
+import collections, html, json, os, posixpath, re, sys, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-BOOKS = ROOT / "books"
-OUT = ROOT / "out"
+BOOKS = Path(os.environ.get("SERIAL_BOOKS") or ROOT / "books")   # the box: site/library
+OUT = Path(os.environ.get("SERIAL_OUT") or ROOT / "out")        # the box: data/serial/script
 MIN_EPISODE = 6000
 SEG_MAX = 1000          # characters per request; the box's own guard is 1200
 

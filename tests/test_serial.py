@@ -45,7 +45,7 @@ def shelf(tmp_path, monkeypatch):
         if voice_id == "owner-voice" and getattr(fake, "refuse_owner", False):
             raise serial.Refused("HTTP 403: Professional voices require a Creator tier")
         calls.append((voice_id, len(text)))
-        return b"ID3" + text[:8].encode()
+        return bytes([0xFF, 0xFB, 0x90, 0x64]) + bytes(413)   # one 128 kbps frame
     monkeypatch.setattr(serial, "synthesize", fake)
     return site, data, calls, fake
 
@@ -81,7 +81,7 @@ def test_a_run_spends_no_more_than_the_budget_and_the_next_resumes(shelf):
     index = json.loads((site / "serial" / "index.json").read_text())
     assert all(len(s["episodes"]) == s["chapters"] == 2 for s in index["shows"])
     ep = index["shows"][0]["episodes"][0]
-    assert (site / ep["file"].lstrip("/")).read_bytes().startswith(b"ID3")
+    assert (site / ep["file"].lstrip("/")).read_bytes().startswith(b"\xff\xfb")
 
 
 def test_a_narrator_the_account_refuses_is_skipped_and_the_next_book_is_voiced(shelf):
@@ -105,3 +105,49 @@ def test_the_reserve_is_left_unspent(shelf):
     ("", None), ("bytes=100-", None), ("bytes=0-1,5-6", None), ("items=0-1", None), ("bytes=x-", None)])
 def test_an_audio_file_answers_one_byte_range(header, want):
     assert _byte_range(header, 100) == want
+
+
+def _script(data: Path, slug: str, cast: dict, episodes: list) -> None:
+    d = data / "serial" / "script" / slug
+    d.mkdir(parents=True)
+    (d / "cast.json").write_text(json.dumps({k: {"voice": v} for k, v in cast.items()}))
+    (d / "script.json").write_text(json.dumps(episodes))
+
+
+def test_a_cast_script_gives_each_line_its_own_voice_and_the_narrator_is_the_owner(shelf):
+    site, data, calls, _ = shelf
+    _script(data, "mine", {"narrator": "OWNER", "Ellis": "Brian"}, [
+        {"episode": 1, "title": "One", "segments": [
+            {"who": "narrator", "kind": "narration", "text": "The water was cold."},
+            {"who": "Ellis", "kind": "line", "text": "What was that word?"},
+            {"who": "Stranger", "kind": "line", "text": "Unknown roles fall to the narrator."}]}])
+    brian = serial.stock_voices()["Brian"]
+    serial.run(site, data, budget=10 ** 6, reserve=0, log=lambda *_: None)
+    assert calls[:3] == [("owner-voice", 19), (brian, 19), ("owner-voice", 35)]
+    show = next(s for s in json.loads((site / "serial" / "index.json").read_text())["shows"] if s["slug"] == "mine")
+    assert show["full_cast"] and show["narrator"] == "the author" and len(show["episodes"]) == 1
+
+
+def test_every_cast_name_the_pipeline_can_choose_is_a_stock_voice():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "serial_cast_script", Path(__file__).resolve().parents[1] / "tools" / "serial_cast" / "serial.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    names = {n for pool in mod.POOL.values() for n in pool} | {mod.ANNOUNCER} | set(mod.NARRATOR.values())
+    assert names <= set(serial.stock_voices())
+
+
+def test_the_box_builds_a_cast_script_for_a_book_that_has_none(shelf):
+    site, data, _, _ = shelf
+    made = serial.build_scripts(site, data, log=lambda *_: None)
+    assert set(made) == {"mine", "the-dancing-plague"}
+    cast = json.loads((data / "serial" / "script" / "the-dancing-plague" / "cast.json").read_text())
+    assert cast["narrator"]["voice"] == "Lily"
+    assert serial.build_scripts(site, data, log=lambda *_: None) == []   # a recast is never overwritten
+
+
+def test_silence_joins_as_frames_of_the_same_shape():
+    frame = bytes([0xFF, 0xFB, 0x90, 0x64]) + bytes(413)   # 128 kbps, 44.1 kHz
+    quiet = serial._silence(frame, 0.5)
+    assert quiet[:2] == b"\xff\xfb" and len(quiet) % 417 == 0 and len(quiet) // 417 == int(0.5 * 44100 / 1152)
