@@ -50,5 +50,5 @@ def test_the_village_names_the_matched_words_not_the_face_scope_list():
     d = H.here("Psalm 19:1", read=_reader("The heavens declare the glory of God. The expanse shows his handiwork.",
                                           "Psalm 19:1"))
     v = d["village"]
-    assert v and v["name"] == "the Shepherd" and "scope" not in v
+    assert v and v["name"] == "the Pastor" and "scope" not in v
     assert v["words"] == ["god"]

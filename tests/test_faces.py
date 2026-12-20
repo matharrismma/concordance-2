@@ -98,7 +98,7 @@ def test_shepherd_handles_faith_shows_discernment_and_turns_upward():
                             {"id": "card_s", "title": "On doubt", "shelf": "scripture", "body": "..."}],
                         discern_fn=lambda t: {"kind": "guidance", "claim": None},
                         faculty_fn=lambda f, t: None)
-    assert out["kind"] == "served" and out["name"] == "the Shepherd"
+    assert out["kind"] == "served" and out["name"] == "the Pastor"
     assert [g["id"] for g in out["gathered"]] == ["card_s"]     # the Word's substance, gathered
     assert out["discern"] is not None                          # discernment=True -> calibration shown
     assert "christ" in out["manner"].lower()                   # points upward, never to itself
@@ -406,7 +406,7 @@ def test_conductor_directs_to_the_fitting_expert():
 
 
 def test_conductor_pulls_a_named_expert_by_id_or_name():
-    for handle in ["the Shepherd", "shepherd", "face_shepherd", "Shepherd"]:
+    for handle in ["the Pastor", "pastor", "the Shepherd", "shepherd", "face_shepherd", "Shepherd"]:
         out = faces.direct("whatever the visitor brings", expert=handle,
                            crisis_fn=lambda t: False, search_fn=lambda q, shelves=None, limit=6: [],
                            discern_fn=lambda t: {"claim": None}, faculty_fn=lambda f, t: None)
@@ -426,7 +426,7 @@ def test_conductor_forces_no_expert_where_none_fits():
 def test_roster_lists_all_pullable_experts():
     r = faces.roster()
     assert len(r) == 18
-    assert any(x["name"] == "the Shepherd" for x in r)
+    assert any(x["name"] == "the Pastor" for x in r)
     assert all(x["id"].startswith("face_") and x["name"] for x in r)
 
 

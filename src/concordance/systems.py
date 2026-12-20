@@ -84,7 +84,7 @@ SUBSYSTEMS: List[Dict[str, Any]] = [
                 {"what": "ranker blind to substance vs headword — FIXED (32ed21a + a525611)", "supported": True}]},
     {"name": "Crisis / Safety", "slug": "crisis",
      "modules": ["crisis_semantic", "floor", "seeds"]},
-    {"name": "Coach / Shepherd", "slug": "coach",
+    {"name": "Coach / Pastor", "slug": "coach",
      # the engine IS the coach (Matt, 2026-10-06): lead composes the discerned solution/tool/technique/
      # strategy and applies it; trajectory measures what works (success guides, failure narrows, the
      # coaching-tree floor, downline value, and the fruit test) — the mission's own mechanisms.
