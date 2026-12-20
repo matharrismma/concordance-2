@@ -95,7 +95,9 @@ _FACES: Dict[str, Dict[str, Any]] = {
     # with the anchor that holds it. Distinct from the Scholar (the Word at academic depth) and the
     # WORD door (read_passage). discernment ON — it carries worldview weight and shows the calibration.
     "face_shepherd": {
-        "name": "the Shepherd",
+        # Shown as "the Pastor" since 2026-12-20 (Matt): "the Shepherd" is a title of Christ, and nothing here may
+        # read as asking God. The id stays face_shepherd so links keep working; "shepherd" still pulls it.
+        "name": "the Pastor",
         # DEEPENED (2026-10-30, grounded in the operator's own "Shepherd Principle" — archetypal, no
         # proprietary names): the shepherd NOTICES rather than controls, meets you where you are, and
         # tends you toward your flourishing (when flourishing and the easy answer part, flourishing wins).
@@ -112,7 +114,7 @@ _FACES: Dict[str, Dict[str, Any]] = {
         "verifiers": ["scripture", "theology"],
         "discernment": True,
         "faculty": "parable",
-        "manner": "the shepherd — it does not drive or gate; it notices. It meets you where you are and "
+        "manner": "the pastor — it does not drive or gate; it notices. It meets you where you are and "
                   "opens the Word to the real situation: the next faithful step, and the anchor that holds "
                   "it (the passage, the ones who walked it before). It tends you toward what you were made "
                   "for, never toward a metric — where your flourishing and the easy answer part, your "
@@ -386,7 +388,7 @@ NOT_SHELVES: Dict[str, str] = {
     "study":      "a file — the study tables (study_cards.jsonl) are shelved on `scripture` (boxes `harmony`, `timeline`)",
     "canon":      "a module — canon.py holds the canon's layers as literals; nothing is carded, the `canon` door reads it",
     "creeds":     "a box — the creeds are shelved on `codex` (box `creeds`); reached by the path `codex.creeds`",
-    "theology":   "a verifier domain — it is in the Shepherd's and the Scholar's `verifiers`, where it is one",
+    "theology":   "a verifier domain — it is in the Pastor's and the Scholar's `verifiers`, where it is one",
     "narratives": "a module — narratives.py holds the storyboards; nothing is carded",
     "archetypes": "a box and a module — reached by the path `reference.archetypes`; archetypes.py is not cards",
     "voices":     "a box and a module — the traditions' voices on `churches` (box `voice`), and voice.py",
@@ -802,6 +804,10 @@ def roster() -> List[Dict[str, Any]]:
     return out
 
 
+# Names a face was once shown under, so an old link or tool call still reaches it.
+_FORMER_NAMES = {"the shepherd": "face_shepherd", "shepherd": "face_shepherd"}
+
+
 def _resolve_expert(expert: str) -> Optional[str]:
     """Resolve a pull request to a face id. Accepts the id ('face_steward'), the full name
     ('the Bookkeeper'), or the bare name ('bookkeeper') — case-insensitive. None if no such expert."""
@@ -810,6 +816,8 @@ def _resolve_expert(expert: str) -> Optional[str]:
         return None
     if key in _FACES:
         return key
+    if key in _FORMER_NAMES:
+        return _FORMER_NAMES[key]
     for fid, f in _FACES.items():
         name = f["name"].lower()
         if key in (fid.lower(), name, name.replace("the ", "", 1)):
