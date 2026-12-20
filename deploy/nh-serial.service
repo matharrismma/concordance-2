@@ -1,0 +1,21 @@
+# THE SERIAL: the owner's novels voiced chapter by chapter with whatever ElevenLabs characters are left this cycle
+# (tools/serial_render.py). The owner, 2026-12-19: "Just build what you can each month ... I want to use my credits
+# each month." It reads the engine's .env for the voice key, as the engine's own /speak does, and writes only
+# data/serial/ and site/serial/.
+[Unit]
+Description=Narrow Highway — voice the next chapters of the serial
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=nh
+WorkingDirectory=/home/nh/concordance-2
+Environment=CONCORDANCE_DATA_DIR=/home/nh/concordance-2/data
+Environment=PYTHONIOENCODING=utf-8
+EnvironmentFile=-/home/nh/concordance-2/.env
+ExecStart=/home/nh/concordance-2/.venv/bin/python tools/serial_render.py
+# A full month of a large plan is a few hours of calls; the fuse is generous but real.
+TimeoutStartSec=6h
+MemoryMax=512M
+Nice=10

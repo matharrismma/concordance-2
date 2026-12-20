@@ -388,3 +388,4 @@ test_music.py
 test_ratio_finder.py
 test_resonance.py
 test_sky.py
+test_serial.py

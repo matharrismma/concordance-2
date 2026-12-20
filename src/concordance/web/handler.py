@@ -60,6 +60,25 @@ class _HeadersOnly:
         return getattr(self._raw, name)
 
 
+def _byte_range(header: str, size: int) -> Optional[tuple]:
+    """(start, end) inclusive for one "bytes=a-b", "bytes=a-" or "bytes=-n" range inside a file of `size` bytes; None for
+    no header, several ranges, or one that does not fit, which then gets the whole file."""
+    h = header.strip()
+    if not h.startswith("bytes=") or "," in h or size <= 0:
+        return None
+    a, _, b = h[6:].partition("-")
+    try:
+        if a == "":
+            n = int(b)
+            return (max(0, size - n), size - 1) if n > 0 else None
+        start, end = int(a), (int(b) if b else size - 1)
+    except ValueError:
+        return None
+    if start >= size or end < start:
+        return None
+    return start, min(end, size - 1)
+
+
 def raw_house_header(path: str, status: int, payload: Any, query: Any) -> Optional[Dict[str, str]]:
     """The house ending for a RAW route (doors.RAW_ROUTES), as a response header instead of a key.
 
@@ -199,7 +218,19 @@ class Handler(BaseHTTPRequestHandler):
             for k, v in fresh.items():
                 self.send_header(k, v)
             return self.end_headers()
-        self._send(200, fp.read_bytes(), mimetypes.guess_type(str(fp))[0] or "application/octet-stream", fresh)
+        kind = mimetypes.guess_type(str(fp))[0] or "application/octet-stream"
+        span = _byte_range(self.headers.get("range") or "", st.st_size) if kind.startswith("audio/") else None
+        if span is not None:
+            # Safari will not play an <audio> file whose server ignores Range (the serial's chapters, 2026-12-19)
+            start, end = span
+            with fp.open("rb") as f:
+                f.seek(start)
+                part = f.read(end - start + 1)
+            return self._send(206, part, kind, dict(fresh, **{"accept-ranges": "bytes",
+                                                             "content-range": f"bytes {start}-{end}/{st.st_size}"}))
+        if kind.startswith("audio/"):
+            fresh["accept-ranges"] = "bytes"
+        self._send(200, fp.read_bytes(), kind, fresh)
 
     def end_headers(self) -> None:
         """THE OPEN DOOR (CORS), on every response. This is a read/verify API with no ambient credential: the one cookie,

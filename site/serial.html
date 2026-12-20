@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Serial — the novels read aloud — Narrow Highway</title>
+<meta name="description" content="The Serial — M.R. Harris's novels read aloud chapter by chapter, like a radio serial. New chapters are added each month as they are voiced.">
+<link rel="stylesheet" href="/look.css">
+<style>
+  /* THE SERIAL — the shelf's novels as a radio show: pick a book, press play, and the next chapter follows.
+     Chapters appear as tools/serial_render.py voices them, a month's credits at a time (site/serial/index.json). */
+  *{ box-sizing:border-box }
+  html,body{ margin:0; background:var(--bg); color:var(--ink) }
+  body{ font-family:var(--serif); -webkit-font-smoothing:antialiased }
+  [hidden]{ display:none!important }
+  a{ color:var(--partial) }
+  .wrap{ max-width:46rem; margin:0 auto; padding:calc(.9rem + env(safe-area-inset-top)) 1.2rem 6rem }
+  header.bar{ padding-bottom:.6rem; border-bottom:1px solid var(--accent); box-shadow:0 1px 0 var(--line) }
+  .brand{ font-family:var(--sans); font-size:.72rem; letter-spacing:.2em; text-transform:uppercase;
+          color:var(--faint); text-decoration:none }
+  .brand b{ color:var(--accent); font-weight:600 }
+  h1{ font-weight:500; font-size:1.9rem; margin:1.2rem 0 .3rem }
+  .sub{ color:var(--soft); margin:0 0 1.2rem }
+  .show{ border:1px solid var(--line); border-radius:6px; background:var(--panel); margin:.8rem 0; padding:.9rem 1rem }
+  .show h2{ font-weight:500; font-size:1.25rem; margin:0 }
+  .meta{ font-family:var(--sans); font-size:.75rem; color:var(--faint); margin:.25rem 0 .6rem }
+  .bar-p{ height:4px; background:var(--line); border-radius:2px; overflow:hidden; margin:.4rem 0 .6rem }
+  .bar-p i{ display:block; height:100%; background:var(--accent) }
+  ol{ margin:.2rem 0 0; padding-left:1.4rem }
+  li{ margin:.25rem 0 }
+  li button{ font:inherit; background:none; border:0; color:var(--partial); cursor:pointer; padding:0; text-align:left }
+  li.on button{ color:var(--ink); font-weight:600 }
+  .wait{ color:var(--soft); font-size:.92rem }
+  .player{ position:fixed; left:0; right:0; bottom:0; background:var(--panel); border-top:1px solid var(--accent);
+           padding:.6rem 1rem calc(.6rem + env(safe-area-inset-bottom)) }
+  .player .in{ max-width:46rem; margin:0 auto }
+  .player .now{ font-family:var(--sans); font-size:.8rem; color:var(--soft); margin-bottom:.3rem }
+  audio{ width:100% }
+  .credit{ font-family:var(--sans); font-size:.72rem; color:var(--faint); margin-top:2rem }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <a class="brand" href="index.html">✦ <b>Narrow Highway</b> · the serial</a>
+  </header>
+  <main>
+    <h1>The Serial</h1>
+    <p class="sub">The novels on the <a href="books.html">shelf</a>, read aloud a chapter at a time. Press a chapter and the next one follows. New chapters arrive each month.</p>
+    <div id="shows"><p class="wait">Tuning in…</p></div>
+    <p class="credit">Voices by ElevenLabs. The words are the author's own; nothing here is generated.</p>
+  </main>
+</div>
+<div class="player" id="player" hidden>
+  <div class="in"><div class="now" id="now"></div><audio id="audio" controls preload="none"></audio></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+let queue = [], at = -1;
+function esc(s){ return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function play(i){
+  if(i<0 || i>=queue.length) return;
+  at = i; const ep = queue[i];
+  document.querySelectorAll('li.on').forEach(li=>li.classList.remove('on'));
+  const li = document.querySelector('li[data-i="'+i+'"]'); if(li) li.classList.add('on');
+  $('player').hidden = false;
+  $('now').textContent = ep.show + ' · ' + ep.title;
+  $('audio').src = ep.file; $('audio').play().catch(()=>{});
+}
+$('audio').addEventListener('ended', ()=>{ if(at+1<queue.length && queue[at+1].show===queue[at].show) play(at+1); });
+async function load(){
+  let idx;
+  try{ const r = await fetch('/serial/index.json', {cache:'no-cache'}); if(!r.ok) throw 0; idx = await r.json(); }
+  catch(e){ $('shows').innerHTML = '<p class="wait">The first chapters are being voiced. Check back soon.</p>'; return; }
+  const box = $('shows'); box.innerHTML = '';
+  const shows = (idx.shows||[]).slice().sort((a,b)=>(b.episodes||[]).length-(a.episodes||[]).length);
+  shows.forEach(s=>{
+    const d = document.createElement('section'); d.className = 'show';
+    const pct = s.characters ? Math.round(100*s.voiced/s.characters) : 0;
+    let h = '<h2>'+esc(s.title)+'</h2><div class="meta">'+esc(s.author)+' · read by '+esc(s.narrator)+' · '
+          +(s.episodes||[]).length+' of '+s.chapters+' chapters ready</div><div class="bar-p"><i style="width:'+pct+'%"></i></div>';
+    if((s.episodes||[]).length){
+      h += '<ol>';
+      s.episodes.forEach(ep=>{ const i = queue.push({show:s.title, title:ep.title, file:ep.file})-1;
+        h += '<li data-i="'+i+'" value="'+ep.n+'"><button type="button">'+esc(ep.title)+'</button></li>'; });
+      h += '</ol>';
+    } else {
+      h += '<p class="wait">Coming soon.</p>';
+    }
+    d.innerHTML = h; box.appendChild(d);
+  });
+  box.querySelectorAll('li[data-i] button').forEach(b=>b.addEventListener('click', ()=>play(+b.parentNode.dataset.i)));
+}
+load();
+</script>
+</body>
+</html>

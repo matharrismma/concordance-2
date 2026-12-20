@@ -75,6 +75,7 @@
       { label: "The land",      href: "/land.html" },
       { label: "The reading room", href: "/reader.html" },
       { label: "The library",   href: "/books.html" },
+      { label: "The serial",    href: "/serial.html" },
       { label: "The channels",  href: "/tv.html" }
     ],
     word: [
@@ -116,7 +117,7 @@
       "/connect.html": "other", "/gateway.html": "other", "/live.html": "other", "/completeness.html": "other",
       "/verifier.html": "other", "/gates.html": "walk",
       "/explore.html": "find", "/reader.html": "find", "/map.html": "find", "/sky.html": "find", "/land.html": "find", "/village.html": "walk", "/other.html": "other", "/theories.html": "other",
-      "/torus.html": "other", "/tv.html": "find", "/books.html": "find",
+      "/torus.html": "other", "/tv.html": "find", "/books.html": "find", "/serial.html": "find",
       "/situations.html": "walk", "/coach.html": "walk", "/halls.html": "walk", "/golf.html": "walk",
       "/grappling.html": "walk", "/music.html": "walk", "/provision.html": "walk", "/systems.html": "walk",
       "/playbook.html": "other",

@@ -235,7 +235,9 @@ the seeders, not deployed. Secrets live in `/home/nh/concordance-2/.env` (gitign
 `EnvironmentFile=` in every unit but one: `nh-daily-report` reads only its own
 `/home/nh/.config/nh/ntfy.env`). Standing timers in `deploy/`: `nh-hive`, `nh-assay`,
 `nh-benchmarks`, `nh-watch`, `nh-traffic`, `nh-zim`, `nh-storagebox`, `nh-restore-drill`,
-`nh-daily-report` (7 AM Eastern: one read-only push to the owner's phone, `tools/daily_report.py`).
+`nh-daily-report` (7 AM Eastern: one read-only push to the owner's phone, `tools/daily_report.py`),
+`nh-serial` (3:30 AM Eastern: voices the next chapters of the owner's novels with the ElevenLabs characters left
+this cycle, `tools/serial_render.py`; audio in `site/serial/`, never committed).
 
 CI (`.github/workflows/ci.yml`, every push and PR): Python 3.12 → `pip install -e
 ".[math,signing,schema,dev]"` → `tools/benchmark.py` (non-zero on any false positive) →

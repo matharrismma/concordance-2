@@ -1,0 +1,10 @@
+# Daily, so a monthly reset or a top-up is spent within a day. A day with nothing left costs one account lookup.
+[Unit]
+Description=Voice the next chapters of the serial, daily at 3:30 AM Eastern
+
+[Timer]
+OnCalendar=*-*-* 03:30:00 America/New_York
+Persistent=true
+
+[Install]
+WantedBy=timers.target
