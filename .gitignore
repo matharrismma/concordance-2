@@ -173,3 +173,6 @@ site/library/*.epub
 data/.cache/
 # The one tone table (sky Listen panel, music.py, the plug-in): measured public-domain values — CONTENT (git-tracked).
 !data/sky_tones.json
+
+# THE SERIAL: voiced chapters and their index are made on the box (tools/serial_render.py), never committed
+site/serial/

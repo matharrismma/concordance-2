@@ -115,6 +115,8 @@ def test_every_page_offers_a_way_home():
               # books.html (the Library / reading room), parable.html (the WALK door's parable), both
               # reached from the Console footer / direct URL, and reader.html (the tortoise source-reader).
               "books.html", "parable.html", "reader.html", "crossrefs.html",
+              # serial.html (the novels read aloud, 2026-12-19) carries the same brand-home link as books.html.
+              "serial.html",
               # harmony.html + timeline.html are self-contained scripture study surfaces with their
               # own nav (modeled on prophecy.html), reached from the Bible study-desk nav (bible.html),
               # not the shared witness home control.
