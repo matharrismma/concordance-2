@@ -1,0 +1,212 @@
+[
+ {
+  "name": "Roger",
+  "full": "Roger - Laid-Back, Casual, Resonant",
+  "id": "CwhRBWXzGAHq8TQ4Fs17",
+  "gender": "male",
+  "age": "middle_aged",
+  "accent": "american",
+  "desc": "classy",
+  "use": "conversational"
+ },
+ {
+  "name": "Sarah",
+  "full": "Sarah - Mature, Reassuring, Confident",
+  "id": "EXAVITQu4vr4xnSDxMaL",
+  "gender": "female",
+  "age": "young",
+  "accent": "american",
+  "desc": "professional",
+  "use": "entertainment_tv"
+ },
+ {
+  "name": "Laura",
+  "full": "Laura - Enthusiast, Quirky Attitude",
+  "id": "FGY2WhTYpPnrIDTdsKH5",
+  "gender": "female",
+  "age": "young",
+  "accent": "american",
+  "desc": "sassy",
+  "use": "social_media"
+ },
+ {
+  "name": "Charlie",
+  "full": "Charlie - Deep, Confident, Energetic",
+  "id": "IKne3meq5aSn9XLyUdCD",
+  "gender": "male",
+  "age": "young",
+  "accent": "australian",
+  "desc": "hyped",
+  "use": "conversational"
+ },
+ {
+  "name": "George",
+  "full": "George - Warm, Captivating Storyteller",
+  "id": "JBFqnCBsd6RMkjVDRZzb",
+  "gender": "male",
+  "age": "middle_aged",
+  "accent": "british",
+  "desc": "mature",
+  "use": "narrative_story"
+ },
+ {
+  "name": "Callum",
+  "full": "Callum - Husky Trickster",
+  "id": "N2lVS1w4EtoT3dr4eOWO",
+  "gender": "male",
+  "age": "middle_aged",
+  "accent": "american",
+  "desc": null,
+  "use": "characters_animation"
+ },
+ {
+  "name": "River",
+  "full": "River - Relaxed, Neutral, Informative",
+  "id": "SAz9YHcvj6GT2YYXdXww",
+  "gender": "neutral",
+  "age": "middle_aged",
+  "accent": "american",
+  "desc": "calm",
+  "use": "conversational"
+ },
+ {
+  "name": "Harry",
+  "full": "Harry - Fierce Warrior",
+  "id": "SOYHLrjzK2X1ezoPC6cr",
+  "gender": "male",
+  "age": "young",
+  "accent": "american",
+  "desc": "rough",
+  "use": "characters_animation"
+ },
+ {
+  "name": "Liam",
+  "full": "Liam - Energetic, Social Media Creator",
+  "id": "TX3LPaxmHKxFdv7VOQHJ",
+  "gender": "male",
+  "age": "young",
+  "accent": "american",
+  "desc": "confident",
+  "use": "social_media"
+ },
+ {
+  "name": "Alice",
+  "full": "Alice - Clear, Engaging Educator",
+  "id": "Xb7hH8MSUJpSbSDYk0k2",
+  "gender": "female",
+  "age": "middle_aged",
+  "accent": "british",
+  "desc": "professional",
+  "use": "informative_educational"
+ },
+ {
+  "name": "Matilda",
+  "full": "Matilda - Knowledgable, Professional",
+  "id": "XrExE9yKIg1WjnnlVkGX",
+  "gender": "female",
+  "age": "middle_aged",
+  "accent": "american",
+  "desc": "upbeat",
+  "use": "informative_educational"
+ },
+ {
+  "name": "Will",
+  "full": "Will - Relaxed Optimist",
+  "id": "bIHbv24MWmeRgasZH58o",
+  "gender": "male",
+  "age": "young",
+  "accent": "american",
+  "desc": "chill",
+  "use": "conversational"
+ },
+ {
+  "name": "Jessica",
+  "full": "Jessica - Playful, Bright, Warm",
+  "id": "cgSgspJ2msm6clMCkdW9",
+  "gender": "female",
+  "age": "young",
+  "accent": "american",
+  "desc": "cute",
+  "use": "conversational"
+ },
+ {
+  "name": "Eric",
+  "full": "Eric - Smooth, Trustworthy",
+  "id": "cjVigY5qzO86Huf0OWal",
+  "gender": "male",
+  "age": "middle_aged",
+  "accent": "american",
+  "desc": "classy",
+  "use": "conversational"
+ },
+ {
+  "name": "Bella",
+  "full": "Bella - Professional, Bright, Warm",
+  "id": "hpp4J3VqNfWAUOO0d1Us",
+  "gender": "female",
+  "age": "middle_aged",
+  "accent": "american",
+  "desc": "professional",
+  "use": "informative_educational"
+ },
+ {
+  "name": "Chris",
+  "full": "Chris - Charming, Down-to-Earth",
+  "id": "iP95p4xoKVk53GoZ742B",
+  "gender": "male",
+  "age": "middle_aged",
+  "accent": "american",
+  "desc": "casual",
+  "use": "conversational"
+ },
+ {
+  "name": "Brian",
+  "full": "Brian - Deep, Resonant and Comforting",
+  "id": "nPczCjzI2devNBz1zQrb",
+  "gender": "male",
+  "age": "middle_aged",
+  "accent": "american",
+  "desc": "classy",
+  "use": "social_media"
+ },
+ {
+  "name": "Daniel",
+  "full": "Daniel - Steady Broadcaster",
+  "id": "onwK4e9ZLuTAKqWW03F9",
+  "gender": "male",
+  "age": "middle_aged",
+  "accent": "british",
+  "desc": "formal",
+  "use": "informative_educational"
+ },
+ {
+  "name": "Lily",
+  "full": "Lily - Velvety Actress",
+  "id": "pFZP5JQG7iQjIQuC4Bku",
+  "gender": "female",
+  "age": "middle_aged",
+  "accent": "british",
+  "desc": "confident",
+  "use": "informative_educational"
+ },
+ {
+  "name": "Adam",
+  "full": "Adam - Dominant, Firm",
+  "id": "pNInz6obpgDQGcFmaJgB",
+  "gender": "male",
+  "age": "middle_aged",
+  "accent": "american",
+  "desc": null,
+  "use": "social_media"
+ },
+ {
+  "name": "Bill",
+  "full": "Bill - Wise, Mature, Balanced",
+  "id": "pqHfZKP75CvOlQylNhV4",
+  "gender": "male",
+  "age": "old",
+  "accent": "american",
+  "desc": "crisp",
+  "use": "advertisement"
+ }
+]
