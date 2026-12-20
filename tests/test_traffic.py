@@ -128,3 +128,11 @@ def test_day_summary_is_the_shape_the_daily_report_reads():
     assert dict(d["human"]["referrers"]).get("www.google.com") == 1
     assert dict(d["agent"]["who"]).get("OpenAI · GPTBot") == 1
     assert "1.2.3.4" not in json.dumps(d)                    # people stay aggregated
+
+
+def test_a_probe_for_weak_spots_is_a_scanner_not_a_person():
+    chrome = "Mozilla/5.0 Chrome/120 Safari"
+    for uri in ("/wp-admin/install.php", "/.env", "/.git/config", "/xmlrpc.php", "/index.php?x=1", "/phpmyadmin/"):
+        assert classify(chrome, uri) == ("bot", "scanner (probing for weak spots)"), uri
+    for uri in ("/", "/card.html?id=a", "/search", "/environment.html"):
+        assert classify(chrome, uri)[0] == "human", uri

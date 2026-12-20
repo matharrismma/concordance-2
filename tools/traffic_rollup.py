@@ -64,9 +64,19 @@ _FIRST_PARTY = frozenset(
 )
 
 
+# Paths no person on these sites asks for: a request for one is a scanner probing for weak spots, whatever its
+# user-agent says. Found 2026-12-20 when the daily report's "people went to" listed /wp-admin/install.php 30 times.
+_PROBES = ("/wp-admin", "/wp-login", "/wp-content", "/wp-includes", "/xmlrpc.php", "/.env", "/.git", "/phpmyadmin",
+           "/cgi-bin", "/vendor/phpunit", "/.aws", "/config.json", "/server-status", "/boaform", "/actuator")
+
+
 def classify(user_agent: str, uri: str) -> Tuple[str, str]:
     """(class, who) — class in {agent, bot, human}; who names the agent/bot (humans → 'human')."""
     ua = (user_agent or "").lower()
+    path = (uri or "").split("?")[0].lower()
+    if path.endswith(".php") or any(path == p or path.startswith(p + "/") or path.startswith(p + ".")
+                                    for p in _PROBES):
+        return "bot", "scanner (probing for weak spots)"
     if (uri or "").split("?")[0].rstrip("/") == "/mcp":
         return "agent", "MCP client (uses our tools)"
     for pat, name in _AGENTS:
