@@ -216,3 +216,21 @@ if __name__ == "__main__":
         print(f"  ok  {fn.__name__}")
     tag = "" if _HAS_CRYPTO else " (cryptography absent — signed-path asserts degraded)"
     print(f"\n{len(fns)} badge tests passed — re-checkable receipts; exactly N; conduit not source{tag}.")
+
+
+def test_a_seal_in_the_engines_store_counts(tmp_path, monkeypatch):
+    """A check sealed by the engine (V3) lives in the engine's store. The house badge dropped it as not found
+    (tool map review, 2026-12-19). With CONCORDANCE_ENGINE_CAS_DIR set, it is found and re-hashed there."""
+    from concordance import badges as _b, cas as _cas
+    from concordance_core import cas as _core_cas
+    engine = tmp_path / "engine-cas"
+    rec = {"claim": "2 + 2 = 4", "verdict": "HOLDS"}
+    h = _core_cas.store(rec, base_dir=engine, index=False, card=False)
+    monkeypatch.delenv("CONCORDANCE_ENGINE_CAS_DIR", raising=False)
+    assert _b._standing_seals([h]) == []
+    monkeypatch.setenv("CONCORDANCE_ENGINE_CAS_DIR", str(engine))
+    assert _b._standing_seals([h]) == [h]
+    assert _cas.fetch_engine(h)["claim"] == "2 + 2 = 4"
+    p = next(engine.rglob("*.json"))                      # tamper: it no longer re-hashes, so it does not count
+    p.write_text(p.read_text().replace("2 + 2", "2 + 3"))
+    assert _b._standing_seals([h]) == []

@@ -274,7 +274,7 @@ def fetch_anywhere(content_hash: str, *, base_dir: Optional[Path] = None) -> Opt
             return out
     except Exception:  # noqa: BLE001
         pass
-    return None
+    return fetch_engine(content_hash)        # a seal the engine made, from the engine's store
 
 
 def fetch(content_hash: str, *, base_dir: Optional[Path] = None) -> Optional[Dict[str, Any]]:
@@ -307,6 +307,46 @@ def verify(content_hash: str, *, base_dir: Optional[Path] = None) -> Tuple[bool,
     if actual != content_hash:
         return False, f"hash mismatch: stored={content_hash} computed={actual}"
     return True, "ok"
+
+
+# ── The engine's store ──────────────────────────────────────────────────────────────────────────
+# A check run through the engine itself (api.narrowhighway.com/verify, the V3 connector, the .com front
+# page) is sealed into the ENGINE's store (concordance-3/data/cas), not this one. A badge named such a
+# seal and dropped it as "not found" (tool map review, 2026-12-19): two seal stores, and the house only
+# looked in its own. CONCORDANCE_ENGINE_CAS_DIR names the engine's store on this node; unset, only this
+# store is read. The engine's own canonical hash arbitrates there, as this one does here.
+
+def engine_cas_dir() -> Optional[Path]:
+    env = os.environ.get("CONCORDANCE_ENGINE_CAS_DIR", "").strip()
+    return Path(env) if env else None
+
+
+def fetch_engine(content_hash: str) -> Optional[Dict[str, Any]]:
+    """A record from the engine's store, or None (no store configured, not there, or unreadable)."""
+    base = engine_cas_dir()
+    if base is None or not _valid_hash(content_hash):
+        return None
+    try:
+        from concordance_core import cas as _core_cas
+        return _core_cas.fetch(content_hash, base_dir=base)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def verify_anywhere(content_hash: str, *, base_dir: Optional[Path] = None) -> Tuple[bool, str]:
+    """verify() in this store, then in the engine's store with the engine's canonical hash."""
+    ok, detail = verify(content_hash, base_dir=base_dir)
+    if ok:
+        return ok, detail
+    base = engine_cas_dir()
+    if base is None:
+        return ok, detail
+    try:
+        from concordance_core import cas as _core_cas
+        eok, edetail = _core_cas.verify(content_hash, base_dir=base)
+    except Exception as e:  # noqa: BLE001
+        return ok, f"{detail}; engine store unreadable: {str(e)[:120]}"
+    return (True, "ok (engine store)") if eok else (False, f"{detail}; engine store: {edetail}")
 
 
 def list_hashes(*, base_dir: Optional[Path] = None) -> List[str]:

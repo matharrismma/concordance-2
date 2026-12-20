@@ -318,6 +318,7 @@ test_unchecked_route.py
 test_understanding.py
 test_validate.py
 test_verifier_specs.py
+test_versification.py
 test_voice.py
 test_wants.py
 test_warm_voice.py

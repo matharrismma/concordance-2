@@ -79,7 +79,7 @@ def _standing_seals(seal_hashes: List[str]) -> List[str]:
             continue
         seen.add(h)
         try:
-            ok, _ = cas.verify(h)
+            ok, _ = cas.verify_anywhere(h)   # this store, then the engine's (cas.engine_cas_dir)
         except Exception:  # noqa: BLE001 — a store hiccup must never inflate the count
             ok = False
         if ok:

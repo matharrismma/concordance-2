@@ -40,6 +40,8 @@ from pathlib import Path
 from typing import Optional
 import os
 
+from .versification import is_title, to_english, to_hebrew
+
 # Data root: env override, else <repo>/data/strongs (data is gitignored; tools/migrate_strongs.py).
 ROOT = Path(os.environ.get("CONCORDANCE_STRONGS_DIR")
             or (Path(__file__).resolve().parents[3] / "data" / "strongs"))
@@ -234,12 +236,9 @@ class Concordance:
         web = self._get_web()
         results = []
         for b, c, v, pos, word in rows:
-            verse_text = ""
-            if web:
-                row = web.execute("SELECT t FROM t_web WHERE b=? AND c=? AND v=?", (b, c, v)).fetchone()
-                verse_text = row[0] if row else ""
+            verse_text = self._web_text(web, b, c, v)
             results.append({
-                "ref": f"{BOOK_NAMES.get(b, str(b))} {c}:{v}",
+                "ref": self._en_ref(b, c, v),
                 "word_position": pos,
                 "original_word": word,
                 "web_text": verse_text,
@@ -305,13 +304,34 @@ class Concordance:
     # ------------------------------------------------------------------
 
     def _ref_to_bcv(self, ref: str):
+        """A typed (English-numbered) reference as the (b, c, v) concordance.db holds, which is the
+        Hebrew numbering in the Old Testament (see versification). The book goes through the one
+        book resolver (xrefs._resolve_book), so 'Psalm' and 'Psalms', 'Ps', 'Jn' all resolve: this
+        parser alone refused 'Psalm 19:1' until 2026-12-19."""
         m = _CROSSREF_RE.match(ref or "")
         if not m:
             return None
-        b = _NAME_TO_NUM.get(re.sub(r"[^a-z0-9]", "", m.group(1).lower()))
+        from .. import xrefs as _xrefs
+        b = _xrefs._resolve_book(m.group(1))
         if not b:
             return None
-        return b, int(m.group(2)), int(m.group(3))
+        return to_hebrew(b, int(m.group(2)), int(m.group(3)))
+
+    @staticmethod
+    def _en_ref(b: int, c: int, v: int) -> str:
+        """A concordance.db (b, c, v) as a reader's reference: English numbering, a psalm title named."""
+        if is_title(b, c, v):
+            return f"{BOOK_NAMES.get(b, b)} {c} (title)"
+        eb, ec, ev = to_english(b, c, v)
+        return f"{BOOK_NAMES.get(eb, eb)} {ec}:{ev}"
+
+    def _web_text(self, web, b: int, c: int, v: int) -> str:
+        """The English text of a concordance.db (Hebrew-numbered) verse; '' for a psalm title."""
+        if not web or is_title(b, c, v):
+            return ""
+        eb, ec, ev = to_english(b, c, v)
+        row = web.execute("SELECT t FROM t_web WHERE b=? AND c=? AND v=?", (eb, ec, ev)).fetchone()
+        return row[0] if row else ""
 
     def verse_strongs(self, b: int, c: int, v: int) -> list:
         """The Strong's numbers tagged in a verse, in word order."""
@@ -360,27 +380,23 @@ class Concordance:
         b, c, v = bcv
         source = self.verse_strongs(b, c, v)
         if not source:
-            return {"ref": f"{BOOK_NAMES.get(b, b)} {c}:{v}", "status": "no_words",
+            return {"ref": self._en_ref(b, c, v), "status": "no_words",
                     "cross_references": [], "detail": "no tagged original words for this verse"}
         uniq = list(dict.fromkeys(source))  # unique, in word order
         shared: dict = {}
         for s in uniq:
             for (bb, cc, vv) in conc.execute(
                     "SELECT b,c,v FROM concordance WHERE strongs=? LIMIT ?", (s, per_word_cap)).fetchall():
-                if (bb, cc, vv) == (b, c, v):
-                    continue
+                if (bb, cc, vv) == (b, c, v) or is_title(bb, cc, vv):
+                    continue                          # a psalm title is not a verse beside this one
                 shared.setdefault((bb, cc, vv), set()).add(s)
         web = self._get_web()
         ranked = sorted(shared.items(), key=lambda kv: (-len(kv[1]), kv[0]))[:max(1, int(limit))]
         out = []
         for (bb, cc, vv), sset in ranked:
-            text = ""
-            if web:
-                row = web.execute("SELECT t FROM t_web WHERE b=? AND c=? AND v=?", (bb, cc, vv)).fetchone()
-                text = row[0] if row else ""
-            out.append({"ref": f"{BOOK_NAMES.get(bb, bb)} {cc}:{vv}", "shared_count": len(sset),
-                        "shared_strongs": sorted(sset), "web_text": text})
-        return {"ref": f"{BOOK_NAMES.get(b, b)} {c}:{v}", "status": "ok", "source_strongs": uniq,
+            out.append({"ref": self._en_ref(bb, cc, vv), "shared_count": len(sset),
+                        "shared_strongs": sorted(sset), "web_text": self._web_text(web, bb, cc, vv)})
+        return {"ref": self._en_ref(b, c, v), "status": "ok", "source_strongs": uniq,
                 "count": len(out), "cross_references": out}
 
     def ready(self) -> dict:
