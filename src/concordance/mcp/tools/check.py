@@ -99,7 +99,10 @@ def audit(args: dict, call: Call) -> Any:
 
 @tool("seal_fetch")
 def seal_fetch(args: dict, call: Call) -> Any:
-    rec = cas.fetch(args.get("hash", ""))
+    h = args.get("hash", "")
+    rec = cas.fetch(h)
+    if rec is None:
+        rec = cas.fetch_engine(h)              # a seal the engine made lives in the engine's store
     return rec if rec is not None else {"error": "seal not found"}
 
 

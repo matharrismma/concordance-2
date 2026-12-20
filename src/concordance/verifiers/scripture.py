@@ -659,6 +659,9 @@ def for_word(word: str) -> Dict[str, Any]:
             return {"word": word, "status": "not_found", "count": 0, "words": []}
         first = results[0]
         b, ch, v = first.get("book_num"), first.get("chapter"), first.get("verse")
+        if b:
+            from ..strongs.versification import to_hebrew
+            b, ch, v = to_hebrew(b, ch, v)      # the English verse as the Hebrew text numbers it
         words = c.verse_words(b, ch, v) if b else []
         out = {"word": word, "status": "ok" if words else "no_words",
                "count": (es or {}).get("count", len(results)), "ref": first.get("ref"),
@@ -855,6 +858,9 @@ def original_words(ref: str) -> Dict[str, Any]:
         except Exception:                                         # noqa: BLE001
             pass
         out = {"ref": ref, "status": "ok" if words else "no_words", "count": len(words), "words": words}
+        typed = re.search(r"(\d+):(\d+)\s*$", ref or "")
+        if typed and (ch, v) != (int(typed.group(1)), int(typed.group(2))):
+            out["hebrew_numbering"] = f"{ch}:{v}"   # e.g. Psalm 19:1 is 19:2 in the Hebrew text
         return _with_coverage(out, b, ch, v, words)
     except Exception as e:  # noqa: BLE001
         return {"status": "unavailable", "detail": str(e)[:200]}
