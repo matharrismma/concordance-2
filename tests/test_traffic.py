@@ -113,3 +113,18 @@ def test_rollup_splits_by_host(tmp_path):
     assert hosts["narrowhighway.com"]["requests"] == 3
     assert hosts["narrowhighway.com"]["human"] == 3
     assert hosts["narrowhighway.tv"]["bot"] == 1 and hosts["narrowhighway.tv"]["human"] == 0
+
+
+def test_day_summary_is_the_shape_the_daily_report_reads():
+    from tools.traffic_rollup import day_summary
+    lines = [
+        _line("1.2.3.4", "/bible.html", "Mozilla/5.0 Chrome/120 Safari", "https://www.google.com/search?q=bible"),
+        _line("9.9.9.9", "/card.html?id=a", "GPTBot/1.1", ""),
+    ]
+    p = Path(tempfile.mkdtemp(prefix="nh-traffic-")) / "site.access.log"
+    p.write_text("\n".join(lines), encoding="utf-8")
+    d = day_summary(rollup([str(p)], days=3650, now=20_000))
+    assert d["human"]["unique_ips"] == 1 and d["human"]["requests"] == 1
+    assert dict(d["human"]["referrers"]).get("www.google.com") == 1
+    assert dict(d["agent"]["who"]).get("OpenAI · GPTBot") == 1
+    assert "1.2.3.4" not in json.dumps(d)                    # people stay aggregated

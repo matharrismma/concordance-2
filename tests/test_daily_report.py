@@ -513,3 +513,40 @@ def test_heads_are_recorded_so_the_next_morning_can_say_what_shipped(fake, tmp_p
     state = tmp_path / "daily_report.json"
     dr.record(str(state), report(fake), NOW, True)
     assert json.loads(state.read_text())["heads"] == {"checker": A}
+
+
+def _with_day(fake):
+    t = json.loads(fake.files[os.path.join(fake.data, "traffic.json")])
+    t["day"] = {
+        "hosts": {"narrowhighway.com": {"human": 300, "agent": 900}, "narrowhighway.org": {"human": 120, "agent": 40},
+                  "evil.example": {"human": 1, "agent": 1}},
+        "human": {"requests": 1200, "unique_ips": 220, "paths": [["/", 400], ["/card", 300]],
+                  "referrers": [["(direct / none)", 900], ["google.com", 120], ["reddit.com", 30]],
+                  "countries": [["US", 800], ["GB", 50]]},
+        "agent": {"requests": 940, "unique_ips": 30, "who": [["Anthropic · ClaudeBot", 500], ["OpenAI · GPTBot", 300]]},
+        "bot": {"requests": 410},
+        "fruit": {"external": {"verify": 2, "audit": 1, "mcp": 600, "search": 900}, "mcp_distinct_clients": 41}}
+    fake.put("traffic.json", t)
+
+
+def test_traffic_and_its_sources_from_the_day_block(fake):
+    _with_day(fake)
+    body = report(fake).body
+    for line in ("Visitors, last 24 h: 220 people making 1,200 requests · AI agents 940 requests · bots 410",
+                 "Agents: Anthropic · ClaudeBot 500, OpenAI · GPTBot 300",
+                 "By site, people/agents requests: .com 300/900 · .org 120/40",
+                 "People came from: google.com 120, reddit.com 30; direct 900",
+                 "Countries: US 800, GB 50",
+                 "People went to: / 400, /card 300",
+                 "Doors, last 24 h, outside use only: audit 1 · verify 2 · mcp 600 · search 900; 41 MCP clients",
+                 "Doors, last 7 days, outside use only:"):
+        assert line in body, line
+    assert "evil.example" not in body
+
+
+def test_each_count_is_held_to_the_day_before(fake):
+    _with_day(fake)
+    rep = report(fake, {"metrics": {"people": 200, "agent_requests": 1880}})
+    assert "220 people (+10% on the day before) making" in rep.body
+    assert "AI agents 940 requests (-50% on the day before)" in rep.body
+    assert rep.metrics["people"] == 220
