@@ -555,10 +555,10 @@ def test_each_count_is_held_to_the_day_before(fake):
 
 def test_what_waits_on_a_person_needs_him_with_its_oldest_age(fake, monkeypatch):
     monkeypatch.setattr(dr, "_waiting", lambda: {
-        "review": [NOW - 110 * dr.DAY, NOW - 3 * dr.DAY, None, NOW - dr.DAY],
+        "review": [NOW - 110 * dr.DAY, NOW - 3 * dr.DAY, None, 0],
         "wants": [("options_ready", NOW - 140 * dr.DAY), ("open", NOW - 5 * dr.DAY), ("open", NOW - 2 * dr.DAY)]})
     rep = report(fake)
-    assert "4 library items wait on a person to review, oldest 110 days" in rep.needs
+    assert "4 library items wait on a person to review, oldest 110 days (2 undated)" in rep.needs
     assert "1 want at the desk has options ready, oldest 140 days" in rep.needs
     assert "2 wants at the desk are open, oldest 5 days" in rep.needs
     assert rep.priority == "high"
