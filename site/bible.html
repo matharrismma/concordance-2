@@ -206,8 +206,13 @@ async function loadHere(ref){
   html += '<h4>The sky</h4>' + (h.sky.length ? h.sky.map(function(s){
     return '<p><a href="' + esc(s.open) + '">' + esc(s.walk) + ': ' + esc(s.stop || s.ref) + '</a> <span class="dim">(' + esc(s.ref) + ')</span></p>';
   }).join('') : none);
-  html += '<h4>The village</h4>' + (h.village ? '<p>This passage&rsquo;s words fit <b>the ' + esc(h.village.name) + '</b>: ' +
-      esc(h.village.scope) + ' <a href="/village.html?face=' + encodeURIComponent(h.village.id) + '">Ask the ' + esc(h.village.name) + '</a></p>' : none);
+  // a face's name already carries its article ("the Shepherd"); the server sends only the words that matched
+  const vw = (h.village && h.village.words) || [];
+  // A servant is a study helper, never God speaking (Matt, 2026-12-20: "It should not be ask god in any way").
+  html += '<h4>The village</h4>' + (h.village ? '<p>The village servant that fits this passage&rsquo;s words is <b>' + esc(h.village.name) + '</b>' +
+      (vw.length ? ' <span class="dim">(' + vw.map(function(w){ return '&ldquo;' + esc(w) + '&rdquo;'; }).join(', ') + ')</span>' : '') +
+      '. <a href="/village.html?face=' + encodeURIComponent(h.village.id) + '">Open it in the village</a></p>' +
+      '<p class="dim">Each servant is a helper built by people. It is not God and does not speak for Him.</p>' : none);
   html += '<h4>The numbers</h4><p><button class="hear" id="herecheck">Check the numbers in this passage</button> <span class="dim" id="hereout"></span></p>';
   html += '<h4>Keep</h4><p><button class="hear" id="herekeep"></button> <a href="/profile.html">Your keeping</a></p>';
   box.innerHTML = html;

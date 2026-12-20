@@ -92,7 +92,12 @@ def village(text: str) -> Optional[Dict[str, Any]]:
     if not fid:
         return None
     f = faces.faces().get(fid) or {}
-    return {"id": fid, "name": f.get("name", fid), "scope": f.get("scope", "")}
+    # The words of the passage that tripped the face, not its whole scope list: the scope is the router's keyword
+    # table, and shown to a reader it read as an internal dump (outside review, 2026-12-20, Psalm 19:1).
+    low = " " + (text or "").lower() + " "
+    toks = set(re.findall(r"[a-z']+", low))
+    words = [s for s in f.get("scope") or [] if (s in low if " " in s else s in toks)]
+    return {"id": fid, "name": f.get("name", fid), "words": words[:5]}
 
 
 def here(ref: str, read=None) -> Dict[str, Any]:
