@@ -96,7 +96,8 @@ SEAL_STORES = (
     ("the checker", "/home/nh/concordance-3/data/cas"),
     ("the house", "/home/nh/concordance-2/data/cas"),
 )
-SEALS_READ = 2000                       # past this many new seals in a day the verdicts are tallied from a sample
+SEALS_READ = 2000
+DATED_SINCE = 1_577_836_800             # 2020-01-01: nothing in these queues is older, so an earlier date is no date                       # past this many new seals in a day the verdicts are tallied from a sample
 # What runs on the box, each a git checkout: what shipped is its commits since the HEAD the last report saw.
 REPOS = (
     ("engine", "/home/nh/concordance-2"),
@@ -503,8 +504,11 @@ def say_fruit(f: Dict[str, Any], now: float, previous_heads: Dict[str, str], box
     wt = f.get("waiting")
     if wt:
         def oldest(ts: List[Any]) -> str:
-            ages = [now - float(t) for t in ts if isinstance(t, (int, float))]
-            return f", oldest {ago(max(ages))}" if ages else ""
+            # a missing or zero date reads as 1970 (found on the box: "oldest 20807 days"); count it, date it never
+            ages = [now - float(t) for t in ts if isinstance(t, (int, float)) and t > DATED_SINCE]
+            undated = len(ts) - len(ages)
+            return ((f", oldest {ago(max(ages))}" if ages else "")
+                    + (f" ({undated} undated)" if undated else ""))
         if wt["review"]:
             n = len(wt["review"])
             needs.append(f"{n} library item{'s' if n > 1 else ''} wait{'s' if n == 1 else ''} on a person to review"
