@@ -1,5 +1,12 @@
 # The Benchmark, Published — the bound behind "0 false positives" (v1.0.0)
 
+> **Superseded for the live engine (2026-12-20).** Every door on narrowhighway.com and .org now runs the V3
+> engine, whose benchmark is **v2.12.0: 1,916 labelled cases in four tiers, 0 false positives, 0 false
+> negatives** (re-run 2026-12-20). Cite that one:
+> [Concordance-V3 `docs/BENCHMARK.md`](https://github.com/matharrismma/Concordance-V3/blob/main/docs/BENCHMARK.md).
+> Its 60-case derivation tier is the set described below, unchanged. What follows is this repo's own gate,
+> kept as written.
+
 Task #126 (assessment F-11): a universal zero-false-positive claim is stronger than a finite
 benchmark can establish. So the claim is BOUNDED, and the bound is this package.
 

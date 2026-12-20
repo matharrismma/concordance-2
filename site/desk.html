@@ -235,6 +235,11 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
     var asked = new URLSearchParams(location.search).get("engine") || "";
     if (/^https:\/\/(api\.)?narrowhighway\.(com|org)$/.test(asked)) ENGINE = asked;
   } catch (e) {}
+  /* THE DESK'S MCP. narrowhighway.com/mcp is the eight-tool verification engine (V3) by design, for agents that only
+     check; the desk's doors (ask, find, walk, keep, word) are the full set at api.narrowhighway.com/mcp. On .com the
+     desk asks there, cross-origin (that server answers CORS for any page). Asking same-origin answered "unknown tool:
+     ask" (outside review, 2026-12-20). Pages, /capabilities and /s/ links stay on this origin. */
+  var MCP = ENGINE || (/^(www\.)?narrowhighway\.com$/.test(location.hostname) ? "https://api.narrowhighway.com" : "");
   var FACE = /(^|\.)narrowhighway\.org$/.test(location.hostname) || /[?&]face=witness\b/.test(location.search) ? "witness" : "reach";
   /* EACH FACE IN ITS OWN WORDS (the owner, 2026-12-07: ".com is more secular and geared to professional use. .org is Christ
      focused. .tv is family and entertainment focused. The primary today is .com"). One engine, one page; what differs is
@@ -274,7 +279,7 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
                 external_action: "acts outside the library, and asks for consent first", unknown: "does not state its effect, so it is treated as one that writes",
                 seal: "mints a public receipt: a record anyone can fetch at its address, kept for good"};
   var READS = {read: "reads what is held", derive: "computes from what you give it"};
-  document.getElementById("mcp-url").textContent = (ENGINE || location.origin).replace(/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?/, "https://narrowhighway.com") + "/mcp";
+  document.getElementById("mcp-url").textContent = (MCP || location.origin).replace(/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?/, "https://narrowhighway.com") + "/mcp";
 
   /* ── small DOM helpers: text only, never markup from a reply. While an answer is drawn, VIEW holds the placeholders
         this page put in place of personal details before sending, so the person reads their own words back; what is
@@ -291,13 +296,13 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
 
   /* ── one way to the engine: MCP over HTTP, the same call an agent makes, in one session per tab.
         The session is what remembers that asking opened the Word (the engine decides, never the page). ── */
-  var rid = 0, SID = null, SID_KEY = "nh-desk-session:" + (ENGINE || location.origin), SID_CHECKED = false;
+  var rid = 0, SID = null, SID_KEY = "nh-desk-session:" + (MCP || location.origin), SID_CHECKED = false;
   try { SID = sessionStorage.getItem(SID_KEY); } catch (e) {}
   function forget() { SID = null; try { sessionStorage.removeItem(SID_KEY); } catch (e) {} }
   function post(method, params, path, sid) {
     var h = {"Content-Type": "application/json", "Accept": "application/json"};
     if (sid) h["Mcp-Session-Id"] = sid;
-    return fetch(ENGINE + (path || "/mcp"), {method: "POST", headers: h,
+    return fetch(MCP + (path || "/mcp"), {method: "POST", headers: h,
       body: JSON.stringify({jsonrpc: "2.0", id: ++rid, method: method, params: params || {}})});
   }
   var opening = null;
@@ -307,7 +312,7 @@ footer.foot code{font-family:var(--mono);font-size:.8rem;background:var(--chip);
        that answers 404 for an id the engine does not hold. */
     if (SID && !SID_CHECKED) {
       SID_CHECKED = true;
-      return Promise.race([fetch(ENGINE + "/mcp", {method: "GET", headers: {"Mcp-Session-Id": SID, "Accept": "text/event-stream"}}), later(4000)])
+      return Promise.race([fetch(MCP + "/mcp", {method: "GET", headers: {"Mcp-Session-Id": SID, "Accept": "text/event-stream"}}), later(4000)])
         .then(function (r) { if (r.status === 404) forget(); }, function () {}).then(session);
     }
     if (SID) return Promise.resolve(SID);

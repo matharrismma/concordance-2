@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
-  "name": "io.github.matharrismma/narrow-highway",
+  "name": "com.narrowhighway/concordance",
   "title": "Narrow Highway — verification engine",
   "description": "A deterministic verification engine for AI agents. Hand it a claim and it returns a verdict, the worked trail, and a permanent, re-checkable receipt (content-addressed seal) — deterministic math and rules, no LLM in the loop. Stops an agent's answers from being taken on faith: every one can carry proof. Free, one URL, no key.",
   "version": "1.0.0",
@@ -16,9 +16,24 @@
     }
   ],
   "_notes": {
+    "endpoints": {
+      "https://api.narrowhighway.com/mcp": "the whole house: every door (ask, find, walk, keep, word) on one engine. This listing.",
+      "https://narrowhighway.com/mcp": "the verification engine alone, eight tools: verify, audit, discern, find_verifier, seal_fetch, scribe, capabilities, ledger_verify.",
+      "https://narrowhighway.org/mcp/witness": "Scripture and original-language study only, every tool read-only.",
+      "https://narrowhighway.org/mcp": "the whole house with the Scripture tools open from the start."
+    },
+    "name": "com.narrowhighway/concordance is the name the public registry holds (verified by the domain key at /.well-known/mcp-registry-auth).",
     "witness_surface": "https://narrowhighway.org/mcp adds Scripture tools (passage reading, original-language word studies, cross-references).",
     "read_only_scripture_door": "https://narrowhighway.org/mcp/witness serves ONLY the Scripture tools, every one read-only (annotations.readOnlyHint: true); the World English Bible by default; no key. Recipe: https://narrowhighway.com/connect.html#scripture",
     "provable": "Every verdict returns {content_hash, cite_url}; the seal is re-fetchable at https://narrowhighway.com/s/<content_hash> and re-checkable with a ~60-line stdlib verifier (docs/SEAL_SPEC.md, tools/verify_seal.py). Re-check without trusting us.",
-    "key_tools": ["check", "verify", "audit", "search", "seal_fetch", "redact", "capabilities"]
+    "key_tools": [
+      "check",
+      "verify",
+      "audit",
+      "search",
+      "seal_fetch",
+      "redact",
+      "capabilities"
+    ]
   }
 }

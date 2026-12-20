@@ -310,7 +310,8 @@ verifiers** the converters, and the **models are FUEL** — the manifold endures
   HTTP). Mounted at `POST /mcp` and six profile planes.
 - **Catalog: 102 tools across 6 profiles** (live count: `tools/list` on `/mcp`; 102 at 2026-10-16) — `core, library, sovereign, coach, witness, community` (every
   tool in exactly one; community off unless the host enables it).
-- **Install:** `claude mcp add --transport http narrow-highway https://narrowhighway.com/mcp`. Sovereign:
+- **Install:** `claude mcp add --transport http narrow-highway https://api.narrowhighway.com/mcp` (the full catalog;
+  `narrowhighway.com/mcp` is the eight-tool checker alone). Sovereign:
   `python -m concordance mcp`. Agent card: **`/llms.txt`**.
 
 ---

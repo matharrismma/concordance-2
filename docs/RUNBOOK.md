@@ -33,7 +33,9 @@ files in `deploy/`. The merge itself did not touch the box; the next deploy re-v
   Every unit runs `/home/nh/concordance-2/.venv/bin/python` with `PYTHONPATH=…/src`,
   `CONCORDANCE_DATA_DIR=…/data`, and `EnvironmentFile=-/home/nh/concordance-2/.env` (§10).
 - **Caddy → backends:** `narrowhighway.com`, `api.narrowhighway.com`, `narrowhighway.tv` → `:8002`;
-  `narrowhighway.org` → `:8010` (the `witness` app, which asks `:8001`); `api.narrowhighway.com/mcp*` → `:8003` (§4). `.tv`'s bare `/` is
+  `narrowhighway.org` → `:8010` (the `witness` app, which asks `:8001`); `api.narrowhighway.com/mcp*` → `:8003` (§4);
+  on `.com`, `/`, `/index.html`, `/audit` and `/mcp` → the V3 engine on `:8020` (the live Caddyfile on the box is the
+  record; `deploy/Caddyfile` here is an older snapshot). `.tv`'s bare `/` is
   rewritten to `/tv`. `/releases/*` on `.com` is a `file_server` over `/srv/nh-releases` (the field pack
   and the ZIM, cut by `nh-zim.timer`).
 - **Data:** ✅ `/home/nh/concordance-2/data/` — the keeping, **gitignored**, populated on the box by the
@@ -131,8 +133,9 @@ depend on it.
 Caddyfile 2026-10-16 and tracked in `deploy/Caddyfile`. To re-apply on a rebuilt box: back up, edit,
 `sudo caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile`, then `sudo systemctl reload caddy`
 — never reload an unvalidated file. Details and the verification calls: [`MCP_HOST.md`](MCP_HOST.md).
-`narrowhighway.com/mcp` and `narrowhighway.org/mcp` still answer from the site engine (the full catalog;
-profile mounts at `/mcp/<name>`).
+`narrowhighway.org/mcp` answers from the site engine (the full catalog; profile mounts at `/mcp/<name>`).
+`narrowhighway.com/mcp` is the V3 engine's eight tools (`:8020`) by design, since 2026-12-19; the .com desk asks
+`api.narrowhighway.com/mcp` for its doors. The split is stated in `GET /capabilities` → `endpoints`.
 
 ## 5. Verify the deploy landed
 
