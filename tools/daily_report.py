@@ -284,6 +284,21 @@ def _tally(box: Box, paths: List[str], read: Callable[[Any], Optional[str]], non
     return {"verdicts": out}
 
 
+def _waiting() -> Dict[str, Any]:
+    """What waits on a person, asked of the engine's own queues (its code, not a copy of their rules): the library's
+    review queue (a steward, or any human, must look) and the open wants at the desk. Raises if the engine is not
+    importable here; the caller says so."""
+    import sys
+    src = str(ROOT / "src")
+    if src not in sys.path:
+        sys.path.insert(0, src)
+    from concordance import shelves, wants                                 # noqa: PLC0415 — only this part needs it
+    q = shelves.review_queue()
+    w = wants.listing()
+    return {"review": [i.get("at") for i in q.get("items", [])],
+            "wants": [(x.get("state"), x.get("opened_at")) for x in w.get("wants", [])]}
+
+
 def measure_fruit(box: Box, data_dir: str, now: float) -> Dict[str, Any]:
     """What the work bore: visitors, the doors, new seals, messages, what shipped. Advisory, like the traffic record it
     reads; a part that cannot be read is said, but the fruit never raises the priority on its own (a quiet day is not
@@ -358,6 +373,12 @@ def measure_fruit(box: Box, data_dir: str, now: float) -> Dict[str, Any]:
                     pass
         except OSError:
             f["unread"].append("the contact box")
+
+    try:
+        f["waiting"] = _waiting()
+    except Exception as e:  # noqa: BLE001 — any failure is said, never a crash of the whole report
+        f["waiting"] = None
+        f["unread"].append(f"the queues that wait on a person ({type(e).__name__})")
 
     f["heads"] = {}
     for name, repo in REPOS:
@@ -479,6 +500,21 @@ def say_fruit(f: Dict[str, Any], now: float, previous_heads: Dict[str, str], box
         top = sorted(acts.items(), key=lambda kv: -kv[1])[:6]
         lines.append(f"Asked of the engine, last 24 h (our own checks included): {sum(acts.values()):,} "
                      f"({', '.join(f'{k} {n:,}' for k, n in top)})")
+    wt = f.get("waiting")
+    if wt:
+        def oldest(ts: List[Any]) -> str:
+            ages = [now - float(t) for t in ts if isinstance(t, (int, float))]
+            return f", oldest {ago(max(ages))}" if ages else ""
+        if wt["review"]:
+            n = len(wt["review"])
+            needs.append(f"{n} library item{'s' if n > 1 else ''} wait{'s' if n == 1 else ''} on a person to review"
+                         f"{oldest(wt['review'])}")
+        for state, word in (("options_ready", "has options ready"), ("open", "is open")):
+            ts = [t for s_, t in wt["wants"] if s_ == state]
+            if ts:
+                n = len(ts)
+                needs.append(f"{n} want{'s' if n > 1 else ''} at the desk {word if n == 1 else word.replace('has', 'have').replace('is', 'are')}"
+                             f"{oldest(ts)}")
     msg = f.get("messages") or {}
     if msg.get("new"):
         needs.append(f"{msg['new']} new message{'s' if msg['new'] > 1 else ''} at the contact box")

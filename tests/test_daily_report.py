@@ -132,7 +132,8 @@ class Fake:
 
 
 @pytest.fixture
-def fake(tmp_path):
+def fake(tmp_path, monkeypatch):
+    monkeypatch.setattr(dr, "_waiting", lambda: {"review": [], "wants": []})
     return Fake(str(tmp_path))
 
 
@@ -550,3 +551,27 @@ def test_each_count_is_held_to_the_day_before(fake):
     assert "220 people (+10% on the day before) making" in rep.body
     assert "AI agents 940 requests (-50% on the day before)" in rep.body
     assert rep.metrics["people"] == 220
+
+
+def test_what_waits_on_a_person_needs_him_with_its_oldest_age(fake, monkeypatch):
+    monkeypatch.setattr(dr, "_waiting", lambda: {
+        "review": [NOW - 110 * dr.DAY, NOW - 3 * dr.DAY, None, NOW - dr.DAY],
+        "wants": [("options_ready", NOW - 140 * dr.DAY), ("open", NOW - 5 * dr.DAY), ("open", NOW - 2 * dr.DAY)]})
+    rep = report(fake)
+    assert "4 library items wait on a person to review, oldest 110 days" in rep.needs
+    assert "1 want at the desk has options ready, oldest 140 days" in rep.needs
+    assert "2 wants at the desk are open, oldest 5 days" in rep.needs
+    assert rep.priority == "high"
+
+
+def test_queues_that_cannot_be_read_are_said(fake, monkeypatch):
+    def boom():
+        raise ImportError("no engine here")
+    monkeypatch.setattr(dr, "_waiting", boom)
+    assert "could not read the queues that wait on a person (ImportError)" in report(fake).needs
+
+
+def test_the_real_queues_answer_on_an_empty_data_folder(tmp_path, monkeypatch):
+    monkeypatch.setenv("CONCORDANCE_DATA_DIR", str(tmp_path))
+    w = _load()._waiting()
+    assert w == {"review": [], "wants": []}
