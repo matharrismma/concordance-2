@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-20
+
+- The .com desk works again: narrowhighway.com/mcp is the V3 engine's eight tools (since 2026-12-19), so the desk's
+  own example answered "unknown tool: ask". On narrowhighway.com the desk now sends its MCP calls to
+  api.narrowhighway.com/mcp (CORS-open); pages, /capabilities and /s/ links stay on .com. Measured in Chromium against
+  the live sites with the patched page: the "wrong one" example reads "That does not hold" (speed of light, off by
+  +207,542 m/s); the doors list 102 tools (18/18/11/37); before, "unknown tool: ask" and 8 tools.
+- One endpoint table, said the same way everywhere: `capabilities.ENDPOINTS` (also in `GET /capabilities` →
+  `endpoints`), llms.txt, connect.html, .well-known/mcp.json, docs/DOOR.md. .com/mcp = the checker alone (8 tools);
+  api.narrowhighway.com/mcp = the whole house; .org/mcp/witness = Scripture, read-only. Listing copy and both
+  registry manifests point at api. with the live registry name `com.narrowhighway/concordance`.
+- The public benchmark figure is V3's (1,916 cases, 0 FP, 0 FN, re-run 2026-12-20), not the old 60-case set:
+  connect.html, llms.txt, DOOR.md, BENCHMARK.md (marked superseded for the live engine).
+
 ## 2026-12-19
 
 - Keep is each person's own database (the owner, 2026-12-19): opening Your keeping with your verses joins this browser's

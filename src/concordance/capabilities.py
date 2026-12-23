@@ -153,8 +153,9 @@ def _substrate() -> Dict[str, Any]:
                 "count": len(PROFILES),
                 "names": sorted(PROFILES),
                 "means": ("mounts at /mcp/<name>, each serving one plane of the tool catalog "
-                          "(every tool lives in exactly one); /mcp serves the full catalog for "
-                          "existing clients; community is off unless the host enables it")}
+                          "(every tool lives in exactly one); /mcp on this process serves the full catalog; "
+                          "on narrowhighway.com the /mcp address is the eight-tool engine (see endpoints); "
+                          "community is off unless the host enables it")}
         except Exception:                                      # noqa: BLE001 — never break the statement
             pass
         if not corpus.loaded():
@@ -204,6 +205,27 @@ def _substrate() -> Dict[str, Any]:
     return out
 
 
+# THE PUBLIC MCP ENDPOINTS, named on purpose (2026-12-20, after an outside review found the desk asking the eight-tool
+# engine for `ask`). One engine underneath all of them; what differs is how much of the house each one serves. The same
+# table is in site/llms.txt, site/connect.html, site/.well-known/mcp.json and docs/DOOR.md (tests/test_desk_review.py).
+ENDPOINTS = {
+    "https://narrowhighway.com/mcp": {
+        "serves": "the verification engine alone: eight tools (verify, audit, discern, find_verifier, seal_fetch, "
+                  "scribe, capabilities, ledger_verify)",
+        "for": "an agent that only checks numbers and formulas and wants a small, fixed tool list"},
+    "https://api.narrowhighway.com/mcp": {
+        "serves": "the whole house on that same engine: every door (ask, find, walk, keep, word); call tools/list "
+                  "or capabilities for the live count",
+        "for": "an agent that wants everything; profile mounts at /mcp/<name> serve one plane each"},
+    "https://narrowhighway.org/mcp/witness": {
+        "serves": "Scripture and original-language study only, every tool read-only (annotations.readOnlyHint)",
+        "for": "a bot that quotes the Bible and must quote it word for word"},
+    "https://narrowhighway.org/mcp": {
+        "serves": "the whole house as on api.narrowhighway.com, with the Scripture tools open from the start",
+        "for": "the Christian face's own clients"},
+}
+
+
 def statement(surface: str = "secular") -> Dict[str, Any]:
     """The whole live capability statement for a surface. Computed now; never cached, never hardcoded."""
     surface = "witness" if str(surface).lower() == "witness" else "secular"
@@ -214,6 +236,7 @@ def statement(surface: str = "secular") -> Dict[str, Any]:
         "verifiers": _verifiers(),
         "tools": _tools(surface),
         "routes": _routes(),
+        "endpoints": ENDPOINTS,
         "substrate": _substrate(),
         "boundaries": {
             "generated": False,

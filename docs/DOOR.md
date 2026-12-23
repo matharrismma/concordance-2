@@ -1,8 +1,17 @@
 # The Door — getting the engine in front of agents
 
-The remote MCP server is live and unauthenticated at `https://narrowhighway.com/mcp`
-(Streamable HTTP; dozens of tools — call `capabilities` for the live count; witness surface at
-`https://narrowhighway.org/mcp`). The on-site doors are `/connect.html` (humans setting up
+The remote MCP server is live and unauthenticated (Streamable HTTP). One engine, and the split between its
+addresses is deliberate (2026-12-20; the same table is in `site/llms.txt`, `site/connect.html` and `GET /capabilities` →
+`endpoints`):
+
+| Address | Serves | List it as |
+|---|---|---|
+| `https://api.narrowhighway.com/mcp` | the whole house: every door (ask, find, walk, keep, word); `capabilities` gives the live count | **the** listing below |
+| `https://narrowhighway.com/mcp` | the verification engine alone, eight tools (verify, audit, discern, find_verifier, seal_fetch, scribe, capabilities, ledger_verify) | only as a separate "checker only" entry, with the eight-tool description; never with the copy below |
+| `https://narrowhighway.org/mcp/witness` | Scripture only, every tool read-only | a Scripture entry, if listed at all |
+
+A listing that names `narrowhighway.com/mcp` beside copy about search, redact and cards sends people to an address
+where those tools answer "unknown tool" (found by an outside review, 2026-12-20). The on-site doors are `/connect.html` (humans setting up
 agents), `/llms.txt` (agents reading the site), and `/proof.html` (what we prove — and what we won't).
 
 What remains is **publishing** — listing the server where agents and their people already
@@ -12,7 +21,7 @@ ready to paste.
 ## Ready-to-paste listing copy
 
 - **Name:** Concordance
-- **Server URL:** `https://narrowhighway.com/mcp` (remote, Streamable HTTP, no auth)
+- **Server URL:** `https://api.narrowhighway.com/mcp` (remote, Streamable HTTP, no auth)
 - **One-liner:** Deterministic verification with receipts — verify claims across dozens of domains
   (math, physics, medicine, finance, law, ...) and get a verdict, the worked trail, and a
   permanent content-addressed seal anyone can re-check. 0 false positives, benchmarked.
@@ -23,7 +32,7 @@ ready to paste.
   ranked `search` over a library of over half a million records, `seal_fetch` to re-verify any
   receipt, `redact` to strip PII before text travels, and a sealed connection graph. Runs
   sovereign/offline too (stdlib-first Python). The test suite covers every domain; the public
-  false-positive benchmark itself bounds three modes across 60 cases — 0 false positives on that
+  benchmark is 1,916 labelled cases (v2.12.0) — 0 false positives and 0 false negatives on that
   benchmark, every build (not a claim the engine cannot err elsewhere). Dozens of tools live.
 - **Categories:** verification · math · research · trust & safety · knowledge base
 - **Maintainer:** M. Harris — mharris.wcs@icloud.com
@@ -36,7 +45,7 @@ ready to paste.
    `mcp.so/server/concordance-engine/matharrismma` but describes the 1.0 engine
    ("eleven verifier tools", stdio). Update it in place (keeps any accumulated standing +
    the existing `concordance-engine` slug already matches the name): the REMOTE url
-   `https://narrowhighway.com/mcp`, 38 tools, dozens of domains, the copy above.
+   `https://api.narrowhighway.com/mcp`, the live tool count, the copy above.
 1. **Official MCP servers list** — github.com/modelcontextprotocol/servers → PR adding one
    line under "Community Servers" using the copy above. Highest trust signal; agents and
    client vendors read this list. NOT currently listed.
@@ -68,16 +77,16 @@ PR body: one sentence + link to `https://narrowhighway.com/proof.html` as eviden
 | Field | Value |
 |---|---|
 | Name | `Concordance` |
-| Remote URL | `https://narrowhighway.com/mcp` |
+| Remote URL | `https://api.narrowhighway.com/mcp` |
 | Transport | Streamable HTTP (no auth) |
 | Summary | the one-liner above |
 | Description | the longer description above |
 | Categories/Tags | verification, math, research, trust-and-safety, knowledge-base |
 | Homepage | `https://narrowhighway.com` |
-| Health check | `https://narrowhighway.com/health` |
+| Health check | `https://api.narrowhighway.com/health` |
 
 **mcp.so** — edit the existing `concordance-engine` listing: swap the description for the
-longer copy above, set the URL to the remote `https://narrowhighway.com/mcp`, tool count = the live
+longer copy above, set the URL to the remote `https://api.narrowhighway.com/mcp`, tool count = the live
 `capabilities` count (38 when this was written; 102 as of 2026-10-16 — never paste a remembered number).
 
 ## After listing (watch the fruit)

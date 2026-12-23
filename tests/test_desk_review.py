@@ -156,3 +156,31 @@ def test_the_desk_draws_the_word_study_ask_finds():
 def test_a_failed_catalog_is_not_kept():
     assert "CATALOG.catch(function () { CATALOG = null; });" in DESK
     assert '"the engine listed no tools"' in DESK                              # an error is never an empty catalog
+
+
+# ── the .com desk asks the full set, not the eight-tool engine at narrowhighway.com/mcp ───────────────────────────
+
+def test_com_desk_asks_the_full_mcp():
+    """2026-12-20 outside review: narrowhighway.com/mcp is the eight-tool engine, so the desk's own example answered
+    "unknown tool: ask". On .com every MCP call goes to api.narrowhighway.com; no call is left same-origin."""
+    page = (SITE / "desk.html").read_text(encoding="utf-8")
+    assert 'narrowhighway\\.com$/.test(location.hostname) ? "https://api.narrowhighway.com"' in page
+    assert not re.search(r'fetch\(ENGINE \+ (\(path \|\| )?"/mcp"', page)
+    assert page.count('fetch(MCP + ') == 2
+
+
+def test_every_agent_page_names_the_same_endpoints():
+    """One table of public MCP addresses (capabilities.ENDPOINTS), said the same way wherever an agent or a person
+    reads it, so a listing never pairs the eight-tool address with the whole house's copy."""
+    from concordance.capabilities import ENDPOINTS, statement
+    assert statement()["endpoints"] == ENDPOINTS
+    light, full, scripture = ("https://narrowhighway.com/mcp", "https://api.narrowhighway.com/mcp",
+                              "https://narrowhighway.org/mcp/witness")
+    assert {light, full, scripture} <= set(ENDPOINTS)
+    for name in ("llms.txt", "connect.html", ".well-known/mcp.json"):
+        text = (SITE / name).read_text(encoding="utf-8")
+        for url in (light, full, scripture):
+            assert url in text, (name, url)
+    door = (ROOT / "docs" / "DOOR.md").read_text(encoding="utf-8")
+    assert "| Remote URL | `https://api.narrowhighway.com/mcp` |" in door
+    assert json.loads((SITE / ".well-known" / "mcp.json").read_text(encoding="utf-8"))["remotes"][0]["url"] == full

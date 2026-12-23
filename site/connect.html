@@ -58,11 +58,21 @@
   the <a href="https://github.com/matharrismma/concordance-2/blob/master/tools/verify_seal.py">independent verifier</a>
   is ~60 lines of standard-library Python with no Narrow Highway code in it, and every
   false-positive claim is bounded to the
-  <a href="https://github.com/matharrismma/concordance-2/blob/master/docs/BENCHMARK.md">published benchmark</a> —
+  <a href="https://github.com/matharrismma/Concordance-V3/blob/main/docs/BENCHMARK.md">published benchmark</a> —
   re-check us without trusting us.</p>
 
   <h2>Add it as a connector (MCP)</h2>
-  <p class="sub">The engine speaks MCP over Streamable&nbsp;HTTP — most agent clients can add it in seconds.</p>
+  <p class="sub">The engine speaks MCP over Streamable&nbsp;HTTP — most agent clients can add it in seconds.
+  One engine, three addresses; pick by how much you want:</p>
+  <ul class="sub">
+    <li><code>https://narrowhighway.com/mcp</code> — <b>the checker alone</b>: eight tools (<code>verify</code>,
+      <code>audit</code>, <code>discern</code>, <code>find_verifier</code>, <code>seal_fetch</code>, <code>scribe</code>,
+      <code>capabilities</code>, <code>ledger_verify</code>). For an agent that only checks numbers and formulas.</li>
+    <li><code>https://api.narrowhighway.com/mcp</code> — <b>the whole house</b>: every door (ask, find, walk, keep,
+      word) on that same engine. The steps below use this one.</li>
+    <li><code>https://narrowhighway.org/mcp/witness</code> — <b>Scripture only</b>, every tool read-only
+      (<a href="#scripture">below</a>).</li>
+  </ul>
 
   <div class="step"><b>Claude (claude.ai / desktop)</b><br>
     Settings → Connectors → <i>Add custom connector</i> → paste:
@@ -191,7 +201,9 @@ python -m concordance connect calendar    # just today's events</pre></div>
       your calendar, inbox, and files are read at the edge and never stored.</li>
     <li><b>It cannot be talked into a pass.</b> Tolerances are clamped — a caller may tighten a
       check, never loosen it. The test suite covers every domain; the false-positive benchmark
-      itself bounds three modes across 60 published cases (see the benchmark doc).</li>
+      is 1,916 labelled cases across every domain, 0 false positives and 0 false negatives
+      (<a href="https://github.com/matharrismma/Concordance-V3/blob/main/docs/BENCHMARK.md">the benchmark doc</a>,
+      which also says what it does not establish).</li>
     <li><b>It does not seal matters of faith.</b> On the witness surface, theology tools mark
       concordance — a signpost, never a mathematical verdict.</li>
     <li><b>It does not keep your data.</b> Claim text is redacted before sealing; receipts carry

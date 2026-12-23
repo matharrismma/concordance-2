@@ -6,7 +6,11 @@
 > (streamable HTTP). The `com.narrowhighway` namespace is verified by the domain key served at
 > `https://narrowhighway.com/.well-known/mcp-registry-auth`.
 >
-> It was NOT published from the `server.json` beside this file, which still names
+> **2026-12-20:** `server.json` here and `site/.well-known/mcp.json` now both carry that live name and the one
+> remote, `https://api.narrowhighway.com/mcp` (the whole house). `narrowhighway.com/mcp` is the eight-tool engine
+> and is not this listing; see the endpoint table in `docs/DOOR.md`. Re-publishing is still the operator's step.
+>
+> Before that date it was NOT published from the `server.json` beside this file, which still names
 > `io.github.matharrismma/concordance` v2.0.0a0 with both the `.com` and `.org` remotes; and
 > `site/.well-known/mcp.json` names a third identity, `io.github.matharrismma/narrow-highway` v1.0.0.
 > Three names for one server: which is canonical — and whether the listing should also name the

@@ -57,8 +57,11 @@ disagreement itself is the alarm.
 
 ### The benchmark behind every claim
 "0 false positives" is always bounded to the PUBLISHED benchmark — never asserted in the
-abstract: https://github.com/matharrismma/concordance-2/blob/master/docs/BENCHMARK.md
-(package: `python tools/benchmark.py --json`, versioned, per-case rows, FP and FN separate).
+abstract: https://github.com/matharrismma/Concordance-V3/blob/main/docs/BENCHMARK.md
+(v2.12.0: 1,916 labelled cases in four tiers, 0 false positives, 0 false negatives; package:
+`python tools/benchmark.py --json` in the engine repo, versioned, per-case rows, FP and FN separate).
+The engine's own regression cases are not independent evidence of accuracy on text nobody here wrote;
+that doc says so.
 
 ## API (JSON over HTTP — CORS-open, no login)
 Call any read/verify route cross-origin — from a browser app, a server, or an agent. Every response
@@ -242,19 +245,23 @@ no password, no profile beyond a display name you choose. Nothing records who re
   phrasing. Render from it and you match every other surface; ignore it and you lose only polish.
 
 ## For agents (MCP)
-To check numbers, the engine itself (eight tools: verify, audit, discern, find_verifier, seal_fetch, scribe,
-capabilities, ledger_verify). Every door on every Narrow Highway site runs this one engine underneath:
+One engine underneath, four public MCP addresses (Streamable HTTP, JSON-RPC, no auth, no SDK). Pick by how much
+you want; the split is deliberate:
 
-    https://narrowhighway.com/mcp
+| Address | What it serves | For |
+|---|---|---|
+| `https://narrowhighway.com/mcp` | the verification engine alone: eight tools (verify, audit, discern, find_verifier, seal_fetch, scribe, capabilities, ledger_verify) | an agent that only checks numbers and formulas |
+| `https://api.narrowhighway.com/mcp` | the whole house on that same engine: every door (ask, find, walk, keep, word) | an agent that wants everything |
+| `https://narrowhighway.org/mcp/witness` | Scripture and original-language study only, every tool read-only | a bot that quotes the Bible |
+| `https://narrowhighway.org/mcp` | the whole house, with the Scripture tools open from the start | the Christian face's clients |
 
-For the whole house (the keeping, cards, coach, the study tools and the rest, built on that same engine):
-A live remote MCP server (Streamable HTTP, JSON-RPC, no auth, no SDK):
-
-    https://api.narrowhighway.com/mcp
+`ask` and the other doors are NOT on `narrowhighway.com/mcp`; calling them there answers "unknown tool". The live
+list is `GET /capabilities` → `endpoints`, and each address's own `tools/list`.
 
 - Claude (claude.ai / desktop): Settings → Connectors → Add custom connector → paste the URL.
 - Claude Code: `claude mcp add --transport http narrow-highway https://api.narrowhighway.com/mcp`
-- Tools include `verify` (verdict + trail + sealed receipt), `search`, `seal_fetch` (re-check any
+  (the checker alone: `claude mcp add --transport http concordance https://narrowhighway.com/mcp`)
+- On the whole house, tools include `verify` (verdict + trail + sealed receipt), `search`, `seal_fetch` (re-check any
   receipt by hash), `redact` (strip PII before it travels), `capabilities` (the live statement),
   cards/graph/grid/daily and more. For the exact count on each surface, call `capabilities` or
   `GET /capabilities` — a number written here would drift the moment a tool is added.
