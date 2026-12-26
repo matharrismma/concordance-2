@@ -16,7 +16,7 @@ SHELL = (SITE / "shell.js").read_text(encoding="utf-8")
 NOT_A_MENU = {
     # in-page tab strips: CONTROLS that switch the view on the page, not routes (CLOSED_STYLE spares them too)
     ("golf.html", 'class="tabs"'), ("grappling.html", 'class="tabs"'), ("music.html", 'class="tabs"'),
-    ("provision.html", 'class="tabs"'), ("wisdom.html", 'class="tabs"'),
+    ("provision.html", 'class="tabs"'), ("wisdom.html", 'class="tabs"'), ("family.html", 'class="tabs"'),
     # index.html is the last landing home_for falls back to (served only with no console.html and no desk);
     # its door grid is the page's content, the five doors drawn as cards, and its top strip holds buttons
     ("index.html", 'class="top"'), ("index.html", 'id="desk"'),

@@ -106,6 +106,10 @@ ROUTES = [
     {"path": "/mesh/invite", "methods": ("POST",), "rl": True},
     {"path": "/mesh/redeem", "methods": ("POST",), "rl": True},
     {"path": "/mesh/door", "methods": ("GET", "POST"), "api": True, "rl": True},
+    # family trees (concordance/kin.py): every request signed, reads and writes in their own rate bucket
+    {"path": "/kin", "methods": ("POST",), "rl": True},
+    {"path": "/kin/read", "methods": ("POST",), "rl": "read"},
+    {"path": "/kin/obituaries", "methods": ("GET",), "api": True, "rl": "read"},
     {"path": "/formation", "methods": ("GET",), "api": True},
     {"path": "/formation/kinds", "methods": ("GET",), "api": True},
     {"path": "/formation/help", "methods": ("GET",), "api": True, "rl": True},
