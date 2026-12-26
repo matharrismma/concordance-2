@@ -4,6 +4,7 @@ Needs the cryptography library, because every request is signed; skips without i
 """
 from __future__ import annotations
 
+import csv
 import json
 import sys
 import time
@@ -12,6 +13,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 
 from concordance import family, family_formats, identity, signing  # noqa: E402
 from concordance.config import EngineConfig  # noqa: E402
@@ -408,3 +410,37 @@ def test_only_the_owner_erases_and_by_name(owner, tree):
     owner.ask("delete", tree, title="Fielding family")
     owner.ask("read", tree, status=404)
     assert not owner.ask("mine")["trees"]
+
+
+# ── the obituary index ──
+def _find(**query):
+    return dispatch("GET", "/family/obituaries", query, None, CFG)
+
+
+def test_the_obituary_index_says_when_it_is_not_there(tmp_path, monkeypatch):
+    monkeypatch.setenv("CONCORDANCE_DATA_DIR", str(tmp_path))
+    status, body = _find(last="Smith")
+    assert status == 200 and body["available"] is False and body["rows"] == []
+
+
+def test_the_obituary_index_is_built_and_searched(tmp_path, monkeypatch):
+    monkeypatch.setenv("CONCORDANCE_DATA_DIR", str(tmp_path))
+    import build_obituaries
+    src = tmp_path / "index.csv"
+    with open(src, "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(build_obituaries.WANTED)
+        w.writerow(["Smith", "Clara", "Mrs", "Edwin", "1958-11-08", "Chattanooga Times", "Vol 1, page 12."])
+        w.writerow(["Smyth", "Otis", "", "", "1936-02-01", "Chattanooga Times", ""])
+        w.writerow(["O'Dell", "100%_Real", "", "", "1950-01-01", "Chattanooga Times", ""])
+        w.writerow(["", "Nobody", "", "", "1950-01-01", "Chattanooga Times", ""])
+    assert build_obituaries.build(src) == 3
+    body = _find(last="smith")[1]
+    assert body["count"] == 1 and body["rows"][0] == {"last": "Smith", "first": "Clara (Mrs)", "spouse": "Edwin",
+                                                      "date": "1958-11-08", "paper": "Chattanooga Times", "page": "12"}
+    assert _find(last="Smith", near="1")[1]["count"] == 2
+    assert _find(last="Smith", first="edwin")[1]["count"] == 1 and _find(last="Smith", first="otis")[1]["count"] == 0
+    assert _find(last="Smith", near="1", **{"from": "1936", "to": "1936"})[1]["count"] == 1
+    assert _find(last="ODell", first="%")[1]["count"] == 1 and _find(last="Smith", first="%")[1]["count"] == 0
+    for bad in ({"last": "F"}, {}, {"last": "Smith", "from": "x"}, {"last": "Smith", "to": "99999"}):
+        assert _find(**bad)[0] == 400

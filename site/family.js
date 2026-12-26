@@ -472,6 +472,7 @@
       box.append(h("div.card", h("p", { style: "margin:0" }, l.about && V.people[l.about] ? h("b", name(l.about) + ": ") : "", l.text, l.url ? [" ", h("a", { href: l.url, target: "_blank", rel: "noopener noreferrer" }, "Open")] : ""),
         h("p.hint", (V.handles[l.added.by] || "Someone") + ", " + day(l.added.at)), l.closed ? h("p.hint", "Closed: " + l.closed.outcome) : adds() ? h("div.row", out, h("button", { onclick: function () { run(this, async function () { await ask("lead", { id: l.id, outcome: out.value }); await reload("Closed."); }); } }, "Close this lead")) : ""));
     });
+    box.append(obituarySearch());
     if (adds()) {
       var t = h("textarea", { required: true, style: "min-height:3.5rem" }), a = pick(people("Nobody in particular")), u = h("input", { type: "url" });
       box.append(on(h("form.card", h("h3", "Add a lead"), h("label", "What might be true, and where to look", t), h("div.two", h("label", "About", a), h("label", "Link", u)), h("div.row", h("button.main", "Add"))),
@@ -485,6 +486,27 @@
         async function () { await ask("search", { where: w.value, looked_for: l.value, found: f.value, url: su.value }); await reload("Logged."); }));
     }
     return box;
+  }
+  /* the Chattanooga library's index. It points to a notice and proves nothing, so a result can only be kept as a lead */
+  function obituarySearch() {
+    var year = function (label) { return h("input", { inputMode: "numeric", pattern: "[0-9]{4}", maxLength: 4, placeholder: label }); };
+    var last = h("input", { required: true, minLength: 2, maxLength: 80 }), first = h("input", { maxLength: 120 }), from = year("1873"), to = year("2024"), near = h("input", { type: "checkbox" }), out = h("div");
+    var form = on(h("form.card", h("h3", "Search the Chattanooga obituary index"), h("p.hint", "The public library's index of the Chattanooga papers gives a name, a date and a page. It points to the obituary, which often names the whole family. The index alone is not proof."),
+      h("div.two", h("label", "Last name", last), h("label", "First name, or husband or wife", first), h("label", "From year", from), h("label", "To year", to)),
+      h("label.tick", near, "Include similar spellings, such as Smyth for Smith"), h("div.row", h("button.main", "Search")), out), async function () {
+      var q = new URLSearchParams({ last: last.value, first: first.value, from: from.value, to: to.value, near: near.checked ? "1" : "" });
+      var res = await fetch("/family/obituaries?" + q), r = await res.json();
+      if (!res.ok) throw new Error(r.error || "The index did not answer. Try again.");
+      if (!r.available) return out.replaceChildren(h("p.hint", "The obituary index is not on this server yet."));
+      out.replaceChildren(h("p.hint", r.count.toLocaleString() + " found." + (r.count > r.rows.length ? " The first " + r.rows.length + " are shown, so add a first name or years." : "")),
+        h("ul.log", r.rows.map(function (o) {
+          var where = o.paper + ", " + o.date + (o.page ? ", page " + o.page : ""), who = o.last + ", " + o.first;
+          return h("li", h("b", who.replace(/\.$/, "")), (o.spouse ? ", husband or wife " + o.spouse : "").replace(/\.$/, "") + ". " + where + ". ", adds() ? h("button", { type: "button", onclick: function () {
+            var b = this; run(b, async function () { await ask("lead", { text: "Find the obituary of " + who + ": " + where + " (Chattanooga obituary index).", url: r.source.url }); b.replaceWith(h("span.hint", "Kept as a lead.")); });
+          } }, "Keep as a lead") : "");
+        })), h("p.hint", "From the ", h("a", { href: r.source.url, target: "_blank", rel: "noopener noreferrer" }, "City of Chattanooga's open data"), "."));
+    });
+    return form;
   }
   function leadCard(k) {
     var c = h("div.card", h("h3", describe(k) + (k.by === "adoption" ? ", by adoption" : k.by === "marriage" ? ", by marriage" : "") + (k.kind ? " " + [k.date, k.place].filter(Boolean).join(", ") : "")), proof(k));

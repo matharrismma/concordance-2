@@ -20,3 +20,7 @@ Private keys never cross the wire; the live box refuses any request carrying one
 future decision with its own threat model (assessment §5.4), and nothing in the current posture
 should be mistaken for it. Until then: reads are open, writes are consented, and this file is
 the statement the reviewer asked for.
+
+**Family trees are the one hosted private store (2026-12-26).** A tree is private to the keys on its own list until its
+owner opens it, so every request about a private tree, a read as much as a write, is signed and good for five minutes.
+There is still no account. What it covers and what it does not are in docs/FAMILY.md.

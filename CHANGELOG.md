@@ -11,7 +11,9 @@
   program's links arrive as leads). Requests are signed with the keeping's own key: no account, email or phone.
   Strands (the owner, 2026-12-26: "think of genetics as a multi strand lattice"): descent drawn as a lattice, each person
   once, with the Y, mitochondrial and X strands and the average share, added where lines rejoin. No DNA is held.
-  Three routes: `POST /family/do`, `GET /family/tree`, `GET /family/export`. Why this and not Gramps Web: `docs/FAMILY.md`.
+  `GET /family/obituaries` searches the Chattanooga library's open obituary index once `tools/build_obituaries.py` has made
+  `data/obituaries.db`. This replaces the first family tree page (#135, `kin.py`), never live; its obituary search stays.
+  Four routes: `POST /family/do`, `GET /family/tree`, `GET /family/export`, `GET /family/obituaries`. Why this and not Gramps Web: `docs/FAMILY.md`.
 
 ## 2026-12-20
 

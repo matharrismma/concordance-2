@@ -127,6 +127,7 @@ ROUTES = [
     {"path": "/family/do", "methods": ("POST",), "rl": True},
     {"path": "/family/tree", "methods": ("GET",), "api": True, "rl": "read"},
     {"path": "/family/export", "methods": ("GET",), "api": True, "rl": "read"},
+    {"path": "/family/obituaries", "methods": ("GET",), "api": True, "rl": "read"},   # the Chattanooga library's open index
     {"path": "/profile/save", "methods": ("POST",), "rl": True},   # signed write — no account, no password
     {"path": "/profile/erase", "methods": ("POST",), "rl": True},  # signed delete — yours to take back
     {"path": "/badges", "methods": ("GET", "POST"), "api": True, "rl": True},

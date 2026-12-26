@@ -30,3 +30,15 @@ def get_family_tree(req):
 def get_family_export(req):
     from ... import family
     return _answer(family.public_export, req.query.get("id"), req.query.get("format") or "json")
+
+
+@route("GET", "/family/obituaries")
+def get_family_obituaries(req):
+    from ... import obituaries
+    if len(obituaries.letters(req.query.get("last") or "")) < 2:
+        return err(400, "last required: at least two letters of the last name")
+    years = [str(req.query.get(k) or d) for k, d in (("from", "0"), ("to", "9998"))]
+    if not all(y.isascii() and y.isdigit() and len(y) <= 4 for y in years):
+        return err(400, "from and to are years, four digits each")
+    return ok(obituaries.search(req.query["last"][:80], (req.query.get("first") or "")[:120], int(years[0]), int(years[1]),
+                                near=req.query.get("near") == "1"))

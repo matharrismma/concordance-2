@@ -31,6 +31,7 @@ GOLDEN_API_GET = {
     "/health",
     # THE FAMILY TREE (2026-12-26): a tree its owner opened, read without a key, and the same as a file
     "/family/tree", "/family/export",
+    "/family/obituaries",   # the obituary index, by name and year
     # synced 2026-10-15 (golden drift caught by CI): the cross-reference book map, the roots/verse-keying
     # door, and the papers reference — all live GET routes added earlier without updating this golden.
     "/xrefs/books", "/roots", "/papers",
@@ -203,7 +204,7 @@ GOLDEN_RATELIMITED = {
 
 
 GOLDEN_READ_LIMITED = {
-    "/family/tree", "/family/export",   # a public family tree and its file (2026-12-26)
+    "/family/tree", "/family/export", "/family/obituaries",   # a public family tree and its file (2026-12-26)
     "/xrefs/books", "/roots", "/papers",   # synced 2026-10-15: the cross-reference book map, the roots/
     # verse-keying door, and the papers reference each scan the library — reads, bounded like their siblings
     "/chains",   # 2026-10-08: bounded BFS over the library — read-limited like its siblings (review)   # every route that scans/sorts the whole corpus per request — the read bucket

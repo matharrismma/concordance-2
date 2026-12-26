@@ -25,6 +25,14 @@ share is one half per step, added over every path. Only a parent by birth (`by`)
 single-file strands stop and whether leads wait there. Leads can be shown, as broken lines. It is worked out from the
 links; no DNA is held, asked for or compared. Members only: a strand would tell a stranger the sex of a living person.
 
+## The obituary index
+
+`GET /family/obituaries` (`obituaries.py`) searches the Chattanooga Public Library's index of obituaries, open data from the
+[City of Chattanooga](https://data.chattanooga.gov/datasets/c39d009d151c479ab70671c5ddfe890f/about): a name, a husband or
+wife, a date, a paper and a page. It points to the notice and is not the notice, so a result is kept as a lead and
+never proves a link. Download the CSV and run `python tools/build_obituaries.py <file>` with `CONCORDANCE_DATA_DIR` set; it
+makes `data/obituaries.db`. Until then the page says the index is not there.
+
 ## Privacy
 
 Private until the owner opens it. The server holds a tree readable, unlike the locked list in Your keeping, because
