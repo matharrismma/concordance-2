@@ -1,119 +1,104 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-nh-section="keep">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="/shell.js"></script>
-<title>Family tree — Narrow Highway</title>
-<meta name="description" content="A family tree where every parent and child link carries the record that proves it. Kept in your browser, or shared only with the family you invite. No account, no DNA, and living people are never named.">
-<meta property="og:title" content="Family tree — Narrow Highway">
-<meta property="og:description" content="Every link carries the record that proves it. No account, no DNA, and living people are never named.">
+<title>The Family Tree</title>
+<meta name="description" content="A family tree that holds only what a record states. Every link carries its source and the words that prove it. Private until you open it, no account, and yours to take away.">
 <link rel="stylesheet" href="/look.css">
 <style>
-  body{ margin:0; background:var(--bg); color:var(--ink) }
-  /* everything here is under #fam, so the bar and the tools palette keep their own look */
-  #fam{ --rule:color-mix(in srgb,var(--ink) 34%,transparent); font:16px/1.5 var(--sans); overflow-x:clip }
-  #fam *{ box-sizing:border-box; min-width:0 }
-  #fam .head{ padding:22px max(16px,3vw) 0; max-width:1320px; margin:auto }
-  #fam .head p{ margin:4px 0 0; color:var(--soft) }
-  #fam .tabs{ display:flex; gap:4px; margin-top:14px; overflow-x:auto; border-bottom:1px solid var(--rule) }
-  #fam .tabs a{ flex:none; color:var(--soft); text-decoration:none; padding:11px 12px; font-weight:600; border-bottom:3px solid transparent }
-  #fam .tabs a[aria-current]{ color:var(--ink); border-color:var(--accent) }
-  #fam .tabs b{ margin-left:6px; background:var(--accent); color:var(--accent-ink); border-radius:10px; padding:0 7px; font-size:14px }
-  #fam .tabs b:empty{ display:none }
-  #fam h1, #fam h2, #fam h3{font-family:var(--serif);line-height:1.1;margin:0 0 8px;font-weight:600}
-  #fam h1{font-size:clamp(28px,4vw,38px);margin:0}
-  #fam h2{font-size:clamp(26px,4vw,34px)}
-  #fam h3{font-size:20px}
-  #fam p{margin:0 0 10px;max-width:68ch}
-  #fam a{color:var(--accent)}
-  #fam .scroll{overflow-x:auto}
-  #fam main{padding:22px max(16px,3vw) 60px;max-width:1320px;margin:auto}
-  #fam .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
-  #fam label{display:block;font-weight:600;font-size:15px}
-  #fam label small, #fam .soft{color:var(--soft);font-weight:400;font-size:14px}
-  #fam input, #fam select, #fam textarea{font:16px/1.4 var(--sans);width:100%;min-height:44px;padding:9px 11px;margin-top:4px;border:1px solid var(--rule);border-radius:7px;background:var(--panel);color:var(--ink)}
-  #fam textarea{min-height:92px;resize:vertical}
-  #fam input[type=checkbox], #fam input[type=radio]{width:20px;min-height:20px;height:20px;margin:0;accent-color:var(--accent);flex:none}
-  #fam button, #fam .btn{font:600 16px/1.2 var(--sans);min-height:44px;padding:10px 16px;border-radius:7px;border:1px solid var(--accent);background:none;color:var(--accent);cursor:pointer}
-  #fam button.main{background:var(--accent);color:var(--accent-ink)}
-  #fam button.txt{border-color:transparent;padding-inline:6px;text-decoration:underline}
-  #fam button:disabled{opacity:.5;cursor:default}
-  #fam :focus-visible{outline:3px solid #f0b400;outline-offset:2px}
-  #fam .view{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start}
-  @media(max-width:1000px){#fam .view{grid-template-columns:minmax(0,1fr)}
-  }
-  #fam .chart{background:var(--chip);border-radius:12px;padding:18px;overflow:auto}
-  #fam .ped{display:flex;align-items:center;width:max-content}
-  #fam .ups{display:flex;flex-direction:column;gap:8px;margin-left:18px;padding-left:18px;position:relative}
-  #fam .ups::before{content:"";position:absolute;left:-18px;width:18px;top:50%;border-top:2px solid var(--rule)}
-  #fam .ups>.ped{position:relative}
-  #fam .ups>.ped::before{content:"";position:absolute;left:-18px;width:18px;top:50%;border-top:2px solid var(--rule)}
-  #fam .ups>.ped::after{content:"";position:absolute;left:-18px;top:-4px;bottom:-4px;border-left:2px solid var(--rule)}
-  #fam .ups>.ped:first-child::after{top:50%}
-  #fam .ups>.ped:last-child::after{bottom:50%}
-  #fam .card{width:188px;min-height:62px;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--rule);padding:9px 11px;line-height:1.25;display:block}
-  #fam .card[aria-pressed=true]{outline:3px solid var(--accent)}
-  #fam .card span{display:block;font-weight:400;font-size:13px;color:var(--soft);margin-top:3px}
-  #fam .card.gap{border-style:dashed;background:none;color:var(--soft);font-weight:400;font-size:14px;min-height:44px}
-  #fam .more{min-width:44px;padding:0 8px;margin-left:6px;font-size:14px}
-  #fam .panel{border-top:4px solid var(--accent);padding-top:14px}
-  #fam .panel ul{padding-left:18px;margin:0 0 12px}
-  #fam .panel section{margin-top:18px}
-  #fam details{border-top:1px solid var(--rule);padding:4px 0}
-  #fam details:last-of-type{border-bottom:1px solid var(--rule)}
-  #fam summary{cursor:pointer;padding:9px 0;font-weight:600}
-  #fam details p{font-size:15px}
-  #fam .acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-  #fam .miss{color:var(--broken);margin:8px 0;padding-left:20px}
-  #fam .miss li{margin:3px 0}
-  #fam p.miss{padding:0}
-  #fam form:not(.add,.rel){display:grid;gap:14px;max-width:640px;justify-items:start}
-  #fam form:not(.add,.rel)>*{width:100%}
-  #fam form:not(.add,.rel)>button{width:auto}
-  #fam form+.rel{margin:14px 0;max-width:640px}
-  #fam .good{color:var(--accent);font-weight:600}
-  #fam form.add{max-width:860px;display:grid;gap:26px}
-  #fam fieldset{border:0;padding:0;margin:0;display:grid;gap:14px}
-  #fam legend{font:700 21px/1.2 var(--serif);padding:0;margin-bottom:4px}
-  #fam .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}
-  #fam .ticks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:0 14px}
-  #fam .ticks label{display:flex;gap:10px;align-items:center;font-weight:400;min-height:44px}
-  #fam .rel{background:var(--chip);padding:14px;border-radius:10px;display:grid;gap:12px}
-  #fam .item{border-top:1px solid var(--rule);padding:16px 0}
-  #fam .item h3{margin-bottom:4px}
-  #fam blockquote{margin:8px 0;padding:10px 14px;background:var(--chip);border-radius:8px;max-width:75ch}
-  #fam table{width:100%;border-collapse:collapse}
-  #fam td, #fam th{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
-  #fam .links{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));padding:0;list-style:none}
-  #fam .links a{font-weight:600}
-  #fam section.block{margin-top:34px}
-  #fam-toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:9px;max-width:92vw;z-index:9}
-  #fam-toast button{color:inherit;border:0;min-height:0;padding:0 0 0 12px;text-decoration:underline}
-  @media(max-width:600px){#fam .card{width:158px}
-  #fam .chart{margin-inline:-8px;padding:12px}
-  #fam .stack thead{display:none}
-  #fam .stack tr{display:grid;border-bottom:1px solid var(--rule);padding:8px 0}
-  #fam .stack td{border:0;padding:2px 0}
-  }
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55}
+.wrap{max-width:980px;margin:0 auto;padding:84px clamp(1rem,3.5vw,2rem) 4rem}
+h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.01em}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);margin:.1rem 0 .3rem;overflow-wrap:anywhere}
+h2{font-size:1.35rem;margin:1.6rem 0 .5rem} h3{font-size:1.08rem;margin:0 0 .3rem}
+.eyebrow{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin:0}
+a{color:var(--accent)} .hint{color:var(--soft);font-size:.88rem} [hidden]{display:none!important}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:1rem 1.1rem;margin:.8rem 0}
+label{display:block;font-size:.86rem;color:var(--soft);margin:.7rem 0 0}
+input,select,textarea{font:inherit;font-size:1rem;width:100%;margin-top:.2rem;padding:.5rem .65rem;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=checkbox]{width:auto;margin:0 .45rem 0 0} label.tick{display:flex;align-items:center;color:var(--ink)}
+textarea{min-height:5.5rem;resize:vertical}
+button{font:inherit;font-size:.92rem;min-height:2.5rem;padding:.4rem .95rem;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+button.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+button:disabled{opacity:.5} :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:.8rem}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 1rem}
+.tabs{display:flex;flex-wrap:wrap;gap:.2rem;border-bottom:1px solid var(--line);margin:1rem 0}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--soft)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.say{min-height:1.4rem;margin:.6rem 0} .say.bad{color:var(--broken)} .say.good{color:var(--holds)}
+.bad{color:var(--broken)} .look{color:var(--partial)} .good{color:var(--holds)}
+ul.anc{list-style:none;margin:0;padding:0} ul.anc ul{list-style:none;margin:0 0 0 .55rem;padding:0 0 0 .8rem;border-left:1px solid var(--line)}
+@media(min-width:700px){ul.anc ul{margin-left:1rem;padding-left:1.4rem}}
+.who{display:flex;flex-wrap:wrap;gap:.1rem .5rem;align-items:center;padding:.12rem 0}
+.name{border:0;padding:.2rem 0;min-height:2.2rem;font-family:var(--serif);font-size:1.08rem;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.years{color:var(--soft);font-size:.86rem} .blank{color:var(--faint);font-size:.9rem;border-style:dashed;min-height:2rem;padding:.15rem .7rem}
+.proofbtn{min-height:2rem;padding:.1rem .6rem;font-size:.78rem;color:var(--holds);border-color:currentColor;border-radius:99px}
+.proofbtn.fh{color:var(--soft)}
+.proof{border-left:3px solid var(--holds);background:var(--chip);border-radius:0 8px 8px 0;padding:.6rem .9rem;margin:.3rem 0 .6rem;font-size:.92rem;overflow-wrap:anywhere}
+.proof blockquote{font-family:var(--serif);font-size:1.02rem;margin:.2rem 0;white-space:pre-line} .proof p{margin:.25rem 0}
+.proof.lead{border-left-color:var(--partial)}
+.tag{font-size:.72rem;padding:.05rem .5rem;border-radius:99px;border:1px solid var(--line);color:var(--soft)}
+fieldset{border:1px solid var(--line);border-radius:10px;margin:.9rem 0;padding:.3rem 1rem 1rem} legend{font-family:var(--serif);font-size:1.05rem;padding:0 .4rem}
+.kin{display:grid;grid-template-columns:1fr;gap:0 .7rem;border-top:1px solid var(--line);padding:.3rem 0 .7rem}
+@media(min-width:640px){.kin{grid-template-columns:2fr 2fr 1.4fr}}
+.lattice .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:.8rem 0;--y:#2f6fd0;--mt:#c2447c;--x:#b97a10}
+.lattice svg{display:block;margin:0 auto} .lattice .run{fill:none;stroke-width:2.6;stroke:var(--faint)}
+.run.y{stroke:var(--y)} .run.mt{stroke:var(--mt)} .run.x{stroke:var(--x)} .run.off{opacity:.25} .run.lead{stroke-dasharray:3 5}
+.pt{cursor:pointer} .pt rect{fill:var(--bg);stroke:var(--line);stroke-width:1.2} .pt.join rect{stroke:var(--accent);stroke-width:2.4} .pt.lead rect{stroke-dasharray:4 4;stroke:var(--partial)}
+.pt.dim{opacity:.3} .pt:focus-visible{outline:none} .pt:focus-visible rect{stroke:var(--accent);stroke-width:3}
+.pt text{text-anchor:middle;font-family:var(--serif);font-size:14px;fill:var(--ink)} .pt .sub{font-family:var(--sans);font-size:11.5px;fill:var(--soft)}
+.strand[aria-pressed=true]{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor;font-weight:600} .strand.y{color:#2f6fd0} .strand.mt{color:#c2447c} .strand.x{color:#b97a10}
+.log{font-size:.86rem;padding-left:1.1rem} code{font-family:var(--mono);font-size:.85em;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
-<div id="fam" data-no-verse-links>
-  <div class="head"><h1>Family tree</h1><p id="count"></p>
-  <nav class="tabs" aria-label="Family tree sections">
-    <a href="#tree">Tree</a><a href="#add">Add</a><a href="#review">Review<b id="nrev"></b></a><a href="#leads">Leads and log</a><a href="#search">Find records</a><a href="#share">Sharing</a><a href="#data">Your data</a>
-  </nav></div>
-  <main id="main"><p>Opening the tree…</p></main>
-  <div id="fam-toast" role="status" hidden></div>
-</div>
+<main class="wrap">
+  <p class="eyebrow" id="eyebrow">The family tree</p>
+  <h1 id="title">Only what a record states</h1>
+  <p class="say" id="say" role="status" aria-live="polite"></p>
+
+  <section id="door" hidden>
+    <p>A parent and child are linked here only when a record says so, and the words that say it stay with the link. Everything else is kept apart as a lead. A blank generation is better than a wrong one.</p>
+    <form class="card" id="signin">
+      <h3 id="signhead">Open your trees</h3>
+      <p class="hint">There is no account, no email and no phone number. A phrase only you know makes your key, on this device, and the phrase is never sent. The same phrase opens your trees on any device. Nobody can reset it, so write it down. Do not use a verse or a saying: anyone who guesses it can open your tree.</p>
+      <label>Your phrase, at least four words<input id="phrase" type="password" autocomplete="current-password" required></label>
+      <label class="tick"><input type="checkbox" id="seen"> Show the phrase</label>
+      <label class="tick"><input type="checkbox" id="stay" checked> Stay signed in on this device</label>
+      <div class="row"><button class="main">Open</button></div>
+    </form>
+  </section>
+
+  <section id="join" hidden>
+    <form class="card" id="joinform"><h3>You are invited to a family tree</h3>
+      <p class="hint">What you add is looked at by the family before it joins the tree.</p>
+      <label>Your name, as the family will see it<input id="joinname" maxlength="60" required></label>
+      <div class="row"><button class="main">Join</button></div></form>
+  </section>
+
+  <section id="list" hidden>
+    <div id="mine"></div>
+    <form class="card" id="create"><h3>Start a tree</h3>
+      <div class="two">
+        <label>Name of the tree<input id="c-title" maxlength="200" placeholder="The Fielding family" required></label>
+        <label>Your name, as the family will see it<input id="c-handle" maxlength="60" required></label>
+        <label>The person the tree starts from, usually you<input id="c-name" maxlength="200" required></label>
+      </div>
+      <div class="row"><button class="main">Start</button></div>
+      <p class="hint">The tree is private until you open it to others.</p></form>
+    <div class="row"><button id="signout">Sign out on this device</button></div>
+  </section>
+
+  <section id="tree" hidden>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div id="body"></div>
+  </section>
+</main>
 <script src="/nh-keys.js"></script>
-<script src="/family-rules.js"></script>
-<script src="/family-store.js"></script>
-<script src="/family-gedcom.js"></script>
 <script src="/family.js"></script>
-<script src="/nh-home.js"></script>
-<script src="/nh-tools.js"></script>
 </body>
 </html>

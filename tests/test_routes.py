@@ -29,6 +29,9 @@ from concordance.config import EngineConfig  # noqa: E402
 # registry refactor. The derived sets must equal these exactly.
 GOLDEN_API_GET = {
     "/health",
+    # THE FAMILY TREE (2026-12-26): a tree its owner opened, read without a key, and the same as a file
+    "/family/tree", "/family/export",
+    "/family/obituaries",   # the obituary index, by name and year
     # synced 2026-10-15 (golden drift caught by CI): the cross-reference book map, the roots/verse-keying
     # door, and the papers reference — all live GET routes added earlier without updating this golden.
     "/xrefs/books", "/roots", "/papers",
@@ -78,7 +81,6 @@ GOLDEN_API_GET = {
     "/coach/subjects", "/coach/overview", "/coach/journey", "/coach/unit", "/coach/next", "/coach/recommend", "/coach/guidance",
     "/identity/fingerprint", "/identity/describe", "/badges", "/study", "/card.html",
     "/groups", "/group", "/seeds", "/almanac",
-    "/kin/obituaries",  # deliberate addition (family trees: the obituary index; 2026-12-26)
     "/codex", "/codex/scripture", "/codex/themes", "/codex/connections", "/codex/artifact", "/codex/verify",
     "/works", "/works/item", "/works/artifact", "/works/verify",
     "/decks", "/decks/predict", "/deck", "/deck/open",
@@ -157,6 +159,7 @@ GOLDEN_API_GET = {
 # /search moved OUT of this set on 2026-07-31 and into GOLDEN_READ_LIMITED — a read and a write
 # are not the same risk, and the one client the shared cap refused most was ClaudeBot.
 GOLDEN_RATELIMITED = {
+    "/family/do",   # deliberate addition 2026-12-26: every signed request to a family tree
     "/unchecked/answer",   # deliberate addition 2026-08-01 — anyone may answer, so it is rate-limited
     "/v1/chat/completions",   # deliberate addition 2026-10-03 — the OpenAI-compatible door walks /ask's path, same bucket
     "/verify", "/derivation/verify", "/face", "/gates", "/byom", "/mcp",
@@ -169,7 +172,6 @@ GOLDEN_RATELIMITED = {
     "/study", "/study/export", "/study/import",
     "/groups", "/group", "/group/join", "/group/contribute",
     "/mesh/node", "/mesh/link", "/mesh/post", "/mesh/tend",
-    "/kin",  # deliberate addition (family trees: one signed write door; 2026-12-26)
     "/mesh/invite", "/mesh/redeem", "/mesh/door", "/formation/help",
     "/push/subscribe", "/push/unsubscribe",
     "/consent/signable", "/consent", "/consent/revoke",  # the human-authorized write path (worklist item 2)
@@ -202,7 +204,7 @@ GOLDEN_RATELIMITED = {
 
 
 GOLDEN_READ_LIMITED = {
-    "/kin/read", "/kin/obituaries",  # family trees (2026-12-26): a signed read is a POST; the index is searched per request
+    "/family/tree", "/family/export", "/family/obituaries",   # a public family tree and its file (2026-12-26)
     "/xrefs/books", "/roots", "/papers",   # synced 2026-10-15: the cross-reference book map, the roots/
     # verse-keying door, and the papers reference each scan the library — reads, bounded like their siblings
     "/chains",   # 2026-10-08: bounded BFS over the library — read-limited like its siblings (review)   # every route that scans/sorts the whole corpus per request — the read bucket

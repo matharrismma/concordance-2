@@ -111,7 +111,6 @@ test_face_gathers.py
 test_face_lora.py
 test_faces.py
 test_keep_a_check.py
-test_kin.py
 test_voice_anchor.py
 test_four_gates.py
 test_factfind.py
@@ -391,3 +390,4 @@ test_resonance.py
 test_sky.py
 test_serial.py
 test_ask_plain_sentences.py
+test_family.py

@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-from concordance import kin_rules, obituaries  # noqa: E402
+from concordance import obituaries  # noqa: E402
 
 WANTED = ("Last_Name", "First_Middle_Name", "Title", "Spouse_Partner", "Date_of_Publication", "Source", "Publication_Info")
 
@@ -33,7 +33,7 @@ def rows(src: Path):
                 continue
             first = r["First_Middle_Name"].strip() + (f" ({r['Title'].strip()})" if r["Title"].strip() else "")
             page = re.search(r"page (.+?)\.?$", r["Publication_Info"])
-            yield (key, kin_rules.soundex(key), r["Last_Name"].strip(), first.strip(), r["Spouse_Partner"].strip(),
+            yield (key, obituaries.soundex(key), r["Last_Name"].strip(), first.strip(), r["Spouse_Partner"].strip(),
                    r["Date_of_Publication"].strip(), r["Source"].strip(), page.group(1) if page else "")
 
 

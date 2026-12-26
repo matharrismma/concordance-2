@@ -1,409 +1,606 @@
-// The family tree page: the tree, adding from a record, review, leads, finding records, sharing, and taking it with you.
-// The rules are in family-rules.js, where the tree is kept is in family-store.js, and GEDCOM is in family-gedcom.js.
-{
-const $ = s => document.querySelector(s), main = $('#main'), page = $('#fam');
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const web = u => /^https?:\/\//i.test(u || '') ? u : '';
-const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-const D = () => Store.data, vals = c => Object.values(D()[c]);
-let focus = '', picked = '', q = { last: '', first: '', from: '', to: '', near: false }, hits = null, own = null, view = '';
-let mine = {}; try { mine = JSON.parse(localStorage.getItem('nh-family-names') || '{}'); } catch {}
+/* The family tree page. Every request a member makes is signed on this device: the server is sent the JSON text and a
+   signature over it, and never the phrase or the key. Everything shown is built with textContent, because names and
+   quotations are other people's words. */
+(function () {
+  "use strict";
+  var KEY = "nh-family-key", PREFIX = "narrowhighway/family/v1\n";
+  var me = null, V = null, tab = "tree", focus = null, enc = new TextEncoder();
+  var $ = function (id) { return document.getElementById(id); };
 
-const miss = (l, d = D()) => RULES.check(l, d.people, d.records, d.links);
-const ok = l => RULES.proven(l, D().people, D().records, D().links);
-const parents = id => vals('links').filter(l => l.rel === 'parent' && l.a === id && ok(l));
-const kids = id => vals('links').filter(l => l.rel === 'parent' && l.b === id && ok(l));
-function name(id, d = D()) {
-  const p = d.people[id]; if (!p) return 'Unknown person';
-  if (!p.living) return p.n || 'Name not given';
-  if (mine[id]) return mine[id];
-  const near = Object.values(d.links).filter(l => l.a === id && d.people[l.b] && !d.people[l.b].living).map(l => d.people[l.b].n);
-  return near.length ? 'Living child of ' + near[0] : 'Living relative';
-}
-const sorted = () => vals('people').sort((a, b) => name(a.id).localeCompare(name(b.id)));
-const options = (sel, first) => `<option value="">${first}</option>` + sorted().map(p => `<option value="${esc(p.id)}"${p.id === sel ? ' selected' : ''}>${esc(name(p.id))}${p.by ? ', b. ' + p.by : ''}</option>`).join('');
-function defaultFocus() {
-  const l = vals('links').filter(ok), kidsOf = new Set(l.map(x => x.b));
-  const tips = [...new Set(l.map(x => x.a))].filter(a => !kidsOf.has(a));
-  tips.sort((a, b) => RULES.above(b, D().links).size - RULES.above(a, D().links).size);
-  return tips[0] || vals('people')[0]?.id || '';
-}
-let toastT;
-function toast(t, undo) {
-  const el = $('#fam-toast'); el.hidden = false; el.textContent = t; clearTimeout(toastT);
-  if (undo) { const b = document.createElement('button'); b.textContent = 'Undo'; b.onclick = async () => { await save(undo); }; el.append(b); }
-  toastT = setTimeout(() => el.hidden = true, undo ? 9000 : 5000);
-}
-async function save(ops, msg) {
-  try { const back = typeof ops === 'function' ? await ops() : await Store.write(ops); draw(); toast(msg || 'Undone.', msg ? back : null); return true; }
-  catch (e) { toast('That did not save. ' + e.message); return false; }
-}
-const shared = () => Store.kind === 'shared', canAdd = () => !shared() || Store.tree.role !== 'reader';
-
-/* Tree */
-function ped(id, depth, seen = []) {
-  const p = D().people[id], up = seen.includes(id) ? [] : parents(id);
-  const card = `<button class="card" data-pick="${esc(id)}" aria-pressed="${id === picked}">${esc(name(id))}<span>${esc(p.living ? 'Details left out' : p.d || [p.by && 'Born ' + p.by, p.dy && 'died ' + p.dy].filter(Boolean).join(', ') || 'No dates yet')}</span></button>`;
-  if (!depth) return `<div class="ped">${card}${up.length ? `<button class="more" data-focus="${esc(id)}" aria-label="Show the parents of ${esc(name(id))}">Older</button>` : ''}</div>`;
-  const slots = up.map(l => ped(l.b, depth - 1, [...seen, id]));
-  if (up.length < 2) slots.push(`<div class="ped"><button class="card gap" data-addparent="${esc(id)}"${canAdd() ? '' : ' disabled'}>${up.length ? 'Other parent' : 'Parents'} not proven yet. Add a record.</button></div>`);
-  return `<div class="ped">${card}<div class="ups">${slots.join('')}</div></div>`;
-}
-const rec = id => { const r = D().records[id]; return !r ? '' : `<details><summary>${esc(r.t)}</summary><p class="soft">${esc(r.type)}${r.by ? '. Added by ' + esc(r.by) : ''}</p><p>${esc(r.says)}</p>${web(r.u) ? `<p><a href="${esc(r.u)}" target="_blank" rel="noopener">Open the source</a></p>` : ''}</details>`; };
-const proof = (l, title) => `<section><h3>${esc(title)}</h3><p>${esc(l.says)}</p>${l.clash ? `<p><strong>What disagrees:</strong> ${esc(l.clash)}</p>` : ''}${l.match?.length ? `<p class="soft">Matched on: ${esc(l.match.join(', ').toLowerCase())}.${l.basis === 'together' ? ' Several records read together.' : ''}${l.by ? ' Added by ' + esc(l.by) + (l.at ? ', ' + esc(l.at) : '') + '.' : ''}${l.okby ? ' Approved by ' + esc(l.okby) + ', ' + esc(l.okat) + '.' : ''}</p>` : ''}${(l.recs || []).map(rec).join('')}${Store.keeper ? `<button class="txt" data-unlink="${esc(l.id)}">Move this link to leads</button>` : ''}</section>`;
-function panel(id) {
-  const p = D().people[id]; if (!p) return '';
-  const up = parents(id), dn = kids(id), leads = vals('notes').filter(n => n.p === id), shown = new Set(up.flatMap(l => l.recs || []));
-  return `<h2>${esc(name(id))}</h2>
-  ${p.living ? `<p>This person is living, so the tree keeps no name, dates or places.</p><label>A name only you see <small>kept in this browser, never shared or exported</small><input id="myname" value="${esc(mine[id] || '')}" autocomplete="off"></label>`
-    : `<p>${esc(p.d || '')}</p>${p.facts?.length ? `<ul>${p.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}`}
-  <div class="acts">${id !== focus ? `<button data-focus="${esc(id)}">Start the tree here</button>` : ''}${canAdd() ? `<button data-addparent="${esc(id)}">Add a parent</button><button data-addchild="${esc(id)}">Add a child</button>` : ''}${p.living ? '' : `<button data-find="${esc(id)}">Find records</button>`}${Store.keeper ? `<button data-edit="${esc(id)}">${p.living ? 'This person has died' : 'Edit'}</button>` : ''}</div>
-  <div id="edit"></div>
-  ${up.map(l => proof(l, D().people[l.b].living ? 'Child of a living relative' : 'Child of ' + name(l.b))).join('')}
-  ${dn.length ? `<section><h3>Children in the tree</h3><div class="acts">${dn.map(l => `<button data-pick="${esc(l.a)}">${esc(name(l.a))}</button>`).join('')}</div></section>` : ''}
-  ${!p.living && p.recs?.some(r => !shown.has(r)) ? `<section><h3>Other records</h3>${p.recs.filter(r => !shown.has(r)).map(rec).join('')}</section>` : ''}
-  ${leads.length ? `<section><h3>Leads, not proven</h3>${leads.map(n => `<p>${esc(n.t)}</p>`).join('')}<a href="#leads">See why</a></section>` : ''}`;
-}
-function tree() {
-  if (!vals('people').length) {
-    main.innerHTML = `<h2>Start with someone you can prove</h2><p>Enter a parent and child that a census page, obituary or certificate names together. The tree grows one record at a time. Living people are kept without names or dates.</p>${shared() ? '' : '<p>Your tree stays in this browser. There is no account. You can invite family to work on it with you when you want to.</p>'}<div class="acts">${canAdd() ? '<button class="main" data-go="add">Add the first record</button>' : ''}${Store.keeper ? '<button data-go="data">Bring in a tree file</button>' : ''}<button data-go="share">${shared() ? 'Who is in this tree' : 'Open or start a shared tree'}</button></div>`; return;
+  /* h("p.hint", {onclick: f}, "text", node, [nodes]) */
+  function h(tag, attrs) {
+    var bits = tag.split("."), n = document.createElement(bits[0]);
+    if (bits.length > 1) n.className = bits.slice(1).join(" ");
+    var rest = [].slice.call(arguments, 2);
+    if (attrs && (typeof attrs !== "object" || attrs.nodeType || Array.isArray(attrs))) { rest.unshift(attrs); attrs = null; }
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (typeof attrs[k] === "function" || k in n) n[k] = attrs[k]; else n.setAttribute(k, attrs[k]);
+    });
+    rest.flat(3).forEach(function (c) { if (c != null && c !== false && c !== "") n.append(c); });
+    return n;
   }
-  if (!D().people[focus]) focus = defaultFocus(); if (!D().people[picked]) picked = focus;
-  main.innerHTML = `<div class="bar"><label style="flex:1 1 260px;max-width:420px">Start the tree at<select id="focus">${options(focus, 'Choose a person')}</select></label><button data-focus="${esc(defaultFocus())}">Newest generation</button></div>
-  <div class="view"><div class="chart" tabindex="0" aria-label="Family tree chart">${ped(focus, innerWidth < 700 ? 2 : 3)}</div><div class="panel" id="panel">${panel(picked)}</div></div>`;
-}
+  function say(text, how) { $("say").textContent = text || ""; $("say").className = "say " + (how || ""); }
+  function day(t) { return t ? new Date(t * 1000).toLocaleDateString() : ""; }
+  function vals(o) { return Object.keys(o || {}).map(function (k) { return o[k]; }); }
 
-/* Add */
-let F = null;
-const blank = () => ({ sub: '', n: '', by: '', dy: '', state: 'died', rec: '', rtype: 'Obituary or newspaper', rt: '', ru: '', rsays: '', more: [], rels: [{ how: 'child', id: '', n: '', by: '', state: 'died' }], says: '', clash: '', match: [], basis: 'stated', who: '', lid: '' });
-try { F = JSON.parse(localStorage.getItem('nh-family-draft') || 'null'); } catch {}
-F = { ...blank(), ...F };
-const keepDraft = () => { try { localStorage.setItem('nh-family-draft', JSON.stringify(F)); } catch {} };
-const inp = (k, label, hint = '', attrs = '') => `<label>${label}${hint ? ` <small>${hint}</small>` : ''}<input id="f-${k}" data-f="${k}" value="${esc(F[k])}" ${attrs}></label>`;
-const stateSel = (k, v) => `<label>Has this person died?<select id="f-${k}" data-f="${k}"><option value="died"${v === 'died' ? ' selected' : ''}>Yes</option><option value="living"${v === 'living' ? ' selected' : ''}>No, or not sure</option></select></label>`;
-const recOpts = sel => vals('records').sort((a, b) => a.t.localeCompare(b.t)).map(r => `<option value="${esc(r.id)}"${r.id === sel ? ' selected' : ''}>${esc(r.t)}</option>`).join('');
-function add() {
-  if (!canAdd()) { main.innerHTML = '<h2>You are reading this tree</h2><p>A keeper can change that, so you can send additions for review.</p>'; return; }
-  const year = 'inputmode="numeric" maxlength="4"';
-  main.innerHTML = `<h2>Add people from a record</h2><p>One record can add a whole family. An obituary often names the parents, the children and the brothers and sisters.</p>
-  <form class="add" id="addform" novalidate>
-  <fieldset><legend>Who is the record about?</legend>
-    <label>Person<select id="f-sub" data-f="sub" data-re>${options(F.sub, 'Someone new')}</select></label>
-    ${F.sub ? '' : `<div class="two">${inp('n', 'Full name', '', F.state === 'living' ? 'disabled' : '')}${stateSel('state', F.state)}</div>${F.state === 'living' ? '<p class="soft">Living people are kept without a name or dates.</p>' : `<div class="two">${inp('by', 'Birth year', 'if the record gives it', year)}${inp('dy', 'Death year', 'if known', year)}</div>`}`}
-  </fieldset>
-  <fieldset><legend>What is the record?</legend>
-    <label>Record<select id="f-rec" data-f="rec" data-re><option value="">A new record</option>${recOpts(F.rec)}</select></label>
-    ${F.rec ? '' : `<div class="two"><label>Kind of record<select id="f-rtype" data-f="rtype" data-re>${RULES.types.map(t => `<option${t === F.rtype ? ' selected' : ''}>${t}</option>`).join('')}</select></label>${inp('rt', 'Title', 'who, what and when')}</div>
-    ${inp('ru', 'Link to the free online page', '', 'type="url" placeholder="https://"')}
-    <label>What the record says <small>copy its exact words, leaving out anyone living</small><textarea id="f-rsays" data-f="rsays">${esc(F.rsays)}</textarea></label>`}
-  </fieldset>
-  <fieldset><legend>Who does it name as family?</legend>
-    ${F.rels.map((r, i) => `<div class="rel"><div class="two"><label>The person above is the<select id="f-how${i}" data-r="${i}.how"><option value="child"${r.how === 'child' ? ' selected' : ''}>child of</option><option value="parent"${r.how === 'parent' ? ' selected' : ''}>parent of</option></select></label>
-      <label>Relative<select id="f-rid${i}" data-r="${i}.id" data-re>${options(r.id, 'Someone new')}</select></label></div>
-      ${r.id ? '' : `<div class="two">${r.state === 'living' ? '' : `<label>Full name<input id="f-rn${i}" data-r="${i}.n" value="${esc(r.n)}"></label><label>Birth year<input id="f-rby${i}" data-r="${i}.by" value="${esc(r.by)}" ${year}></label>`}<label>Has this person died?<select id="f-rst${i}" data-r="${i}.state" data-re><option value="died">Yes</option><option value="living"${r.state === 'living' ? ' selected' : ''}>No, or not sure</option></select></label></div>`}
-      ${F.rels.length > 1 ? `<button type="button" class="txt" data-drop="${i}" style="justify-self:start">Remove this relative</button>` : ''}</div>`).join('')}
-    <button type="button" data-morerel style="justify-self:start">Add another relative</button>
-  </fieldset>
-  <fieldset><legend>How does it prove the link?</legend>
-    <label>The words that state the relationship<textarea id="f-says" data-f="says" placeholder="Listed as “son” in the home of…">${esc(F.says)}</textarea></label>
-    <div><strong>What shows it is the same person, not a namesake?</strong><div class="ticks">${RULES.match.map((m, i) => `<label><input type="checkbox" id="f-m${i}" data-m="${esc(m)}"${F.match.includes(m) ? ' checked' : ''}>${m}</label>`).join('')}</div></div>
-    <label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="f-together" data-together${F.basis === 'together' ? ' checked' : ''}>No single record states it. It takes several read together.</label>
-    ${F.basis === 'together' ? `<label>The other records <small>hold Ctrl or Command to choose several</small><select id="f-more" multiple size="6" data-more>${vals('records').map(r => `<option value="${esc(r.id)}"${F.more.includes(r.id) ? ' selected' : ''}>${esc(r.t)}</option>`).join('')}</select></label>` : ''}
-    <label>Does any other record disagree? <small>optional</small><textarea id="f-clash" data-f="clash" style="min-height:60px">${esc(F.clash)}</textarea></label>
-    ${shared() ? '' : inp('who', 'Your name or initials', 'so the family knows who added it')}
-  </fieldset>
-  <div><div id="verdict" aria-live="polite"></div><div class="acts"><button class="main" type="submit">Send for review</button>${Store.keeper ? '<button type="button" id="direct">Add to the tree now</button>' : ''}<button type="button" class="txt" data-clear>Clear the form</button></div></div>
-  </form>`;
-  verdict();
-}
-const yr = v => /^\d{4}$/.test(String(v).trim()) ? +v : undefined;
-function newPerson(n, by, dy, state) {
-  const id = uid('p'), p = { id, n: n.trim(), d: '', facts: [], recs: [] };
-  if (yr(by)) p.by = yr(by); if (yr(dy)) p.dy = yr(dy); if (state !== 'living') p.died = true;
-  return RULES.isLiving(p) ? { id, n: '', living: true } : p;
-}
-function bundle() {
-  const b = { id: uid('b'), who: F.who.trim(), at: new Date().toLocaleDateString('en-CA'), people: {}, records: {}, links: {}, notes: {} }, stop = [];
-  let sub = F.sub, rid = F.rec;
-  if (!sub) { if (F.state !== 'living' && !F.n.trim()) stop.push('Name the person the record is about.'); const p = newPerson(F.n, F.by, F.dy, F.state); b.people[p.id] = p; sub = p.id; }
-  if (!rid) {
-    if (!F.rt.trim()) stop.push('Give the record a title.');
-    if (F.ru.trim() && !web(F.ru.trim())) stop.push('The link should start with https://.');
-    if (!F.ru.trim() && F.rtype !== 'First-hand knowledge') stop.push('Add the link to the record, so others can check it.');
-    rid = uid('r'); b.records[rid] = { id: rid, t: F.rt.trim(), type: F.rtype, u: F.ru.trim(), says: F.rsays.trim(), by: F.who.trim() };
+  // ── the key ──
+  async function derive(phrase) {
+    // the same derivation as Your keeping (profile.html, identity.derive_identity): one phrase, one key, everywhere
+    var p = phrase.trim().replace(/\s+/g, " ");
+    if (p.split(" ").length < 4 || p.length < 16) throw new Error("Use at least four words. The key is only as strong as the phrase.");
+    var km = await crypto.subtle.importKey("raw", enc.encode(p), "PBKDF2", false, ["deriveBits"]);
+    var seed = new Uint8Array(await crypto.subtle.deriveBits(
+      { name: "PBKDF2", salt: enc.encode("narrowhighway/covenant/identity/v1"), iterations: 200000, hash: "SHA-256" }, km, 256));
+    var head = [0x30, 0x2e, 2, 1, 0, 0x30, 5, 6, 3, 0x2b, 0x65, 0x70, 4, 0x22, 4, 0x20];
+    var k = await crypto.subtle.importKey("pkcs8", new Uint8Array(head.concat(Array.from(seed))), { name: "Ed25519" }, true, ["sign"]);
+    return { priv: NHKeys.b64u(seed), pub: (await crypto.subtle.exportKey("jwk", k)).x };
   }
-  for (const r of F.rels) {
-    let o = r.id;
-    if (!o) { if (r.state !== 'living' && !r.n.trim()) { stop.push('Name the relative, or choose one from the list.'); continue; } const p = newPerson(r.n, r.by, '', r.state); b.people[p.id] = p; o = p.id; }
-    const [a, z] = r.how === 'child' ? [sub, o] : [o, sub], id = F.lid || `${a}-${z}`;
-    b.links[id] = { id, rel: 'parent', a, b: z, basis: F.basis, says: F.says.trim(), clash: F.clash.trim(), match: [...F.match], recs: [...new Set([rid, ...(F.basis === 'together' ? F.more : [])])], by: F.who.trim(), at: b.at, ok: false };
+  async function ask(op, data, tree) {
+    var nonce = NHKeys.b64u(crypto.getRandomValues(new Uint8Array(15)));
+    var payload = JSON.stringify({ op: op, tree: tree === undefined ? (V && V.id) || "" : tree, data: data || {}, nonce: nonce, ts: Math.floor(Date.now() / 1000) });
+    var sig = await NHKeys.sign(me.priv, enc.encode(PREFIX + payload));
+    if (!sig) throw new Error("This browser cannot sign. Please use a current Chrome, Firefox or Safari.");
+    var r = await fetch("/family/do", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ public_key: me.pub, payload: payload, signature: sig }) });
+    return answer(r);
   }
-  for (const p of Object.values(b.people)) if (!p.living) p.recs = [rid];
-  if (F.lid ? D().links[F.lid]?.ok : Object.keys(b.links).some(id => D().links[id]?.ok)) stop.push('That link is already proven. Choose another relative.');
-  return { b, stop: [...new Set(stop)] };
-}
-// What the tree would look like with a bundle in it. Its links are treated as approved, so clashes between them show.
-// An addition brings what is new. It never writes over a person, a record or an approved link already in the tree.
-const fresh = b => { const o = { ...b }; for (const c of ['people', 'records', 'links', 'notes']) o[c] = Object.fromEntries(Object.entries(b[c] || {}).filter(([id]) => !D()[c][id] || (c === 'links' && !D()[c][id].ok))); return o; };
-function withBundle(x) {
-  const b = fresh(x);
-  const d = {}; for (const c of ['people', 'records', 'links']) d[c] = { ...D()[c], ...(b[c] || {}) };
-  for (const l of Object.values(b.links || {})) d.links[l.id] = { ...l, ok: true };
-  return d;
-}
-const lacks = b => { const d = withBundle(b); return Object.values(fresh(b).links).map(l => [l, miss(l, d)]); };
-function verdict() {
-  const el = $('#verdict'); if (!el) return;
-  const { b, stop } = bundle(), m = [...new Set([...stop, ...lacks(b).flatMap(x => x[1])])];
-  el.innerHTML = m.length ? `<strong>Still needed before this can join the tree</strong><ul class="miss">${m.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="good">The proof is complete.</p>';
-  const dbtn = $('#direct'); if (dbtn) dbtn.disabled = !!m.length;
-}
-const opsFor = (x, approve, b = fresh(x)) => [...['people', 'records'].flatMap(c => Object.values(b[c] || {}).map(x => [c, x.id, x])), ...Object.values(b.links || {}).map(l => ['links', l.id, { ...l, ok: approve }]), ...Object.values(b.notes || {}).map(n => ['notes', n.id, n])];
-async function submit(direct) {
-  const { b, stop } = bundle(); if (stop.length) { verdict(); $('#verdict').scrollIntoView({ block: 'center' }); return; }
-  if (direct && lacks(b).some(x => x[1].length)) return;
-  const who = F.who, one = Object.values(b.links)[0];
-  if (!await save(direct ? opsFor(b, true) : [['inbox', b.id, b]], direct ? 'Added to the tree.' : 'Sent for review.')) return;
-  F = { ...blank(), who }; keepDraft();
-  if (direct && one) { picked = one.a; focus = one.a; }
-  location.hash = direct ? 'tree' : 'review';
-}
-function startAdd(o) { F = { ...blank(), who: F.who, ...o }; keepDraft(); if (location.hash === '#add') draw(); else location.hash = 'add'; }
-
-/* Review */
-function review() {
-  const list = vals('inbox').sort((a, b) => (a.at || '').localeCompare(b.at || ''));
-  main.innerHTML = `<h2>${list.length ? 'Waiting for review' : 'Nothing is waiting for review'}</h2><p>${Store.keeper ? 'Open the source and check the words before you approve. Anything without complete proof can only go to leads.' : 'The keeper of this tree checks each addition before it joins.'}</p>` +
-  list.map(b => {
-    const d = withBundle(b), ls = lacks(b), many = ls.length > 12, bad = ls.some(x => x[1].length) || !ls.length, ns = Object.values(b.notes || {});
-    return `<div class="item"><h3>${!ls.length && ns.length === 1 ? `${ns[0].kind === 'log' ? 'A search already done' : 'A lead'}${ns[0].p ? ' about ' + esc(name(ns[0].p, d)) : ''}` : many || !ls.length ? `${Object.keys(b.people || {}).length} people, ${ls.length} links, ${ns.length} leads` : ls.map(([l]) => `${esc(name(l.a, d))}, child of ${esc(name(l.b, d))}`).join('<br>')}</h3><p class="soft">From ${esc(b.who || 'someone who left no name')}, ${esc(b.at)}</p>
-    ${ns.slice(0, 12).map(n => `<p>${esc(n.t)}</p>${n.why ? `<p class="soft">${esc(n.why)}</p>` : ''}`).join('')}
-    ${many ? '' : [...new Set(ls.map(([l]) => l.says))].map(s => s ? `<blockquote>${esc(s)}</blockquote>` : '').join('') + [...new Set(ls.flatMap(([l]) => l.recs || []))].map(id => d.records[id]).filter(Boolean).map(r => `<p>${esc(r.type)}: ${web(r.u) ? `<a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t)}</a>` : esc(r.t)}</p>${r.says ? `<p class="soft">${esc(r.says)}</p>` : ''}`).join('') + [...new Set(ls.map(([l]) => l.clash).filter(Boolean))].map(c => `<p><strong>What disagrees:</strong> ${esc(c)}</p>`).join('')}
-    ${ls.some(x => x[1].length) ? `<ul class="miss">${[...new Set(ls.flatMap(x => x[1]))].map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ls.length ? '<p class="good">The proof is complete.</p>' : ''}
-    ${Store.keeper ? `<div class="acts"><button class="main" data-approve="${esc(b.id)}"${bad ? ' disabled' : ''}>Approve</button><button data-aslead="${esc(b.id)}">Keep as leads</button><button class="txt" data-reject="${esc(b.id)}">Discard</button></div>` : ''}</div>`;
-  }).join('');
-}
-
-/* Leads and search log */
-function leads() {
-  const ns = vals('notes'), un = vals('links').filter(l => !ok(l));
-  const L = ns.filter(n => n.kind !== 'log'), S = ns.filter(n => n.kind === 'log');
-  main.innerHTML = `<h2>Leads and search log</h2><p>Nothing here is in the tree. A lead moves over only when a record proves it.</p>
-  <h3>${L.length} ${L.length === 1 ? 'lead' : 'leads'}</h3>${L.map(n => `<div class="item"><h3>${esc(name(n.p))}</h3><p>${esc(n.t)}</p>${n.why ? `<p><strong>Why it is not proven:</strong> ${esc(n.why)}</p>` : ''}${n.need ? `<p><strong>What would settle it:</strong> ${esc(n.need)}</p>` : ''}<div class="acts">${canAdd() && n.p ? `<button data-addparent="${esc(n.p)}">I have a record</button>` : ''}${Store.keeper ? `<button class="txt" data-delnote="${esc(n.id)}">Remove</button>` : ''}</div></div>`).join('')}
-  ${un.length ? `<section class="block"><h3>${un.length} links with no complete proof</h3>${un.slice(0, 100).map(l => `<div class="item"><strong>${esc(name(l.a))}, child of ${esc(name(l.b))}</strong><ul class="miss">${(miss(l).length ? miss(l) : ['Waiting for the keeper to approve it.']).map(m => `<li>${esc(m)}</li>`).join('')}</ul><div class="acts">${canAdd() ? `<button data-prove="${esc(l.id)}">Add the record</button>` : ''}${Store.keeper && !miss(l).length ? `<button data-oklink="${esc(l.id)}">Approve</button>` : ''}${Store.keeper ? `<button class="txt" data-dellink="${esc(l.id)}">Remove</button>` : ''}</div></div>`).join('')}${un.length > 100 ? '<p>The first 100 are shown.</p>' : ''}</section>` : ''}
-  <section class="block"><h3>Already searched</h3>${S.length ? `<table class="stack"><thead><tr><th>Person</th><th>Searched</th><th>Result</th></tr></thead><tbody>${S.map(n => `<tr><td>${esc(name(n.p))}</td><td>${esc(n.t)}</td><td>${esc(n.why)}</td></tr>`).join('')}</tbody></table>` : '<p>Log each search, found or not, so nobody repeats it.</p>'}</section>
-  ${canAdd() ? `<form class="add block" id="noteform" style="margin-top:30px"><fieldset><legend>Write one down</legend><div class="two"><label>Kind<select id="n-kind"><option value="lead">A lead</option><option value="log">A search already done</option></select></label><label>Person<select id="n-p">${options('', 'Choose a person')}</select></label></div>
-  <label>The lead, or where you searched<input id="n-t"></label><label>Why it is not proven, or what you found<input id="n-why"></label></fieldset><div><button class="main">Save</button></div></form>` : ''}`;
-}
-
-/* Find records */
-async function find() {
-  if (q.last.replace(/[^A-Za-z]/g, '').length < 2) { hits = { msg: 'Enter at least two letters of the last name.' }; return drawHits(); }
-  hits = { msg: 'Searching…' }; drawHits();
-  const ask = new URLSearchParams({ last: q.last, first: q.first, near: q.near ? '1' : '' });
-  if (yr(q.from)) ask.set('from', yr(q.from)); if (yr(q.to)) ask.set('to', yr(q.to));
-  try {
-    const res = await fetch('/kin/obituaries?' + ask), r = await res.json(); if (!res.ok) throw 0;
-    hits = r.available ? r : { msg: 'The obituary index is not on this server yet. The searches below still work.' };
-  } catch { hits = { msg: 'The obituary index did not load. Check your connection and search again.' }; }
-  drawHits();
-}
-function drawHits() {
-  const el = $('#hits'); if (!el || !hits) return;
-  el.innerHTML = hits.msg ? `<p>${esc(hits.msg)}</p>` : `<p>${hits.count.toLocaleString()} found${hits.count > hits.rows.length ? `. The first ${hits.rows.length} are shown, so add a first name or years` : ''}.</p>${hits.rows.length ? `<table class="stack"><thead><tr><th>Name</th><th>Husband or wife</th><th>Published</th><th></th></tr></thead><tbody>${hits.rows.map((r, i) => `<tr><td><strong>${esc(r.last)}, ${esc(r.first)}</strong></td><td>${esc(r.spouse)}</td><td>${esc(r.date)}, ${esc(r.paper)}${r.page ? ', page ' + esc(r.page) : ''}</td><td>${canAdd() ? `<button data-usehit="${i}">Use this</button>` : ''}</td></tr>`).join('')}</tbody></table>` : ''}`;
-}
-function outside() {
-  const l = q.last.trim(), full = [q.first.trim(), l].filter(Boolean).join(' '), e = encodeURIComponent, a = yr(q.from), z = yr(q.to), sx = RULES.soundex(l);
-  return [
-    ['Georgia Historic Newspapers', 'Local papers, with obituaries and notices', `https://gahistoricnewspapers.galileo.usg.edu/search/pages/results/?proxtext=${e(full)}`],
-    ['Library of Congress newspapers', 'Papers from every state', `https://www.loc.gov/collections/chronicling-america/?q=${e(full)}${a && z ? `&start_date=${a}-01-01&end_date=${z}-12-31` : ''}`],
-    ['1950 census', 'Free name search at the National Archives', `https://1950census.archives.gov/search/?name=${e(full)}&page=1`],
-    ['Georgia death certificates', 'State archives, 1919 to 1927', `https://vault.georgiaarchives.org/digital/search/collection/gadeaths/searchterm/${e(full)}`],
-    ['Tennessee death records', 'State library, full text', `https://teva.contentdm.oclc.org/digital/search/collection/p15138coll54!p15138coll61!p15138coll62/searchterm/${e(full)}`],
-    ...[1880, 1900, 1920].map(y => [`${y} census cards`, sx ? `Look for code ${sx} on the film for the state` : 'Index cards by surname code', `https://archive.org/search?query=identifier%3Asoundex${y}*`])
-  ];
-}
-const drawOut = () => { const el = $('#outside'); if (el) el.innerHTML = outside().map(([t, d, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a><br><span class="soft">${esc(d)}</span></li>`).join(''); };
-function search() {
-  main.innerHTML = `<h2>Find records</h2><p>Obituaries are often the best source, because they list the whole family. This index of Chattanooga papers covers 1873 to 2024 and gives names, dates and pages. The index points to the obituary. It is not proof alone.</p>
-  <form id="findform"><div class="two"><label>Last name<input id="q-last" data-q="last" value="${esc(q.last)}" autocomplete="off"></label><label>First name, or husband or wife<input id="q-first" data-q="first" value="${esc(q.first)}" autocomplete="off"></label><label>From year<input id="q-from" data-q="from" value="${esc(q.from)}" inputmode="numeric" maxlength="4"></label><label>To year<input id="q-to" data-q="to" value="${esc(q.to)}" inputmode="numeric" maxlength="4"></label></div>
-  <label style="display:flex;gap:10px;align-items:center;min-height:48px;font-weight:400"><input type="checkbox" id="q-near"${q.near ? ' checked' : ''}>Include similar spellings, such as Smyth for Smith</label><button class="main">Search obituaries</button></form><div id="hits" style="margin-top:16px"></div>
-  <section class="block"><h3>Search the same name elsewhere</h3><p>All free, with no account.</p><ul class="links" id="outside"></ul></section>
-  <section class="block"><h3>Search a public list of your own</h3><p>Open any public index saved as a CSV file, such as a cemetery, marriage or death index. It is read in this browser and not sent anywhere.</p><label>CSV file<input type="file" id="ownfile" accept=".csv,.tsv,.txt"></label><div id="ownui"></div></section>`;
-  drawHits(); drawOut(); drawOwn();
-}
-function csv(t) {
-  const sep = (t.split('\n')[0].match(/\t/g) || []).length ? '\t' : ',', rows = []; let r = [], c = '', inq = false;
-  for (let i = 0; i < t.length; i++) { const ch = t[i];
-    if (inq) { if (ch === '"') { if (t[i + 1] === '"') { c += '"'; i++; } else inq = false; } else c += ch; }
-    else if (ch === '"') inq = true; else if (ch === sep) { r.push(c); c = ''; }
-    else if (ch === '\n') { r.push(c.replace(/\r$/, '')); rows.push(r); r = []; c = ''; } else c += ch; }
-  if (c || r.length) { r.push(c); rows.push(r); } return rows;
-}
-function drawOwn() {
-  const el = $('#ownui'); if (!el || !own) return;
-  el.innerHTML = `<p style="margin-top:12px"><strong>${esc(own.name)}</strong>: ${(own.rows.length - 1).toLocaleString()} rows</p><label>Words to look for<input id="ownq" value="${esc(own.q)}"></label><div id="ownhits"></div>`; ownHits();
-}
-function ownHits() {
-  const el = $('#ownhits'); if (!el) return; const w = own.q.toUpperCase().split(/\s+/).filter(Boolean);
-  own.found = w.length ? own.rows.slice(1).filter(r => { const s = r.join(' ').toUpperCase(); return w.every(x => s.includes(x)); }) : [];
-  el.innerHTML = !w.length ? '' : `<p style="margin-top:10px">${own.found.length.toLocaleString()} found${own.found.length > 50 ? '. The first 50 are shown' : ''}.</p>${own.found.slice(0, 50).map((r, i) => `<div class="item"><p>${r.map((c, j) => c ? `<span class="soft">${esc(own.rows[0][j] || '')}</span> ${esc(c)}` : '').filter(Boolean).join('<br>')}</p><button data-useown="${i}">Use this</button></div>`).join('')}`;
-}
-
-/* Your data */
-function data() {
-  main.innerHTML = `<h2>Your data</h2><p>${shared() ? 'This is a shared tree, kept on this site’s server.' : 'This tree is kept in this browser only. Nothing is sent anywhere. A browser can clear what it keeps, so save a tree file as your backup.'} There is no DNA here.</p>
-  <section class="block"><h3>Take it with you</h3><p>The tree file holds everything: people, records, proof, leads and the search log. The GEDCOM file holds proven links and their sources, and other family tree programs can open it. Neither has the names of living people.</p><div class="acts"><button class="main" data-out="json">Save the tree file</button><button data-out="ged">Save as GEDCOM</button></div></section>
-  ${canAdd() ? `<section class="block"><h3>Bring something in</h3><p>Open a tree file, or a GEDCOM file from Ancestry, MyHeritage or another program. A GEDCOM comes in as leads, because someone else’s tree is not proof. People who may be living lose their names on the way in.</p><label>Tree file or GEDCOM<input type="file" id="infile" accept=".json,.ged,.gedcom,.txt"></label></section>` : ''}
-  ${!shared() && vals('people').length ? '<section class="block"><h3>Start over</h3><p>Save the tree file first. This clears the tree from this browser.</p><button data-wipe>Clear this tree</button></section>' : ''}`;
-}
-function give(filename, text) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text])); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
-
-/* Sharing */
-const can = { keeper: 'Keeper: reviews and changes the tree', helper: 'Helper: sends additions for review', reader: 'Reader: looks, and changes nothing' };
-const roleOpts = sel => Object.entries(can).map(([k, t]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${t}</option>`).join('');
-const day = t => new Date(t * 1000).toLocaleDateString();
-let invite = '', trees = null, past = null;
-const invited = () => location.hash.match(/^#join=(kin_[0-9a-f]{24})\.([\w-]+)$/);
-const keyBox = () => `<section class="block"><h3>Your key</h3><p>There is no account and no password. This device made a key, and the key is what opens your shared trees. If this browser is cleared, the key goes with it, and nobody here can make it again.</p>${Store.get('saved') ? '' : '<p class="miss">You have not saved your key yet.</p>'}<div class="acts"><button class="main" data-savekey>Save my key</button></div><p class="soft">Keep the file private. To use your trees on another device, open this page there and enter the key.</p></section>`;
-const enterKey = () => `<form id="keyform" class="block"><h3>Use a key from another device</h3><label>Your saved key<input id="k-key" type="password" autocomplete="off"></label>${Store.key ? '<p class="soft">This takes the place of the key on this device. Save that one first.</p>' : ''}<button>Use this key</button></form>`;
-function share() {
-  const j = invited(), who = esc(F.who);
-  if (j) {
-    main.innerHTML = `<h2>You are invited to a family tree</h2><p>Write the name your family knows you by. This device then makes a key that opens the tree. There is no account, email or password.</p><form id="joinform" class="add"><label>Your name or initials<input id="j-who" value="${who}" maxlength="40" autocomplete="name"></label><div><button class="main">Join the tree</button></div></form>`; return;
+  async function answer(r) {
+    var out = {};
+    try { out = await r.json(); } catch (e) { /* not JSON: said below */ }
+    if (r.ok && !out.error) return out;
+    var err = new Error(out.error || "The server did not answer (" + r.status + ").");
+    err.code = out.code; err.problems = out.problems || []; err.warnings = out.warnings || [];
+    throw err;
   }
-  if (!shared()) {
-    main.innerHTML = `<h2>Work on it together</h2><p>A shared tree is kept on this site’s server and opens only for the people you invite. Living people stay without names there too. Whoever runs the server could read its files, so if that is not right for your family, keep the tree in this browser and send tree files instead.</p>
-    <form id="shareform" class="add"><div class="two"><label>Name of the tree<input id="s-title" maxlength="80"></label><label>Your name or initials<input id="s-who" value="${who}" maxlength="40"></label></div><div><button class="main">${vals('people').length ? 'Share this tree' : 'Start a shared tree'}</button></div>${vals('people').length ? '<p class="soft">This browser keeps its own copy as it is now.</p>' : ''}</form>
-    ${Store.key ? '<section class="block"><h3>Your shared trees</h3><div id="trees"><p>Looking…</p></div></section>' + keyBox() : ''}${enterKey()}`;
-    if (Store.key) Store.send('mine').then(r => { trees = r.trees; const el = $('#trees'); if (el) el.innerHTML = trees.length ? trees.map(t => `<div class="item"><h3>${esc(t.title)}</h3><p class="soft">${t.people} people. You are a ${t.role}.</p><button data-opentree="${esc(t.id)}">Open</button></div>`).join('') : '<p>None yet.</p>'; }, e => { const el = $('#trees'); if (el) el.innerHTML = `<p>${esc(e.message)}</p>`; });
-    return;
+  /* run a step with its button held, and say plainly what went wrong */
+  async function run(btn, f) {
+    if (btn) btn.disabled = true;
+    try { await f(); } catch (e) { say(e.message, "bad"); $("say").scrollIntoView({ block: "center" }); }
+    finally { if (btn) btn.disabled = false; }
   }
-  const t = Store.tree, k = Store.keeper;
-  main.innerHTML = `<h2>${esc(t.title)}</h2><p>You are ${esc(t.handle)}, a ${t.role}.</p>
-  ${k ? `<section class="block"><h3>Invite someone</h3><p>Each link works once and runs out in 14 days. Send it only to the person it is for.</p><form id="inviteform"><label>They will be a<select id="i-role">${roleOpts('helper')}</select></label><button class="main">Make an invitation link</button></form>${invite ? `<div class="rel"><label>Send this link<input id="i-link" readonly value="${esc(invite)}"></label><div class="acts"><button class="main" data-copylink>Copy the link</button>${navigator.share ? '<button data-sendlink>Send it</button>' : ''}</div></div>` : ''}
-  ${t.invites.length ? `<p>Not used yet:</p>${t.invites.map(i => `<p>For a ${i.role}, until ${day(i.until)} <button class="txt" data-uninvite="${esc(i.id)}">Cancel</button></p>`).join('')}` : ''}</section>` : ''}
-  <section class="block"><h3>In this tree</h3>${t.members.map(m => `<div class="item"><strong>${esc(m.handle)}</strong>${m.you ? ' (you)' : ''}${k && !m.you ? `<div class="two"><label>What they can do<select data-role="${esc(m.key)}">${roleOpts(m.role)}</select></label><div class="acts" style="align-self:end"><button class="txt" data-off="${esc(m.key)}">Take off the tree</button></div></div>` : `<p class="soft">${can[m.role]}</p>`}</div>`).join('')}</section>
-  ${keyBox()}
-  <section class="block"><h3>What has been done</h3><div id="past">${past ? past.map(x => `<p>${esc(new Date(x.at * 1000).toLocaleString())}: ${esc(x.who)} ${esc(x.did)}</p>`).join('') : '<button data-past>Show the history</button>'}</div></section>
-  <section class="block"><h3>Close or leave</h3><div class="acts"><button data-closetree>Go to the tree in this browser</button><button data-leavetree>Leave this tree</button></div>
-  ${k ? `<form id="deleteform"><p>Deleting takes the tree off the server for everyone, at once. The server’s own backups drop it within about a week. Save the tree file first.</p><label>Type the tree’s name to delete it<input id="d-title" autocomplete="off"></label><button>Delete this tree</button></form>` : ''}</section>`;
-}
-async function act(name, args, msg) { try { const r = await Store.ask(name, args); draw(); toast(msg); return r; } catch (e) { toast(e.message); draw(); } }
-async function go(work, msg) { // a slower step that changes which tree is open
-  main.inert = true;
-  try { await work(); past = null; invite = ''; focus = picked = ''; main.inert = false; if (location.hash === '#tree') draw(); else location.hash = 'tree'; toast(msg); }
-  catch (e) { main.inert = false; draw(); toast(e.message); }
-}
-const clean = p => p.living ? { id: p.id, n: '', living: true } : p;
-async function bring(file) {
-  const t = await file.text(); let b, inbox = {}, note = '';
-  try {
-    if (/^\uFEFF?\s*0\s+HEAD/.test(t)) { const g = Gedcom.in(t), pre = uid('') + '-', id = x => pre + x; b = { people: {}, records: {}, links: {}, notes: {} };
-      for (const p of Object.values(g.people)) b.people[id(p.id)] = { ...p, id: id(p.id) };
-      for (const l of Object.values(g.links)) b.links[id(l.id)] = { ...l, id: id(l.id), a: id(l.a), b: id(l.b) };
-      note = ` ${g.hidden} who may be living had their names removed.`; }
-    else { const j = JSON.parse(t); if (!['nh-family-tree', 'proven-tree'].includes(j.app)) throw 0; b = { people: {}, records: {}, links: {}, notes: {} };
-      const okId = o => o && typeof o === 'object' && /^[A-Za-z0-9][\w-]{0,119}$/.test(o.id);
-      for (const c of Object.keys(b)) for (const o of Object.values(j[c] || {})) if (okId(o)) b[c][o.id] = c === 'people' ? clean(o) : o;
-      for (const o of Object.values(j.inbox || {})) if (okId(o)) { for (const p of Object.values(o.people || {})) if (okId(p)) o.people[p.id] = clean(p); inbox[o.id] = o; } }
-  } catch { toast('That file is not a tree file or a GEDCOM file.'); return; }
-  const n = Object.keys(b.people).length;
-  if (!n && !Object.keys(inbox).length) { toast('That file has no people in it.'); return; }
-  for (const l of Object.values(b.links)) if (!RULES.proven(l, b.people, b.records, b.links)) l.ok = false;
-  const empty = !vals('people').length && Store.keeper;
-  if (empty) { const ops = [...Object.keys(b).flatMap(c => Object.values(b[c]).map(o => [c, o.id, o])), ...Object.values(inbox).map(o => ['inbox', o.id, o])]; if (await save(ops, `Brought in ${n} people.${note}`)) location.hash = 'tree'; return; }
-  for (const c of Object.keys(b)) for (const id of Object.keys(b[c])) if (D()[c][id]) delete b[c][id];
-  const ops = Object.values(inbox).filter(o => !D().inbox[o.id] && !Object.values(o.links || {}).every(l => D().links[l.id]?.ok)).map(o => ['inbox', o.id, o]);
-  if (Object.keys(b).some(c => Object.keys(b[c]).length)) { const x = uid('b'); ops.push(['inbox', x, { id: x, who: file.name, at: new Date().toLocaleDateString('en-CA'), ...b }]); }
-  if (!ops.length) { toast('Everything in that file is already here.'); return; }
-  if (shared() && ops.some(o => JSON.stringify(JSON.stringify(o)).length > 230000)) { toast('That is too much to review at once. Bring in a smaller branch.'); return; }
-  for (const o of ops) if (!await save([o], `Waiting under Review.${note}`)) return;
-  location.hash = 'review';
-}
+  function on(form, f) { form.addEventListener("submit", function (e) { e.preventDefault(); run(form.querySelector("button.main"), f); }); return form; }
 
-/* Drawing and events */
-const views = { tree, add, review, leads, search, share, data };
-function draw() {
-  view = invited() ? 'share' : Object.hasOwn(views, location.hash.slice(1)) ? location.hash.slice(1) : 'tree';
-  page.querySelectorAll('nav a').forEach(a => a.hash === '#' + view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  const n = vals('people').length, k = vals('links').filter(ok).length;
-  $('#count').textContent = (shared() ? Store.tree.title + ': ' : '') + (n ? `${n} people, ${k} proven parent and child links` : 'Every link carries the record that proves it');
-  $('#nrev').textContent = vals('inbox').length || '';
-  views[view](); if (Store.problem) main.insertAdjacentHTML('afterbegin', `<p class="miss">${esc(Store.problem)}</p>`);
-  if (shared() && view === 'tree' && !Store.get('saved')) main.insertAdjacentHTML('beforeend', '<p class="soft">Your key is only in this browser. <a href="#share">Save it</a>, so you can always open this tree.</p>');
-}
-Store.onchange = () => { // another person changed the shared tree: do not redraw a form that is in use
-  if (!Store.ready) return; if (view === 'add' || view === 'search' || view === 'share' || (main.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) { $('#nrev').textContent = vals('inbox').length || ''; return; } draw();
-};
-function pick(id, start) { picked = id; if (start) focus = id; if (view !== 'tree') location.hash = 'tree'; else { const s = $('.chart')?.scrollTop, x = $('.chart')?.scrollLeft; tree(); if (!start) { $('.chart').scrollTop = s; $('.chart').scrollLeft = x; } if (innerWidth <= 1000 && !start) $('#panel').scrollIntoView({ block: 'start' }); } }
-page.addEventListener('click', async e => {
-  const b = e.target.closest('button'); if (!b) return; const s = b.dataset, L = D().links;
-  if (s.pick) pick(s.pick); else if (s.focus) pick(s.focus, true); else if (s.go) location.hash = s.go;
-  else if (s.addparent) startAdd({ sub: s.addparent });
-  else if (s.addchild) startAdd({ sub: s.addchild, rels: [{ ...blank().rels[0], how: 'parent' }] });
-  else if (s.prove) { const l = L[s.prove]; startAdd({ sub: l.a, rels: [{ ...blank().rels[0], id: l.b }], says: l.says, match: l.match || [], lid: l.id }); }
-  else if (s.find) { const w = D().people[s.find].n.replace(/[“”"].*?[“”"]/g, '').trim().split(/\s+/); q = { last: w.pop(), first: '', from: '', to: '', near: true }; hits = null; location.hash = 'search'; find(); }
-  else if (s.unlink) save([['links', s.unlink, { ...L[s.unlink], ok: false }]], 'Moved to leads.');
-  else if (s.oklink) { if (!miss(L[s.oklink]).length) save([['links', s.oklink, { ...L[s.oklink], ok: true }]], 'Approved.'); }
-  else if (s.dellink) save([['links', s.dellink, null]], 'Link removed.');
-  else if (s.delnote) save([['notes', s.delnote, null]], 'Lead removed.');
-  else if (s.approve) { const x = D().inbox[s.approve]; if (lacks(x).some(y => y[1].length)) return; if (await save(shared() ? () => Store.review(x.id, 'approve') : [...opsFor(x, true), ['inbox', x.id, null]], 'Added to the tree.')) { const l = Object.values(x.links)[0]; if (l) { pick(l.a, true); } } }
-  else if (s.aslead) { const x = D().inbox[s.aslead]; save(shared() ? () => Store.review(x.id, 'leads') : [...opsFor(x, false), ['inbox', x.id, null]], 'Kept as leads.'); }
-  else if (s.reject) save(shared() ? () => Store.review(s.reject, 'discard') : [['inbox', s.reject, null]], 'Discarded.');
-  else if ('morerel' in s) { F.rels.push({ ...blank().rels[0], how: F.rels.at(-1).how }); F.lid = ''; keepDraft(); add(); $('#f-rid' + (F.rels.length - 1)).focus(); }
-  else if (s.drop) { F.rels.splice(+s.drop, 1); keepDraft(); add(); }
-  else if ('clear' in s) { F = { ...blank(), who: F.who }; keepDraft(); add(); }
-  else if (b.id === 'direct') submit(true);
-  else if (s.usehit) { const r = hits.rows[+s.usehit]; startAdd({ rtype: 'Index entry', rt: `Chattanooga obituary index, ${r.last}, ${r.first}, ${r.date}`, ru: hits.source.url, rsays: `${r.paper}, ${r.date}${r.page ? ', page ' + r.page : ''}.`, n: `${r.first} ${r.last}`.toLowerCase().replace(/(^|[\s(-])\w/g, c => c.toUpperCase()), dy: r.date.slice(0, 4) }); }
-  else if (s.useown) { const r = own.found[+s.useown]; startAdd({ rtype: 'Index entry', rt: own.name, rsays: r.map((c, j) => c ? `${own.rows[0][j]}: ${c}` : '').filter(Boolean).join('; ') }); }
-  else if (s.out) give(s.out === 'json' ? 'family-tree.json' : 'family-tree.ged', s.out === 'json' ? JSON.stringify({ app: 'nh-family-tree', v: 1, ...D() }, null, 1) : Gedcom.out(D(), ok));
-  else if ('wipe' in s) save(Store.cols.flatMap(c => Object.keys(D()[c]).map(id => [c, id, null])), 'Tree cleared.');
-  else if ('savekey' in s) { give('family-tree-key.txt', `Family tree key for narrowhighway.org\nKeep this private. Whoever has it can open your shared trees.\n\n${Store.key.private_key}\n`); Store.set('saved', true); toast('Your key is in the file family-tree-key.txt.'); }
-  else if (s.opentree) go(async () => { Store.take(await Store.send('open', { tree: s.opentree })); Store.watch(); }, 'Opened.');
-  else if (s.uninvite) act('uninvite', { id: s.uninvite }, 'Invitation cancelled.');
-  else if (s.off) act('remove', { key: s.off }, 'Taken off the tree.');
-  else if ('leavetree' in s) { if (await act('leave', {}, 'You left the tree.')) go(async () => {}, 'You left the tree.'); }
-  else if ('closetree' in s) go(async () => Store.leave(), 'This is the tree in this browser.');
-  else if ('copylink' in s) navigator.clipboard.writeText(invite).then(() => toast('Copied.'), () => $('#i-link').select());
-  else if ('sendlink' in s) navigator.share({ title: 'Our family tree', url: invite }).catch(() => {});
-  else if ('past' in s) { try { past = (await Store.send('log', { tree: Store.tree.id })).log; draw(); } catch (e) { toast(e.message); } }
-  else if (s.edit) { const p = D().people[s.edit]; $('#edit').innerHTML = `<form id="editform" class="rel">${p.living ? '<p>Save this only when the death is known. The name and dates then join the tree.</p>' : ''}<label>Name<input id="e-n" value="${esc(p.n)}"></label><label>Short line under the name<input id="e-d" value="${esc(p.d)}"></label><div class="two"><label>Birth year<input id="e-by" value="${p.by || ''}" inputmode="numeric" maxlength="4"></label><label>Death year<input id="e-dy" value="${p.dy || ''}" inputmode="numeric" maxlength="4"></label></div><label>Facts <small>one on each line, only what a record says</small><textarea id="e-f">${esc((p.facts || []).join('\n'))}</textarea></label><div class="acts"><button class="main">Save</button><button type="button" data-pick="${esc(p.id)}">Cancel</button></div></form>`; $('#e-n').focus(); }
-});
-page.addEventListener('submit', async e => {
-  e.preventDefault(); const v = i => $('#' + i).value.trim();
-  if (e.target.id === 'addform') submit(false);
-  if (e.target.id === 'findform') find();
-  if (e.target.id === 'editform') { const p = { recs: [], ...D().people[picked], died: true, living: undefined, n: v('e-n'), d: v('e-d'), facts: v('e-f').split('\n').map(x => x.trim()).filter(Boolean) }; for (const [k, i] of [['by', 'e-by'], ['dy', 'e-dy']]) if (yr(v(i))) p[k] = yr(v(i)); else delete p[k]; delete p.living; if (p.n) save([['people', p.id, p]], 'Saved.'); }
-  if (e.target.id === 'shareform') { if (!v('s-title') || !v('s-who')) { toast('Write a name for the tree and your own name.'); return; } F.who = v('s-who'); const t = v('s-title'); keepDraft(); go(() => Store.share(t, F.who, ok), 'Your tree is shared. Save your key, then invite family under Sharing.'); }
-  if (e.target.id === 'joinform') { if (!v('j-who')) { toast('Write your name or initials.'); return; } F.who = v('j-who'); keepDraft(); const [, t, k] = invited(); go(() => Store.join(t, k, F.who), 'You are in. Save your key under Sharing.'); }
-  if (e.target.id === 'inviteform') { const r = await act('invite', { role: v('i-role') }, 'The link is ready to send.'); if (r) { invite = `${location.origin}/family.html#join=${r.id}.${r.token}`; draw(); } }
-  if (e.target.id === 'keyform') { try { await Store.useKey(v('k-key')); toast('This device now uses that key.'); draw(); } catch (x) { toast(x.message); } }
-  if (e.target.id === 'deleteform') { const r = await act('delete', { title: v('d-title') }, 'The tree is deleted.'); if (r) go(async () => {}, 'The tree is deleted.'); }
-  if (e.target.id === 'noteform') { if (!v('n-t') || !v('n-p')) { toast('Choose a person and write the note.'); return; } const n = { id: uid('n'), kind: v('n-kind'), p: v('n-p'), t: v('n-t'), why: v('n-why') };
-    if (Store.keeper) save([['notes', n.id, n]], 'Saved.'); else { const x = uid('b'); save([['inbox', x, { id: x, who: F.who, at: new Date().toLocaleDateString('en-CA'), people: {}, records: {}, links: {}, notes: { [n.id]: n } }]], 'Sent for review.'); } }
-});
-page.addEventListener('input', e => {
-  const t = e.target, s = t.dataset;
-  if (s.f) { F[s.f] = t.value; if (s.f === 'sub') F.lid = ''; }
-  else if (s.r) { const [i, k] = s.r.split('.'); F.rels[+i][k] = t.value; if (k !== 'by') F.lid = ''; }
-  else if (s.m) F.match = t.checked ? [...F.match, s.m] : F.match.filter(x => x !== s.m);
-  else if ('together' in s) F.basis = t.checked ? 'together' : 'stated';
-  else if ('more' in s) F.more = [...t.selectedOptions].map(o => o.value);
-  else if (s.q) { q[s.q] = t.value; drawOut(); return; }
-  else if (t.id === 'q-near') { q.near = t.checked; return; }
-  else if (t.id === 'ownq') { own.q = t.value; ownHits(); return; }
-  else if (t.id === 'myname') { if (t.value.trim()) mine[picked] = t.value.trim(); else delete mine[picked]; try { localStorage.setItem('nh-family-names', JSON.stringify(mine)); } catch {} return; }
-  else return;
-  keepDraft(); if ('re' in s || 'together' in s || s.f === 'state') { const id = t.id; add(); $('#' + id)?.focus(); } else verdict();
-});
-page.addEventListener('change', async e => {
-  if (e.target.id === 'focus' && e.target.value) pick(e.target.value, true);
-  if (e.target.dataset.role) act('role', { key: e.target.dataset.role, role: e.target.value }, 'Changed.');
-  if (e.target.id === 'infile' && e.target.files[0]) bring(e.target.files[0]);
-  if (e.target.id === 'ownfile' && e.target.files[0]) { const f = e.target.files[0]; own = { name: f.name, rows: csv((await f.text()).replace(/^\uFEFF/, '')), q: '', found: [] }; drawOwn(); }
-  if (e.target.id === 'myname') draw();
-});
-addEventListener('hashchange', () => { draw(); scrollTo(0, 0); });
-Store.load().then(() => { Store.ready = true; draw(); });
-}
+  // ── where we are ──
+  var hash = new URLSearchParams(location.hash.slice(1));
+  function only(id) { ["door", "join", "list", "tree"].forEach(function (s) { $(s).hidden = s !== id; }); }
+  async function begin() {
+    var id = hash.get("tree"), code = hash.get("code");
+    if (me && id && code) {
+      var held = await ask("mine", {}, "");
+      if (!held.trees.some(function (t) { return t.id === id; })) return only("join");
+      code = null;
+    }
+    if (me && id) { try { return await open(id); } catch (e) { say(e.message, "bad"); } }
+    if (!me && id && !code) {
+      try { V = await answer(await fetch("/family/tree?id=" + encodeURIComponent(id))); V.role = ""; focus = V.self; return draw(); }
+      catch (e) { say("This tree is private, or is not here. If it is yours, open it with your phrase."); }
+    }
+    if (!me) { $("signhead").textContent = code ? "You are invited to a family tree. First, choose a phrase" : "Open your trees"; return only("door"); }
+    await list();
+  }
+  async function list() {
+    V = null; $("eyebrow").textContent = "The family tree"; $("title").textContent = "Your trees";
+    var got = await ask("mine", {}, "");
+    $("mine").replaceChildren.apply($("mine"), got.trees.map(function (t) {
+      return h("div.card", h("h3", t.title), h("p.hint", "You are " + (t.role === "owner" ? "the owner" : "a " + t.role) + (t.waiting && t.role !== "reader" ? ". " + t.waiting + " waiting for review" : "")),
+        h("button.main", { onclick: function () { var b = this; run(b, function () { return open(t.id); }); } }, "Open"));
+    }));
+    only("list");
+  }
+  async function open(id) {
+    V = await ask("read", {}, id); focus = V.people[focus] ? focus : V.self;
+    history.replaceState(null, "", "#tree=" + id); draw();
+  }
+  async function reload(text) { await open(V.id); say(text, "good"); }
+
+  // ── small readings of the tree ──
+  function name(p) { return (V.people[p] || {}).name || "someone"; }
+  function links(rel, end, p, all) { return vals(V.links).filter(function (k) { return k.relation === rel && k[end] === p && (all || k.status === "confirmed"); }); }
+  function couples(p) { return links("couple", "a", p).concat(links("couple", "b", p)); }
+  function facts(p, kind) { return vals(V.facts).filter(function (f) { return f.person === p && f.status === "confirmed" && (!kind || f.kind === kind); }); }
+  function years(p) {
+    var b = facts(p, "birth")[0], d = facts(p, "death")[0], y = function (f) { return f ? (f.date.match(/\d{4}/) || [f.date])[0] : ""; };
+    return y(b) || y(d) ? (y(b) || "?") + " to " + (y(d) || (V.people[p].may_be_living ? "" : "?")) : "";
+  }
+  function can() { return V.role === "owner" || V.role === "reviewer"; }
+  function adds() { return can() || V.role === "contributor"; }
+  function kind(t) { return (V.source_types[t] || {}).label || t; }
+  function describe(i) {
+    return i.relation === "parent" ? name(i.child) + ", child of " + name(i.parent) : i.relation === "couple" ? name(i.a) + " and " + name(i.b) : name(i.person) + ": " + i.kind;
+  }
+
+  /* the proof of a link or fact: the words, the record, how it identifies them, who added it */
+  function proof(i) {
+    if (i.withheld) return h("div.proof", h("p", i.withheld[0].toUpperCase() + i.withheld.slice(1) + "."));
+    var box = h("div.proof" + (i.status === "confirmed" ? "" : ".lead"));
+    (i.proofs || []).forEach(function (p) {
+      var s = V.sources[p.source]; if (!s) return;
+      var words = p.words || s.words;
+      if (words) box.append(h("blockquote", "\u201c" + words + "\u201d"));
+      box.append(h("p", h("span.tag", kind(s.type)), " ", s.url ? h("a", { href: s.url, target: "_blank", rel: "noopener noreferrer" }, s.citation) : s.citation, s.held_at ? " (held at " + s.held_at + ")" : ""));
+      if (s.note) box.append(h("p.hint", s.note));
+    });
+    if (i.identifies) box.append(h("p", h("b", "Why these people: "), i.identifies));
+    (i.conflicts || []).forEach(function (c) { box.append(h("p.look", "Records disagree: " + c.says)); });
+    if (i.status !== "confirmed") (i.problems || []).forEach(function (w) { box.append(h("p.look", "Not in the tree: " + w + ".")); });
+    if (i.added && V.handles) box.append(h("p.hint", "Added by " + (V.handles[i.added.by] || "a past member") + ", " + day(i.added.at)
+      + (i.added.from ? ", from " + i.added.from.file : "") + (i.accepted ? ". Accepted by " + (V.handles[i.accepted.by] || "a past member") + ", " + day(i.accepted.at) : "")));
+    return box;
+  }
+  function proofButton(i, after) {
+    var open_ = null, fh = i.basis === "first_hand";
+    return h("button.proofbtn" + (fh ? ".fh" : ""), { "aria-expanded": "false", "aria-label": "Proof: " + describe(i), onclick: function () {
+      if (open_) { open_.remove(); open_ = null; } else { open_ = proof(i); after().after(open_); }
+      this.setAttribute("aria-expanded", String(!!open_));
+    } }, i.withheld ? "Withheld" : fh ? "Known first-hand" : "Proof");
+  }
+  function person(p, extra) {
+    var row = h("div.who", h("button.name", { onclick: function () { focus = p; tab = "tree"; draw(); $("person").scrollIntoView({ block: "start", behavior: "smooth" }); } }, name(p)),
+      h("span.years", years(p)));
+    (extra || []).forEach(function (x) { row.append(x); });
+    if ((V.people[p].conflicts || []).length) row.append(h("span.tag.look", "records disagree"));
+    return row;
+  }
+
+  // ── the tabs ──
+  function draw() {
+    say("");
+    $("eyebrow").textContent = V.role ? "Family tree \u00b7 " + (V.public ? "open to the public" : "private") : "Family tree \u00b7 public view";
+    $("title").textContent = V.title;
+    var tabs = [["tree", "The tree"]];
+    if (V.role) {
+      if (V.self) tabs.push(["lattice", "Strands"]);
+      if (adds()) tabs.push(["add", "Add"]);
+      if (V.role !== "reader") tabs.push(["review", "Review" + (V.waiting.length ? " (" + V.waiting.length + ")" : "")]);
+      tabs.push(["leads", "Leads and searches"]);
+    }
+    tabs.push(["more", V.role ? "Family and files" : "Download"]);
+    if (!tabs.some(function (t) { return t[0] === tab; })) tab = "tree";
+    $("tabs").replaceChildren.apply($("tabs"), tabs.map(function (t) {
+      return h("button", { role: "tab", "aria-selected": String(t[0] === tab), onclick: function () { tab = t[0]; draw(); } }, t[1]);
+    }));
+    $("body").replaceChildren(({ tree: drawTree, lattice: drawLattice, add: drawAdd, review: drawReview, leads: drawLeads, more: drawMore })[tab]());
+    only("tree");
+  }
+
+  function ancestors(p, seen, link) {
+    var row, li = h("li"), ps = links("parent", "child", p);
+    row = person(p, link ? [proofButton(link, function () { return row; })] : []);
+    li.append(row);
+    if (seen.indexOf(p) >= 0) return li;
+    var ul = h("ul");
+    ps.forEach(function (k) { ul.append(ancestors(k.parent, seen.concat(p), k)); });
+    if (ps.length < 2) {
+      var lead = links("parent", "child", p, true).length - ps.length, text = (ps.length ? "Other parent" : "Parents") + " not proven yet" + (V.role && lead ? ", " + lead + (lead > 1 ? " leads" : " lead") : "");
+      ul.append(h("li", adds() ? h("button.blank", { onclick: function () { tab = "add"; addFor = p; draw(); } }, text) : h("span.hint", text)));
+    }
+    li.append(ul);
+    return li;
+  }
+  function drawTree() {
+    var box = h("div");
+    if (!V.self) return h("p", V.role === "owner" ? "Choose the person the tree starts from, under Family and files." : "This tree has no starting person yet.");
+    var n = vals(V.links).filter(function (k) { return k.status === "confirmed"; }).length;
+    box.append(h("p.hint", n + (n === 1 ? " link is" : " links are") + " confirmed. Press Proof beside a name to read the words that prove it, or the name to see the whole person."),
+      h("ul.anc", ancestors(V.self, [])), h("div", { id: "person" }, card(focus || V.self)));
+    return box;
+  }
+  function card(p) {
+    var c = h("div.card", h("h2", { style: "margin-top:0" }, name(p)));
+    if (V.people[p].may_be_living) c.append(h("p.hint", V.role ? "May be living. Outsiders never see these details." : "May be living, so nothing more is shown."));
+    (V.people[p].conflicts || []).forEach(function (x) { c.append(h("p.look", "Records disagree about the " + x.about + ": " + x.values.map(function (v) { return v.date; }).join(" or ") + ".")); });
+    function part(title, rows) { if (rows.length) c.append(h("h3", { style: "margin-top:.9rem" }, title), ...rows); }
+    function kin(ks, other) { return ks.map(function (k) { var r = person(other(k), [proofButton(k, function () { return r; })]); return h("div", r); }); }
+    part("Facts", facts(p).map(function (f) {
+      var r = h("div.who", h("b", f.kind[0].toUpperCase() + f.kind.slice(1)), h("span", [f.date, f.place, f.text].filter(Boolean).join(", ")), proofButton(f, function () { return r; }));
+      return h("div", r);
+    }));
+    part("Parents", kin(links("parent", "child", p), function (k) { return k.parent; }));
+    part("Husband or wife", kin(couples(p), function (k) { return k.a === p ? k.b : k.a; }));
+    part("Children", kin(links("parent", "parent", p), function (k) { return k.child; }));
+    if (adds()) c.append(h("div.row", h("button", { onclick: function () { tab = "add"; addFor = p; draw(); } }, "Add a relative"),
+      h("button", { onclick: function () { tab = "add"; addMode = "fact"; addFor = p; draw(); } }, "Add a date or place")));
+    if (can()) {
+      var nm = h("input", { value: name(p), maxLength: 200 }), sx = pick([["", "Not recorded"], ["M", "Man"], ["F", "Woman"]], V.people[p].sex || ""), lv = pick([["", "Not known"], ["yes", "Living"], ["no", "Has died"]], { true: "yes", false: "no" }[V.people[p].living] || "");
+      c.append(h("details", { style: "margin-top:.8rem" }, h("summary", "Correct this person"), h("div.two", h("label", "Name", nm), h("label", "Living?", lv), h("label", "Man or woman", sx)),
+        h("div.row", h("button", { onclick: function () { run(this, async function () {
+          await ask("propose", { decide: "accept", seen: true, items: [{ kind: "person_edit", person: p, name: nm.value, sex: sx.value, living: { yes: true, no: false }[lv.value] === undefined ? null : lv.value === "yes" }] }); await reload("Saved.");
+        }); } }, "Save"), removeButton(p, "Remove this person"))));
+    }
+    return c;
+  }
+  function pick(opts, value) { var s = h("select", opts.map(function (o) { return h("option", { value: o[0] }, o[1]); })); s.value = value == null ? opts[0][0] : value; return s; }
+  /* two steps, and the reason is kept in the log */
+  function removeButton(id, text) {
+    var why = h("input", { placeholder: "Why? This is kept in the log", maxLength: 500, "aria-label": "Reason" });
+    var go = h("button.bad", { onclick: function () { run(this, async function () { await ask("remove", { id: id, reason: why.value }); await reload("Done."); }); } }, "Yes, " + text.toLowerCase());
+    var box = h("span", { hidden: true }, why, go);
+    return h("span", h("button", { onclick: function () { box.hidden = !box.hidden; } }, text), box);
+  }
+
+  // ── the lattice: each person one point, the strands running through them ──
+  var STRANDS = [["all", "Every line"], ["y", "Father's line (Y)"], ["mt", "Mother's line (mitochondrial)"], ["x", "X"]];
+  var strand = "all", withLeads = false;
+  var TELLS = {
+    all: "You take half your DNA from each parent, so the average share halves with every step. The real share of any ancestor varies around it.",
+    y: "The Y passes from father to son almost unchanged. It follows one line only.",
+    mt: "Mitochondrial DNA passes from a mother to all her children. Only daughters pass it on.",
+    x: "A son takes his X from his mother alone. A daughter takes one from each parent. So the X never passes from father to son."
+  };
+  function share(s) { var p = s * 100; return p >= 1 ? +p.toFixed(1) + "%" : "under 1%"; }
+  function svg(tag, attrs, text) {
+    var n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function drawLattice() {
+    var out = h("div.lattice"), box = h("div", h("div.row", { style: "margin-top:0" }, STRANDS.map(function (s) {
+      return h("button.strand." + s[0], { "aria-pressed": String(s[0] === strand), onclick: function () { strand = s[0]; draw(); } }, s[1]);
+    })), h("p.hint", TELLS[strand]), h("label.tick", h("input", { type: "checkbox", checked: withLeads, onchange: function () { withLeads = this.checked; draw(); } }), "Also show leads, as broken lines"), out);
+    run(null, async function () { var L = await ask("lattice", { person: focus || V.self, leads: withLeads }); out.replaceChildren.apply(out, latticeParts(L));
+      var pane = out.querySelector(".scroll"), me_ = L.nodes[0];      // a wide lattice opens on the person it starts from
+      if (pane) pane.scrollLeft = me_.x - pane.clientWidth / 2; });
+    return box;
+  }
+  function latticeParts(L) {
+    var at = {}, rows = [], W = 168, H = 104, BW = 150, BH = 58;
+    L.nodes.forEach(function (n) { at[n.id] = n; (rows[n.level] = rows[n.level] || []).push(n); });
+    // order each row by where its children stand, father's side to the left, so that few lines cross
+    L.nodes.forEach(function (n) { n.pos = 0; });
+    rows.forEach(function (row, lv) {
+      if (lv) row.forEach(function (n) {
+        var kids = L.edges.filter(function (e) { return e.parent === n.id; });
+        n.pos = kids.reduce(function (t, e) { return t + at[e.child].pos + ({ M: -1, F: 1 }[V.people[n.id].sex] || 0) / Math.pow(2, lv); }, 0) / kids.length;
+      });
+      row.sort(function (a, b) { return a.pos - b.pos; });
+    });
+    // then pull each point toward the people it is joined to, keeping the order and the room between boxes
+    var near = {};
+    L.edges.forEach(function (e) { (near[e.child] = near[e.child] || []).push(at[e.parent]); (near[e.parent] = near[e.parent] || []).push(at[e.child]); });
+    rows.forEach(function (row, lv) { row.forEach(function (n, i) { n.x = (i - (row.length - 1) / 2) * W; n.y = (rows.length - lv) * H - H / 2; }); });
+    for (var turn = 0; turn < 60; turn++) rows.forEach(function (row) {
+      var want = row.map(function (n) { var k = near[n.id]; return k ? k.reduce(function (t, m) { return t + m.x; }, 0) / k.length : n.x; });
+      var from = [], to = [];                       // the least each may stand from either side; the middle of the two keeps it fair
+      row.forEach(function (n, i) { from[i] = i ? Math.max(want[i], from[i - 1] + W) : want[i]; });
+      for (var i = row.length - 1; i >= 0; i--) to[i] = i < row.length - 1 ? Math.min(want[i], to[i + 1] - W) : want[i];
+      row.forEach(function (n, i) { n.x = (from[i] + to[i]) / 2; });
+    });
+    var xs = L.nodes.map(function (n) { return n.x; }), left = Math.min.apply(null, xs) - W / 2, wide = Math.max.apply(null, xs) + W / 2 - left, tall = rows.length * H;
+    L.nodes.forEach(function (n) { n.x -= left; });
+    var pic = svg("svg", { viewBox: "0 0 " + wide + " " + tall, width: wide, height: tall, role: "group", "aria-label": "Ancestors of " + name(L.start) });
+    function lit(x) { return strand === "all" || x.strands.indexOf(strand) >= 0; }
+    L.edges.forEach(function (e) {
+      var a = at[e.child], b = at[e.parent], m = (a.y + b.y) / 2, runs = strand === "all" ? ["all"].concat(e.strands) : lit(e) ? [strand] : ["off"];
+      runs.forEach(function (s, i) {
+        var d = (i - (runs.length - 1) / 2) * 5;
+        pic.append(svg("path", { d: "M" + (a.x + d) + " " + (a.y - BH / 2) + "C" + (a.x + d) + " " + m + " " + (b.x + d) + " " + m + " " + (b.x + d) + " " + (b.y + BH / 2), "class": "run " + s + (e.sure ? "" : " lead") }));
+      });
+    });
+    L.nodes.forEach(function (n) {
+      var full = name(n.id), said = full + ", " + (n.level ? "average share " + share(n.share) : "the start") + (n.paths > 1 ? ", reached by " + n.paths + " lines" : "") + (n.sure ? "" : ", not proven");
+      var g = svg("g", { "class": "pt" + (lit(n) ? "" : " dim") + (n.sure ? "" : " lead") + (n.paths > 1 ? " join" : ""), tabindex: 0, role: "button", "aria-label": said });
+      g.append(svg("title", {}, said), svg("rect", { x: n.x - BW / 2, y: n.y - BH / 2, width: BW, height: BH, rx: 9 }));
+      var words = full.split(" "), one = "", two = "";
+      words.forEach(function (w) { if (!two && (one + " " + w).trim().length <= 19) one = (one + " " + w).trim(); else two = (two + " " + w).trim(); });
+      if (two.length > 19) two = two.slice(0, 18) + "\u2026";
+      g.append(svg("text", { x: n.x, y: n.y - (two ? 11 : 3) }, one)); if (two) g.append(svg("text", { x: n.x, y: n.y + 5 }, two));
+      g.append(svg("text", { x: n.x, y: n.y + 21, "class": "sub" }, n.level ? share(n.share) + (n.paths > 1 ? ", " + n.paths + " lines meet" : "") : "starts here"));
+      var go = function () { focus = n.id; draw(); };
+      g.addEventListener("click", go); g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+      pic.append(g);
+    });
+    function stop(s, who) {
+      var e = L.ends[s];
+      return h("li", h("b", who + ": "), (e.steps ? "reaches " + name(e.at) + ", " + e.steps + (e.steps > 1 ? " steps" : " step") + " back" : "does not leave " + name(L.start)) + ". It stops because " + e.why + (e.leads ? ". There " + (e.leads > 1 ? "are " + e.leads + " leads" : "is 1 lead") + " to follow" : "") + ".");
+    }
+    return [h("div.scroll", pic), h("div.card", h("h3", "How far each line goes"), h("ul", L.ends.y ? stop("y", "Father's line") : h("li", h("b", "Father's line: "), L.sex ? "a woman carries no Y. Start from her father or a brother to follow it." : "say whether " + name(L.start) + " is a man or a woman, under Correct this person on The tree. It decides the X too."),
+      stop("mt", "Mother's line"), h("li", h("b", "Where lines rejoin: "), L.rejoin.length ? L.rejoin.map(name).join(", ") + ". Their shares are added over every line." : "nowhere yet in this drawing.")),
+      h("p.hint", "Worked out from the links alone. No DNA is held or compared. Only a parent by birth is followed. Press a person to start from them."),
+      focus !== V.self ? h("button", { onclick: function () { focus = V.self; draw(); } }, "Start from " + name(V.self)) : "")];
+  }
+
+  // ── adding ──
+  var addFor = null, addMode = "relative";
+  function people(first) {
+    return (first ? [["", first]] : []).concat(vals(V.people).map(function (p) { return [p.id, p.name + (years(p.id) ? " (" + years(p.id) + ")" : "")]; })
+      .sort(function (a, b) { return a[1].localeCompare(b[1]); }));
+  }
+  /* the source part of a form: choose one already here, or enter a new one */
+  function sourceFields(opts) {
+    opts = opts || {};
+    var have = pick([["", "A new source"]].concat(vals(V.sources).map(function (s) { return [s.id, s.citation.slice(0, 90)]; })));
+    var type = pick(Object.keys(V.source_types).filter(function (t) { return !opts.only || opts.only.indexOf(t) >= 0; }).map(function (t) { return [t, V.source_types[t].label]; }), opts.type);
+    var cite = h("input", { maxLength: 1000, placeholder: "1900 census, the county and state, sheet 6" });
+    var url = h("input", { type: "url", placeholder: "https://" }), held = h("input", { maxLength: 300 }), words = h("textarea", { placeholder: "Copy the words as they are written, spelling and all" });
+    var told = h("p.hint"), fresh = h("div", h("label", "What kind of record", type), told, h("label", "Name of the record, with its date and place", cite),
+      h("div.two", h("label", "Link to the free image or page", url), h("label", "Or where the original is held", held)));
+    function sync() {
+      fresh.hidden = !!have.value; var proves = V.source_types[type.value].proves;
+      told.textContent = have.value ? "" : { link: "", fact: "An index can give a date. It cannot prove who someone's parents are.", lead: "Someone else's tree is not proof, so this will be kept as a lead.",
+        first_hand: "Only for the starting person's own parents and grandparents. In the box above the words, say whose knowledge it is." }[proves];
+    }
+    have.onchange = type.onchange = sync; sync();
+    var set = h("fieldset", h("legend", "The record that says so"), h("label", "Source", have), fresh, h("label", opts.words || "The exact words that state it", words));
+    return { node: set, words: words, items: function () { return have.value ? [] : [{ kind: "source", ref: "s", type: type.value, citation: cite.value, url: url.value, held_at: held.value, words: words.value }]; },
+      proofs: function () { return [{ source: have.value || "s", words: have.value ? words.value : "" }]; }, given: function () { return !!(have.value || cite.value.trim()); } };
+  }
+  /* send a proposal. A reviewer's own is decided at once: refused with the reasons, or asked to look at the warnings */
+  function submit(form, build) {
+    var out = h("div"), lead = h("button", { type: "button", onclick: function () { run(this, function () { return send("lead"); }); } }, "Keep as a lead");
+    var seen = false;
+    async function send(decide) {
+      out.replaceChildren();
+      try {
+        var r = await ask("propose", { items: build(), decide: can() ? decide : undefined, seen: seen });
+        addFor = null; tab = r.state === "waiting" ? "review" : decide === "lead" || tab === "leads" ? "leads" : "tree";     // working down the leads, stay there
+        await reload(r.state === "waiting" ? "Sent to the family for review." : decide === "lead" ? "Kept as a lead, apart from the tree." : "It is in the tree.");
+        if (r.state === "waiting" && r.problems.length) say("Sent for review. Still missing: " + r.problems.map(function (p) { return p.why; }).join("; ") + ".");
+      } catch (e) {
+        if (e.code !== "NOT_PROVEN" && e.code !== "LOOK_FIRST") throw e;
+        seen = e.code === "LOOK_FIRST";
+        out.append(h("div.card", h("h3", seen ? "Look at this before you accept" : "This cannot join the tree yet"),
+          h("ul", (seen ? e.warnings : e.problems).map(function (w) { return h("li", w.item + ": " + w.why); })),
+          h("p.hint", seen ? "If the record is right, press the button again to accept it." : "Add what is missing, or keep it as a lead.")));
+        out.scrollIntoView({ block: "nearest" });
+      }
+    }
+    form.addEventListener("input", function () { seen = false; });
+    form.append(out, h("div.row", h("button.main", can() ? "Add to the tree" : "Send for review"), can() ? lead : ""));
+    return on(form, function () { return send("accept"); });
+  }
+  function drawAdd() {
+    var modes = [["relative", "A relative"], ["obituary", "An obituary"], ["fact", "A date or place"]];
+    if (!addFor) addFor = focus || V.self;
+    return h("div", h("div.row", modes.map(function (m) { return h("button" + (m[0] === addMode ? ".main" : ""), { "aria-pressed": String(m[0] === addMode), onclick: function () { addMode = m[0]; draw(); } }, m[1]); })),
+      ({ relative: addRelative, obituary: addObituary, fact: addFact })[addMode]());
+  }
+  var LIVING = [["", "Not known"], ["yes", "Living"], ["no", "Has died"]];
+  function lives(s) { return { yes: true, no: false }[s.value]; }
+  function relation(rel, them, who, src, why, by) {
+    if (rel === "spouse") return { kind: "link", relation: "couple", a: who, b: them, proofs: src, identifies: why };
+    return { kind: "link", relation: "parent", parent: rel === "child" ? who : them, child: rel === "child" ? them : who, by: by || "birth", proofs: src, identifies: why };
+  }
+  function addRelative() {
+    var who = pick(people(), addFor || undefined), rel = pick([["father", "Father"], ["mother", "Mother"], ["child", "Child"], ["spouse", "Husband or wife"]]);
+    var old = pick(people("A new person")), nm = h("input", { maxLength: 200 }), born = h("input", { maxLength: 100, placeholder: "12 Feb 1890, or about 1890" }), place = h("input", { maxLength: 300 }), lv = pick(LIVING);
+    var by = pick([["birth", "By birth"], ["adoption", "By adoption"], ["marriage", "Step-parent, by marriage"]]), byl = h("label", "Parent how?", by);
+    rel.onchange = function () { byl.hidden = rel.value === "spouse"; };
+    var src = sourceFields({ words: "The exact words that state the relationship" }), why = h("textarea", { placeholder: "The names, ages and places that show the record is about these people and not others of the same name" });
+    var fresh = h("div", h("label", "Name", nm), h("div.two", h("label", "Born", born), h("label", "Where", place), h("label", "Living?", lv)));
+    old.onchange = function () { fresh.hidden = !!old.value; };
+    var f = h("form.card", h("div.two", h("label", "Who are you adding to?", who), h("label", "The person you are adding is their", rel), byl), h("label", "Is this person already here?", old), fresh,
+      src.node, h("label", "How do you know it is them?", why));
+    return submit(f, function () {
+      var them = old.value || "p", items = src.given() ? src.items() : [], proofs = src.given() ? src.proofs() : [];
+      if (!old.value) items.push({ kind: "person", ref: "p", name: nm.value, living: lives(lv), sex: { father: "M", mother: "F" }[rel.value] || "" });
+      items.push(relation(rel.value, them, who.value, proofs, why.value, by.value));
+      if (!old.value && (born.value || place.value)) items.push({ kind: "fact", person: "p", fact: "birth", date: born.value, place: place.value, proofs: proofs });
+      return items;
+    });
+  }
+  function addFact() {
+    var who = pick(people(), addFor || undefined), what = pick(["birth", "death", "burial", "marriage", "residence", "occupation", "military", "name", "other"].map(function (k) { return [k, k[0].toUpperCase() + k.slice(1)]; }));
+    var date = h("input", { maxLength: 100 }), place = h("input", { maxLength: 300 }), text = h("input", { maxLength: 2000 }), src = sourceFields();
+    return submit(h("form.card", h("div.two", h("label", "Who", who), h("label", "What", what), h("label", "Date", date), h("label", "Place", place)), h("label", "Anything else", text), src.node),
+      function () { return (src.given() ? src.items() : []).concat({ kind: "fact", person: who.value, fact: what.value, date: date.value, place: place.value, text: text.value, proofs: src.given() ? src.proofs() : [] }); });
+  }
+  /* An obituary lists the whole family, so it is entered once and every relative in it at the same time. A brother, sister
+     or grandchild is kept as a lead: the notice does not say who their parents were. */
+  function addObituary() {
+    var dead = pick(people("A new person"), ""), nm = h("input", { maxLength: 200 }), died = h("input", { maxLength: 100 }), src = sourceFields({ only: ["obituary", "newspaper"], type: "obituary", words: "The obituary, word for word" });
+    var why = h("textarea", { placeholder: "The names, ages and places that show this is your family" }), rows = h("div"), kin = [];
+    function more() {
+      var k = { rel: pick([["", "Relation"], ["child", "Son or daughter"], ["spouse", "Husband or wife"], ["father", "Father"], ["mother", "Mother"], ["sibling", "Brother or sister"], ["grandchild", "Grandchild"], ["other", "Other relative"]]),
+        nm: h("input", { maxLength: 200, placeholder: "Name as printed" }), old: pick(people("A new person")) };
+      kin.push(k); rows.append(h("div.kin", h("label", "Name", k.nm), h("label", "Already here?", k.old), h("label", "Relation to the person who died", k.rel)));
+      k.old.onchange = function () { if (k.old.value) k.nm.value = name(k.old.value); };
+    }
+    more(); more(); more();
+    var fresh = h("label", "Name", nm); dead.onchange = function () { fresh.hidden = !!dead.value; };
+    var f = h("form.card", h("div.two", h("label", "Who died?", dead), fresh, h("label", "Date of death", died)), src.node, h("label", "How do you know it is them?", why),
+      h("h3", { style: "margin-top:1rem" }, "The family it names"), h("p.hint", "Brothers, sisters and grandchildren are kept as leads, because an obituary does not say who their parents were. Anyone not known to have died is treated as living."), rows,
+      h("button", { type: "button", onclick: more }, "Add another name"));
+    return submit(f, function () {
+      var items = src.items(), who = dead.value || "d", proofs = src.proofs();
+      if (!dead.value) items.push({ kind: "person", ref: "d", name: nm.value, living: false });
+      items.push({ kind: "fact", person: who, fact: "death", date: died.value, text: died.value ? "" : "Named in this obituary", proofs: proofs });
+      kin.forEach(function (k, i) {
+        if (!k.nm.value.trim() && !k.old.value) return;
+        if (!k.rel.value) throw new Error("Choose how " + k.nm.value + " is related.");
+        if (["sibling", "grandchild", "other"].indexOf(k.rel.value) >= 0) {
+          items.push({ kind: "lead", about: who, text: k.nm.value + " is named as " + { sibling: "a brother or sister", grandchild: "a grandchild", other: "a relative" }[k.rel.value] + " in the obituary." });
+          return;
+        }
+        if (!k.old.value) items.push({ kind: "person", ref: "k" + i, name: k.nm.value, sex: { father: "M", mother: "F" }[k.rel.value] || "" });
+        items.push(relation(k.rel.value, k.old.value || "k" + i, who, proofs, why.value));
+      });
+      return items;
+    });
+  }
+
+  // ── review ──
+  function itemLine(i, all) {
+    var who = function (r) { var n = all.filter(function (x) { return x.ref && x.ref === r; })[0]; return n ? n.name || n.citation : V.people[r] ? name(r) : r; };
+    switch (i.kind) {
+      case "person": return "New person: " + i.name;
+      case "person_edit": return "Correct " + who(i.person) + (i.name ? " to " + i.name : "");
+      case "link": return i.relation === "parent" ? who(i.child) + ", child of " + who(i.parent) : who(i.a) + " and " + who(i.b) + ", a couple";
+      case "fact": return who(i.person) + ": " + [i.fact, i.date, i.place, i.text].filter(Boolean).join(", ");
+      case "source": return h("span", h("span.tag", kind(i.type)), " ", /^https?:/i.test(i.url || "") ? h("a", { href: i.url, target: "_blank", rel: "noopener noreferrer" }, i.citation) : i.citation);
+      case "proof": return "Proof for " + (V.links[i.on] || V.facts[i.on] ? describe(V.links[i.on] || V.facts[i.on]) : "a link");
+      case "conflict": return "Records disagree: " + i.says;
+      default: return "Lead: " + i.text;
+    }
+  }
+  function drawReview() {
+    var box = h("div", h("p.hint", can() ? "Open the record and read it yourself before you accept." : "These wait for a reviewer in the family."));
+    if (!V.waiting.length) box.append(h("p", "Nothing is waiting."));
+    V.waiting.forEach(function (p) {
+      var reason = h("input", { maxLength: 2000 }), seen = h("input", { type: "checkbox" }), words = [];
+      p.items.forEach(function (i) {
+        if (i.words) words.push(i.words);
+        (i.proofs || []).forEach(function (x) { if (x.words) words.push(x.words); });
+      });
+      var whys = p.items.map(function (i) { return i.identifies; }).filter(function (w, n, a) { return w && a.indexOf(w) === n; });
+      function go(decide, done) { return function () { run(this, async function () { await ask("review", { proposal: p.id, decide: decide, reason: reason.value, seen: seen.checked }); await reload(done); }); }; }
+      box.append(h("div.card", h("p.hint", (V.handles[p.by] || "Someone") + ", " + day(p.at)), h("ul", p.items.map(function (i) { return h("li", itemLine(i, p.items)); })),
+        words.map(function (w) { return h("div.proof", h("blockquote", "\u201c" + w + "\u201d")); }), whys.map(function (w) { return h("p", h("b", "Why these people: "), w); }),
+        p.problems.map(function (w) { return h("p.bad", "Not proven. " + w.item + ": " + w.why + "."); }), p.warnings.map(function (w) { return h("p.look", "Look at this. " + w.item + ": " + w.why + "."); }),
+        can() ? [p.warnings.length && !p.problems.length ? h("label.tick", seen, "I read the record and these are all right") : "", h("label", "Note to the family, if any", reason),
+          h("div.row", h("button.main", { disabled: !!p.problems.length, onclick: go("accept", "It is in the tree.") }, "Accept"), h("button", { onclick: go("lead", "Kept as a lead.") }, "Keep as a lead"), h("button", { onclick: go("decline", "Declined.") }, "Decline"))]
+          : p.by === V.me ? h("button", { onclick: function () { run(this, async function () { await ask("withdraw", { proposal: p.id }); await reload("Withdrawn."); }); } }, "Withdraw") : ""));
+    });
+    if (V.decided.length) box.append(h("h2", "Decided"), h("ul.log", V.decided.slice().reverse().map(function (p) { return h("li", (V.handles[p.by] || "Someone") + "'s, " + p.state + " by " + (V.handles[p.decided_by] || "its author") + ", " + day(p.decided_at) + (p.reason ? ": " + p.reason : "")); })));
+    return box;
+  }
+
+  // ── leads and searches ──
+  function drawLeads() {
+    var un = vals(V.links).concat(vals(V.facts)).filter(function (k) { return k.status === "lead"; }), box = h("div", h("p.hint", "Nothing here is in the tree. A lead joins it when its record is attached and a reviewer confirms it."));
+    box.append(h("h2", "Not proven yet (" + un.length + ")"));
+    var shown = 40, held = h("div");
+    function fill() {
+      held.replaceChildren.apply(held, un.slice(0, shown).map(leadCard));
+      if (un.length > shown) held.append(h("button", { onclick: function () { shown += 40; fill(); } }, "Show more"));
+    }
+    fill(); box.append(held);
+    var alone = vals(V.people).filter(function (p) { return !p.in_tree; });
+    if (alone.length) box.append(h("h2", "People no confirmed link holds (" + alone.length + ")"), h("details", h("summary", "Show the names"), alone.map(function (p) { return person(p.id); })));
+    box.append(h("h2", "Leads to follow"));
+    vals(V.leads).forEach(function (l) {
+      var out = h("input", { placeholder: "What came of it?", maxLength: 2000, "aria-label": "Outcome" });
+      box.append(h("div.card", h("p", { style: "margin:0" }, l.about && V.people[l.about] ? h("b", name(l.about) + ": ") : "", l.text, l.url ? [" ", h("a", { href: l.url, target: "_blank", rel: "noopener noreferrer" }, "Open")] : ""),
+        h("p.hint", (V.handles[l.added.by] || "Someone") + ", " + day(l.added.at)), l.closed ? h("p.hint", "Closed: " + l.closed.outcome) : adds() ? h("div.row", out, h("button", { onclick: function () { run(this, async function () { await ask("lead", { id: l.id, outcome: out.value }); await reload("Closed."); }); } }, "Close this lead")) : ""));
+    });
+    box.append(obituarySearch());
+    if (adds()) {
+      var t = h("textarea", { required: true, style: "min-height:3.5rem" }), a = pick(people("Nobody in particular")), u = h("input", { type: "url" });
+      box.append(on(h("form.card", h("h3", "Add a lead"), h("label", "What might be true, and where to look", t), h("div.two", h("label", "About", a), h("label", "Link", u)), h("div.row", h("button.main", "Add"))),
+        async function () { await ask("lead", { text: t.value, about: a.value, url: u.value }); await reload("Added."); }));
+    }
+    box.append(h("h2", "Already searched"));
+    box.append(h("ul.log", vals(V.searches).reverse().map(function (s) { return h("li", s.url ? h("a", { href: s.url, target: "_blank", rel: "noopener noreferrer" }, s.where) : s.where, ", for " + s.looked_for + ": " + (s.found || "nothing found") + " ", h("span.hint", "(" + (V.handles[s.added.by] || "someone") + ", " + day(s.added.at) + ")")); })));
+    if (adds()) {
+      var w = h("input", { required: true, maxLength: 500 }), l = h("input", { required: true, maxLength: 1000 }), f = h("input", { maxLength: 2000, placeholder: "Leave empty for nothing" }), su = h("input", { type: "url" });
+      box.append(on(h("form.card", h("h3", "Log a search, so nobody repeats it"), h("div.two", h("label", "Where you looked", w), h("label", "What for", l), h("label", "What you found", f), h("label", "Link", su)), h("div.row", h("button.main", "Log it"))),
+        async function () { await ask("search", { where: w.value, looked_for: l.value, found: f.value, url: su.value }); await reload("Logged."); }));
+    }
+    return box;
+  }
+  /* the Chattanooga library's index. It points to a notice and proves nothing, so a result can only be kept as a lead */
+  function obituarySearch() {
+    var year = function (label) { return h("input", { inputMode: "numeric", pattern: "[0-9]{4}", maxLength: 4, placeholder: label }); };
+    var last = h("input", { required: true, minLength: 2, maxLength: 80 }), first = h("input", { maxLength: 120 }), from = year("1873"), to = year("2024"), near = h("input", { type: "checkbox" }), out = h("div");
+    var form = on(h("form.card", h("h3", "Search the Chattanooga obituary index"), h("p.hint", "The public library's index of the Chattanooga papers gives a name, a date and a page. It points to the obituary, which often names the whole family. The index alone is not proof."),
+      h("div.two", h("label", "Last name", last), h("label", "First name, or husband or wife", first), h("label", "From year", from), h("label", "To year", to)),
+      h("label.tick", near, "Include similar spellings, such as Smyth for Smith"), h("div.row", h("button.main", "Search")), out), async function () {
+      var q = new URLSearchParams({ last: last.value, first: first.value, from: from.value, to: to.value, near: near.checked ? "1" : "" });
+      var res = await fetch("/family/obituaries?" + q), r = await res.json();
+      if (!res.ok) throw new Error(r.error || "The index did not answer. Try again.");
+      if (!r.available) return out.replaceChildren(h("p.hint", "The obituary index is not on this server yet."));
+      out.replaceChildren(h("p.hint", r.count.toLocaleString() + " found." + (r.count > r.rows.length ? " The first " + r.rows.length + " are shown, so add a first name or years." : "")),
+        h("ul.log", r.rows.map(function (o) {
+          var where = o.paper + ", " + o.date + (o.page ? ", page " + o.page : ""), who = o.last + ", " + o.first;
+          return h("li", h("b", who.replace(/\.$/, "")), (o.spouse ? ", husband or wife " + o.spouse : "").replace(/\.$/, "") + ". " + where + ". ", adds() ? h("button", { type: "button", onclick: function () {
+            var b = this; run(b, async function () { await ask("lead", { text: "Find the obituary of " + who + ": " + where + " (Chattanooga obituary index).", url: r.source.url }); b.replaceWith(h("span.hint", "Kept as a lead.")); });
+          } }, "Keep as a lead") : "");
+        })), h("p.hint", "From the ", h("a", { href: r.source.url, target: "_blank", rel: "noopener noreferrer" }, "City of Chattanooga's open data"), "."));
+    });
+    return form;
+  }
+  function leadCard(k) {
+    var c = h("div.card", h("h3", describe(k) + (k.by === "adoption" ? ", by adoption" : k.by === "marriage" ? ", by marriage" : "") + (k.kind ? " " + [k.date, k.place].filter(Boolean).join(", ") : "")), proof(k));
+    if (k.proofs.length === 0) c.append(h("p.hint", "No source yet."));
+    if (can()) {
+      var asked = h("p.look", { hidden: true }), seen = false;
+      c.append(asked, h("div.row", h("button.main", { disabled: !!k.problems.length, onclick: function () { run(this, async function () {
+        try { await ask("confirm", { id: k.id, seen: seen }); } catch (e) {
+          if (e.code !== "LOOK_FIRST") throw e;
+          seen = true; asked.hidden = false; asked.textContent = "Look at this first: " + e.warnings.map(function (w) { return w.why; }).join("; ") + ". Press Confirm again if the record is right."; return;
+        }
+        await reload("Confirmed. It is in the tree.");
+      }); } }, "Confirm"), removeButton(k.id, "Remove")));
+    }
+    if (adds()) {
+      // only the words are missing when a source is attached already: ask for those against it
+      var held = k.proofs.map(function (p) { return p.source; }).filter(function (s) { return V.sources[s]; });
+      var wordless = !k.proofs.some(function (p) { return p.words || (V.sources[p.source] || {}).words; });
+      var build = function () {
+        var form = h("form"), why = h("textarea", { value: k.identifies || "", style: "min-height:3.5rem" }), src = held.length ? null : sourceFields(), words, which;
+        if (src) form.append(src.node); else {
+          which = pick(held.map(function (s) { return [s, V.sources[s].citation.slice(0, 90)]; })); words = h("textarea");
+          var link = h("a", { target: "_blank", rel: "noopener noreferrer" }, "Open the record");
+          var sync = function () { var s = V.sources[which.value]; link.hidden = !s.url; if (s.url) link.href = s.url; }; which.onchange = sync; sync();
+          form.append(h("label", "Source", which), link, h("label", wordless ? "The exact words that state it" : "More of its exact words, if they are needed", words));
+        }
+        if (k.relation) form.append(h("label", "How do you know it is them?", why));
+        return submit(form, function () { return (src ? src.items() : []).concat({ kind: "proof", on: k.id, source: src ? src.proofs()[0].source : which.value, words: src ? src.proofs()[0].words : words.value, identifies: k.relation ? why.value : "" }); });
+      };
+      var d = h("details", { style: "margin-top:.6rem" }, h("summary", !held.length ? "Attach the record" : wordless ? "Add the exact words" : "Complete or add to the proof"));
+      d.addEventListener("toggle", function () { if (d.open && d.children.length === 1) d.append(build()); });
+      c.append(d);
+    }
+    return c;
+  }
+
+  // ── the family, the files ──
+  function save(f) { var a = h("a", { href: URL.createObjectURL(new Blob([f.content])), download: f.filename }); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); }
+  function drawMore() {
+    var box = h("div");
+    var get = function (fmt) { return function () { run(this, async function () { save(V.role ? await ask("export", { format: fmt }) : await answer(await fetch("/family/export?format=" + fmt + "&id=" + V.id))); }); }; };
+    box.append(h("div.card", h("h3", "Take it with you"), h("p.hint", V.role ? "GEDCOM opens in every family tree program and holds the confirmed tree with its proofs. JSON holds everything, the leads and the log too. Both name living people, so mind who you give them to." : "The confirmed tree with its proofs. Living people are withheld."),
+      h("div.row", h("button.main", { onclick: get("gedcom") }, "Download GEDCOM"), h("button", { onclick: get("json") }, "Download JSON"))));
+    if (!V.role) return box;
+    if (can()) {
+      var file = h("input", { type: "file", accept: ".ged,.json" });
+      box.append(on(h("form.card", h("h3", "Bring in a file"), h("p.hint", "People and links from a GEDCOM file arrive as leads. Each joins the tree when you confirm it against its record. A JSON file saved from here restores a tree when this one has no links yet."), h("label", "GEDCOM or JSON, up to 3 MB", file), h("div.row", h("button.main", "Bring it in"))), async function () {
+        var f = file.files[0]; if (!f) throw new Error("Choose a file first."); if (f.size > 3e6) throw new Error("This file is over 3 MB.");
+        var r = await ask("import", { name: f.name, content: await f.text() });
+        await reload("Brought in " + r.people + " people, " + r.links + " links and " + r.facts + " facts. " + (r.confirmed ? r.confirmed + " are confirmed." : "All are leads until you confirm them."));
+      }));
+    }
+    var fam = h("div.card", h("h3", "The family"));
+    V.members.forEach(function (m) {
+      var role = V.role === "owner" ? pick([["owner", "Owner"], ["reviewer", "Reviewer"], ["contributor", "Contributor"], ["reader", "Reader"], ["remove", "Remove"]], m.role) : null;
+      if (role) { role.style.width = "auto"; role.setAttribute("aria-label", "Role of " + m.handle); role.onchange = function () { run(null, async function () { try { await ask("member", { member: m.id, role: role.value }); await open(V.id); } catch (e) { role.value = m.role; throw e; } }); }; }
+      fam.append(h("div.row", h("span", m.handle + (m.id === V.me ? " (you)" : "")), role || h("span.tag", m.role)));
+    });
+    if (V.role === "owner") {
+      var as = pick([["contributor", "Can propose additions"], ["reviewer", "Can also accept them"], ["reader", "Can only look"]]), out = h("div");
+      fam.append(h("label", "Invite a relative who", as), h("div.row", h("button.main", { onclick: function () { run(this, async function () {
+        var r = await ask("invite", { role: as.value }), link = location.origin + "/family.html#tree=" + V.id + "&code=" + r.code, field = h("input", { value: link, readOnly: true, "aria-label": "Invitation link", onclick: function () { this.select(); } });
+        out.replaceChildren(h("p.hint", "Send this link to one person. It works once, until " + day(r.until) + "."), field, h("button", { onclick: function () { run(this, async function () { await navigator.clipboard.writeText(link); say("Copied.", "good"); }); } }, "Copy"));
+      }); } }, "Make an invitation link")), out);
+    }
+    box.append(fam);
+    if (V.role === "owner") {
+      var title = h("input", { value: V.title, maxLength: 200 }), self = pick(people("Nobody yet"), V.self), pub = h("input", { type: "checkbox", checked: V.public }), liv = pick([["hide", "Hidden"], ["name", "Shown by name only"]], V.living);
+      box.append(on(h("form.card", h("h3", "Settings"), h("label", "Name of the tree", title), h("label", "The person the tree starts from", self), h("label", "Living people, in the public view", liv), h("label.tick", pub, "Let anyone with the link see the confirmed tree"),
+        h("p.hint", "The public view leaves out the leads, the log, the family's names, and every detail of anyone who may be living. It covers the names of living people in quotations when this tree knows them. An obituary can name people it does not know, so read your quotations before you open the tree."),
+        V.public ? h("p", "Public address: ", h("code", location.origin + "/family.html#tree=" + V.id)) : "", h("div.row", h("button.main", "Save"))), async function () {
+        var d = { title: title.value, living: liv.value, public: pub.checked }; if (self.value) d.self = self.value;
+        focus = null; await ask("settings", d); await reload("Saved.");
+      }));
+      var t = h("input", { "aria-label": "Name of the tree", placeholder: V.title });
+      box.append(h("details.card", h("summary", "Delete this tree"), h("p", "This removes the tree for everyone and cannot be undone. Download it first. Type its name to go on."), t,
+        h("div.row", h("button.bad", { onclick: function () { run(this, async function () { await ask("delete", { title: t.value }); history.replaceState(null, "", location.pathname); await list(); say("The tree is gone.", "good"); }); } }, "Delete it"))));
+    }
+    box.append(h("details.card", h("summary", "Who did what, and when"), h("ul.log", V.log.slice().reverse().map(function (l) { return h("li", day(l.at) + ", " + (V.handles[l.by] || "someone") + " " + l.did + (l.about ? ": " + l.about : "")); }))));
+    box.append(h("div.row", h("button", { onclick: function () { run(this, async function () { history.replaceState(null, "", location.pathname); hash = new URLSearchParams(); await list(); }); } }, "All my trees")));
+    return box;
+  }
+
+  // ── start ──
+  $("seen").onchange = function () { $("phrase").type = this.checked ? "text" : "password"; };
+  on($("signin"), async function () {
+    me = await derive($("phrase").value); $("phrase").value = "";
+    if ($("stay").checked) { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch (e) { /* this visit only */ } }
+    say(""); await begin();
+  });
+  on($("joinform"), async function () { await ask("join", { code: hash.get("code"), handle: $("joinname").value }, hash.get("tree")); await open(hash.get("tree")); say("Welcome. You can add what you know under Add.", "good"); });
+  on($("create"), async function () { var r = await ask("create", { title: $("c-title").value, handle: $("c-handle").value, name: $("c-name").value }, ""); await open(r.tree); });
+  $("signout").onclick = function () { me = null; V = null; try { localStorage.removeItem(KEY); } catch (e) { /* nothing kept */ } hash = new URLSearchParams(); say(""); $("title").textContent = "Only what a record states"; only("door"); };
+  window.addEventListener("hashchange", function () { hash = new URLSearchParams(location.hash.slice(1)); run(null, begin); });
+  try { me = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { me = null; }
+  run(null, begin);
+})();

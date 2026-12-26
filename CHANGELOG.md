@@ -2,13 +2,18 @@
 
 ## 2026-12-26
 
-- Family tree (the owner: "I think we need to build it"): `site/family.html` (Keep door, beside Gather). A parent-and-child
-  link stands only with the record that states it and a keeper's approval; everything else waits under Leads. It works in
-  the browser alone, or as a shared tree for the people a family invites (`concordance/kin.py`): no account, every
-  request signed by a key made on the device, one-use invitation links, keeper / helper / reader. The proof rules and the
-  removal of living people's details run on the server (`kin_rules.py`, held equal to `site/family-rules.js`).
-  `GET /kin/obituaries` searches the Chattanooga library's open obituary index once `tools/build_obituaries.py` has made
-  `data/obituaries.db`. `CONCORDANCE_KIN=0` turns shared trees off. docs/FAMILY_TREE.md.
+- The family tree (the owner's brief, 2026-12-25): `site/family.html`, `family.py`, `family_formats.py`, in the Keep door.
+  A parent and child link is in the tree only while a source that states it is attached, with its exact words and how it
+  identifies the people. "Confirmed" is worked out from the proof at every read and never stored, so it cannot be set by
+  hand. Relatives join by a one-use link and propose; a reviewer accepts, keeps as a lead, or declines; who and when is
+  logged. An obituary enters the whole family at once. Leads and searches are kept apart. Trees are private until opened;
+  the public view withholds anyone who may be living. Out as GEDCOM 5.5.1 or JSON, back in the same way (another
+  program's links arrive as leads). Requests are signed with the keeping's own key: no account, email or phone.
+  Strands (the owner, 2026-12-26: "think of genetics as a multi strand lattice"): descent drawn as a lattice, each person
+  once, with the Y, mitochondrial and X strands and the average share, added where lines rejoin. No DNA is held.
+  `GET /family/obituaries` searches the Chattanooga library's open obituary index once `tools/build_obituaries.py` has made
+  `data/obituaries.db`. This replaces the first family tree page (#135, `kin.py`), never live; its obituary search stays.
+  Four routes: `POST /family/do`, `GET /family/tree`, `GET /family/export`, `GET /family/obituaries`. Why this and not Gramps Web: `docs/FAMILY.md`.
 
 ## 2026-12-20
 

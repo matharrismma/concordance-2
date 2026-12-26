@@ -106,10 +106,6 @@ ROUTES = [
     {"path": "/mesh/invite", "methods": ("POST",), "rl": True},
     {"path": "/mesh/redeem", "methods": ("POST",), "rl": True},
     {"path": "/mesh/door", "methods": ("GET", "POST"), "api": True, "rl": True},
-    # family trees (concordance/kin.py): every request signed, reads and writes in their own rate bucket
-    {"path": "/kin", "methods": ("POST",), "rl": True},
-    {"path": "/kin/read", "methods": ("POST",), "rl": "read"},
-    {"path": "/kin/obituaries", "methods": ("GET",), "api": True, "rl": "read"},
     {"path": "/formation", "methods": ("GET",), "api": True},
     {"path": "/formation/kinds", "methods": ("GET",), "api": True},
     {"path": "/formation/help", "methods": ("GET",), "api": True, "rl": True},
@@ -126,6 +122,12 @@ ROUTES = [
     {"path": "/profile/community/view", "methods": ("POST",), "rl": True},   # SIGNED fellowship view — gated by confession
     {"path": "/profile/path", "methods": ("GET",), "api": True},   # discipleship — your walked path with the coach
     {"path": "/profile/signable", "methods": ("POST",), "rl": True},
+    # FAMILY: a tree that holds only what a record states (family.py). Every write, and every read of a private tree, is one
+    # signed request at /family/do; a tree its owner opened is read without a key, living people withheld.
+    {"path": "/family/do", "methods": ("POST",), "rl": True},
+    {"path": "/family/tree", "methods": ("GET",), "api": True, "rl": "read"},
+    {"path": "/family/export", "methods": ("GET",), "api": True, "rl": "read"},
+    {"path": "/family/obituaries", "methods": ("GET",), "api": True, "rl": "read"},   # the Chattanooga library's open index
     {"path": "/profile/save", "methods": ("POST",), "rl": True},   # signed write — no account, no password
     {"path": "/profile/erase", "methods": ("POST",), "rl": True},  # signed delete — yours to take back
     {"path": "/badges", "methods": ("GET", "POST"), "api": True, "rl": True},
