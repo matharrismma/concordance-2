@@ -541,20 +541,16 @@ def _pair(tree, strand, a, b, year) -> Dict[str, Any]:
 
 # ── checked by Concordance, and sealed ──
 
-def _checked(claims: List[Tuple[str, str, str, str]]) -> Dict[str, Any]:
-    """Each (what it says, left, op, right) worked out by the checker. No name goes into a claim. Nothing is stored."""
-    from . import derivation
-    if not claims:
-        return {"verdict": "NOTHING_TO_COMPUTE", "steps": []}
-    out = derivation.answer([{"id": f"s{i}", "domain": "mathematics", "claim": says,
-                              "spec": {"mode": "inequality", "params": {"lhs": lhs, "rhs": rhs, "op": op}}}
-                             for i, (says, lhs, op, rhs) in enumerate(claims, 1)])
-    # the checker stops at the first step that fails; each is asked on its own so that every one has its answer
-    steps = []
-    for says, lhs, op, rhs in claims:
-        one = derivation.verify({"mode": "inequality", "params": {"lhs": lhs, "rhs": rhs, "op": op}})
-        steps.append({"says": says, "worked": f"{lhs} {op} {rhs}", "verdict": one["verdict"]})
-    return {"verdict": out["verdict"], "steps": steps}
+def _checked(claims: List[Tuple[str, str, str, str]], check: Optional[Callable[..., Dict[str, Any]]]) -> Dict[str, Any]:
+    """Each (what it says, left, op, right) worked out by the checker, which the door hands in: this module never imports it
+    (tests/test_isolation.py). No name goes into a claim, and nothing is stored. The verdict is the worst of the steps."""
+    if not claims or check is None:
+        return {"verdict": "NOTHING_TO_COMPUTE" if check else "NOT_CHECKED", "steps": []}
+    steps = [{"says": says, "worked": f"{lhs} {op} {rhs}",
+              "verdict": check({"mode": "inequality", "params": {"lhs": lhs, "rhs": rhs, "op": op}})["verdict"]}
+             for says, lhs, op, rhs in claims]
+    other = [s["verdict"] for s in steps if s["verdict"] != "HOLDS"]
+    return {"verdict": "BROKEN" if "BROKEN" in other else other[0] if other else "HOLDS", "steps": steps}
 
 
 def _link_claims(tree: Dict[str, Any], link: Dict[str, Any]) -> List[Tuple[str, str, str, str]]:
@@ -571,7 +567,7 @@ def _link_claims(tree: Dict[str, Any], link: Dict[str, Any]) -> List[Tuple[str, 
     return out
 
 
-def proof_of(tree: Dict[str, Any], d: Dict[str, Any]) -> Dict[str, Any]:
+def proof_of(tree: Dict[str, Any], d: Dict[str, Any], check: Optional[Callable[..., Dict[str, Any]]] = None) -> Dict[str, Any]:
     """One link, or one meeting of the two trees, as a record anyone can check again: what it rests on, what Concordance
     worked out, and the seal over all of it. It is handed to the family and kept nowhere else, because it names people."""
     from .validate import content_hash
@@ -585,7 +581,7 @@ def proof_of(tree: Dict[str, Any], d: Dict[str, Any]) -> Dict[str, Any]:
             "missing": problems_of(tree, link), "identifies": link.get("identifies", ""),
             "proofs": [{"type": SOURCE_TYPES[s["type"]][0], "citation": s["citation"], "url": s["url"], "held_at": s["held_at"],
                         "words": w} for s, w in _proofs(tree, link)],
-            "conflicts": [c["says"] for c in link["conflicts"]], "checked": _checked(_link_claims(tree, link))}
+            "conflicts": [c["says"] for c in link["conflicts"]], "checked": _checked(_link_claims(tree, link), check)}
     else:
         strand, two = d.get("strand"), {str(d.get("a") or ""), str(d.get("b") or "")}
         both = two_trees(tree)
@@ -600,7 +596,7 @@ def proof_of(tree: Dict[str, Any], d: Dict[str, Any]) -> Dict[str, Any]:
         record = {"kind": "two_trees", "strand": genes.STRANDS[strand]["label"], "tree": both["versions"][strand],
                   "people": [name(pair["a"]), name(pair["b"])], "branches": pair["branches"], "part_at": pair["part"],
                   "says": pair["says"], "common_in_records": name(pair["common"]) if pair["common"] else "",
-                  "links": [_describe(tree, tree["links"][k]) for k in pair["links"]], "checked": _checked(claims)}
+                  "links": [_describe(tree, tree["links"][k]) for k in pair["links"]], "checked": _checked(claims, check)}
     record["note"] = "The seal shows this record has not been changed. It does not show that the source is right."
     return {"record": {**record, "content_hash": content_hash(record)}}
 
@@ -1028,9 +1024,9 @@ def _create(fp: str, d: Dict[str, Any], nonce: str) -> Dict[str, Any]:
     return {"ok": True, "tree": tid}
 
 
-def do(public_key: Any, payload: Any, signature: Any) -> Dict[str, Any]:
+def do(public_key: Any, payload: Any, signature: Any, check: Optional[Callable[..., Dict[str, Any]]] = None) -> Dict[str, Any]:
     """Answer one signed request. `payload` is the JSON TEXT the person signed, {op, tree, data, nonce, ts}; the signature is
-    over SIGN_PREFIX + that text, so what was signed is exactly what is read."""
+    over SIGN_PREFIX + that text, so what was signed is exactly what is read. `check` is the checker, for a proof."""
     if not all(isinstance(x, str) for x in (public_key, payload, signature)):
         raise Refused("public_key, payload and signature are needed")
     try:
@@ -1075,7 +1071,7 @@ def do(public_key: Any, payload: Any, signature: Any) -> Dict[str, Any]:
                 return {"ok": True, **lattice(tree, str(d.get("person") or tree["self"]), d.get("leads") is True)}
         if op in ("two_trees", "proof"):
             with _Indexed(tree):
-                return {"ok": True, **(two_trees(tree) if op == "two_trees" else proof_of(tree, d))}
+                return {"ok": True, **(two_trees(tree) if op == "two_trees" else proof_of(tree, d, check))}
         return {"ok": True, **(member_view(tree, fp) if op == "read" else export(tree, d.get("format"), whole=True))}
 
     path = _path(tid)

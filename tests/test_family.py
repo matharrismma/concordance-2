@@ -6,14 +6,17 @@ from __future__ import annotations
 
 import csv
 import json
+import shutil
+import subprocess
 import sys
 import time
 from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "tools"))
 
 from concordance import family, family_formats, identity, signing  # noqa: E402
 from concordance.config import EngineConfig  # noqa: E402
@@ -444,3 +447,98 @@ def test_the_obituary_index_is_built_and_searched(tmp_path, monkeypatch):
     assert _find(last="ODell", first="%")[1]["count"] == 1 and _find(last="Smith", first="%")[1]["count"] == 0
     for bad in ({"last": "F"}, {}, {"last": "Smith", "from": "x"}, {"last": "Smith", "to": "99999"}):
         assert _find(**bad)[0] == 400
+
+
+# ── the record tree beside the genetic one ──
+DNA = {"kind": "source", "ref": "d", "type": "dna", "citation": "A branch report", "held_at": "with the family"}
+
+
+def _cousins(owner, tree):
+    """Silas and Enoch, brothers by the census, sons of Amos."""
+    silas = start(owner, tree)
+    owner.ask("propose", tree, decide="accept", seen=True, items=[
+        {"kind": "person_edit", "person": silas, "sex": "M"}, {"kind": "person", "ref": "f", "name": "Amos Fielding", "sex": "M"},
+        {"kind": "person", "ref": "b", "name": "Enoch Fielding", "sex": "M"}, dict(CENSUS),
+        *({"kind": "link", "relation": "parent", "parent": "f", "child": c, "proofs": [{"source": "s"}], "identifies": WHY}
+          for c in (silas, "b")),
+        {"kind": "fact", "person": "f", "fact": "birth", "date": "1850", "proofs": [{"source": "s"}]},
+        {"kind": "fact", "person": silas, "fact": "birth", "date": "Mar 1883", "proofs": [{"source": "s"}]}])
+    by = {p["name"]: i for i, p in owner.ask("read", tree)["people"].items()}
+    return by["Silas Fielding"], by["Enoch Fielding"], by["Amos Fielding"]
+
+
+def _branch(owner, tree, person, name, kind="y_branch", status=200, source=DNA):
+    return owner.ask("propose", tree, status=status, decide="accept", seen=True, items=[
+        dict(source), {"kind": "fact", "person": person, "fact": kind, "text": name, "proofs": [{"source": "d"}]}])
+
+
+@pytest.mark.parametrize("other,says", [("R-M269", "agree"), ("R-U106", "agree"), ("I1", "disagree")])
+def test_brothers_by_the_records_must_share_a_branch(owner, tree, other, says):
+    a, b, dad = _cousins(owner, tree)
+    _branch(owner, tree, a, "r-m269")
+    _branch(owner, tree, b, other)
+    (pair,) = owner.ask("two_trees", tree)["pairs"]
+    assert pair["says"] == says and pair["common"] == dad and len(pair["links"]) == 2
+    rec = owner.ask("proof", tree, strand="y", a=a, b=b)["record"]
+    assert rec["checked"]["verdict"] == ("HOLDS" if says == "disagree" else "NOTHING_TO_COMPUTE")
+
+
+def test_a_shared_branch_alone_is_only_a_lead(owner, tree):
+    a = start(owner, tree)
+    owner.ask("propose", tree, decide="accept", seen=True, items=[{"kind": "person", "name": "Otis Marsh", "sex": "M"}])
+    b = next(i for i in owner.ask("read", tree)["people"] if i != a)
+    _branch(owner, tree, a, "R-M269")
+    _branch(owner, tree, b, "R-M269")
+    (pair,) = owner.ask("two_trees", tree)["pairs"]
+    assert pair["says"] == "lead" and not pair["links"] and not owner.ask("read", tree)["links"]
+
+
+def test_the_mothers_line_needs_three_mutations_to_disagree(owner, tree):
+    a, b, _ = _cousins(owner, tree)
+    _branch(owner, tree, a, "H1", "mt_branch")
+    _branch(owner, tree, b, "J1c", "mt_branch")
+    (pair,) = owner.ask("two_trees", tree)["pairs"]
+    assert pair["apart"] >= 3 and pair["says"] == "apart"       # the census joins them by their father, not a mother
+
+
+def test_a_branch_needs_a_real_name_a_dna_test_and_a_man_for_the_y(owner, tree):
+    a, _, dad = _cousins(owner, tree)
+    _branch(owner, tree, a, "R-NOSUCH", status=400)
+    _branch(owner, tree, a, "R-M269", status=422, source={**CENSUS, "ref": "d"})
+    owner.ask("propose", tree, decide="accept", seen=True, items=[{"kind": "person_edit", "person": dad, "sex": "F"}])
+    _branch(owner, tree, dad, "R-M269", status=400)
+
+
+def test_a_branch_is_never_public(owner, tree):
+    _, _, dad = _cousins(owner, tree)
+    _branch(owner, tree, dad, "R-M269")
+    owner.ask("propose", tree, decide="accept", seen=True, items=[{"kind": "person_edit", "person": dad, "living": False}])
+    owner.ask("settings", tree, public=True)
+    status, out = dispatch("GET", "/family/tree", {"id": tree}, None, CFG)
+    assert status == 200 and "R-M269" not in json.dumps(out) and "branch report" not in json.dumps(out)
+    for fmt in ("json", "gedcom"):
+        assert "R-M269" not in json.dumps(dispatch("GET", "/family/export", {"id": tree, "format": fmt}, None, CFG)[1])
+
+
+def test_a_link_is_checked_and_sealed_and_a_stranger_gets_nothing(owner, tree):
+    import verify_seal
+    _cousins(owner, tree)
+    link = next(iter(owner.ask("read", tree)["links"]))
+    rec = next(r for r in (owner.ask("proof", tree, id=k)["record"] for k in owner.ask("read", tree)["links"]) if r["checked"]["steps"])
+    assert rec["status"] == "confirmed" and rec["checked"]["verdict"] == "HOLDS"
+    assert verify_seal.verify(rec)[0]
+    assert not verify_seal.verify({**rec, "identifies": "changed"})[0]
+    Person().ask("proof", tree, status=404, id=link)
+    Person().ask("two_trees", tree, status=404)
+
+
+def test_the_browser_seals_as_the_house_does(tmp_path):
+    """site/genes.js writes the same canonical form as validate.py, so one tool re-checks both."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("needs node")
+    from concordance.validate import content_hash
+    rec = {"b": [1, True, "é “x”\n"], "a": {"z": "", "y": None}, "content_hash": "x"}
+    js = "require(process.argv[1]).seal(JSON.parse(process.argv[2])).then(h=>console.log(h))"
+    got = subprocess.run([node, "-e", js, str(ROOT / "site" / "genes.js"), json.dumps(rec)], capture_output=True, text=True, check=True)
+    assert got.stdout.strip() == content_hash(rec, exclude=("content_hash",))

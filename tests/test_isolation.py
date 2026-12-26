@@ -34,7 +34,7 @@ sys.path.insert(0, str(_SRC))
 
 # The side-modules under guard. Adding any of these must never touch the moat.
 SIDE_MODULES = ["concordance.identity", "concordance.coach", "concordance.badges", "concordance.groups",
-                "concordance.family", "concordance.obituaries"]
+                "concordance.family", "concordance.genes", "concordance.obituaries"]
 
 # The moat machinery no side-module may reach.
 FORBIDDEN_ROOTS = ("concordance.verifiers", "concordance.derivation", "concordance_core")
