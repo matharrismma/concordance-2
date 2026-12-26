@@ -45,6 +45,13 @@ ul.anc{list-style:none;margin:0;padding:0} ul.anc ul{list-style:none;margin:0 0 
 fieldset{border:1px solid var(--line);border-radius:10px;margin:.9rem 0;padding:.3rem 1rem 1rem} legend{font-family:var(--serif);font-size:1.05rem;padding:0 .4rem}
 .kin{display:grid;grid-template-columns:1fr;gap:0 .7rem;border-top:1px solid var(--line);padding:.3rem 0 .7rem}
 @media(min-width:640px){.kin{grid-template-columns:2fr 2fr 1.4fr}}
+.lattice .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:.8rem 0;--y:#2f6fd0;--mt:#c2447c;--x:#b97a10}
+.lattice svg{display:block;margin:0 auto} .lattice .run{fill:none;stroke-width:2.6;stroke:var(--faint)}
+.run.y{stroke:var(--y)} .run.mt{stroke:var(--mt)} .run.x{stroke:var(--x)} .run.off{opacity:.25} .run.lead{stroke-dasharray:3 5}
+.pt{cursor:pointer} .pt rect{fill:var(--bg);stroke:var(--line);stroke-width:1.2} .pt.join rect{stroke:var(--accent);stroke-width:2.4} .pt.lead rect{stroke-dasharray:4 4;stroke:var(--partial)}
+.pt.dim{opacity:.3} .pt:focus-visible{outline:none} .pt:focus-visible rect{stroke:var(--accent);stroke-width:3}
+.pt text{text-anchor:middle;font-family:var(--serif);font-size:14px;fill:var(--ink)} .pt .sub{font-family:var(--sans);font-size:11.5px;fill:var(--soft)}
+.strand[aria-pressed=true]{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor;font-weight:600} .strand.y{color:#2f6fd0} .strand.mt{color:#c2447c} .strand.x{color:#b97a10}
 .log{font-size:.86rem;padding-left:1.1rem} code{font-family:var(--mono);font-size:.85em;overflow-wrap:anywhere}
 </style>
 </head>

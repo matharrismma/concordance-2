@@ -148,6 +148,7 @@
     $("title").textContent = V.title;
     var tabs = [["tree", "The tree"]];
     if (V.role) {
+      if (V.self) tabs.push(["lattice", "Strands"]);
       if (adds()) tabs.push(["add", "Add"]);
       if (V.role !== "reader") tabs.push(["review", "Review" + (V.waiting.length ? " (" + V.waiting.length + ")" : "")]);
       tabs.push(["leads", "Leads and searches"]);
@@ -157,7 +158,7 @@
     $("tabs").replaceChildren.apply($("tabs"), tabs.map(function (t) {
       return h("button", { role: "tab", "aria-selected": String(t[0] === tab), onclick: function () { tab = t[0]; draw(); } }, t[1]);
     }));
-    $("body").replaceChildren(({ tree: drawTree, add: drawAdd, review: drawReview, leads: drawLeads, more: drawMore })[tab]());
+    $("body").replaceChildren(({ tree: drawTree, lattice: drawLattice, add: drawAdd, review: drawReview, leads: drawLeads, more: drawMore })[tab]());
     only("tree");
   }
 
@@ -199,10 +200,10 @@
     if (adds()) c.append(h("div.row", h("button", { onclick: function () { tab = "add"; addFor = p; draw(); } }, "Add a relative"),
       h("button", { onclick: function () { tab = "add"; addMode = "fact"; addFor = p; draw(); } }, "Add a date or place")));
     if (can()) {
-      var nm = h("input", { value: name(p), maxLength: 200 }), lv = pick([["", "Not known"], ["yes", "Living"], ["no", "Has died"]], { true: "yes", false: "no" }[V.people[p].living] || "");
-      c.append(h("details", { style: "margin-top:.8rem" }, h("summary", "Correct this person"), h("div.two", h("label", "Name", nm), h("label", "Living?", lv)),
+      var nm = h("input", { value: name(p), maxLength: 200 }), sx = pick([["", "Not recorded"], ["M", "Man"], ["F", "Woman"]], V.people[p].sex || ""), lv = pick([["", "Not known"], ["yes", "Living"], ["no", "Has died"]], { true: "yes", false: "no" }[V.people[p].living] || "");
+      c.append(h("details", { style: "margin-top:.8rem" }, h("summary", "Correct this person"), h("div.two", h("label", "Name", nm), h("label", "Living?", lv), h("label", "Man or woman", sx)),
         h("div.row", h("button", { onclick: function () { run(this, async function () {
-          await ask("propose", { decide: "accept", seen: true, items: [{ kind: "person_edit", person: p, name: nm.value, living: { yes: true, no: false }[lv.value] === undefined ? null : lv.value === "yes" }] }); await reload("Saved.");
+          await ask("propose", { decide: "accept", seen: true, items: [{ kind: "person_edit", person: p, name: nm.value, sex: sx.value, living: { yes: true, no: false }[lv.value] === undefined ? null : lv.value === "yes" }] }); await reload("Saved.");
         }); } }, "Save"), removeButton(p, "Remove this person"))));
     }
     return c;
@@ -214,6 +215,88 @@
     var go = h("button.bad", { onclick: function () { run(this, async function () { await ask("remove", { id: id, reason: why.value }); await reload("Done."); }); } }, "Yes, " + text.toLowerCase());
     var box = h("span", { hidden: true }, why, go);
     return h("span", h("button", { onclick: function () { box.hidden = !box.hidden; } }, text), box);
+  }
+
+  // ── the lattice: each person one point, the strands running through them ──
+  var STRANDS = [["all", "Every line"], ["y", "Father's line (Y)"], ["mt", "Mother's line (mitochondrial)"], ["x", "X"]];
+  var strand = "all", withLeads = false;
+  var TELLS = {
+    all: "You take half your DNA from each parent, so the average share halves with every step. The real share of any ancestor varies around it.",
+    y: "The Y passes from father to son almost unchanged. It follows one line only.",
+    mt: "Mitochondrial DNA passes from a mother to all her children. Only daughters pass it on.",
+    x: "A son takes his X from his mother alone. A daughter takes one from each parent. So the X never passes from father to son."
+  };
+  function share(s) { var p = s * 100; return p >= 1 ? +p.toFixed(1) + "%" : "under 1%"; }
+  function svg(tag, attrs, text) {
+    var n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function drawLattice() {
+    var out = h("div.lattice"), box = h("div", h("div.row", { style: "margin-top:0" }, STRANDS.map(function (s) {
+      return h("button.strand." + s[0], { "aria-pressed": String(s[0] === strand), onclick: function () { strand = s[0]; draw(); } }, s[1]);
+    })), h("p.hint", TELLS[strand]), h("label.tick", h("input", { type: "checkbox", checked: withLeads, onchange: function () { withLeads = this.checked; draw(); } }), "Also show leads, as broken lines"), out);
+    run(null, async function () { var L = await ask("lattice", { person: focus || V.self, leads: withLeads }); out.replaceChildren.apply(out, latticeParts(L));
+      var pane = out.querySelector(".scroll"), me_ = L.nodes[0];      // a wide lattice opens on the person it starts from
+      if (pane) pane.scrollLeft = me_.x - pane.clientWidth / 2; });
+    return box;
+  }
+  function latticeParts(L) {
+    var at = {}, rows = [], W = 168, H = 104, BW = 150, BH = 58;
+    L.nodes.forEach(function (n) { at[n.id] = n; (rows[n.level] = rows[n.level] || []).push(n); });
+    // order each row by where its children stand, father's side to the left, so that few lines cross
+    L.nodes.forEach(function (n) { n.pos = 0; });
+    rows.forEach(function (row, lv) {
+      if (lv) row.forEach(function (n) {
+        var kids = L.edges.filter(function (e) { return e.parent === n.id; });
+        n.pos = kids.reduce(function (t, e) { return t + at[e.child].pos + ({ M: -1, F: 1 }[V.people[n.id].sex] || 0) / Math.pow(2, lv); }, 0) / kids.length;
+      });
+      row.sort(function (a, b) { return a.pos - b.pos; });
+    });
+    // then pull each point toward the people it is joined to, keeping the order and the room between boxes
+    var near = {};
+    L.edges.forEach(function (e) { (near[e.child] = near[e.child] || []).push(at[e.parent]); (near[e.parent] = near[e.parent] || []).push(at[e.child]); });
+    rows.forEach(function (row, lv) { row.forEach(function (n, i) { n.x = (i - (row.length - 1) / 2) * W; n.y = (rows.length - lv) * H - H / 2; }); });
+    for (var turn = 0; turn < 60; turn++) rows.forEach(function (row) {
+      var want = row.map(function (n) { var k = near[n.id]; return k ? k.reduce(function (t, m) { return t + m.x; }, 0) / k.length : n.x; });
+      var from = [], to = [];                       // the least each may stand from either side; the middle of the two keeps it fair
+      row.forEach(function (n, i) { from[i] = i ? Math.max(want[i], from[i - 1] + W) : want[i]; });
+      for (var i = row.length - 1; i >= 0; i--) to[i] = i < row.length - 1 ? Math.min(want[i], to[i + 1] - W) : want[i];
+      row.forEach(function (n, i) { n.x = (from[i] + to[i]) / 2; });
+    });
+    var xs = L.nodes.map(function (n) { return n.x; }), left = Math.min.apply(null, xs) - W / 2, wide = Math.max.apply(null, xs) + W / 2 - left, tall = rows.length * H;
+    L.nodes.forEach(function (n) { n.x -= left; });
+    var pic = svg("svg", { viewBox: "0 0 " + wide + " " + tall, width: wide, height: tall, role: "group", "aria-label": "Ancestors of " + name(L.start) });
+    function lit(x) { return strand === "all" || x.strands.indexOf(strand) >= 0; }
+    L.edges.forEach(function (e) {
+      var a = at[e.child], b = at[e.parent], m = (a.y + b.y) / 2, runs = strand === "all" ? ["all"].concat(e.strands) : lit(e) ? [strand] : ["off"];
+      runs.forEach(function (s, i) {
+        var d = (i - (runs.length - 1) / 2) * 5;
+        pic.append(svg("path", { d: "M" + (a.x + d) + " " + (a.y - BH / 2) + "C" + (a.x + d) + " " + m + " " + (b.x + d) + " " + m + " " + (b.x + d) + " " + (b.y + BH / 2), "class": "run " + s + (e.sure ? "" : " lead") }));
+      });
+    });
+    L.nodes.forEach(function (n) {
+      var full = name(n.id), said = full + ", " + (n.level ? "average share " + share(n.share) : "the start") + (n.paths > 1 ? ", reached by " + n.paths + " lines" : "") + (n.sure ? "" : ", not proven");
+      var g = svg("g", { "class": "pt" + (lit(n) ? "" : " dim") + (n.sure ? "" : " lead") + (n.paths > 1 ? " join" : ""), tabindex: 0, role: "button", "aria-label": said });
+      g.append(svg("title", {}, said), svg("rect", { x: n.x - BW / 2, y: n.y - BH / 2, width: BW, height: BH, rx: 9 }));
+      var words = full.split(" "), one = "", two = "";
+      words.forEach(function (w) { if (!two && (one + " " + w).trim().length <= 19) one = (one + " " + w).trim(); else two = (two + " " + w).trim(); });
+      if (two.length > 19) two = two.slice(0, 18) + "\u2026";
+      g.append(svg("text", { x: n.x, y: n.y - (two ? 11 : 3) }, one)); if (two) g.append(svg("text", { x: n.x, y: n.y + 5 }, two));
+      g.append(svg("text", { x: n.x, y: n.y + 21, "class": "sub" }, n.level ? share(n.share) + (n.paths > 1 ? ", " + n.paths + " lines meet" : "") : "starts here"));
+      var go = function () { focus = n.id; draw(); };
+      g.addEventListener("click", go); g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+      pic.append(g);
+    });
+    function stop(s, who) {
+      var e = L.ends[s];
+      return h("li", h("b", who + ": "), (e.steps ? "reaches " + name(e.at) + ", " + e.steps + (e.steps > 1 ? " steps" : " step") + " back" : "does not leave " + name(L.start)) + ". It stops because " + e.why + (e.leads ? ". There " + (e.leads > 1 ? "are " + e.leads + " leads" : "is 1 lead") + " to follow" : "") + ".");
+    }
+    return [h("div.scroll", pic), h("div.card", h("h3", "How far each line goes"), h("ul", L.ends.y ? stop("y", "Father's line") : h("li", h("b", "Father's line: "), L.sex ? "a woman carries no Y. Start from her father or a brother to follow it." : "say whether " + name(L.start) + " is a man or a woman, under Correct this person on The tree. It decides the X too."),
+      stop("mt", "Mother's line"), h("li", h("b", "Where lines rejoin: "), L.rejoin.length ? L.rejoin.map(name).join(", ") + ". Their shares are added over every line." : "nowhere yet in this drawing.")),
+      h("p.hint", "Worked out from the links alone. No DNA is held or compared. Only a parent by birth is followed. Press a person to start from them."),
+      focus !== V.self ? h("button", { onclick: function () { focus = V.self; draw(); } }, "Start from " + name(V.self)) : "")];
   }
 
   // ── adding ──
@@ -273,22 +356,24 @@
   }
   var LIVING = [["", "Not known"], ["yes", "Living"], ["no", "Has died"]];
   function lives(s) { return { yes: true, no: false }[s.value]; }
-  function relation(rel, them, who, src, why) {
+  function relation(rel, them, who, src, why, by) {
     if (rel === "spouse") return { kind: "link", relation: "couple", a: who, b: them, proofs: src, identifies: why };
-    return { kind: "link", relation: "parent", parent: rel === "child" ? who : them, child: rel === "child" ? them : who, proofs: src, identifies: why };
+    return { kind: "link", relation: "parent", parent: rel === "child" ? who : them, child: rel === "child" ? them : who, by: by || "birth", proofs: src, identifies: why };
   }
   function addRelative() {
     var who = pick(people(), addFor || undefined), rel = pick([["father", "Father"], ["mother", "Mother"], ["child", "Child"], ["spouse", "Husband or wife"]]);
     var old = pick(people("A new person")), nm = h("input", { maxLength: 200 }), born = h("input", { maxLength: 100, placeholder: "12 Feb 1890, or about 1890" }), place = h("input", { maxLength: 300 }), lv = pick(LIVING);
+    var by = pick([["birth", "By birth"], ["adoption", "By adoption"], ["marriage", "Step-parent, by marriage"]]), byl = h("label", "Parent how?", by);
+    rel.onchange = function () { byl.hidden = rel.value === "spouse"; };
     var src = sourceFields({ words: "The exact words that state the relationship" }), why = h("textarea", { placeholder: "The names, ages and places that show the record is about these people and not others of the same name" });
     var fresh = h("div", h("label", "Name", nm), h("div.two", h("label", "Born", born), h("label", "Where", place), h("label", "Living?", lv)));
     old.onchange = function () { fresh.hidden = !!old.value; };
-    var f = h("form.card", h("div.two", h("label", "Who are you adding to?", who), h("label", "The person you are adding is their", rel)), h("label", "Is this person already here?", old), fresh,
+    var f = h("form.card", h("div.two", h("label", "Who are you adding to?", who), h("label", "The person you are adding is their", rel), byl), h("label", "Is this person already here?", old), fresh,
       src.node, h("label", "How do you know it is them?", why));
     return submit(f, function () {
       var them = old.value || "p", items = src.given() ? src.items() : [], proofs = src.given() ? src.proofs() : [];
       if (!old.value) items.push({ kind: "person", ref: "p", name: nm.value, living: lives(lv), sex: { father: "M", mother: "F" }[rel.value] || "" });
-      items.push(relation(rel.value, them, who.value, proofs, why.value));
+      items.push(relation(rel.value, them, who.value, proofs, why.value, by.value));
       if (!old.value && (born.value || place.value)) items.push({ kind: "fact", person: "p", fact: "birth", date: born.value, place: place.value, proofs: proofs });
       return items;
     });
@@ -402,7 +487,7 @@
     return box;
   }
   function leadCard(k) {
-    var c = h("div.card", h("h3", describe(k) + (k.kind ? " " + [k.date, k.place].filter(Boolean).join(", ") : "")), proof(k));
+    var c = h("div.card", h("h3", describe(k) + (k.by === "adoption" ? ", by adoption" : k.by === "marriage" ? ", by marriage" : "") + (k.kind ? " " + [k.date, k.place].filter(Boolean).join(", ") : "")), proof(k));
     if (k.proofs.length === 0) c.append(h("p.hint", "No source yet."));
     if (can()) {
       var asked = h("p.look", { hidden: true }), seen = false;

@@ -9,6 +9,8 @@
   logged. An obituary enters the whole family at once. Leads and searches are kept apart. Trees are private until opened;
   the public view withholds anyone who may be living. Out as GEDCOM 5.5.1 or JSON, back in the same way (another
   program's links arrive as leads). Requests are signed with the keeping's own key: no account, email or phone.
+  Strands (the owner, 2026-12-26: "think of genetics as a multi strand lattice"): descent drawn as a lattice, each person
+  once, with the Y, mitochondrial and X strands and the average share, added where lines rejoin. No DNA is held.
   Three routes: `POST /family/do`, `GET /family/tree`, `GET /family/export`. Why this and not Gramps Web: `docs/FAMILY.md`.
 
 ## 2026-12-20

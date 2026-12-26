@@ -16,6 +16,15 @@ two people; the ages do not fit; a third parent. A reviewer must say they looked
 The one exception is the owner's own: the starting person may state their parents and grandparents first-hand. It is
 labelled "Known first-hand", never as a record.
 
+## The lattice
+
+`family.lattice` reads descent as strands and not as one branching line. Each person is one point; lines cross, and rejoin
+where two of them reach the same ancestor. Four rules: the Y from father to son; mitochondrial from a mother to all her
+children; the X to a son from his mother only, to a daughter from both; the rest half from each parent, so the average
+share is one half per step, added over every path. Only a parent by birth (`by`) is followed. It also says where the two
+single-file strands stop and whether leads wait there. Leads can be shown, as broken lines. It is worked out from the
+links; no DNA is held, asked for or compared. Members only: a strand would tell a stranger the sex of a living person.
+
 ## Privacy
 
 Private until the owner opens it. The server holds a tree readable, unlike the locked list in Your keeping, because

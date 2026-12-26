@@ -264,6 +264,74 @@ def test_unknown_is_living_until_the_years_say_otherwise(owner, tree):
     assert names(2100) == {"Silas Fielding"}             # marked living by the family: the years do not overrule them
 
 
+def _lattice_tree(links, sexes, lead=()):
+    """Bare links, accepted and proven, for the shape alone."""
+    names = sorted({n for pair in links for n in pair[:2]})
+    src = {"s": {"id": "s", "type": "census", "citation": "c", "url": "https://example.org", "words": "son of"}}
+    return {"self": "me", "facts": {}, "sources": src,
+            "people": {n: {"id": n, "name": n, "sex": sexes.get(n, "")} for n in names},
+            "links": {f"k{i}": {"id": f"k{i}", "relation": "parent", "child": p[0], "parent": p[1], "identifies": "x",
+                                "by": p[2] if len(p) > 2 else "birth", "proofs": [{"source": "s", "words": ""}],
+                                "accepted": None if p in lead else {"by": "o", "at": 1}} for i, p in enumerate(links)}}
+
+
+FOUR = [("me", "dad"), ("me", "mum"), ("dad", "dd"), ("dad", "dm"), ("mum", "md"), ("mum", "mm"), ("dd", "ddd"), ("mm", "mmd")]
+SEXES = {"me": "M", "dad": "M", "mum": "F", "dd": "M", "dm": "F", "md": "M", "mm": "F", "ddd": "M", "mmd": "M"}
+
+
+def _on(out, strand):
+    return {n["id"] for n in out["nodes"] if strand in n["strands"]}
+
+
+def test_each_strand_follows_its_own_rule():
+    out = family.lattice(_lattice_tree(FOUR, SEXES), "me")
+    assert _on(out, "y") == {"me", "dad", "dd", "ddd"}
+    assert _on(out, "mt") == {"me", "mum", "mm"}
+    assert _on(out, "x") == {"me", "mum", "md", "mm", "mmd"}, "a son has no X from his father"
+    assert {n["id"]: n["share"] for n in out["nodes"]}["ddd"] == 1 / 8
+    assert out["ends"]["y"]["at"] == "ddd" and out["ends"]["mt"]["at"] == "mm" and not out["rejoin"]
+    her = family.lattice(_lattice_tree(FOUR, {**SEXES, "me": "F"}), "me")
+    assert not _on(her, "y") and "y" not in her["ends"]
+    assert _on(her, "x") == {"me", "mum", "md", "mm", "mmd", "dad", "dm"}, "a daughter's father passes on his mother's X"
+
+
+def test_lines_that_rejoin_are_one_person_with_the_shares_added():
+    """The parents are first cousins: dd and md are brothers, sons of one couple."""
+    links = [k for k in FOUR if k[0] not in ("dd", "mm")] + [("dd", "gg"), ("md", "gg"), ("dd", "gw"), ("md", "gw")]
+    out = family.lattice(_lattice_tree(links, {**SEXES, "gg": "M", "gw": "F"}), "me")
+    assert sorted(out["rejoin"]) == ["gg", "gw"] and len(out["nodes"]) == 9
+    gg = next(n for n in out["nodes"] if n["id"] == "gg")
+    assert (gg["paths"], gg["share"], gg["level"]) == (2, 0.25, 3)
+
+
+def test_only_birth_carries_a_strand():
+    adopted = family.lattice(_lattice_tree([("me", "dad", "adoption"), ("me", "mum")], SEXES), "me")
+    assert {n["id"] for n in adopted["nodes"]} == {"me", "mum"} and adopted["ends"]["y"]["at"] == "me"
+
+
+def test_a_lead_is_left_out_or_marked():
+    t = _lattice_tree(FOUR, SEXES, lead=[("dad", "dd")])
+    out = family.lattice(t, "me")
+    assert _on(out, "y") == {"me", "dad"} and out["ends"]["y"]["leads"] == 1
+    out = family.lattice(t, "me", leads=True)
+    sure = {n["id"]: n["sure"] for n in out["nodes"]}
+    assert _on(out, "y") == {"me", "dad", "dd", "ddd"} and sure["dad"] and not sure["dd"] and not sure["ddd"]
+
+
+def test_a_loop_among_leads_ends():
+    t = _lattice_tree([("me", "dad"), ("dad", "dd"), ("dd", "me")], SEXES, lead=[("dd", "me")])
+    assert len(family.lattice(t, "me", leads=True)["nodes"]) == 3
+
+
+def test_a_member_reads_the_lattice_and_a_stranger_does_not(owner, tree):
+    _grow(owner, tree)
+    out = owner.ask("lattice", tree)
+    assert [n["level"] for n in out["nodes"]] == [0, 1, 2]
+    Person().ask("lattice", tree, status=404)
+    owner.ask("propose", tree, status=400, items=[{"kind": "person", "ref": "z", "name": "Z"}, {
+        "kind": "link", "relation": "parent", "parent": "z", "child": out["start"], "by": "magic"}])
+
+
 def test_our_own_export_comes_back_whole(owner, tree):
     _grow(owner, tree)
     out = owner.ask("export", tree, format="json")
@@ -301,6 +369,15 @@ def test_gedcom_carries_the_proof_out_and_comes_back_as_leads(owner, tree):
     assert all(p["words"] for k in v["links"].values() for p in k["proofs"])
     assert next(iter(v["sources"].values()))["type"] == "obituary"
     assert next(iter(v["people"].values()))["added"]["from"]["file"] == "tree.ged"
+
+
+def test_an_adoption_survives_gedcom(owner, tree):
+    owner.ask("propose", tree, items=father(start(owner, tree), by="adoption"), decide="accept")
+    ged = owner.ask("export", tree, format="gedcom")["content"]
+    assert "2 PEDI adopted" in ged
+    new = owner.ask("create", title="Again", handle="Nell")["tree"]
+    owner.ask("import", new, name="t.ged", content=ged)
+    assert only_link(owner.ask("read", new))["by"] == "adoption"
 
 
 def test_long_and_odd_words_survive_gedcom():

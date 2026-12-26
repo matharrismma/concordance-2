@@ -109,6 +109,8 @@ def to_gedcom(view: Dict[str, Any]) -> str:
         for key, f in families.items():
             if pid in f["children"]:
                 out.append(f"1 FAMC {fids[key]}")
+                if any(k.get("by") == "adoption" and k.get("child") == pid for k in f["links"]):
+                    out.append("2 PEDI adopted")
             if pid in key:
                 out.append(f"1 FAMS {fids[key]}")
     for key, f in families.items():
@@ -238,13 +240,15 @@ def _read_gedcom(tree: Dict[str, Any], text: str, name: str, by: str) -> Dict[st
                     put(p.xref, {"kind": "fact", "person": pid, "fact": _KINDS[e.tag], "date": date, "place": place,
                                  "text": said, "proofs": proofs(e)})
                     n_facts += 1
+    adopted = {(p.xref, c.value.strip()) for p in top["INDI"] for c in p.all("FAMC") if c.text("PEDI").lower() == "adopted"}
     seen: Set[Tuple[str, str]] = set()
     n_links = 0
     for f in top.get("FAM", []):
         pair = [people[x.value.strip()] for x in f.all("HUSB", "WIFE") if x.value.strip() in people][:2]
-        kids = [people[x.value.strip()] for x in f.all("CHIL") if x.value.strip() in people]
+        kids = [(people[x.value.strip()], "adoption" if (x.value.strip(), f.xref) in adopted else "birth")
+                for x in f.all("CHIL") if x.value.strip() in people]
         cited = proofs(f)
-        jobs = [{"relation": "parent", "parent": a, "child": c} for c in kids for a in pair]
+        jobs = [{"relation": "parent", "parent": a, "child": c, "by": how} for c, how in kids for a in pair]
         if len(pair) == 2:
             jobs.append({"relation": "couple", "a": pair[0], "b": pair[1]})
         for j in jobs:
@@ -291,6 +295,8 @@ def _read_json(tree: Dict[str, Any], text: str, name: str, by: str, restore: boo
     for p in tables["people"]:
         if restore and start and p.get("id") == d.get("self") and tree["people"][start]["name"] == p.get("name"):
             ids[str(p["id"])] = start        # the person this tree was started with is the one in the file
+            if p.get("sex") in ("M", "F"):
+                tree["people"][start]["sex"] = p["sex"]
             continue
         put("people", p, {**p, "kind": "person", "ref": None})
     if restore and ids.get(str(d.get("self"))):

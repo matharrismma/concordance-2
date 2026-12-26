@@ -67,6 +67,7 @@ SOURCE_TYPES: Dict[str, Tuple[str, str]] = {
 }
 FACT_KINDS = ("birth", "death", "burial", "marriage", "residence", "occupation", "military", "name", "other")
 ONCE = ("birth", "death")                    # a person has one of these, so two years for it is a conflict to show
+PARENT_BY = ("birth", "adoption", "marriage")    # only a parent by birth passes DNA on; "marriage" is a step-parent
 ROLES = ("owner", "reviewer", "contributor", "reader")
 
 _RELATION_WORDS = re.compile(
@@ -280,13 +281,14 @@ def link_warnings(tree: Dict[str, Any], link: Dict[str, Any]) -> List[str]:
         for k in keys:
             if not _named_in(people[link[k]]["name"], words):
                 out.append(f"the quoted words do not name {people[link[k]]['name']}")
-    if link["relation"] == "parent":
+    if link["relation"] == "parent" and link.get("by") in (None, "birth"):
         born = [_fact_year(tree, link[k], "birth") for k in keys]
         if born[0] and born[1] and not 12 <= born[1] - born[0] <= 80:
             out.append(f"the parent was born in {born[0]} and the child in {born[1]}")
-        others = [k for k in _parent_links(tree, link["child"]) if k["id"] != link["id"] and _confirmed(tree, k)]
+        others = [k for k in _parent_links(tree, link["child"]) if k["id"] != link["id"]
+                  and k.get("by") in (None, "birth") and _confirmed(tree, k)]
         if len(others) >= 2:
-            out.append(f"{people[link['child']]['name']} already has two confirmed parents")
+            out.append(f"{people[link['child']]['name']} already has two confirmed parents by birth")
     return out
 
 
@@ -352,7 +354,7 @@ def living_people(tree: Dict[str, Any], this_year: Optional[int] = None) -> Set[
     cutoff = (this_year or time.gmtime().tm_year) - LIVING_YEARS
     children: Dict[str, List[str]] = {}
     for k in tree["links"].values():
-        if k["relation"] == "parent" and _confirmed(tree, k):
+        if k["relation"] == "parent" and k.get("by") in (None, "birth") and _confirmed(tree, k):
             children.setdefault(k["parent"], []).append(k["child"])
     bound: Dict[str, float] = {}
     # born no later than: their own latest recorded year, or twelve years before a child's. Repeated until it settles;
@@ -376,6 +378,91 @@ def living_people(tree: Dict[str, Any], this_year: Optional[int] = None) -> Set[
             continue
         out.add(pid)
     return out
+
+
+# ── the lattice: descent as strands, not one branching line ──
+#
+# A family is not a tree: each person is one point, the lines through them cross, and far enough back they rejoin. Four
+# strands run through it, each by its own rule: the Y from father to son; the mitochondrial from a mother to all her
+# children; the X to a son from his mother only, and to a daughter from both; and everything else, half from each parent.
+# This reads those rules over links already in the tree. No DNA is held, asked for or compared.
+
+def lattice(tree: Dict[str, Any], start: str, leads: bool = False) -> Dict[str, Any]:
+    """The birth ancestors of `start`, each once, with the strands that reach them, the average share of DNA (half for
+    every step, added over every path), and where each strand stops. `leads` walks unproven links too, marked as such."""
+    if start not in tree["people"]:
+        raise Refused("that person is not in this tree", 404)
+    up: Dict[str, List[Dict[str, Any]]] = {}
+    unproven: Dict[str, int] = {}
+    for k in tree["links"].values():
+        if k["relation"] != "parent" or k.get("by") not in (None, "birth") or k["parent"] not in tree["people"]:
+            continue
+        sure = _confirmed(tree, k)
+        if not sure:
+            unproven[k["child"]] = unproven.get(k["child"], 0) + 1
+        if sure or leads:
+            up.setdefault(k["child"], []).append({"id": k["id"], "parent": k["parent"], "child": k["child"], "sure": sure})
+
+    # every child before its parents, so each point is finished before it is passed on; a loop among leads is cut
+    order: List[str] = []
+    state: Dict[str, int] = {}
+    looped: Set[str] = set()
+    todo: List[Tuple[str, bool]] = [(start, False)]
+    while todo:
+        p, done = todo.pop()
+        if done:
+            state[p] = 2
+            order.append(p)
+        elif p not in state:
+            state[p] = 1
+            todo.append((p, True))
+            for k in up.get(p, []):
+                if state.get(k["parent"]) == 1:
+                    looped.add(k["id"])
+                elif k["parent"] not in state:
+                    todo.append((k["parent"], False))
+    order.reverse()
+
+    def sex(p: str) -> str:
+        return tree["people"][p].get("sex") or ""
+
+    nodes = {p: {"id": p, "level": 0, "share": 0.0, "paths": 0, "strands": [], "sure": False} for p in order}
+    nodes[start].update(share=1.0, paths=1, sure=True, strands=["mt", "x"] + (["y"] if sex(start) == "M" else []))
+    edges = []
+    for p in order:
+        n = nodes[p]
+        for k in up.get(p, []):
+            if k["id"] in looped:
+                continue
+            q, s = nodes[k["parent"]], sex(k["parent"])
+            runs = [x for x in n["strands"] if (x == "y" and s == "M") or (x == "mt" and s == "F")
+                    or (x == "x" and (s == "F" or (s == "M" and sex(p) == "F")))]
+            q["level"] = max(q["level"], n["level"] + 1)
+            q["share"] += n["share"] / 2
+            q["paths"] += n["paths"]
+            q["sure"] = q["sure"] or (n["sure"] and k["sure"])
+            q["strands"] += [x for x in runs if x not in q["strands"]]
+            edges.append({**k, "strands": runs})
+
+    def end(strand: str, want: str) -> Dict[str, Any]:
+        """Follow one of the two single-file strands to its last person, and say what would carry it on."""
+        p, steps = start, 0
+        while True:
+            on = [e for e in edges if e["child"] == p and strand in e["strands"]]
+            if len(on) != 1:
+                break
+            p, steps = on[0]["parent"], steps + 1
+        unsexed = any(e["child"] == p and not sex(e["parent"]) for e in edges)
+        return {"at": p, "steps": steps, "leads": 0 if leads else unproven.get(p, 0),
+                "why": f"two people are recorded as the {want}" if len(on) > 1 else
+                       f"a parent is here, but not whether they are the {want}" if unsexed else f"no {want} is recorded"
+                       + ("" if leads else " and proven")}
+
+    ends = {"mt": end("mt", "mother")}
+    if sex(start) == "M":
+        ends["y"] = end("y", "father")
+    return {"start": start, "nodes": list(nodes.values()), "edges": edges, "ends": ends,
+            "sex": sex(start), "rejoin": [p for p in order if nodes[p]["paths"] > 1]}
 
 
 # ── putting items into a tree ──
@@ -467,6 +554,10 @@ def _apply(tree: Dict[str, Any], items: Any, by: str, stamp: Dict[str, Any], acc
                 raise Refused("these two are already linked; add the source to that link instead", link=pairs[pair_key(link)])
             link.update(identifies=_text(raw.get("identifies"), 4000, "how it identifies them"),
                         proofs=_clean_proofs(tree, refs, raw.get("proofs")), conflicts=[], accepted=accepted)
+            if rel == "parent":
+                if raw.get("by") not in (None, "", *PARENT_BY):
+                    raise Refused(f"a parent is by {', '.join(PARENT_BY)}")
+                link["by"] = raw.get("by") or "birth"
             touched.append(keep("links", "k", link, raw))
             pairs[pair_key(link)] = link["id"]
         elif kind == "fact":
@@ -826,9 +917,12 @@ def do(public_key: Any, payload: Any, signature: Any) -> Dict[str, Any]:
         return _create(fp, d, nonce)
 
     tid = str(req.get("tree") or "")
-    if op in ("read", "export"):
+    if op in ("read", "export", "lattice"):
         tree = _load(tid)
         _can(tree, fp, *ROLES)
+        if op == "lattice":
+            with _Indexed(tree):
+                return {"ok": True, **lattice(tree, str(d.get("person") or tree["self"]), d.get("leads") is True)}
         return {"ok": True, **(member_view(tree, fp) if op == "read" else export(tree, d.get("format"), whole=True))}
 
     path = _path(tid)
@@ -948,9 +1042,10 @@ def _public_tree(tree: Dict[str, Any]) -> Dict[str, Any]:
     used: Set[str] = set()
 
     def bare(item: Dict[str, Any], about: List[str]) -> Dict[str, Any]:
-        out = {k: item[k] for k in ("id", "relation", "parent", "child", "a", "b", "person", "kind", "date", "place") if k in item}
+        out = {k: item[k] for k in ("id", "relation", "by", "parent", "child", "a", "b", "person", "kind", "date", "place") if k in item}
         out["status"] = "confirmed"
         if any(p in living for p in about):
+            out.pop("by", None)
             return {**out, "withheld": "the proof names someone who may be living, so the family keeps it"}
         proofs = []
         for p in item["proofs"]:
