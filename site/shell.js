@@ -97,6 +97,7 @@
     ],
     keep: [
       { label: "Your keeping",  href: "/profile.html" },
+      { label: "The family tree", href: "/family.html" },
       { label: "Gather",        href: "/fellowship.html" }
     ]
   };
@@ -121,7 +122,7 @@
       "/situations.html": "walk", "/coach.html": "walk", "/halls.html": "walk", "/golf.html": "walk",
       "/grappling.html": "walk", "/music.html": "walk", "/provision.html": "walk", "/systems.html": "walk",
       "/playbook.html": "other",
-      "/profile.html": "keep", "/fellowship.html": "keep", "/workshop.html": "other", "/plow.html": "other",
+      "/profile.html": "keep", "/family.html": "keep", "/fellowship.html": "keep", "/workshop.html": "other", "/plow.html": "other",
       "/bible.html": "word", "/characters.html": "word", "/harmony.html": "word", "/timeline.html": "word",
       "/prophecy.html": "word", "/read.html": "other", "/wisdom.html": "word", "/parable.html": "word"
     };

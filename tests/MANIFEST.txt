@@ -390,3 +390,4 @@ test_resonance.py
 test_sky.py
 test_serial.py
 test_ask_plain_sentences.py
+test_family.py

@@ -62,7 +62,7 @@ const STATIC = /\.(css|js|svg|png|jpe?g|webp|gif|ico|woff2?|json|webmanifest|txt
  */
 const SHELL = ['/shell.js', '/look.css', '/styles.css',
                '/nh-home.js', '/nh-tools.js', '/nh-search.js', '/kinds.js', '/gate.js',
-               '/speak.js', '/redact.js', '/nh-listen.js', '/nh-keys.js', '/nh-caps.js', '/graph.js',
+               '/speak.js', '/redact.js', '/nh-listen.js', '/nh-keys.js', '/family.js', '/nh-caps.js', '/graph.js',
                '/sw.js'];
 
 self.addEventListener('install', (e) => {

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-26
+
+- The family tree (the owner's brief, 2026-12-25): `site/family.html`, `family.py`, `family_formats.py`, in the Keep door.
+  A parent and child link is in the tree only while a source that states it is attached, with its exact words and how it
+  identifies the people. "Confirmed" is worked out from the proof at every read and never stored, so it cannot be set by
+  hand. Relatives join by a one-use link and propose; a reviewer accepts, keeps as a lead, or declines; who and when is
+  logged. An obituary enters the whole family at once. Leads and searches are kept apart. Trees are private until opened;
+  the public view withholds anyone who may be living. Out as GEDCOM 5.5.1 or JSON, back in the same way (another
+  program's links arrive as leads). Requests are signed with the keeping's own key: no account, email or phone.
+  Three routes: `POST /family/do`, `GET /family/tree`, `GET /family/export`. Why this and not Gramps Web: `docs/FAMILY.md`.
+
 ## 2026-12-20
 
 - The .com desk works again: narrowhighway.com/mcp is the V3 engine's eight tools (since 2026-12-19), so the desk's
