@@ -25,6 +25,30 @@ share is one half per step, added over every path. Only a parent by birth (`by`)
 single-file strands stop and whether leads wait there. Leads can be shown, as broken lines. It is worked out from the
 links; no DNA is held, asked for or compared. Members only: a strand would tell a stranger the sex of a living person.
 
+## The genetic tree beside it
+
+No page uses this yet. `site/genes.js` reads a DNA file in the browser and places it on two open trees; it sends nothing.
+A family may keep a branch name with a person, as a fact whose source is a DNA test. `family.two_trees` then says, for two
+people on one strand: **agree** (the records join them and nothing sets their branches apart), **disagree** (the branches
+part longer ago than the records allow, or on the mother's line three or more mutations lie between them), **look** (they
+part, and it cannot be told which), or **lead** (one branch, and no record joining them). Agreement proves no link, since
+many families share a branch. A branch is never in the public view, because a dead man's is his living sons' too.
+
+| tree | source | licence | branches |
+|---|---|---|---|
+| father's line | YFull YTree 14.08.0, places on GRCh37 from Yleaf | CC BY 4.0, GPL 3.0 | 44,271 |
+| mother's line | mitoLEAF 1.6 (Huber and others, 2025) | MPL 2.0 | 6,409 |
+
+Measured on 1000 Genomes people whose branches were published by others: with genotyping chips, 0 of 815 men on a wrong
+father's branch and 3 of 1,116 people on a wrong mother's branch. Most stop short of the finest branch: a chip reads few places.
+
+## A sealed proof
+
+The `proof` request gives one link, or one meeting of the two trees, as a record: the source, its words, how it identifies
+the people, what the checker worked out from the dates, and a SHA-256 seal over all of it. It is handed to the family and
+kept nowhere else, because it names people. `python tools/verify_seal.py <file>` re-checks it. The seal shows the record has
+not been changed; it does not show that the source is right.
+
 ## The obituary index
 
 `GET /family/obituaries` (`obituaries.py`) searches the Chattanooga Public Library's index of obituaries, open data from the

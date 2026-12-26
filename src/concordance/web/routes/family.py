@@ -16,8 +16,12 @@ def _answer(fn, *args):
 @route("POST", "/family/do")
 def post_family_do(req):
     from ... import family
+
+    def check(spec):
+        from ... import derivation
+        return derivation.verify(spec)
     b = req.body if isinstance(req.body, dict) else {}
-    return _answer(family.do, b.get("public_key"), b.get("payload"), b.get("signature"))
+    return _answer(family.do, b.get("public_key"), b.get("payload"), b.get("signature"), check)
 
 
 @route("GET", "/family/tree")

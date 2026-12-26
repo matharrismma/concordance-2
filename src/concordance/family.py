@@ -32,7 +32,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
-from . import filelock, identity, signing
+from . import filelock, genes, identity, signing
 
 SIGN_PREFIX = "narrowhighway/family/v1\n"
 FORMAT = "narrowhighway-family/1"
@@ -62,10 +62,12 @@ SOURCE_TYPES: Dict[str, Tuple[str, str]] = {
     "gravestone": ("Gravestone", "link"),
     "other": ("Other record", "link"),
     "first_hand": ("Known first-hand", "first_hand"),
+    "dna": ("DNA test", "fact"),
     "index": ("Index entry", "fact"),
     "tree": ("Someone else's tree", "lead"),
 }
 FACT_KINDS = ("birth", "death", "burial", "marriage", "residence", "occupation", "military", "name", "other")
+BRANCHES = {"y_branch": "y", "mt_branch": "mt"}    # facts too: a person's place on one of the two open genetic trees (genes.py)
 ONCE = ("birth", "death")                    # a person has one of these, so two years for it is a conflict to show
 PARENT_BY = ("birth", "adoption", "marriage")    # only a parent by birth passes DNA on; "marriage" is a step-parent
 ROLES = ("owner", "reviewer", "contributor", "reader")
@@ -312,6 +314,8 @@ def fact_problems(tree: Dict[str, Any], fact: Dict[str, Any]) -> List[str]:
         return ["no source is attached"]
     if all(SOURCE_TYPES[s["type"]][1] == "lead" for s, _ in proofs):
         return ["someone else's tree is not proof"]
+    if fact["kind"] in BRANCHES and not any(s["type"] == "dna" for s, _ in proofs):
+        return ["only a DNA test shows a person's branch"]
     return []
 
 
@@ -465,6 +469,138 @@ def lattice(tree: Dict[str, Any], start: str, leads: bool = False) -> Dict[str, 
             "sex": sex(start), "rejoin": [p for p in order if nodes[p]["paths"] > 1]}
 
 
+# ── the two trees: what records state beside what DNA shows ──
+
+def _single_line(tree: Dict[str, Any], start: str, strand: str) -> List[Tuple[str, str]]:
+    """(person, the link that led there) up the one line a strand follows, over confirmed birth links, as far as it goes."""
+    want, out, seen = ("M" if strand == "y" else "F"), [(start, "")], {start}
+    while True:
+        ups = [k for k in _parent_links(tree, out[-1][0]) if k.get("by") in (None, "birth") and _confirmed(tree, k)
+               and tree["people"].get(k["parent"], {}).get("sex") == want]
+        if len(ups) != 1 or ups[0]["parent"] in seen:
+            return out
+        seen.add(ups[0]["parent"])
+        out.append((ups[0]["parent"], ups[0]["id"]))
+
+
+def _since(tree: Dict[str, Any], lines: List[List[str]], this_year: int) -> int:
+    """The most years that can have passed since the last person of each line was born: from any dated person on the way,
+    allowing 80 years for each step. 0 when nobody on the way is dated."""
+    spans = []
+    for line in lines:
+        for i, p in enumerate(line):
+            born = _fact_year(tree, p, "birth")
+            if born:
+                spans.append(this_year - born + 80 * (len(line) - 1 - i))
+    return min(spans) if spans else 0
+
+
+def two_trees(tree: Dict[str, Any], this_year: Optional[int] = None) -> Dict[str, Any]:
+    """Each person with a confirmed branch, and for every two of them on one strand whether the two trees agree.
+
+    The records say two people share a father's (or mother's) line; then their branches must lie on one way down. Branches
+    that part longer ago than the records allow cannot both be right. Agreement proves no link: many families share a branch."""
+    year = this_year or time.gmtime().tm_year
+    placed: List[Dict[str, Any]] = []
+    pairs: List[Dict[str, Any]] = []
+    for kind, strand in BRANCHES.items():
+        here = [{"person": f["person"], "fact": f["id"], "strand": strand, "branch": f["text"],
+                 "line": _single_line(tree, f["person"], strand)}
+                for f in tree["facts"].values() if f["kind"] == kind and _confirmed(tree, f) and genes.branch(strand, f["text"])]
+        placed += here
+        for i, a in enumerate(here):
+            pairs += [_pair(tree, strand, a, b, year) for b in here[i + 1:]]
+    return {"placed": [{**p, "line": [x for x, _ in p["line"]]} for p in placed], "pairs": pairs,
+            "versions": {s: {"tree": v["tree"], "version": genes.tree(s).version} for s, v in genes.STRANDS.items()} if placed else {}}
+
+
+def _pair(tree, strand, a, b, year) -> Dict[str, Any]:
+    c = genes.compare(strand, a["branch"], b["branch"])
+    out = {"strand": strand, "a": a["person"], "b": b["person"], "branches": [a["branch"], b["branch"]], "part": c["meet"],
+           "years": c["years"], "apart": c["apart"], "common": "", "links": [], "allowed": 0}
+    la, lb = [p for p, _ in a["line"]], [p for p, _ in b["line"]]
+    if a["person"] == b["person"]:
+        out["says"] = "agree" if c["same"] else "look"
+        return out
+    common = next((p for p in la if p in lb), "")
+    if not common:
+        # DNA alone never makes a link; two people on one narrow branch are worth a search
+        out["says"] = "lead" if c["same"] else "apart"
+        return out
+    ia, ib = la.index(common), lb.index(common)
+    out.update(common=common, links=[k for _, k in a["line"][1:ia + 1] + b["line"][1:ib + 1]],
+               allowed=_since(tree, [la[:ia + 1], lb[:ib + 1]], year))
+    if c["same"]:
+        out["says"] = "agree"
+    elif strand == "y":
+        out["says"] = "disagree" if out["allowed"] and c["years"] > out["allowed"] else "look"
+    else:       # the mother's tree gives no ages. One mutation can be new in a family; three or more are not
+        out["says"] = "disagree" if c["apart"] >= 3 else "look"
+    return out
+
+
+# ── checked by Concordance, and sealed ──
+
+def _checked(claims: List[Tuple[str, str, str, str]], check: Optional[Callable[..., Dict[str, Any]]]) -> Dict[str, Any]:
+    """Each (what it says, left, op, right) worked out by the checker, which the door hands in: this module never imports it
+    (tests/test_isolation.py). No name goes into a claim, and nothing is stored. The verdict is the worst of the steps."""
+    if not claims or check is None:
+        return {"verdict": "NOTHING_TO_COMPUTE" if check else "NOT_CHECKED", "steps": []}
+    steps = [{"says": says, "worked": f"{lhs} {op} {rhs}",
+              "verdict": check({"mode": "inequality", "params": {"lhs": lhs, "rhs": rhs, "op": op}})["verdict"]}
+             for says, lhs, op, rhs in claims]
+    other = [s["verdict"] for s in steps if s["verdict"] != "HOLDS"]
+    return {"verdict": "BROKEN" if "BROKEN" in other else other[0] if other else "HOLDS", "steps": steps}
+
+
+def _link_claims(tree: Dict[str, Any], link: Dict[str, Any]) -> List[Tuple[str, str, str, str]]:
+    if link["relation"] != "parent" or link.get("by") not in (None, "birth"):
+        return []
+    born, child = _fact_year(tree, link["parent"], "birth"), _fact_year(tree, link["child"], "birth")
+    died = _fact_year(tree, link["parent"], "death")
+    out = []
+    if born and child:
+        out += [("the parent was at least 12 when the child was born", f"{born} + 12", "<=", str(child)),
+                ("the parent was at most 80 when the child was born", str(child), "<=", f"{born} + 80")]
+    if died and child:
+        out.append(("the child was born before the parent died, or within a year", str(child), "<=", f"{died} + 1"))
+    return out
+
+
+def proof_of(tree: Dict[str, Any], d: Dict[str, Any], check: Optional[Callable[..., Dict[str, Any]]] = None) -> Dict[str, Any]:
+    """One link, or one meeting of the two trees, as a record anyone can check again: what it rests on, what Concordance
+    worked out, and the seal over all of it. It is handed to the family and kept nowhere else, because it names people."""
+    from .validate import content_hash
+
+    def name(p: str) -> str:
+        return tree["people"].get(p, {}).get("name", "someone")
+    link = tree["links"].get(str(d.get("id") or ""))
+    if link:
+        record: Dict[str, Any] = {
+            "kind": "family_link", "says": _describe(tree, link), "by": link.get("by", ""), "status": status_of(tree, link),
+            "missing": problems_of(tree, link), "identifies": link.get("identifies", ""),
+            "proofs": [{"type": SOURCE_TYPES[s["type"]][0], "citation": s["citation"], "url": s["url"], "held_at": s["held_at"],
+                        "words": w} for s, w in _proofs(tree, link)],
+            "conflicts": [c["says"] for c in link["conflicts"]], "checked": _checked(_link_claims(tree, link), check)}
+    else:
+        strand, two = d.get("strand"), {str(d.get("a") or ""), str(d.get("b") or "")}
+        both = two_trees(tree)
+        pair = next((p for p in both["pairs"] if p["strand"] == strand and {p["a"], p["b"]} == two), None)
+        if pair is None:
+            raise Refused("those two are not both on that genetic tree", 404)
+        claims = []
+        if pair["common"] and pair["years"] and pair["allowed"] and pair["says"] in ("disagree", "look"):
+            claims = [("the branches parted longer ago than the records allow", str(pair["years"]), ">", str(pair["allowed"]))]
+        elif pair["says"] == "disagree":
+            claims = [("three or more mutations lie between the branches", str(pair["apart"]), ">=", "3")]
+        record = {"kind": "two_trees", "strand": genes.STRANDS[strand]["label"], "tree": both["versions"][strand],
+                  "people": [name(pair["a"]), name(pair["b"])], "branches": pair["branches"], "part_at": pair["part"],
+                  "says": pair["says"], "common_in_records": name(pair["common"]) if pair["common"] else "",
+                  "links": [_describe(tree, tree["links"][k]) for k in pair["links"]], "checked": _checked(claims, check)}
+    record["note"] = "The seal shows this record has not been changed. It does not show that the source is right."
+    return {"record": {**record, "content_hash": content_hash(record)}}
+
+
 # ── putting items into a tree ──
 
 def _need(table: Dict[str, Any], refs: Dict[str, str], key: Any, what: str) -> str:
@@ -561,12 +697,20 @@ def _apply(tree: Dict[str, Any], items: Any, by: str, stamp: Dict[str, Any], acc
             touched.append(keep("links", "k", link, raw))
             pairs[pair_key(link)] = link["id"]
         elif kind == "fact":
-            if raw.get("fact") not in FACT_KINDS:
-                raise Refused(f"unknown fact; use one of {', '.join(FACT_KINDS)}")
+            if raw.get("fact") not in (*FACT_KINDS, *BRANCHES):
+                raise Refused(f"unknown fact; use one of {', '.join((*FACT_KINDS, *BRANCHES))}")
             fact = {"person": _need(tree["people"], refs, raw.get("person"), "the person"), "kind": raw["fact"],
                     "date": _text(raw.get("date"), 100, "the date"), "place": _text(raw.get("place"), 300, "the place"),
                     "text": _text(raw.get("text"), 2000, "the text"),
                     "proofs": _clean_proofs(tree, refs, raw.get("proofs")), "conflicts": [], "accepted": accepted}
+            if fact["kind"] in BRANCHES:
+                strand = BRANCHES[fact["kind"]]
+                known = genes.branch(strand, fact["text"])
+                if known is None:
+                    raise Refused(f"{fact['text'] or 'that'} is not a branch of the {genes.STRANDS[strand]['label']} tree")
+                if strand == "y" and tree["people"][fact["person"]].get("sex") == "F":
+                    raise Refused("a woman carries no Y, so she has no place on the father's line; test her father or a brother")
+                fact["text"] = known
             if not (fact["date"] or fact["place"] or fact["text"]):
                 raise Refused("a fact needs a date, a place or some text")
             touched.append(keep("facts", "f", fact, raw))
@@ -620,6 +764,8 @@ def _describe(tree: Dict[str, Any], item: Dict[str, Any]) -> str:
         return f"{name(item['child'])}, child of {name(item['parent'])}"
     if item.get("relation") == "couple":
         return f"{name(item['a'])} and {name(item['b'])}, a couple"
+    if item["kind"] in BRANCHES:
+        return f"{name(item['person'])}: a branch of the {genes.STRANDS[BRANCHES[item['kind']]]['label']}"
     return f"{name(item['person'])}: {item['kind']}"
 
 
@@ -878,9 +1024,9 @@ def _create(fp: str, d: Dict[str, Any], nonce: str) -> Dict[str, Any]:
     return {"ok": True, "tree": tid}
 
 
-def do(public_key: Any, payload: Any, signature: Any) -> Dict[str, Any]:
+def do(public_key: Any, payload: Any, signature: Any, check: Optional[Callable[..., Dict[str, Any]]] = None) -> Dict[str, Any]:
     """Answer one signed request. `payload` is the JSON TEXT the person signed, {op, tree, data, nonce, ts}; the signature is
-    over SIGN_PREFIX + that text, so what was signed is exactly what is read."""
+    over SIGN_PREFIX + that text, so what was signed is exactly what is read. `check` is the checker, for a proof."""
     if not all(isinstance(x, str) for x in (public_key, payload, signature)):
         raise Refused("public_key, payload and signature are needed")
     try:
@@ -917,12 +1063,15 @@ def do(public_key: Any, payload: Any, signature: Any) -> Dict[str, Any]:
         return _create(fp, d, nonce)
 
     tid = str(req.get("tree") or "")
-    if op in ("read", "export", "lattice"):
+    if op in ("read", "export", "lattice", "two_trees", "proof"):
         tree = _load(tid)
         _can(tree, fp, *ROLES)
         if op == "lattice":
             with _Indexed(tree):
                 return {"ok": True, **lattice(tree, str(d.get("person") or tree["self"]), d.get("leads") is True)}
+        if op in ("two_trees", "proof"):
+            with _Indexed(tree):
+                return {"ok": True, **(two_trees(tree) if op == "two_trees" else proof_of(tree, d, check))}
         return {"ok": True, **(member_view(tree, fp) if op == "read" else export(tree, d.get("format"), whole=True))}
 
     path = _path(tid)
@@ -1060,7 +1209,8 @@ def _public_tree(tree: Dict[str, Any]) -> Dict[str, Any]:
     links = {i: bare(k, [k[e] for e in ("parent", "child", "a", "b") if e in k])
              for i, k in tree["links"].items() if _confirmed(tree, k)}
     facts = {i: bare(f, [f["person"]]) for i, f in tree["facts"].items()
-             if f["person"] in inside and f["person"] not in living and _confirmed(tree, f)}
+             if f["person"] in inside and f["person"] not in living and f["kind"] not in BRANCHES and _confirmed(tree, f)}
+    # a dead man's branch is his living sons' too, so no branch is ever shown in public
     # a source's own full words are left out: they can name people the quoted sentence does not
     sources = {i: {"id": i, "type": s["type"], "citation": cover(s["citation"]), "url": s["url"], "held_at": s["held_at"],
                    "words": ""} for i, s in tree["sources"].items() if i in used}

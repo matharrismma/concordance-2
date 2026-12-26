@@ -2,6 +2,11 @@
 
 ## 2026-12-26
 
+- The genetic tree beside the record tree (the owner: "Two trees"), without a page yet. `site/genes/` holds two open trees,
+  YFull's father's line and mitoLEAF's mother's line, built by `tools/build_gene_trees.py`. `family.two_trees` compares the
+  branches a family keeps with what its records say: agree, disagree, look, or only a lead. A shared branch never makes a
+  link, and a branch is never public. "Use concordance to authenticate" (the owner): the `proof` request has the checker work
+  out a link's dates and hands back a sealed record, stored nowhere, that `tools/verify_seal.py` re-checks.
 - The family tree (the owner's brief, 2026-12-25): `site/family.html`, `family.py`, `family_formats.py`, in the Keep door.
   A parent and child link is in the tree only while a source that states it is attached, with its exact words and how it
   identifies the people. "Confirmed" is worked out from the proof at every read and never stored, so it cannot be set by
