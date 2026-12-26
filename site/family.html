@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" data-nh-section="keep">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/shell.js"></script>
+<title>The Family Tree</title>
+<meta name="description" content="A family tree that holds only what a record states. Every link carries its source and the words that prove it. Private until you open it, no account, and yours to take away.">
+<link rel="stylesheet" href="/look.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55}
+.wrap{max-width:980px;margin:0 auto;padding:84px clamp(1rem,3.5vw,2rem) 4rem}
+h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.01em}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);margin:.1rem 0 .3rem;overflow-wrap:anywhere}
+h2{font-size:1.35rem;margin:1.6rem 0 .5rem} h3{font-size:1.08rem;margin:0 0 .3rem}
+.eyebrow{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin:0}
+a{color:var(--accent)} .hint{color:var(--soft);font-size:.88rem} [hidden]{display:none!important}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:1rem 1.1rem;margin:.8rem 0}
+label{display:block;font-size:.86rem;color:var(--soft);margin:.7rem 0 0}
+input,select,textarea{font:inherit;font-size:1rem;width:100%;margin-top:.2rem;padding:.5rem .65rem;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=checkbox]{width:auto;margin:0 .45rem 0 0} label.tick{display:flex;align-items:center;color:var(--ink)}
+textarea{min-height:5.5rem;resize:vertical}
+button{font:inherit;font-size:.92rem;min-height:2.5rem;padding:.4rem .95rem;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+button.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+button:disabled{opacity:.5} :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:.8rem}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 1rem}
+.tabs{display:flex;flex-wrap:wrap;gap:.2rem;border-bottom:1px solid var(--line);margin:1rem 0}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--soft)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.say{min-height:1.4rem;margin:.6rem 0} .say.bad{color:var(--broken)} .say.good{color:var(--holds)}
+.bad{color:var(--broken)} .look{color:var(--partial)} .good{color:var(--holds)}
+ul.anc{list-style:none;margin:0;padding:0} ul.anc ul{list-style:none;margin:0 0 0 .55rem;padding:0 0 0 .8rem;border-left:1px solid var(--line)}
+@media(min-width:700px){ul.anc ul{margin-left:1rem;padding-left:1.4rem}}
+.who{display:flex;flex-wrap:wrap;gap:.1rem .5rem;align-items:center;padding:.12rem 0}
+.name{border:0;padding:.2rem 0;min-height:2.2rem;font-family:var(--serif);font-size:1.08rem;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.years{color:var(--soft);font-size:.86rem} .blank{color:var(--faint);font-size:.9rem;border-style:dashed;min-height:2rem;padding:.15rem .7rem}
+.proofbtn{min-height:2rem;padding:.1rem .6rem;font-size:.78rem;color:var(--holds);border-color:currentColor;border-radius:99px}
+.proofbtn.fh{color:var(--soft)}
+.proof{border-left:3px solid var(--holds);background:var(--chip);border-radius:0 8px 8px 0;padding:.6rem .9rem;margin:.3rem 0 .6rem;font-size:.92rem;overflow-wrap:anywhere}
+.proof blockquote{font-family:var(--serif);font-size:1.02rem;margin:.2rem 0;white-space:pre-line} .proof p{margin:.25rem 0}
+.proof.lead{border-left-color:var(--partial)}
+.tag{font-size:.72rem;padding:.05rem .5rem;border-radius:99px;border:1px solid var(--line);color:var(--soft)}
+fieldset{border:1px solid var(--line);border-radius:10px;margin:.9rem 0;padding:.3rem 1rem 1rem} legend{font-family:var(--serif);font-size:1.05rem;padding:0 .4rem}
+.kin{display:grid;grid-template-columns:1fr;gap:0 .7rem;border-top:1px solid var(--line);padding:.3rem 0 .7rem}
+@media(min-width:640px){.kin{grid-template-columns:2fr 2fr 1.4fr}}
+.log{font-size:.86rem;padding-left:1.1rem} code{font-family:var(--mono);font-size:.85em;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow" id="eyebrow">The family tree</p>
+  <h1 id="title">Only what a record states</h1>
+  <p class="say" id="say" role="status" aria-live="polite"></p>
+
+  <section id="door" hidden>
+    <p>A parent and child are linked here only when a record says so, and the words that say it stay with the link. Everything else is kept apart as a lead. A blank generation is better than a wrong one.</p>
+    <form class="card" id="signin">
+      <h3 id="signhead">Open your trees</h3>
+      <p class="hint">There is no account, no email and no phone number. A phrase only you know makes your key, on this device, and the phrase is never sent. The same phrase opens your trees on any device. Nobody can reset it, so write it down.</p>
+      <label>Your phrase, at least four words<input id="phrase" type="password" autocomplete="current-password" required></label>
+      <label class="tick"><input type="checkbox" id="seen"> Show the phrase</label>
+      <label class="tick"><input type="checkbox" id="stay" checked> Stay signed in on this device</label>
+      <div class="row"><button class="main">Open</button></div>
+    </form>
+  </section>
+
+  <section id="join" hidden>
+    <form class="card" id="joinform"><h3>You are invited to a family tree</h3>
+      <p class="hint">What you add is looked at by the family before it joins the tree.</p>
+      <label>Your name, as the family will see it<input id="joinname" maxlength="60" required></label>
+      <div class="row"><button class="main">Join</button></div></form>
+  </section>
+
+  <section id="list" hidden>
+    <div id="mine"></div>
+    <form class="card" id="create"><h3>Start a tree</h3>
+      <div class="two">
+        <label>Name of the tree<input id="c-title" maxlength="200" placeholder="The Fielding family" required></label>
+        <label>Your name, as the family will see it<input id="c-handle" maxlength="60" required></label>
+        <label>The person the tree starts from, usually you<input id="c-name" maxlength="200" required></label>
+      </div>
+      <div class="row"><button class="main">Start</button></div>
+      <p class="hint">The tree is private until you open it to others.</p></form>
+    <div class="row"><button id="signout">Sign out on this device</button></div>
+  </section>
+
+  <section id="tree" hidden>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div id="body"></div>
+  </section>
+</main>
+<script src="/nh-keys.js"></script>
+<script src="/family.js"></script>
+</body>
+</html>

@@ -29,6 +29,8 @@ from concordance.config import EngineConfig  # noqa: E402
 # registry refactor. The derived sets must equal these exactly.
 GOLDEN_API_GET = {
     "/health",
+    # THE FAMILY TREE (2026-12-26): a tree its owner opened, read without a key, and the same as a file
+    "/family/tree", "/family/export",
     # synced 2026-10-15 (golden drift caught by CI): the cross-reference book map, the roots/verse-keying
     # door, and the papers reference — all live GET routes added earlier without updating this golden.
     "/xrefs/books", "/roots", "/papers",
@@ -156,6 +158,7 @@ GOLDEN_API_GET = {
 # /search moved OUT of this set on 2026-07-31 and into GOLDEN_READ_LIMITED — a read and a write
 # are not the same risk, and the one client the shared cap refused most was ClaudeBot.
 GOLDEN_RATELIMITED = {
+    "/family/do",   # deliberate addition 2026-12-26: every signed request to a family tree
     "/unchecked/answer",   # deliberate addition 2026-08-01 — anyone may answer, so it is rate-limited
     "/v1/chat/completions",   # deliberate addition 2026-10-03 — the OpenAI-compatible door walks /ask's path, same bucket
     "/verify", "/derivation/verify", "/face", "/gates", "/byom", "/mcp",
@@ -200,6 +203,7 @@ GOLDEN_RATELIMITED = {
 
 
 GOLDEN_READ_LIMITED = {
+    "/family/tree", "/family/export",   # a public family tree and its file (2026-12-26)
     "/xrefs/books", "/roots", "/papers",   # synced 2026-10-15: the cross-reference book map, the roots/
     # verse-keying door, and the papers reference each scan the library — reads, bounded like their siblings
     "/chains",   # 2026-10-08: bounded BFS over the library — read-limited like its siblings (review)   # every route that scans/sorts the whole corpus per request — the read bucket

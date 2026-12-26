@@ -32,6 +32,7 @@
     { h: '/explore.html',    n: 'The Atlas',        k: 'atlas explore concordance reality master equations bellman calculations forms theories bridges strategy domains spiral interactive kernel isomorphism' },
     { h: '/theories.html',   n: 'The Floor',        k: 'theories theory science math physics gaps floor lattice comb domains thin coverage' },
     { h: '/serial.html',     n: 'The Serial',       k: 'serial radio show listen audio audiobook novels read aloud chapters story narrator episodes' },
+    { h: '/family.html',     n: 'The Family Tree',  k: 'family tree genealogy ancestors parents children census obituary gedcom records history relatives' },
     { h: '/gates.html',      n: 'The Four Gates',   k: 'gates decision decide choice action red floor brothers god witness walk discern' },
   ];
 

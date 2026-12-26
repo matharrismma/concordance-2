@@ -39,6 +39,8 @@ _ROBOTS = ("# Narrow Highway — a public verification engine.\n"
            + "\n# SEO backlink crawlers — this capacity belongs to readers.\n"
            + "".join(f"User-agent: {n}\nDisallow: /\n" for n in ("SemrushBot", "AhrefsBot", "MJ12bot", "DotBot", "BLEXBot")))
 
+FAMILY_BODY = 4 * 1024 * 1024
+
 # The Helm's old names (/keep, /bridge) stay as doors, so no bookmark breaks.
 _HELM_PAGES = frozenset(f"/{n}{ext}" for n in ("helm", "keep", "bridge") for ext in ("", ".html", ".json"))
 
@@ -303,8 +305,9 @@ class Handler(BaseHTTPRequestHandler):
         length = self._length()
         if length is None:
             return self._json(400, {"error": "Content-Length is not a whole number", "code": "BAD_REQUEST"})
-        if length > self.max_body:
-            return self._json(413, {"error": f"request body too large (> {self.max_body} bytes)", "code": "TOO_LARGE"})
+        most = max(self.max_body, FAMILY_BODY) if u.path == "/family/do" else self.max_body     # a tree's own file comes this way
+        if length > most:
+            return self._json(413, {"error": f"request body too large (> {most} bytes)", "code": "TOO_LARGE"})
         if method == "GET":
             if u.path in ("/robots.txt", "/sitemap.xml"):
                 return self._for_crawlers(u.path)
