@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<script src="/shell.js"></script>
+<title>Family tree — Narrow Highway</title>
+<meta name="description" content="A family tree where every parent and child link carries the record that proves it. Kept in your browser, or shared only with the family you invite. No account, no DNA, and living people are never named.">
+<meta property="og:title" content="Family tree — Narrow Highway">
+<meta property="og:description" content="Every link carries the record that proves it. No account, no DNA, and living people are never named.">
+<link rel="stylesheet" href="/look.css">
+<style>
+  body{ margin:0; background:var(--bg); color:var(--ink) }
+  /* everything here is under #fam, so the bar and the tools palette keep their own look */
+  #fam{ --rule:color-mix(in srgb,var(--ink) 34%,transparent); font:16px/1.5 var(--sans); overflow-x:clip }
+  #fam *{ box-sizing:border-box; min-width:0 }
+  #fam .head{ padding:22px max(16px,3vw) 0; max-width:1320px; margin:auto }
+  #fam .head p{ margin:4px 0 0; color:var(--soft) }
+  #fam .tabs{ display:flex; gap:4px; margin-top:14px; overflow-x:auto; border-bottom:1px solid var(--rule) }
+  #fam .tabs a{ flex:none; color:var(--soft); text-decoration:none; padding:11px 12px; font-weight:600; border-bottom:3px solid transparent }
+  #fam .tabs a[aria-current]{ color:var(--ink); border-color:var(--accent) }
+  #fam .tabs b{ margin-left:6px; background:var(--accent); color:var(--accent-ink); border-radius:10px; padding:0 7px; font-size:14px }
+  #fam .tabs b:empty{ display:none }
+  #fam h1, #fam h2, #fam h3{font-family:var(--serif);line-height:1.1;margin:0 0 8px;font-weight:600}
+  #fam h1{font-size:clamp(28px,4vw,38px);margin:0}
+  #fam h2{font-size:clamp(26px,4vw,34px)}
+  #fam h3{font-size:20px}
+  #fam p{margin:0 0 10px;max-width:68ch}
+  #fam a{color:var(--accent)}
+  #fam .scroll{overflow-x:auto}
+  #fam main{padding:22px max(16px,3vw) 60px;max-width:1320px;margin:auto}
+  #fam .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+  #fam label{display:block;font-weight:600;font-size:15px}
+  #fam label small, #fam .soft{color:var(--soft);font-weight:400;font-size:14px}
+  #fam input, #fam select, #fam textarea{font:16px/1.4 var(--sans);width:100%;min-height:44px;padding:9px 11px;margin-top:4px;border:1px solid var(--rule);border-radius:7px;background:var(--panel);color:var(--ink)}
+  #fam textarea{min-height:92px;resize:vertical}
+  #fam input[type=checkbox], #fam input[type=radio]{width:20px;min-height:20px;height:20px;margin:0;accent-color:var(--accent);flex:none}
+  #fam button, #fam .btn{font:600 16px/1.2 var(--sans);min-height:44px;padding:10px 16px;border-radius:7px;border:1px solid var(--accent);background:none;color:var(--accent);cursor:pointer}
+  #fam button.main{background:var(--accent);color:var(--accent-ink)}
+  #fam button.txt{border-color:transparent;padding-inline:6px;text-decoration:underline}
+  #fam button:disabled{opacity:.5;cursor:default}
+  #fam :focus-visible{outline:3px solid #f0b400;outline-offset:2px}
+  #fam .view{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start}
+  @media(max-width:1000px){#fam .view{grid-template-columns:minmax(0,1fr)}
+  }
+  #fam .chart{background:var(--chip);border-radius:12px;padding:18px;overflow:auto}
+  #fam .ped{display:flex;align-items:center;width:max-content}
+  #fam .ups{display:flex;flex-direction:column;gap:8px;margin-left:18px;padding-left:18px;position:relative}
+  #fam .ups::before{content:"";position:absolute;left:-18px;width:18px;top:50%;border-top:2px solid var(--rule)}
+  #fam .ups>.ped{position:relative}
+  #fam .ups>.ped::before{content:"";position:absolute;left:-18px;width:18px;top:50%;border-top:2px solid var(--rule)}
+  #fam .ups>.ped::after{content:"";position:absolute;left:-18px;top:-4px;bottom:-4px;border-left:2px solid var(--rule)}
+  #fam .ups>.ped:first-child::after{top:50%}
+  #fam .ups>.ped:last-child::after{bottom:50%}
+  #fam .card{width:188px;min-height:62px;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--rule);padding:9px 11px;line-height:1.25;display:block}
+  #fam .card[aria-pressed=true]{outline:3px solid var(--accent)}
+  #fam .card span{display:block;font-weight:400;font-size:13px;color:var(--soft);margin-top:3px}
+  #fam .card.gap{border-style:dashed;background:none;color:var(--soft);font-weight:400;font-size:14px;min-height:44px}
+  #fam .more{min-width:44px;padding:0 8px;margin-left:6px;font-size:14px}
+  #fam .panel{border-top:4px solid var(--accent);padding-top:14px}
+  #fam .panel ul{padding-left:18px;margin:0 0 12px}
+  #fam .panel section{margin-top:18px}
+  #fam details{border-top:1px solid var(--rule);padding:4px 0}
+  #fam details:last-of-type{border-bottom:1px solid var(--rule)}
+  #fam summary{cursor:pointer;padding:9px 0;font-weight:600}
+  #fam details p{font-size:15px}
+  #fam .acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  #fam .miss{color:var(--broken);margin:8px 0;padding-left:20px}
+  #fam .miss li{margin:3px 0}
+  #fam p.miss{padding:0}
+  #fam form:not(.add,.rel){display:grid;gap:14px;max-width:640px;justify-items:start}
+  #fam form:not(.add,.rel)>*{width:100%}
+  #fam form:not(.add,.rel)>button{width:auto}
+  #fam form+.rel{margin:14px 0;max-width:640px}
+  #fam .good{color:var(--accent);font-weight:600}
+  #fam form.add{max-width:860px;display:grid;gap:26px}
+  #fam fieldset{border:0;padding:0;margin:0;display:grid;gap:14px}
+  #fam legend{font:700 21px/1.2 var(--serif);padding:0;margin-bottom:4px}
+  #fam .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}
+  #fam .ticks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:0 14px}
+  #fam .ticks label{display:flex;gap:10px;align-items:center;font-weight:400;min-height:44px}
+  #fam .rel{background:var(--chip);padding:14px;border-radius:10px;display:grid;gap:12px}
+  #fam .item{border-top:1px solid var(--rule);padding:16px 0}
+  #fam .item h3{margin-bottom:4px}
+  #fam blockquote{margin:8px 0;padding:10px 14px;background:var(--chip);border-radius:8px;max-width:75ch}
+  #fam table{width:100%;border-collapse:collapse}
+  #fam td, #fam th{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+  #fam .links{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));padding:0;list-style:none}
+  #fam .links a{font-weight:600}
+  #fam section.block{margin-top:34px}
+  #fam-toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:9px;max-width:92vw;z-index:9}
+  #fam-toast button{color:inherit;border:0;min-height:0;padding:0 0 0 12px;text-decoration:underline}
+  @media(max-width:600px){#fam .card{width:158px}
+  #fam .chart{margin-inline:-8px;padding:12px}
+  #fam .stack thead{display:none}
+  #fam .stack tr{display:grid;border-bottom:1px solid var(--rule);padding:8px 0}
+  #fam .stack td{border:0;padding:2px 0}
+  }
+</style>
+</head>
+<body>
+<div id="fam" data-no-verse-links>
+  <div class="head"><h1>Family tree</h1><p id="count"></p>
+  <nav class="tabs" aria-label="Family tree sections">
+    <a href="#tree">Tree</a><a href="#add">Add</a><a href="#review">Review<b id="nrev"></b></a><a href="#leads">Leads and log</a><a href="#search">Find records</a><a href="#share">Sharing</a><a href="#data">Your data</a>
+  </nav></div>
+  <main id="main"><p>Opening the tree…</p></main>
+  <div id="fam-toast" role="status" hidden></div>
+</div>
+<script src="/nh-keys.js"></script>
+<script src="/family-rules.js"></script>
+<script src="/family-store.js"></script>
+<script src="/family-gedcom.js"></script>
+<script src="/family.js"></script>
+<script src="/nh-home.js"></script>
+<script src="/nh-tools.js"></script>
+</body>
+</html>

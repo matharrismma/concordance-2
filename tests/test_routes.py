@@ -78,6 +78,7 @@ GOLDEN_API_GET = {
     "/coach/subjects", "/coach/overview", "/coach/journey", "/coach/unit", "/coach/next", "/coach/recommend", "/coach/guidance",
     "/identity/fingerprint", "/identity/describe", "/badges", "/study", "/card.html",
     "/groups", "/group", "/seeds", "/almanac",
+    "/kin/obituaries",  # deliberate addition (family trees: the obituary index; 2026-12-26)
     "/codex", "/codex/scripture", "/codex/themes", "/codex/connections", "/codex/artifact", "/codex/verify",
     "/works", "/works/item", "/works/artifact", "/works/verify",
     "/decks", "/decks/predict", "/deck", "/deck/open",
@@ -168,6 +169,7 @@ GOLDEN_RATELIMITED = {
     "/study", "/study/export", "/study/import",
     "/groups", "/group", "/group/join", "/group/contribute",
     "/mesh/node", "/mesh/link", "/mesh/post", "/mesh/tend",
+    "/kin",  # deliberate addition (family trees: one signed write door; 2026-12-26)
     "/mesh/invite", "/mesh/redeem", "/mesh/door", "/formation/help",
     "/push/subscribe", "/push/unsubscribe",
     "/consent/signable", "/consent", "/consent/revoke",  # the human-authorized write path (worklist item 2)
@@ -200,6 +202,7 @@ GOLDEN_RATELIMITED = {
 
 
 GOLDEN_READ_LIMITED = {
+    "/kin/read", "/kin/obituaries",  # family trees (2026-12-26): a signed read is a POST; the index is searched per request
     "/xrefs/books", "/roots", "/papers",   # synced 2026-10-15: the cross-reference book map, the roots/
     # verse-keying door, and the papers reference each scan the library — reads, bounded like their siblings
     "/chains",   # 2026-10-08: bounded BFS over the library — read-limited like its siblings (review)   # every route that scans/sorts the whole corpus per request — the read bucket

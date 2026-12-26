@@ -97,7 +97,8 @@
     ],
     keep: [
       { label: "Your keeping",  href: "/profile.html" },
-      { label: "Gather",        href: "/fellowship.html" }
+      { label: "Gather",        href: "/fellowship.html" },
+      { label: "Family tree",   href: "/family.html" }
     ]
   };
   var FACES = [
@@ -121,7 +122,7 @@
       "/situations.html": "walk", "/coach.html": "walk", "/halls.html": "walk", "/golf.html": "walk",
       "/grappling.html": "walk", "/music.html": "walk", "/provision.html": "walk", "/systems.html": "walk",
       "/playbook.html": "other",
-      "/profile.html": "keep", "/fellowship.html": "keep", "/workshop.html": "other", "/plow.html": "other",
+      "/profile.html": "keep", "/fellowship.html": "keep", "/family.html": "keep", "/workshop.html": "other", "/plow.html": "other",
       "/bible.html": "word", "/characters.html": "word", "/harmony.html": "word", "/timeline.html": "word",
       "/prophecy.html": "word", "/read.html": "other", "/wisdom.html": "word", "/parable.html": "word"
     };

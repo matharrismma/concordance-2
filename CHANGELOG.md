@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-26
+
+- Family tree (the owner: "I think we need to build it"): `site/family.html` (Keep door, beside Gather). A parent-and-child
+  link stands only with the record that states it and a keeper's approval; everything else waits under Leads. It works in
+  the browser alone, or as a shared tree for the people a family invites (`concordance/kin.py`): no account, every
+  request signed by a key made on the device, one-use invitation links, keeper / helper / reader. The proof rules and the
+  removal of living people's details run on the server (`kin_rules.py`, held equal to `site/family-rules.js`).
+  `GET /kin/obituaries` searches the Chattanooga library's open obituary index once `tools/build_obituaries.py` has made
+  `data/obituaries.db`. `CONCORDANCE_KIN=0` turns shared trees off. docs/FAMILY_TREE.md.
+
 ## 2026-12-20
 
 - The .com desk works again: narrowhighway.com/mcp is the V3 engine's eight tools (since 2026-12-19), so the desk's
