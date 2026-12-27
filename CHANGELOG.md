@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-27
+
+- The Bible reader has a Listen button (the owner chose the reader, 2026-12-27): the open chapter of the 66 books, read by
+  Ron Altman in LibriVox's complete World English Bible (public domain), streamed from archive.org and only once
+  pressed. `site/bible-audio.js` plays it; `site/bible-audio.json` says which of the recording's 124 files each of the
+  1,189 chapters is in, and the second it starts and ends. Each start was found by a speech recogniser hearing the
+  announcement or the opening words; 30 chapters checked again with a larger one, 30 right. The reader says "End of
+  chapter N", and announces 1 Chronicles 19 as "Chapter 20" (the words are chapter 19). A whole chapter that has the
+  recording drops the browser's Read aloud; a few verses, and the books beyond the 66, keep it.
+
 ## 2026-12-26
 
 - The family tree (the owner's brief, 2026-12-25): `site/family.html`, `family.py`, `family_formats.py`, in the Keep door.
