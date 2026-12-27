@@ -41,6 +41,12 @@
   .frame .fbooks{color:var(--dim); font-style:italic; margin-top:.25rem; font-size:.78rem}
   .passage{margin:2.2rem 0 0}
   .pref{color:var(--gold); letter-spacing:.06em; font-size:1.15rem; margin-bottom:1rem}
+  .listen{display:flex; align-items:center; flex-wrap:wrap; gap:.4rem .8rem; border:1px solid var(--line); padding:.7rem .8rem; margin:0 0 1.2rem}
+  .listen .lplay{background:none; border:1px solid var(--gold); color:var(--gold); font:inherit; font-size:.9rem; padding:.45rem .9rem; border-radius:2px; cursor:pointer}
+  .listen .lplay:hover{color:var(--ink)}
+  .listen .lseek{flex:1 1 9rem; min-width:0; accent-color:var(--gold)}
+  .listen .ltime{color:var(--dim); font-size:.82rem; font-variant-numeric:tabular-nums}
+  .listen .lby{flex:1 1 100%; color:var(--dim); font-size:.76rem}
   .verse-row{padding:.35rem .2rem; border-radius:2px; cursor:pointer}
   .verse-row:hover{background:color-mix(in srgb,var(--accent) 5%,transparent)}
   .verse-row.open{background:color-mix(in srgb,var(--accent) 6%,transparent)}
@@ -127,6 +133,7 @@
 </main>
 
 <script src="speak.js"></script>
+<script src="/bible-audio.js"></script>
 <script src="gate.js"></script>
 <script src="/kinds.js"></script>
 <script>
@@ -150,6 +157,7 @@ async function getJSON(path){
 async function read(){
   const ref = refEl.value.trim();
   if(!ref) return;
+  if(window.NHBibleAudio) NHBibleAudio.stop();   // the page is turning; the last chapter stops with it
   hintEl.style.display='none';
   passageEl.innerHTML = '<p class="dim">reading…</p>';
   const ed = editionEl.value;
@@ -177,14 +185,25 @@ async function read(){
   _passageText = d.verses.map(v => v.text).join(' ');
   let html = '<div class="pref">' + esc(d.ref) + (d.addition_ref ? ' · ' + esc(d.addition_ref) : '') +
     '<button class="hear readaloud" style="margin-left:.8rem" title="Read this passage aloud">▶ Read aloud</button></div>' +
-    editionLines(d, edName);
+    editionLines(d, edName) + '<div id="listen"></div>';
   d.verses.forEach(v => {
     html += '<div class="verse-row" data-ref="' + esc(v.ref) + '"><sup class="vn">' + esc(v.verse) +
             '</sup><span class="vt">' + esc(v.text) + '</span></div>' +
             '<div class="study" data-for="' + esc(v.ref) + '"></div>';
   });
   passageEl.innerHTML = html;
+  loadListen(d);
   loadHere(d.ref);
+}
+
+// ── LISTEN: a person reading this chapter (bible-audio.js). The recording is the World English Bible's 66 books, so
+// another edition or language, or a book beyond the 66, keeps the browser's own Read aloud and nothing more. A whole
+// chapter that has the recording drops that button; a few verses keep it, since the recording plays the chapter.
+async function loadListen(d){
+  if(!window.NHBibleAudio || d.layer || (d.lang && d.lang !== 'en') || !d.book || !d.chapter) return;
+  const has = await NHBibleAudio.attach(document.getElementById('listen'), d.book, d.chapter);
+  const aloud = passageEl.querySelector('.readaloud');
+  if(has && aloud && d.ref === d.book + ' ' + d.chapter) aloud.remove();
 }
 
 // ── HERE: every layer of the project at this passage (GET /here) — the land it names, the sky stops at its
