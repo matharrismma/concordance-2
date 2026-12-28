@@ -1,5 +1,5 @@
 {
- "about": "card_corrections.py applies these at load. Each change names the value (or body sha256) it expects. A span inserts a reference, or our wording on text our tracked tool minted (minted_by).",
+ "about": "card_corrections.py applies these at load. Each change names the value (or body sha256) it expects. A span inserts a reference or our own wording (minted_by); `web` shows the held WEB passage.",
  "corrections": [
   {
    "id": "card_n_0ef59894726c",
@@ -1189,6 +1189,46 @@
        1645,
        "'For now we see in a mirror, dimly, but then face to face. Now I know in part, but then I will know fully, even as I was also fully known' (1 Corinthians 13:12)."
       ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "card_n_6d9c7ed3a175",
+   "rule": "shema-whole-in-web",
+   "date": "2026-12-28",
+   "directive": "Matt: \"Use the WEB as the user facing content.\"",
+   "changes": [
+    {
+     "path": "body",
+     "old_sha256": "f34c779f1e52f6d71177dd08d08bfe8bb2208aaeff1f3c27030b518b867a8a83",
+     "web": "Deuteronomy 6:4-9"
+    },
+    {
+     "path": "source.label",
+     "old": "The Shema · Deuteronomy 6:4-9, c. 1400 BC (traditional)",
+     "new": "The Shema · Deuteronomy 6:4-9, World English Bible"
+    },
+    {
+     "path": "source.ref",
+     "old": "Deuteronomy 6:4-9, c. 1400 BC (traditional)",
+     "new": "Deuteronomy 6:4-9"
+    },
+    {
+     "path": "bands",
+     "old": [
+      "Deuteronomy 6:4-9, c. 1400 BC (traditional)",
+      "creed",
+      "Deut 6:4-7",
+      "Mark 12:29",
+      "Matt 22:37"
+     ],
+     "new": [
+      "Deuteronomy 6:4-9",
+      "creed",
+      "Deut 6:4-9",
+      "Mark 12:29",
+      "Matt 22:37"
      ]
     }
    ]

@@ -81,6 +81,7 @@ def test_the_table_is_complete_and_says_why():
                 assert all(rep == " (World English Bible)" for _, _, rep in ch["spans"]), (r["id"], ch["spans"])
 
 
+REFERENCE = re.compile(r"^[1-3]? ?[A-Z][a-z]+ \d+:\d+(-\d+)?$")
 REFERENCE_OR_NOTHING = re.compile(r"^( \([1-3]? ?[A-Z][a-z]+ \d+:\d+(–\d+)?\))?\.?$")
 
 
@@ -106,7 +107,9 @@ def test_no_prose_of_his_is_stored_only_spans_and_references():
     `minted_by` names the tool and constant, and that constant's hash must be the body the row expects."""
     for r in _rows():
         for ch in r["changes"]:
-            if ch["path"] == "body":
+            if ch["path"] == "body" and "web" in ch:             # Scripture, read from the held WEB: no text stored
+                assert set(ch) == {"path", "old_sha256", "web"} and REFERENCE.match(ch["web"]), r["id"]
+            elif ch["path"] == "body":
                 assert "new" not in ch and len(ch["old_sha256"]) == 64 and ch["spans"], r["id"]
                 ours = _minted_here(r, ch["old_sha256"])
                 for s, e, rep in ch["spans"]:
@@ -190,3 +193,30 @@ if __name__ == "__main__":
         if name.startswith("test_") and inspect.isfunction(fn):
             fn()
             print("ok", name)
+
+
+# ── 3. THE SHEMA (2026-12-28): all six verses, from the WEB, or the card is left alone ──────────────
+def _shema():
+    row = next(r for r in _rows() if r["id"] == "card_n_6d9c7ed3a175")
+    old = {c["path"]: c.get("old") for c in row["changes"]}
+    body = "the body as it stood"                       # the row pins the live body's hash; here it pins this one
+    row["changes"][0]["old_sha256"] = C._sha(body)
+    return row, {"id": row["id"], "title": "The Shema", "body": body, "bands": old["bands"],
+                 "source": {"label": old["source.label"], "ref": old["source.ref"]}}
+
+
+def test_the_shema_card_shows_the_passage_it_cites_as_the_web_gives_it(monkeypatch):
+    row, card = _shema()
+    asked = []
+    monkeypatch.setattr(S, "passage_text", lambda ref: asked.append(ref) or "the six verses")
+    assert C.apply_one(card, [row]) == "applied"
+    assert asked == ["Deuteronomy 6:4-9"] and card["body"] == "the six verses"
+    assert card["source"] == {"label": "The Shema · Deuteronomy 6:4-9, World English Bible", "ref": "Deuteronomy 6:4-9"}
+    assert "Deut 6:4-9" in card["bands"] and "Deut 6:4-7" not in card["bands"]
+
+
+def test_a_scripture_correction_changes_nothing_where_the_bible_is_not_held(monkeypatch):
+    row, card = _shema()
+    before = copy.deepcopy(card)
+    monkeypatch.setattr(S, "passage_text", lambda ref: "")
+    assert C.apply_one(card, [row]) == "mismatch" and card == before

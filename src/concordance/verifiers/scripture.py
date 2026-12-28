@@ -662,7 +662,7 @@ def for_word(word: str) -> Dict[str, Any]:
         if b:
             from ..strongs.versification import to_hebrew
             b, ch, v = to_hebrew(b, ch, v)      # the English verse as the Hebrew text numbers it
-        words = c.verse_words(b, ch, v) if b else []
+        words = whole_words(b, ch, v, c.verse_words(b, ch, v)) if b else []
         out = {"word": word, "status": "ok" if words else "no_words",
                "count": (es or {}).get("count", len(results)), "ref": first.get("ref"),
                "english": first.get("text"), "words": words}
@@ -805,6 +805,25 @@ def tag_coverage(words: List[Dict[str, Any]], tokens: Optional[List[str]], hebre
             "aligned": True, "card": card}
 
 
+def whole_words(b: int, c: int, v: int, words: List[Dict[str, Any]], key: str = "word",
+                pos: str = "word_pos") -> List[Dict[str, Any]]:
+    """Give back the letters the tagged table lost. The Masoretic text writes some letters large (the ayin and
+    dalet of Deuteronomy 6:4, the vav of Leviticus 11:42) and the table's builder stopped reading a word there, so
+    "hear" and "one" were each a letter short. The verse card holds the word whole. A Hebrew word is replaced only
+    when its letters are a proper beginning of the card's word at the same position; anything else is left alone."""
+    if int(b) >= 40 or not words:
+        return words
+    tokens, _ = _verse_card_tokens(b, c, v)
+    for w in words if tokens else []:
+        i = w.get(pos)
+        if not isinstance(i, int) or not 0 <= i < len(tokens):
+            continue
+        short, full = _letters(str(w.get(key) or "")), _letters(tokens[i])
+        if short and short != full and full.startswith(short):
+            w[key] = tokens[i]
+    return words
+
+
 def _coverage_note(cov: Dict[str, Any]) -> str:
     tagged, total = cov.get("tagged", 0), cov.get("total")
     if total is None:
@@ -843,7 +862,7 @@ def original_words(ref: str) -> Dict[str, Any]:
         if not bcv:
             return {"ref": ref, "status": "not_found", "words": [], "detail": "could not parse reference"}
         b, ch, v = bcv
-        words = c.verse_words(b, ch, v)
+        words = whole_words(b, ch, v, c.verse_words(b, ch, v))
         # Outcome 3 of the flip back (Matt, 2026-10-10): mark the words better LEFT IN THE TONGUE
         # (agape, logos, hesed, ...) so the reader keeps the original + its definition rather than a
         # lossy single-word gloss. Curated set; lazy import avoids a translate<->scripture cycle.

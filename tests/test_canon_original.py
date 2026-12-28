@@ -134,6 +134,25 @@ def test_coverage_hebrew_is_positional_and_can_be_complete():
     assert [w["verse_pos"] for w in partial] == [0, 1, 2, 4, 5, 6]  # word_pos IS the verse position
 
 
+def test_the_large_letters_of_the_shema_are_given_back(monkeypatch):
+    """The Masoretic text writes the ayin of "hear" and the dalet of "one" large; the tagged table lost both."""
+    verse = "שְׁמַ֖ע יִשְׂרָאֵ֑ל יְהוָ֥ה אֱלֹהֵ֖י/נוּ יְהוָ֥ה אֶחָֽד".split()
+    monkeypatch.setattr(S, "_verse_card_tokens", lambda b, c, v: (verse, "card"))
+    held = ["שְׁמַ֖", *verse[1:5], "אֶחָֽ"]
+    words = S.whole_words(5, 6, 4, _rows([(i, w, "H1") for i, w in enumerate(held)]))
+    assert [w["word"] for w in words] == verse
+
+
+def test_whole_words_mends_only_a_proper_beginning_in_its_own_place(monkeypatch):
+    monkeypatch.setattr(S, "_verse_card_tokens", lambda b, c, v: (list(GEN_1_1), "card"))
+    rows = _rows([(1, "אֵ֥ת", "H1"), (99, "בָּ", "H2"), (2, "", "H3")])     # another word; no such place; empty
+    assert [w["word"] for w in S.whole_words(1, 1, 1, rows)] == ["אֵ֥ת", "בָּ", ""]
+    greek = _rows([(0, "Ἐ", "G1")])
+    assert S.whole_words(43, 1, 1, greek)[0]["word"] == "Ἐ"                 # Greek positions are the book's, not the verse's
+    monkeypatch.setattr(S, "_verse_card_tokens", lambda b, c, v: (None, None))
+    assert S.whole_words(1, 1, 1, _rows([(1, "בָּ", "H2")]))[0]["word"] == "בָּ"   # the verse is not held: left alone
+
+
 def test_coverage_never_claims_what_it_cannot_show():
     words = _rows(JOHN_1_1_TAGGED)
     unknown = S.tag_coverage(words, None, hebrew=False)             # the verse is not held whole

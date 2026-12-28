@@ -24,6 +24,11 @@ code, reviewed and versioned, and is applied to the in-memory card on every load
      exists". Its text came from box data (data/almanac/resealed.jsonl), so the first row only cut those claims;
      then Matt: "Yes, it's ours". tools/almanac_rh_card.py now holds the card's text (the row's minted_by), and
      the card says it is proved, machine-checked, and quotes 1 Corinthians 13:12 in the WEB.
+  5. (2026-12-28) The Shema card (card_n_6d9c7ed3a175) cited Deuteronomy 6:4-9, stopped at verse 7 and named no
+     translation. Under directive 1 it now shows all six verses from the World English Bible, and says so.
+
+SCRIPTURE IS READ, NEVER RETYPED. A change may say `"web": "<reference>"`: the new value is that passage as the held
+World English Bible gives it. Where the Bible is not held the card is left as it is (a mismatch), never half-filled.
 
 NO PROSE OF HIS IN THE REPO. A body change never stores his text: it names the sha256 of the body it expects and
 the character spans to cut from that exact body, `spans: [[start, end, replacement], ...]`, where a replacement is
@@ -97,10 +102,13 @@ def _matches(card: dict, change: dict) -> bool:
 
 
 def _new_value(cur: Any, change: dict) -> Any:
-    """`new` when the change states it; else the current string with its `spans` cut, right to left, from the
+    """`new` when the change states it; the held WEB passage when it names one (`web`; None if not held); else the current string with its `spans` cut, right to left, from the
     exact text whose hash was just checked — so the offsets are the offsets of THAT text and nothing else."""
     if "new" in change:
         return change["new"]
+    if "web" in change:
+        from .verifiers.scripture import passage_text   # lazy: only a Scripture row needs the Bible
+        return passage_text(change["web"]) or None
     s = cur if isinstance(cur, str) else ""
     for start, end, rep in sorted(change.get("spans") or [], key=lambda x: -int(x[0])):
         s = s[:int(start)] + str(rep) + s[int(end):]
@@ -122,8 +130,11 @@ def apply_one(card: Optional[dict], rows: Optional[List[dict]] = None) -> str:
         changes = row.get("changes") or []
         if not changes or not all(_matches(card, ch) for ch in changes):
             return "mismatch"                 # fail closed: the card is left exactly as it is
-        for ch in changes:
-            _set(card, ch["path"], _new_value(_get(card, ch["path"]), ch))
+        values = [_new_value(_get(card, ch["path"]), ch) for ch in changes]
+        if any("web" in ch and v is None for ch, v in zip(changes, values)):
+            return "mismatch"                 # the passage is not held here: nothing is changed
+        for ch, value in zip(changes, values):
+            _set(card, ch["path"], value)
         card.setdefault("corrected", []).append({"rule": row.get("rule"), "date": row.get("date"),
                                                  "directive": row.get("directive")})
         return "applied"
