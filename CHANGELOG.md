@@ -5,8 +5,8 @@
 - The Precepts are set (the owner, 2026-12-28): `docs/PRECEPTS.md`, twelve fixed rules, each with its verse. The first ten
   are the fixed rules of `docs/FIXED_AND_FLEXIBLE.md`, which now points there. Two are new: point to Christ, never stand
   in His place; judge by the fruit. Documents only; no page or code changes.
-- Precept 6 says what is free (the owner, 2026-12-28): families and all checking, with no account. Only record keeping for
-  businesses may be paid, which agrees with D-2 in `conductor/CANON_CORRECTIONS.md`.
+- Precept 6 says what is free (the owner, 2026-12-28): families and all checking, with no account. The paid account is for
+  businesses: a solution customized to their need. This widens the paid keeping of D-2 in `conductor/CANON_CORRECTIONS.md`.
 
 ## 2026-12-27
 

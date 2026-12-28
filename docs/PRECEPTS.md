@@ -22,8 +22,9 @@ part, never reworded.
    "But let your 'Yes' be 'Yes' and your 'No' be 'No.'" (Matthew 5:37; also Exodus 20:16)
 5. **Scripture leads.** The Word comes first, and its text is never altered.
    "Your word is a lamp to my feet, and a light for my path." (Psalm 119:105; also John 1:1)
-6. **Serve families and the least first.** Free, with no account: this covers families and all checking. Only record
-   keeping for businesses may be paid, and it never stands in front of the free tool.
+6. **Serve families and the least first.** Free, with no account: this covers families and all checking. The paid
+   account is for businesses: a solution customized to their need, record keeping included. It never stands in front of
+   the free tool.
    "Freely you received, so freely give." (Matthew 10:8; also Matthew 25:40)
 7. **People before the tool.** A cry for help is answered before anything else.
    "You shall love your neighbor as yourself." (Mark 12:31; also Luke 10:25-37)
