@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-28
+
+- The Precepts are set (the owner, 2026-12-28): `docs/PRECEPTS.md`, twelve fixed rules, each with its verse. The first ten
+  are the fixed rules of `docs/FIXED_AND_FLEXIBLE.md`, which now points there. Two are new: point to Christ, never stand
+  in His place; judge by the fruit. Documents only; no page or code changes.
+
 ## 2026-12-27
 
 - The Bible reader has a Listen button (the owner chose the reader, 2026-12-27): the open chapter of the 66 books, read by
