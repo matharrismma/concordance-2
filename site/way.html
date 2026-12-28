@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en" data-nh-section="walk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/shell.js"></script>
+<title>The Way In</title>
+<meta name="description" content="Every part of this site in its place, in the order of the tabernacle in Exodus: one way in, Scripture at the center, and the village around it. A 3D walk where each stop opens the real page.">
+<link rel="stylesheet" href="/look.css">
+<style>
+html,body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); line-height:1.55}
+.wrap{max-width:1120px; margin:0 auto; padding:84px clamp(1rem,3.5vw,2rem) 3rem}
+h1,h2,h3{font-family:var(--serif); font-weight:500; letter-spacing:-.01em; text-wrap:balance}
+h1{font-size:clamp(1.8rem,4vw,2.5rem); margin:0 0 .4rem} h2{font-size:1.45rem; margin:2.2rem 0 .5rem}
+.lede{max-width:68ch; margin:0 0 1rem}
+button,.btn{font:inherit; font-size:.95rem; min-height:44px; padding:.4rem .95rem; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer; text-decoration:none; display:inline-flex; align-items:center}
+.btn.go{background:var(--accent); color:var(--accent-ink); border-color:var(--accent)}
+button[aria-pressed=true]{border-color:var(--accent); color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+.bar{display:flex; flex-wrap:wrap; gap:.5rem; margin:0 0 .7rem}
+#view{position:relative; height:clamp(340px,54vh,600px); border:1px solid var(--line); border-radius:12px 12px 0 0; overflow:hidden; touch-action:pan-y}
+#view canvas{display:block; width:100%; height:100%}
+#labels{position:absolute; inset:0; pointer-events:none}
+#labels button{position:absolute; left:0; top:0; min-height:0; padding:.12rem .5rem; font-size:.82rem; font-weight:500; line-height:1.4; border-radius:6px; white-space:nowrap; pointer-events:auto; background:var(--panel)}
+#labels button.side{background:var(--accent); color:var(--accent-ink); border-color:var(--accent)}
+#labels button.core{border:2px solid var(--accent)}
+#labels i{position:absolute; left:0; top:0; width:1px; background:var(--ink); opacity:.5}
+#wait{position:absolute; inset:0; display:grid; place-items:center; padding:1rem; text-align:center; color:var(--soft)}
+#info{border:1px solid var(--line); border-top:0; border-radius:0 0 12px 12px; background:var(--panel); padding:1rem 1.2rem 1.1rem; min-height:11.5rem; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.4rem 1.5rem; align-items:start}
+#info h2{margin:0; font-size:1.5rem} #info p{margin:.35rem 0; max-width:68ch}
+#info .cite{color:var(--soft); font-size:.95rem}
+#step{display:flex; gap:.5rem}
+#parts{list-style:none; padding:0; margin:0} #parts li{display:grid; grid-template-columns:11rem minmax(0,1fr); gap:.2rem 1.2rem; padding:.6rem 0; border-top:1px solid var(--line)}
+#parts a{color:var(--accent); font-weight:500} #parts .empty{color:var(--soft)}
+.small{font-size:.9rem; color:var(--soft); max-width:72ch}
+@media(max-width:640px){#info{grid-template-columns:minmax(0,1fr)} #parts li{grid-template-columns:minmax(0,1fr)} #labels button{font-size:.74rem; padding:.05rem .35rem} #view{height:46vh; min-height:300px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>The way in</h1>
+  <p class="lede">Every part of this site has a place here, in the order of the tabernacle in Exodus: one way in, Scripture at the center, and the village camped around it. Walk in step by step, or tap a part.</p>
+  <div class="bar" id="modes">
+    <button data-go="whole" aria-pressed="true">See the whole</button>
+    <button data-go="gate" aria-pressed="false">Walk in</button>
+    <button data-go="village" aria-pressed="false">The village</button>
+  </div>
+  <div id="view"><div id="wait">Setting it up&hellip;</div><div id="labels"></div></div>
+  <section id="info" aria-live="polite"></section>
+
+  <h2>The same way, in words</h2>
+  <ul id="parts"></ul>
+  <p class="small">The order is borrowed, and the site does not claim to be a tabernacle. Nothing here speaks for God. Every page stays open to everyone: the veil is drawn parted because it was torn (Matthew 27:51; Hebrews 10:19&ndash;20).</p>
+  <p class="small">The sizes of the court, tent and furniture are the ones Exodus gives. The text does not give the shapes of the lampstand and basin, or where things stood in the court, so those are plain stand-ins. The camp is drawn close in and not to scale: Numbers 2:2 says only &ldquo;at a distance.&rdquo; Which servant stands on which side is our own arrangement and does not match any tribe. The side rooms belong to Solomon&rsquo;s temple, not the tent (1 Kings 6:5). Scripture is the World English Bible.</p>
+</main>
+<script type="importmap">{"imports":{"three":"/three/three.module.min.js"}}</script>
+<script>
+// One list of the parts: the walk, the labels in the picture and the list in words are all drawn from it.
+// at = the point a label hangs from; eye/look = the camera; x runs west to east, y south to north, z up, in cubits.
+// docs/PATTERN.md holds the same places; tests/test_way.py holds the two equal and checks every address and servant.
+window.WAY = {
+ line: [
+  {id:"gate", name:"The front page", place:"The gate", href:"https://narrowhighway.com/", open:"Open the front page",
+   says:"One wide opening on the east side, 20 cubits across.", cite:"Exodus 27:16", here:"Anyone can come in and bring a claim, with no sign-in.",
+   at:[80,0,5], eye:[124,9,17], look:[74,0,2]},
+  {id:"altar", name:"Left empty", place:"The altar", empty:1,
+   says:"The first thing inside was the place of sacrifice.", cite:"Exodus 27:1; Hebrews 9:12", here:"No tool goes here. That sacrifice was made once for all.",
+   at:[58,0,3.6], eye:[78,-9,10], look:[58,0,1]},
+  {id:"check", name:"Check", place:"The basin", href:"/desk.html#check", open:"Check a claim",
+   says:"They washed here before going in. It was made from mirrors.", cite:"Exodus 30:18; 38:8", here:"See your own words plainly first. It checks arithmetic and formulas; it does not cleanse, and it does not say a right number is wise.",
+   at:[42,0,1.8], eye:[54,-7,6.5], look:[42,0,1]},
+  {id:"sky", name:"The Sky", place:"The door of the tent", href:"/sky.html", open:"Open the Sky",
+   says:"A woven screen marked the way from the court into the tent.", cite:"Exodus 26:36", here:"The heavens declare. Each stop in the Sky leads on to a passage.",
+   at:[30,0,10], eye:[52,-9,9], look:[29,0,4.5]},
+  {id:"find", name:"Find", place:"The lampstand", href:"/desk.html#find", open:"Search the library",
+   says:"Its seven lamps lit the space in front of it.", cite:"Exodus 25:37", here:"The library, the word studies, the maps and the timeline throw light on the text. They are not the bread.",
+   at:[17,-3.4,3.5], eye:[26,2,5.6], look:[16.4,-3.2,2]},
+  {id:"word", name:"The Bible", place:"The table", href:"/bible.html", open:"Open the Bible",
+   says:"Bread was set out on it always.", cite:"Exodus 25:30", here:"The passage set out to read, or to hear read aloud.",
+   at:[17,3.4,1.5], eye:[25.5,-2,5], look:[16.4,3.2,1]},
+  {id:"incense", name:"Left empty", place:"The incense altar", empty:1,
+   says:"Incense burned here morning and evening. The Psalm sets prayer beside it.", cite:"Exodus 30:7\u20138; Psalm 141:2", here:"No page prays for you. This is a good place to stop and do it yourself.",
+   at:[12,0,2.1], eye:[21,-1.2,4.6], look:[12,0,1.2]},
+  {id:"scripture", name:"Scripture itself", place:"The ark", core:1, href:"/bible.html?ref=Exodus%2025:16", open:"Read Exodus 25:16",
+   says:"The workers made the chest. The words that went inside were given to them.", cite:"Exodus 25:16; 31:18", here:"Nothing we made stands at the center. The text is served as its edition has it. Above it is where God said \u201cI will meet with you\u201d (Exodus 25:22), so nothing here speaks for Him.",
+   at:[5,0,2.7], eye:[14.2,-.6,5.4], look:[5,0,1.1]}
+ ],
+ beside: [
+  {id:"keep", name:"Keep", place:"The side rooms", href:"/profile.html", open:"Open your Keep",
+   says:"Rooms stood against the temple wall, built so no beam was cut into it.", cite:"1 Kings 6:5\u20136", here:"What you choose to save. It is yours, and it leans on the house without being cut into it.",
+   at:[15,8,5], eye:[38,40,20], look:[15,6,2]},
+  {id:"engine", name:"The engine", place:"The silver sockets", href:"/proof.html", open:"See what it proves",
+   says:"A hundred silver sockets, each one talent by the sanctuary\u2019s own shekel, carried the frame.", cite:"Exodus 38:25\u201327", here:"One engine measures every claim the same way on every page, and gives a receipt anyone can re-check.",
+   at:[24,-5.4,0], eye:[31,-17,6], look:[21,-5,.8]}
+ ],
+ village: [
+  {id:"near", name:"Nearest the tent", why:"They work from Scripture, so they camp closest, as the Levites did (Numbers 1:53).",
+   eye:[150,-62,58], look:[40,0,0],
+   tents:[["face_shepherd","the Pastor",95,-17],["face_scholar","the Scholar",30,37],["face_bard","the Bard",30,-37]]},
+  {id:"care", name:"Care", why:"They camp on the gate side, so a person in need meets them first.",
+   eye:[166,-34,34], look:[108,0,0],
+   tents:[["face_social_worker","the Social Worker",112,-27],["face_counselor","the Counselor",118,-9],["face_physician","the Physician",118,9],["face_nutrition","the Nutritionist",112,27]]},
+  {id:"learning", name:"Learning", why:"They help you understand a thing until you can do it without them.",
+   eye:[52,-122,40], look:[30,-52,0],
+   tents:[["face_tutor","the Tutor",3,-58],["face_coach","the Coach",22,-62],["face_professor","the Professor",41,-62],["face_theorist","the Theorist",60,-58]]},
+  {id:"making", name:"Making", why:"They work with the hands: building, growing and craft.",
+   eye:[-112,-34,38], look:[-50,0,0],
+   tents:[["face_engineer","the Engineer",-52,-27],["face_builder","the Builder",-58,-9],["face_gardener","the Gardener",-58,9],["face_artisan","the Artisan",-52,27]]},
+  {id:"household", name:"Household", why:"They help you count the cost, plan, and read what a document says.",
+   eye:[52,122,40], look:[30,52,0],
+   tents:[["face_steward","the Bookkeeper",10,59],["face_planner","the Planner",31,63],["face_counsel","the Counsel",52,59]]}
+ ],
+ whole: {id:"whole", name:"One way in", here:"Start at the gate and go toward the center. Drag to turn the picture, and tap any name to go there.", eye:[128,-122,104], look:[34,-4,0]},
+ camp: {id:"village", name:"The village", place:"The camp", says:"Israel camped on all four sides, with the tent in the middle.", cite:"Numbers 2:2, 17", here:"Eighteen servants stand around the center, each a helper built by people. None of them is God, and none speaks for Him.", href:"/village.html", open:"Open the village", eye:[132,-128,132], look:[30,3,0]}
+};
+(function(){
+ var W=window.WAY, $=function(i){return document.getElementById(i)};
+ function el(t,c,x){var e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e;}
+ function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+ var all={whole:W.whole, village:W.camp};
+ W.line.concat(W.beside).forEach(function(p){all[p.id]=p;});
+ W.village.forEach(function(g){ all[g.id]={id:g.id, name:g.name, here:g.why, eye:g.eye, look:g.look, group:g};
+  g.tents.forEach(function(t){ var x=t[2],y=t[3], cx=30, d=Math.hypot(x-cx,y)||1; all[t[0]]={id:t[0], name:cap(t[1]), place:"The village", here:g.why, href:"/village.html?face="+t[0], open:"Ask "+t[1],
+   eye:[x+(x-cx)/d*26+7, y+y/d*26-7, 13], look:[x,y,2], group:g, tent:t}; }); });
+ W.all=all;
+ function facts(box,p,tag){
+  box.appendChild(el(tag,null,p.empty?p.place+": left empty":p.name));
+  if(p.says){ var c=el("p","cite"); c.textContent=(p.place&&!p.empty?p.place+". ":"")+p.says+" ("+p.cite+")"; box.appendChild(c); }
+  box.appendChild(el("p",null,p.here));
+ }
+ W.show=function(p){
+  var box=$("info"), text=el("div"); box.textContent=""; facts(text,p,"h2");
+  var row=el("p"); if(p.href){ var a=el("a","btn go",p.open); a.href=p.href; row.appendChild(a); }
+  if(p.id==="village"||p.group){ (p.group?p.group.tents:[]).forEach(function(t){ if(p.tent===t)return; var b=el("button",null,cap(t[1])); b.onclick=function(){W.go(t[0]);}; row.appendChild(b); });
+   if(p.id==="village") W.village.forEach(function(g){ var b=el("button",null,g.name); b.onclick=function(){W.go(g.id);}; row.appendChild(b); }); }
+  row.style.cssText="display:flex;flex-wrap:wrap;gap:.5rem"; if(row.childNodes.length) text.appendChild(row);
+  box.appendChild(text);
+  var i=W.line.indexOf(p), nav=el("div"); nav.id="step";
+  if(i>0){ var b=el("button",null,"Back"); b.onclick=function(){W.go(W.line[i-1].id);}; nav.appendChild(b); }
+  if(i>=0&&i<W.line.length-1){ var n=el("button",null,"Next step in"); n.onclick=function(){W.go(W.line[i+1].id);}; nav.appendChild(n); }
+  if(nav.childNodes.length) box.appendChild(nav);
+  var mode=p.id==="whole"?"whole":(p.id==="village"||p.group)?"village":"gate";
+  document.querySelectorAll("#modes button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.go===mode));});
+ };
+ W.go=function(id,quiet){ var p=all[id]||W.whole; W.now=p; W.show(p); if(W.fly) W.fly(p); if(!quiet) history.replaceState(null,"",p===W.whole?location.pathname:"#"+p.id); };
+ document.querySelectorAll("#modes button").forEach(function(b){b.onclick=function(){W.go(b.dataset.go);};});
+ W.line.concat(W.beside).forEach(function(p){ var li=el("li"), h=el("div"); 
+  if(p.href){var a=el("a",null,p.name); a.href=p.href; h.appendChild(a);} else {h.className="empty"; h.textContent=p.name;}
+  li.appendChild(h); li.appendChild(el("div",null,p.place+" ("+p.cite+"). "+p.here)); $("parts").appendChild(li); });
+ W.village.forEach(function(g){ var li=el("li"); li.appendChild(el("div",null,"The village: "+g.name.toLowerCase())); var d=el("div");
+  g.tents.forEach(function(t,i){ if(i)d.appendChild(document.createTextNode(", ")); var a=el("a",null,t[1]); a.href="/village.html?face="+t[0]; d.appendChild(a); });
+  d.appendChild(document.createTextNode(". "+g.why)); li.appendChild(d); $("parts").appendChild(li); });
+ W.go(location.hash.slice(1)||"whole",true);
+ addEventListener("hashchange",function(){W.go(location.hash.slice(1),true);});
+})();
+</script>
+<script type="module" src="/way.js"></script>
+<script src="/nh-home.js"></script>
+<script src="/nh-tools.js"></script>
+</body>
+</html>

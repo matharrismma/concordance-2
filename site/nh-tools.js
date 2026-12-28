@@ -27,6 +27,7 @@
     { h: '/contact.html',    n: 'Contact',           k: 'contact reach message write keeper support help feedback' },
     { h: '/proof.html',      n: 'What it proves',   k: 'refusals limits catalog guarantees honest' },
     { h: '/map.html',        n: 'The Map',          k: 'map atlas graph constellation keeping shelves overview everything visual health systems flow' },
+    { h: '/way.html',        n: 'The Way In',       k: 'way in pattern tabernacle exodus 3d walk map of the site parts whole village camp tour start here' },
     { h: '/land.html',       n: 'The Land',         k: 'land places map google earth journeys paul abraham exodus bethlehem nazareth jerusalem distance walk km' },
     { h: '/sky.html',        n: 'The Sky',          k: 'sky firmament stars lights fly canon book testament tonnetz lattice connect chain commentary guide storyboards' },
     { h: '/explore.html',    n: 'The Atlas',        k: 'atlas explore concordance reality master equations bellman calculations forms theories bridges strategy domains spiral interactive kernel isomorphism' },

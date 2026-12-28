@@ -13,8 +13,8 @@ This page settles the order a visitor meets. It does not redraw the inner machin
 2. **The center is received.** The Scripture text is served as its edition has it. Nothing we made stands there.
 3. **Nothing speaks for God.** No page or tool presents itself as asking Him or answering for Him.
 4. **Every part has a place, or it stays outside.** A new page names its place, its limit and its joint here first.
-5. **The pattern is borrowed, and it stays on this page.** The site does not call itself a tabernacle, and no
-   count is made to match a cubit.
+5. **The pattern is borrowed.** `site/way.html` shows it in 3D and says so. The site does not claim to be a
+   tabernacle, no part is renamed after a furnishing, and no count is made to match a cubit.
 
 ## The line inward
 
@@ -37,6 +37,22 @@ This page settles the order a visitor meets. It does not redraw the inner machin
 | The Sky | Screen at the tent door | Opens .org | Leads on to a passage |
 | Fellowship, the Steward, the daily report | The camp around it | People who tend the work and review what waits | Serve the house; do not stand in its center |
 | .tv, the Other work page | Outside the court | Holds what answers other questions | Comes in only by rule 4 |
+
+## The village around it
+
+Matt, 2026-12-28: *"Establish the village around it."* Israel camped on all four sides with the tent in the middle
+(Numbers 2). The 18 servants of `src/concordance/faces.py` camp the same way. Which servant stands on which side is
+our own arrangement, by the kind of help each gives, and does not match any tribe.
+
+| Side | Servants | Why there |
+|---|---|---|
+| Nearest the tent | Pastor, Scholar, Bard | They work from Scripture, as the Levites camped closest (Numbers 1:53) |
+| East, by the gate: care | Social Worker, Counselor, Physician, Nutritionist | A person in need meets them first |
+| South: learning | Tutor, Coach, Professor, Theorist | They teach until they are not needed |
+| West: making | Engineer, Builder, Gardener, Artisan | Work of the hands |
+| North: household | Bookkeeper, Planner, Counsel | Costs, plans and documents |
+
+Limit: each is a helper built by people. None is God, and none speaks for Him.
 
 ## Left empty on purpose
 

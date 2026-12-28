@@ -60,7 +60,7 @@ const STATIC = /\.(css|js|svg|png|jpe?g|webp|gif|ico|woff2?|json|webmanifest|txt
  * So the rule is now every script and stylesheet a page loads from this site, not the ones a bug
  * has named; tests/test_one_look.py holds every page to it.
  */
-const SHELL = ['/shell.js', '/look.css', '/styles.css',
+const SHELL = ['/shell.js', '/way.js', '/look.css', '/styles.css',
                '/nh-home.js', '/nh-tools.js', '/nh-search.js', '/kinds.js', '/gate.js',
                '/speak.js', '/bible-audio.js', '/redact.js', '/nh-listen.js', '/nh-keys.js', '/family.js', '/nh-caps.js', '/graph.js',
                '/sw.js'];
