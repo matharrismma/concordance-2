@@ -11,6 +11,13 @@ They stand on [`FOUNDATION.md`](../FOUNDATION.md), which is above them and uncha
 changes this file; no other document restates the list. Scripture is quoted from the World English Bible, sometimes in
 part, never reworded.
 
+At the head stands the Shema, unnumbered, set there by Matt the same day ("12+1"). Asked which commandment is the
+greatest, Jesus answered with it (Mark 12:29-30).
+
+> **"Hear, Israel: The LORD is our God. The LORD is one. You shall love the LORD your God with all your heart, with all
+> your soul, and with all your might."**
+> Deuteronomy 6:4-5
+
 1. **Test everything, ourselves included.** The tools may propose; only the gate confirms.
    "Be transformed by the renewing of your mind, so that you may prove what is the good, well-pleasing, and perfect will
    of God." (Romans 12:2; the clauses and their checks are in [ROMANS_12](ROMANS_12.md))

@@ -7,6 +7,14 @@
   in His place; judge by the fruit. Documents only; no page or code changes.
 - Precept 6 says what is free (the owner, 2026-12-28): families and all checking, with no account. The paid account is for
   businesses: a solution customized to their need. This widens the paid keeping of D-2 in `conductor/CANON_CORRECTIONS.md`.
+- The Shema stands at the head of the Precepts, unnumbered, above the twelve (the owner, 2026-12-28: "12+1").
+- The Shema card (`card_n_6d9c7ed3a175`) cited Deuteronomy 6:4-9, stopped at verse 7 and named no translation. It now shows
+  all six verses from the World English Bible and says so. A row in `card_corrections.json` may name a passage (`web`),
+  which is read from the held Bible, never retyped; where the Bible is not held the card is left alone.
+- The word-by-word Hebrew gives back the large letters it lost: "hear" and "one" in Deuteronomy 6:4 were each a letter
+  short, as was "belly" in Leviticus 11:42. The tagged table stopped reading a word at an enlarged letter. The verse
+  card holds the word whole, and `scripture.whole_words` takes it from there, in the verse, the word lookup and the
+  occurrences of a word study.
 
 ## 2026-12-27
 

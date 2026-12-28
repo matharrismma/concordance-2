@@ -234,8 +234,10 @@ class Concordance:
         tagged = conc.execute("SELECT COUNT(*) FROM concordance WHERE strongs=?", (strongs_num,)).fetchone()[0]
 
         web = self._get_web()
+        from ..verifiers.scripture import whole_words     # lazy: scripture imports this package
         results = []
         for b, c, v, pos, word in rows:
+            word = whole_words(b, c, v, [{"word_pos": pos, "word": word}])[0]["word"]
             verse_text = self._web_text(web, b, c, v)
             results.append({
                 "ref": self._en_ref(b, c, v),
