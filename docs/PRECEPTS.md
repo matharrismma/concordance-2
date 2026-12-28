@@ -22,7 +22,8 @@ part, never reworded.
    "But let your 'Yes' be 'Yes' and your 'No' be 'No.'" (Matthew 5:37; also Exodus 20:16)
 5. **Scripture leads.** The Word comes first, and its text is never altered.
    "Your word is a lamp to my feet, and a light for my path." (Psalm 119:105; also John 1:1)
-6. **Serve families and the least first.** Free, with no account.
+6. **Serve families and the least first.** Free, with no account: this covers families and all checking. Only record
+   keeping for businesses may be paid, and it never stands in front of the free tool.
    "Freely you received, so freely give." (Matthew 10:8; also Matthew 25:40)
 7. **People before the tool.** A cry for help is answered before anything else.
    "You shall love your neighbor as yourself." (Mark 12:31; also Luke 10:25-37)
@@ -38,8 +39,3 @@ part, never reworded.
     "He must increase, but I must decrease." (John 3:30)
 12. **Judge by the fruit.** A tool or page earns its place by what it produces for the person.
     "By their fruits you will know them." (Matthew 7:16)
-
-## Open
-
-Precept 6 says free, with no account. `conductor/CANON_CORRECTIONS.md` (D-2, 24 August 2026) keeps checking free and
-allows a paid tier for a shop's stored records. The owner has not yet said how the two fit.
