@@ -1,0 +1,42 @@
+{
+ "entry": "gln_claim_2026_12_29",
+ "rc": 0,
+ "seals": {},
+ "sticks": {
+  "stick_generalized_riemann_hypothesis": {
+   "field": "number_theory",
+   "question": "Generalized Riemann hypothesis",
+   "references": [
+    "A. Piltz (1884)",
+    "H. Davenport, Multiplicative Number Theory (1967)",
+    "E. Bombieri, The Riemann Hypothesis, Clay Mathematics Institute official problem description (2000)"
+   ],
+   "statement": "Every non-trivial zero of every Dirichlet L-function has real part 1/2; in its wider forms (Dedekind zeta functions, Hecke and automorphic L-functions - the extended and grand Riemann hypotheses), every non-trivial zero of every such function does.",
+   "ticks": [
+    {
+     "by": "Narrow Highway - the gln claim, 2026-12-29",
+     "claim": "[a claimed proof beyond Dirichlet - under review, 2026-12-29] The note that the wider forms stay open was minted before this claim. An anonymous Lean library, gln, published 2026-12-29 with no paper and no named author, claims the grand Riemann hypothesis, for automorphic L-functions over number fields. Andrew Sutherland (MIT) is running independent checks: by 2026-12-29 15:31 UTC five of eight had passed, one was still running, two gave no verdict because the export was too large for that checker, and none had rejected it. Those checks show that the proofs follow from the definitions; whether the nearly 38,000 lines of definitions and statements say what their names say has not yet been reviewed by mathematicians. The engine has not run the proofs and seals nothing for them. Until the statements are reviewed the wider forms stay OPEN here; the Dirichlet case was already proved, by a separate machine-checked proof (Alpöge, 2026-11-20).",
+     "kind": "note"
+    }
+   ]
+  },
+  "stick_the_langlands_program": {
+   "field": "mathematics",
+   "question": "The Langlands program",
+   "references": [
+    "R. P. Langlands, letter to A. Weil (1967)",
+    "A. Wiles, Modular elliptic curves and Fermat's Last Theorem, Ann. Math. 141 (1995) 443",
+    "C. Breuil, B. Conrad, F. Diamond, R. Taylor, J. AMS 14 (2001) 843 (modularity for all E/Q)",
+    "L. Lafforgue, Invent. Math. 147 (2002) 1 (Langlands for GL(n) over function fields)"
+   ],
+   "statement": "Is there a grand unification of mathematics — a precise correspondence between Galois representations (number theory) and automorphic forms (harmonic analysis), with their L-functions equal? The full program is a web of conjectures, largely OPEN over number fields; specific cases are proven. The open question is the general correspondence, not the proven pillars.",
+   "ticks": [
+    {
+     "by": "Narrow Highway - the gln claim, 2026-12-29",
+     "claim": "[a claimed proof - under review, 2026-12-29] An anonymous Lean library, gln, published 2026-12-29 with no paper and no named author, claims Langlands reciprocity for GL(n) over number fields. Andrew Sutherland (MIT) is running independent checks: by 2026-12-29 15:31 UTC five of eight had passed, one was still running, two gave no verdict because the export was too large for that checker, and none had rejected it. Those checks show that the proofs follow from the definitions; whether the nearly 38,000 lines of definitions and statements say what their names say has not yet been reviewed by mathematicians. The engine has not run the proofs and seals nothing for them. Until the statements are reviewed this question stays OPEN here.",
+     "kind": "note"
+    }
+   ]
+  }
+ }
+}
