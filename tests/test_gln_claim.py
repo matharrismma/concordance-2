@@ -25,7 +25,7 @@ def test_each_note_is_a_dated_claim_and_closes_nothing():
     for s in e["sticks"]:
         (m,) = s["marks"]
         assert m["kind"] == "note" and m["source"]
-        for words in ("2026-12-29", "claims", "none had rejected it", "not yet been reviewed", "OPEN here"):
+        for words in ("2026-12-29", "claims", "none rejected it", "not yet been reviewed", "OPEN here"):
             assert words in m["claim"], (s["question"], words)
 
 

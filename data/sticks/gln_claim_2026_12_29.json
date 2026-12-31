@@ -21,8 +21,8 @@
    "marks": [
     {
      "kind": "note",
-     "claim": "[a claimed proof - under review, 2026-12-29] An anonymous Lean library, gln, published 2026-12-29 with no paper and no named author, claims Langlands reciprocity for GL(n) over number fields. Andrew Sutherland (MIT) is running independent checks: by 2026-12-29 15:31 UTC five of eight had passed, one was still running, two gave no verdict because the export was too large for that checker, and none had rejected it. Those checks show that the proofs follow from the definitions; whether the nearly 38,000 lines of definitions and statements say what their names say has not yet been reviewed by mathematicians. The engine has not run the proofs and seals nothing for them. Until the statements are reviewed this question stays OPEN here.",
-     "source": "github.com/constantterm/gln, commit 2e2c0bfd (Apache 2.0); A. V. Sutherland's verification page, math.mit.edu/~drew/gln, as reported by mlq.ai for 2026-12-29 15:31 UTC"
+     "claim": "[a claimed proof - under review, 2026-12-29] An anonymous Lean library, gln, published 2026-12-29 with no paper and no named author, claims Langlands reciprocity for GL(n) over number fields. Andrew Sutherland (MIT) ran independent checks, finished on 2026-12-30: six of eight passed, two gave no verdict because the export was too large for that checker, and none rejected it. Those checks show that the proofs follow from the definitions; whether the nearly 38,000 lines of definitions and statements say what their names say has not yet been reviewed by mathematicians. The engine has not run the proofs and seals nothing for them. Until the statements are reviewed this question stays OPEN here.",
+     "source": "github.com/constantterm/gln, commit 2e2c0bfd (Apache 2.0); A. V. Sutherland, verification page, math.mit.edu/~drew/gln, as updated 2026-12-30 15:40 UTC"
     }
    ]
   },
@@ -39,8 +39,8 @@
    "marks": [
     {
      "kind": "note",
-     "claim": "[a claimed proof beyond Dirichlet - under review, 2026-12-29] The note that the wider forms stay open was minted before this claim. An anonymous Lean library, gln, published 2026-12-29 with no paper and no named author, claims the grand Riemann hypothesis, for automorphic L-functions over number fields. Andrew Sutherland (MIT) is running independent checks: by 2026-12-29 15:31 UTC five of eight had passed, one was still running, two gave no verdict because the export was too large for that checker, and none had rejected it. Those checks show that the proofs follow from the definitions; whether the nearly 38,000 lines of definitions and statements say what their names say has not yet been reviewed by mathematicians. The engine has not run the proofs and seals nothing for them. Until the statements are reviewed the wider forms stay OPEN here; the Dirichlet case was already proved, by a separate machine-checked proof (Alpöge, 2026-11-20).",
-     "source": "github.com/constantterm/gln, commit 2e2c0bfd (Apache 2.0); A. V. Sutherland's verification page, math.mit.edu/~drew/gln, as reported by mlq.ai for 2026-12-29 15:31 UTC"
+     "claim": "[a claimed proof beyond Dirichlet - under review, 2026-12-29] The note that the wider forms stay open was minted before this claim. An anonymous Lean library, gln, published 2026-12-29 with no paper and no named author, claims the grand Riemann hypothesis, for automorphic L-functions over number fields. Andrew Sutherland (MIT) ran independent checks, finished on 2026-12-30: six of eight passed, two gave no verdict because the export was too large for that checker, and none rejected it. Those checks show that the proofs follow from the definitions; whether the nearly 38,000 lines of definitions and statements say what their names say has not yet been reviewed by mathematicians. The engine has not run the proofs and seals nothing for them. Until the statements are reviewed the wider forms stay OPEN here; the Dirichlet case was already proved, by a separate machine-checked proof (Alpöge, 2026-11-20).",
+     "source": "github.com/constantterm/gln, commit 2e2c0bfd (Apache 2.0); A. V. Sutherland, verification page, math.mit.edu/~drew/gln, as updated 2026-12-30 15:40 UTC"
     }
    ]
   }
