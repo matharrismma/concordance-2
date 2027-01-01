@@ -2180,6 +2180,14 @@ def _answer_define(a: _Asking) -> Optional[Dict[str, Any]]:
     # sentence. Found + attributed; the definition IS the answer, never generated.
     term = define_term(a.text) or (a.text or "").strip()
     hits = corpus.search(term, limit=6, shelves=_WORD_SHELVES) or corpus.search(term, limit=6)
+    # THE WORD'S OWN ENTRY LEADS (2027-01-01, read on the live site): the search ranks phrases that hold the word over
+    # the word, so "what does love mean" opened on "sexual love" and "grace" on "grace kelly" while both entries stood
+    # in the library. Each dictionary names its cards by the headword; the Bible dictionary leads on the Word's face.
+    slug = re.sub(r"[^a-z0-9]+", "_", term.lower()).strip("_")
+    ids = ["card_enc_easton_" + slug, "card_src_word_" + slug]
+    own = [c for c in (corpus.get_card(i) for i in (ids if a.witness else ids[1:])) if c]
+    kept = {c.get("id") for c in own}
+    hits = (own + [c for c in hits if c.get("id") not in kept])[:6]
     return {**a.base, "message": ("The meaning of “" + term + "”, as it is kept:")
             if hits else ("Nothing is kept under “" + term + "” yet."),
             "results": [corpus._brief(c) for c in hits]}
