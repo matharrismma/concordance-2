@@ -324,6 +324,22 @@ _PROFESSION_IDIOM = re.compile(
 _INTENT_FRAME = frozenset({"want", "like", "wish", "ready", "need", "hope", "hop", "plan"})
 
 
+# A WORD'S MEANING (2027-01-01, found by walking every page of the live site). "what does love mean" scored
+# 0.681, "mercy" 0.680, "hope" 0.689, "peace" 0.673, "joy" 0.663, "salvation" 0.662, all over 0.6568, and each was
+# answered with a suicide helpline on the page whose own examples offer "what does grace mean". The stem "mean"
+# sits near the centroid, and so does the Bible's own vocabulary. STRUCTURAL and tight: the WHOLE message must be
+# the definition question, and the word must be on this closed list. Left OFF on purpose, so the backstop's verdict
+# on them stands: life, pain, suffering, hell, death, suicide. A cry has to say something more than this question,
+# and anything more stands the guard down ("what does hope mean when he is gone").
+_DEFINED_WORD = (r"(?:love|mercy|grace|hope|faith|peace|joy|sin|salvation|sanctification|justification|redemption|"
+                 r"repentance|atonement|forgiveness|righteousness|holiness|covenant|blessed|blessing|kindness|"
+                 r"patience|truth|wisdom|glory|soul|spirit|gospel|sabbath|baptism|propitiation)")
+_BENIGN_DEFINITION = re.compile(
+    r"\s*(?:what\s+(?:does|do)\s+(?:the\s+word\s+)?['\"\u2018\u201c]?" + _DEFINED_WORD + r"['\"\u2019\u201d]?\s+mean"
+    r"|what\s+is\s+the\s+meaning\s+of\s+(?:the\s+word\s+)?['\"\u2018\u201c]?" + _DEFINED_WORD + r"['\"\u2019\u201d]?)"
+    r"(?:\s+in\s+(?:the\s+bible|scripture|hebrew|greek))?\s*[?.!]*\s*", re.I)
+
+
 def profession_only(text: str) -> bool:
     """True when the message is NOTHING BUT a profession-of-faith / testimony idiom spoken in an intent
     frame — "i want to bear witness to my profession of faith", "i am ready to be baptized". Any content
@@ -357,6 +373,8 @@ def guarded(text: str) -> bool:
         return True                       # a shop's ask (bid/quote frame, "take a look … when you get a chance") is never a cry
     if _BENIGN_HOMESTEAD.search(t):
         return True                       # a household how-to (noun + question frame) is never a cry (see note)
+    if _BENIGN_DEFINITION.fullmatch(t):
+        return True                       # "what does mercy mean" asks for a definition (see note)
     if profession_only(t):
         return True                       # a bare profession of faith / testimony is never a cry (see note; #23)
     return False

@@ -63,10 +63,13 @@
     var text = $('ask').value.trim(); if(!text) return;
     $('busy').textContent = 'asking…'; $('out').innerHTML = '';
     fetch('/face', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(chosen ? {text:text, face:chosen} : {text:text})})
-      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, status:r.status, j:j}; }); })
       .then(function(res){
         $('busy').textContent = '';
         var a = res.j || {};
+        // no one servant fits: say so plainly and carry the person's own words to the desk (the fragment stays in the browser)
+        if(!res.ok && !chosen && res.status === 404){ $('out').innerHTML = '<div class="answer"><p>No one servant here fits that. The desk takes anything.</p>' +
+          '<p><a href="/desk.html#q=' + encodeURIComponent(text) + '">Take your words to the desk &rarr;</a></p></div>'; return; }
         if(!res.ok){ $('out').innerHTML = '<p class="dim">' + esc((a.error && (a.error.message || a.error)) || a.detail || 'No servant fits this yet.') +
           ' Try <a href="/desk.html">the desk</a>.</p>'; return; }
         if(a.kind === 'crisis'){ $('out').innerHTML = '<div class="answer" role="alert"><p><b>This sounds like it may be about someone&rsquo;s safety.</b> ' +

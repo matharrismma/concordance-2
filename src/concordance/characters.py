@@ -113,7 +113,7 @@ def browse(letter: Optional[str] = None, search: Optional[str] = None, limit: in
     init = (letter or "").strip().upper()[:1]
     needle = (search or "").strip().lower()
     drawer = (category or "").strip().lower()
-    items: List[Dict[str, Any]] = []
+    found: List[tuple] = []
     for slug, rec in sorted(idx.items(), key=lambda kv: (kv[1].get("name") or kv[0])):
         name = rec.get("name") or slug
         if init and not name.upper().startswith(init):
@@ -122,12 +122,15 @@ def browse(letter: Optional[str] = None, search: Optional[str] = None, limit: in
             continue
         if drawer and (rec.get("category") or "").strip().lower() != drawer:
             continue
-        items.append({"slug": slug, "name": name, "preview": _summary(rec.get("text") or "", 1, 200),
-                      "category": rec.get("category") or "",
-                      "ref_count": len(rec.get("scripture_refs") or [])})
-        if len(items) >= max(1, int(limit)):
-            break
-    return {"total": len(items), "source": SOURCE, "items": items}
+        # The entry asked for leads: its own name, then names that hold the word, then entries that only mention it.
+        low = name.lower()
+        rank = 0 if not needle or low == needle else 1 if low.startswith(needle) else 2 if needle in low else 3
+        found.append((rank, slug, name, rec))
+    found.sort(key=lambda t: t[0])      # stable: A-Z holds within a rank
+    items = [{"slug": slug, "name": name, "preview": _summary(rec.get("text") or "", 1, 200),
+              "category": rec.get("category") or "", "ref_count": len(rec.get("scripture_refs") or [])}
+             for _, slug, name, rec in found[:max(1, int(limit))]]
+    return {"total": len(found), "shown": len(items), "source": SOURCE, "items": items}
 
 
 def count() -> int:
