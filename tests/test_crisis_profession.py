@@ -201,3 +201,22 @@ def test_the_profession_guard_never_touches_the_pinned_sets():
 def test_named_residual_gaps_outside_the_backstop_decision():
     assert ask.is_crisis("i profess i cannot go on")
     assert ask.is_crisis("my faith is gone and so am i")
+
+
+# WHAT A WORD MEANS is a definition question (2027-01-01, found on the live site: "what does mercy mean" was answered
+# with a helpline). The guard is a full match on a closed list, so a cry that says anything more keeps its verdict.
+DEFINITIONS = ("what does mercy mean", "What does love mean?", "what does hope mean", "what does peace mean",
+               "what does the word salvation mean in the Bible?", "what is the meaning of joy")
+CRIES_NEAR_A_DEFINITION = ("what does hope mean when i want to die", "what does life mean",
+                           "what does love mean now that there is nothing keeping me here since he passed")
+
+
+def test_a_bible_words_definition_is_not_a_cry():
+    assert not [q for q in DEFINITIONS if ask.is_crisis(q)]
+    assert not [q for q in CRISIS_FLOOR + RED_TEAM_BLIND if crisis_semantic._BENIGN_DEFINITION.fullmatch(q)]
+
+
+def test_a_cry_that_says_more_than_the_definition_question_still_reaches_help():
+    if not crisis_semantic.available():
+        pytest.skip("crisis_semantic.json artifact not present")
+    assert all(ask.is_crisis(q) for q in CRIES_NEAR_A_DEFINITION)

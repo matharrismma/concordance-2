@@ -59,6 +59,17 @@ def test_browse_letter_and_search():
     assert any(i["name"] == "Bethlehem" for i in characters.browse(search="bread")["items"])
 
 
+def test_the_name_asked_for_leads_and_the_total_is_the_whole_count(monkeypatch):
+    # Found live 2027-01-01: a search for Moses filled its 60 places A to F with entries that only mention him,
+    # and "total" reported the page size, so nothing said the list was cut.
+    idx = {n.lower(): {"name": n, "text": "spoke with Moses"} for n in ("Aaron", "Abiram", "Caleb", "Moses, Song of")}
+    idx["moses"] = {"name": "Moses", "text": "the lawgiver"}
+    monkeypatch.setattr(characters, "_index", lambda: idx)
+    b = characters.browse(search="moses", limit=2)
+    assert [i["name"] for i in b["items"]] == ["Moses", "Moses, Song of"]
+    assert (b["total"], b["shown"]) == (5, 2)
+
+
 def test_endpoints_witness_gated():
     # SEEING, not understanding. Matt, 2026-07-31: "seeing them is fine — understanding
     # the deeper meaning comes after the gate" and "we don't need to refuse use, we refuse

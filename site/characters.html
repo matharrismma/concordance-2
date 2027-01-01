@@ -100,6 +100,7 @@ function renderList(d){
     ? items.map(i => '<button class="item" data-name="'+esc(i.name)+'">'+esc(i.name)+
         '<span class="rc">'+i.ref_count+'</span></button>').join('')
     : '<p class="dim">Nothing matched.</p>';
+  if(d && d.total > items.length) listEl.insertAdjacentHTML('beforeend','<p class="dim">Showing '+items.length+' of '+d.total+'. Type a name to narrow it.</p>');
 }
 async function search(){
   const q = qEl.value.trim();
@@ -144,7 +145,7 @@ const az = document.getElementById('az');
 az.innerHTML = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(L => '<button data-l="'+L+'">'+L+'</button>').join('');
 az.addEventListener('click', e => { const b=e.target.closest('button[data-l]'); if(b) byLetter(b.dataset.l); });
 listEl.addEventListener('click', e => { const b=e.target.closest('.item'); if(b) show(b.dataset.name); });
-entryEl.addEventListener('click', e => { const c=e.target.closest('.refchip'); if(c) location.href='/bible.html'; });
+entryEl.addEventListener('click', e => { const c=e.target.closest('.refchip'); if(c) location.href='/bible.html?ref='+encodeURIComponent(c.dataset.ref); });
 </script>
 <script src="/nh-home.js"></script>
 <script src="/nh-tools.js"></script>

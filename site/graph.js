@@ -369,14 +369,35 @@
       }).catch(function () { setStatus("Could not open that shelf."); });
     }
 
+    // A search can match a card the graph holds no lines for. Try each match in turn; when none of them has
+    // lines, name what was found and link to it, never "no card matched".
+    function focusFirst(matches) {
+      var i = 0;
+      (function next() {
+        if (i >= matches.length) {
+          setStatus("Found, with no lines drawn yet: " + matches.map(function (m) {
+            return "<a href=\"/card/" + encodeURIComponent(m.id) + "\">" + esc(m.title || m.id) + "</a>"; }).join(" · "));
+          return;
+        }
+        var id = matches[i++].id;
+        api("/graph?scope=card&id=" + encodeURIComponent(id)).then(function (d) {
+          if (d && d.nodes && d.nodes.length > 1) showCard(id, d); else next();
+        }).catch(next);
+      })();
+    }
+
     function focusCard(id) {
       api("/graph?scope=card&id=" + encodeURIComponent(id)).then(function (d) {
         if (!d || !d.nodes) { setStatus("No connections found for that card."); return; }
-        state.level = "card"; showBack(true); v.onpick = null; v.setData(d.nodes, d.links, d.center);
-        var center = d.nodes.filter(function (n) { return n.id === d.center; })[0];
-        setStatus("<strong>" + esc(center ? center.title : id) + "</strong> — " + d.shown +
-          " of " + d.total + " connections. Click a neighbor to travel.");
+        showCard(id, d);
       }).catch(function () { setStatus("No card matched that search."); });
+    }
+
+    function showCard(id, d) {
+      state.level = "card"; showBack(true); v.onpick = null; v.setData(d.nodes, d.links, d.center);
+      var center = d.nodes.filter(function (n) { return n.id === d.center; })[0];
+      setStatus("<strong>" + esc(center ? center.title : id) + "</strong> — " + d.shown +
+        " of " + d.total + " connections. Click a neighbor to travel.");
     }
 
     if (back) back.addEventListener("click", function (e) { e.preventDefault(); loadOverview(); });
@@ -387,7 +408,7 @@
       api("/locate?q=" + encodeURIComponent(q)).then(function (r) {
         var m = (r && r.matches) || [];
         if (!m.length) { setStatus("Nothing matched “" + esc(q) + "”."); return; }
-        focusCard(m[0].id);
+        focusFirst(m);
       }).catch(function () { setStatus("Search is resting."); });
     });
 
