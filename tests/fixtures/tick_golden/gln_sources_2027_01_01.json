@@ -1,0 +1,42 @@
+{
+ "entry": "gln_sources_2027_01_01",
+ "rc": 0,
+ "seals": {},
+ "sticks": {
+  "stick_generalized_riemann_hypothesis": {
+   "field": "number_theory",
+   "question": "Generalized Riemann hypothesis",
+   "references": [
+    "A. Piltz (1884)",
+    "H. Davenport, Multiplicative Number Theory (1967)",
+    "E. Bombieri, The Riemann Hypothesis, Clay Mathematics Institute official problem description (2000)"
+   ],
+   "statement": "Every non-trivial zero of every Dirichlet L-function has real part 1/2; in its wider forms (Dedekind zeta functions, Hecke and automorphic L-functions - the extended and grand Riemann hypotheses), every non-trivial zero of every such function does.",
+   "ticks": [
+    {
+     "by": "Narrow Highway - the gln sources, 2027-01-01",
+     "claim": "Sources for the gln note of 2026-12-29: github.com/constantterm/gln, commit 2e2c0bfd; Andrew Sutherland's verification page, math.mit.edu/~drew/gln, as updated 2026-12-30 15:40 UTC.",
+     "kind": "note"
+    }
+   ]
+  },
+  "stick_the_langlands_program": {
+   "field": "mathematics",
+   "question": "The Langlands program",
+   "references": [
+    "R. P. Langlands, letter to A. Weil (1967)",
+    "A. Wiles, Modular elliptic curves and Fermat's Last Theorem, Ann. Math. 141 (1995) 443",
+    "C. Breuil, B. Conrad, F. Diamond, R. Taylor, J. AMS 14 (2001) 843 (modularity for all E/Q)",
+    "L. Lafforgue, Invent. Math. 147 (2002) 1 (Langlands for GL(n) over function fields)"
+   ],
+   "statement": "Is there a grand unification of mathematics — a precise correspondence between Galois representations (number theory) and automorphic forms (harmonic analysis), with their L-functions equal? The full program is a web of conjectures, largely OPEN over number fields; specific cases are proven. The open question is the general correspondence, not the proven pillars.",
+   "ticks": [
+    {
+     "by": "Narrow Highway - the gln sources, 2027-01-01",
+     "claim": "Sources for the gln note of 2026-12-29: github.com/constantterm/gln, commit 2e2c0bfd; Andrew Sutherland's verification page, math.mit.edu/~drew/gln, as updated 2026-12-30 15:40 UTC.",
+     "kind": "note"
+    }
+   ]
+  }
+ }
+}
